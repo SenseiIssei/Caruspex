@@ -1,4 +1,4 @@
-<!-- en: a508d015 -->
+<!-- en: 9db27e02 -->
 # Datenschutz
 
 Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tracking.
@@ -30,7 +30,7 @@ Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tr
 - **[KI-Programme](AI-programs.md)**, nur wenn du eines einrichtest: Caruspex gibt seine Antworten an dieses Programm, und die
   meisten schicken sie an den Hersteller der KI weiter. Die Fahrgestellnummer darin ist gekürzt.
 - Adapter mit WLAN und Netzwerkkabel bleiben in deinem lokalen Netzwerk.
-- Die iPhone-Version sucht nicht nach Updates. Bei einer Testversion aus TestFlight gelten Apples Regeln.
+- Ab Version 0.42 fragt auch die iPhone-Version aus TestFlight, bevor sie nach Updates sucht. Für TestFlight gelten Apples Regeln.
 
 ## Bevor du etwas weitergibst
 

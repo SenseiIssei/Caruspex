@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Telefony i tablety
 
 Aplikacja na telefon to ten sam program co na komputerze, z układem dla małych ekranów. Aplikacja na Androida odczytała już kilka prawdziwych aut
@@ -26,7 +26,7 @@ Wymaga Androida 7 lub nowszego na 64-bitowym urządzeniu ARM. Zainstaluj ją tak
   [kalibracja](Garage-and-backup.md#calibration) działają dalej, gdy przełączysz się na inną aplikację albo wyłączysz ekran. Pokazuje to ciche
   powiadomienie. Wszystkie inne strony się zatrzymują. **Działaj dalej w tle** w ustawieniach to wyłącza.
 - **Pliki**: nagrania i dzienniki są w folderze dokumentów aplikacji. Raporty to strony HTML.
-- **Aktualizacje**: aplikacja pokazuje, że jest nowa wersja, i otwiera stronę wydań.
+- **Aktualizacje**: aplikacja pokazuje, że jest nowa wersja, a przeglądarka pobiera plik APK; otwórz go, aby zainstalować.
 
 Interfejsy CAN i ENET przez Wi-Fi są na razie sprawdzone tylko z symulowanymi urządzeniami, na Androidzie i na iPhonie.
 

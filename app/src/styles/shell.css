@@ -469,9 +469,10 @@
   .titlebar .logo-mark { display: none; }
   /* As wide as the two buttons on the other side, so the state is centred. */
   :root.mobile .titlebar-centre { padding-inline-start: 92px; }
+  :root.mobile .titlebar:has(.update-button) .titlebar-centre { padding-inline-start: 0; }
   .titlebar .capsule { padding: 4px 10px; gap: 6px; }
   .titlebar .capsule-text { max-width: 42vw; }
-  .update-button { padding: 0 10px; }
+  .update-button { padding: 0 10px; gap: 5px; flex: none; }
   .ai-sign-text { display: none; }
 
   .page-inner { padding: 14px 12px 20px; gap: 12px; }
@@ -508,8 +509,9 @@
   .tool-button { width: 44px; height: 44px; }
   .check { min-height: 44px; }
   /* The title bar stays low; the state in it answers above and below. */
-  .capsule { position: relative; }
-  .capsule::after { content: ""; position: absolute; inset: -8px 0; }
+  .capsule, .update-button { position: relative; }
+  .btn.update-button { min-height: 30px; }
+  .capsule::after, .update-button::after { content: ""; position: absolute; inset: -8px 0; }
   .tab { padding: 12px 14px; }
   .segment { min-height: 44px; }
   .live-remove { width: 44px; height: 44px; }

@@ -1,4 +1,4 @@
-<!-- en: 939c7ee0 -->
+<!-- en: b0cf326a -->
 # Updates en downloads controleren
 
 ## Updates in de app
@@ -12,8 +12,9 @@ Bij een nieuwe versie licht er een knop in de titelbalk op; je wordt nooit onder
 | Pakket | Hoe het bijwerkt |
 |---|---|
 | Windows, AppImage, macOS | met één klik in de app, of vanzelf als je dat aanzet |
-| .deb, Android | de app laat zien dat er een nieuwere versie is en opent de releasepagina |
-| iPhone-testversie | via Apples TestFlight |
+| .deb | de app laat zien dat er een nieuwere versie is en opent de releasepagina |
+| Android | de app laat zien dat er een nieuwe versie is en de browser downloadt de APK; open die om te installeren |
+| iPhone-testversie | de app laat het zien en opent TestFlight |
 
 Een update wordt alleen geïnstalleerd als de handtekening klopt met een van **twee openbare sleutels die in de app zijn
 ingebouwd**: de releasesleutel, of een reservesleutel die offline bewaard wordt voor het geval de eerste verloren gaat. Een

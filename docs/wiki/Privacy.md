@@ -28,7 +28,7 @@ Caruspex works on your device. There is no account, no cloud and no tracking.
 - **[AI programs](AI-programs.md)**, only if you set one up: Caruspex hands its answers to that program, and most programs send
   them on to the maker of the AI. The VIN in them is shortened.
 - Adapters with Wi-Fi and network cables stay in your local network.
-- The iPhone version does not look for updates. With a test version from TestFlight, Apple's rules apply.
+- From version 0.42 on, the iPhone version from TestFlight also asks before it looks for updates. Apple's rules apply to TestFlight.
 
 ## Before you pass something on
 

@@ -1,9 +1,10 @@
-// iOS: the two things the page cannot do itself, over UIKit. The screen
-// stays on while something is measured, and the symbols in the status bar
-// follow the light or dark look of the app.
+// iOS: what the page cannot do itself. Over UIKit the screen stays on while
+// something is measured, and the symbols in the status bar follow the light or
+// dark look of the app. And where the app was installed from.
 use std::sync::OnceLock;
 
 use objc2::MainThreadMarker;
+use objc2_foundation::NSBundle;
 use objc2_ui_kit::{UIApplication, UIUserInterfaceStyle};
 use tauri::AppHandle;
 
@@ -12,6 +13,15 @@ static APP: OnceLock<AppHandle> = OnceLock::new();
 /// Called once at the start; without it the calls below do nothing.
 pub(crate) fn set_app(app: AppHandle) {
     let _ = APP.set(app);
+}
+
+/// Installed by TestFlight, not by the App Store: Apple names the receipt of
+/// a test version differently, and only that tells the two apart.
+pub(crate) fn from_testflight() -> bool {
+    NSBundle::mainBundle()
+        .appStoreReceiptURL()
+        .and_then(|receipt| receipt.lastPathComponent())
+        .is_some_and(|name| name.to_string() == "sandboxReceipt")
 }
 
 // UIKit is for the main thread only. The caller does not wait.

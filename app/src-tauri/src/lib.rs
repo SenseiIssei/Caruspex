@@ -39,6 +39,8 @@ mod share;
 mod texts;
 mod tune;
 mod update;
+#[cfg(target_os = "ios")]
+mod url_session;
 #[cfg(target_os = "linux")]
 mod webview_gtk;
 #[cfg(target_os = "macos")]

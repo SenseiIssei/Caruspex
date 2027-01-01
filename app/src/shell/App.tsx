@@ -186,9 +186,13 @@ export function App({ startPage }: { startPage: string | null }) {
 
   // A window that stays open for days still hears about a new release: the
   // check repeats every six hours and only lights the title bar button; it
-  // never opens the dialog in the middle of a diagnosis.
+  // never opens the dialog in the middle of a diagnosis. A phone stops the
+  // timer while the app is away, so it also looks when the app comes back.
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const every = 6 * 60 * 60 * 1000;
+    let last = Date.now();
+    const look = () => {
+      last = Date.now();
       const values = settingsStore.get().values;
       if (!values.checkUpdates || !values.updateChoiceMade) return;
       void call("check_for_update")
@@ -196,8 +200,16 @@ export function App({ startPage }: { startPage: string | null }) {
           if (found) setUpdate((current) => (current?.version === found.version ? current : found));
         })
         .catch(() => undefined);
-    }, 6 * 60 * 60 * 1000);
-    return () => window.clearInterval(timer);
+    };
+    const timer = window.setInterval(look, every);
+    const back = () => {
+      if (!document.hidden && Date.now() - last >= every) look();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", back);
+    };
   }, []);
 
   // Start-up of MainWindow: ports, settings, the ready line, auto-connect
@@ -246,9 +258,13 @@ export function App({ startPage }: { startPage: string | null }) {
       if (!settings.updateChoiceMade && !automated && !store && !cancelled && !firstStart) {
         const yes = await confirm({
           title: tu("Nach Updates suchen?"),
-          text: tu(
-            "Caruspex kann beim Start und alle sechs Stunden bei GitHub nachsehen, ob es eine neue Version gibt. Dabei sieht GitHub wie bei jedem Download die IP-Adresse dieses Rechners; Caruspex selbst sendet und speichert dabei nichts weiter. Ohne die Suche ab und zu auf der Release-Seite nachsehen. In den Einstellungen lässt sich das jederzeit ändern.",
-          ),
+          text: isMobileApp
+            ? tu(
+                "Caruspex kann beim Start und alle sechs Stunden bei GitHub nachsehen, ob es eine neue Version gibt. GitHub sieht dabei die IP-Adresse dieses Geräts und die Version von Caruspex, sonst nichts. In den Einstellungen lässt sich das jederzeit ändern.",
+              )
+            : tu(
+                "Caruspex kann beim Start und alle sechs Stunden bei GitHub nachsehen, ob es eine neue Version gibt. Dabei sieht GitHub wie bei jedem Download die IP-Adresse dieses Rechners; Caruspex selbst sendet und speichert dabei nichts weiter. Ohne die Suche ab und zu auf der Release-Seite nachsehen. In den Einstellungen lässt sich das jederzeit ändern.",
+              ),
           confirm: tu("Ja, nach Updates suchen"),
           cancel: tu("Nein"),
           icon: "download",

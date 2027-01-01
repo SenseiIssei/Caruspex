@@ -32,6 +32,8 @@ defaults:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
+  # Lets the app look for new versions, in TestFlight only (update.rs).
+  CARUSPEX_OFFICIAL_BUILD: "1"
 
 jobs:
   # The iPhone and iPad app for the simulator with a first start there, and the

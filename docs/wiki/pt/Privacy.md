@@ -1,4 +1,4 @@
-<!-- en: a508d015 -->
+<!-- en: 9db27e02 -->
 # Privacidade
 
 O Caruspex funciona no seu aparelho. Não há conta, nem nuvem, nem rastreamento.
@@ -26,7 +26,7 @@ O Caruspex funciona no seu aparelho. Não há conta, nem nuvem, nem rastreamento
 - **[Programas de IA](AI-programs.md)**, só se você configurar um: o Caruspex entrega as respostas a esse programa, e a maioria
   dos programas as envia ao fabricante da IA. O VIN nelas vai encurtado.
 - Adaptadores com Wi-Fi e cabos de rede ficam na sua rede local.
-- A versão para iPhone não procura atualizações. Em uma versão de teste do TestFlight, valem as regras da Apple.
+- A partir da versão 0.42, a versão para iPhone do TestFlight também pergunta antes de procurar atualizações. Para o TestFlight valem as regras da Apple.
 
 ## Antes de passar algo adiante
 

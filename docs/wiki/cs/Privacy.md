@@ -1,4 +1,4 @@
-<!-- en: a508d015 -->
+<!-- en: 9db27e02 -->
 # Soukromí
 
 Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádné sledování.
@@ -26,7 +26,7 @@ Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádn
 - **[Programy s AI](AI-programs.md)**, jen pokud si nějaký nastavíte: Caruspex předá své odpovědi tomuto programu a většina
   programů je posílá dál výrobci AI. VIN je v nich zkrácený.
 - Adaptéry s Wi-Fi a síťové kabely zůstávají ve vaší místní síti.
-- Verze pro iPhone aktualizace nehledá. U testovací verze z TestFlight platí pravidla Applu.
+- Od verze 0.42 se i verze pro iPhone z TestFlight nejdřív zeptá, než začne hledat aktualizace. Pro TestFlight platí pravidla Applu.
 
 ## Než něco pošlete dál
 
