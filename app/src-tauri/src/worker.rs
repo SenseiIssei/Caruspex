@@ -686,6 +686,12 @@ pub struct Worker {
     calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
     /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
     uncalibrated: std::collections::HashMap<i32, f64>,
+    /// The top of the fuel trusted range through the chain of [012F], in the
+    /// unit of that row, from the last run of that chain. None when it
+    /// cannot be worked out.
+    fuel_top_chained: Option<f64>,
+    /// The chain of [012F] ran since the chains were set.
+    fuel_top_chain_seen: bool,
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
@@ -987,6 +993,8 @@ impl Worker {
                 crate::calibration::collector::Collector::default(),
             ),
             uncalibrated: std::collections::HashMap::new(),
+            fuel_top_chained: None,
+            fuel_top_chain_seen: false,
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
@@ -1408,11 +1416,32 @@ impl Worker {
         }
     }
 
+    /// Puts on each row the value the calibration collector receives as
+    /// `raw_value` when it differs from the shown value, so a tile can compare
+    /// against the same value (the trusted range is in those units).
+    fn mark_uncalibrated(&self, rows: &mut [LiveRow]) {
+        for row in rows {
+            if !self.uncalibrated.is_empty()
+                && let Some(&raw) = self.uncalibrated.get(&row.pid)
+                && raw.is_finite()
+                && raw != row.value
+            {
+                row.uncalibrated = Some(raw);
+            }
+            if row.pid == 0x2F {
+                row.trusted_top = self.fuel_top_for_row().filter(|v| v.is_finite());
+            }
+        }
+    }
+
     fn emit_live(&self, rows: &[LiveRow]) {
         if rows.is_empty() {
             return;
         }
         self.collect_calibration(rows);
+        let mut marked = rows.to_vec();
+        self.mark_uncalibrated(&mut marked);
+        let rows = marked.as_slice();
         for row in rows {
             self.sink.live(row);
         }
@@ -1431,6 +1460,7 @@ impl Worker {
         }
         self.feed_fuel_economy(&rows);
         self.collect_calibration(&rows);
+        self.mark_uncalibrated(&mut rows);
         for row in &rows {
             self.sink.live(row);
         }

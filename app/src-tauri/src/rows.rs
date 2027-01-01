@@ -109,6 +109,17 @@ pub struct LiveRow {
     /// else empty.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub reason: String,
+    /// The value before a calibration curve, the same value the calibration
+    /// collector receives as `raw_value`: after the PID's own formula and
+    /// chain, before the curve. Absent when it equals `value`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub uncalibrated: Option<f64>,
+    /// The top of the fuel-level trusted range, put through the same
+    /// calibration curve and chain stages as `value`, in the unit of
+    /// `value`. Only on the fuel-level row, and absent when there is no
+    /// trusted range or it cannot be worked out.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trusted_top: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

@@ -10,7 +10,8 @@ import { outside, type Limit } from "../../lib/limits";
 import { NO_NUMBER, notANumber } from "../../lib/ownText";
 import { shownRange, shownText, shownUnit, tooMuch, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
-import { isDerivedKey } from "../../state/derivedValues";
+import { FUEL_BELOW_EMPTY_PERCENT_KEY, isDerivedKey } from "../../state/derivedValues";
+import { COMBINED_FUEL_REF, FUEL_LEVEL_PID, evalCombinedFuelState, type FuelTrustedRange } from "./fuelTile";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
 import { live, liveFrames } from "../../state/session";
@@ -95,11 +96,14 @@ function Line({ liveKey, range, histories }: { liveKey: number; range?: readonly
   );
 }
 
-export const Tile = memo(function Tile({ tile, value, missing, histories, waiting }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories; waiting?: string }) {
+export const Tile = memo(function Tile({ tile, value, missing, histories, waiting, trustedRange }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories; waiting?: string; trustedRange?: FuelTrustedRange | null }) {
   useUnits();
   const limit = useLimits()[value?.key ?? -1];
   const range = value?.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
-  const picture = useLive([value?.key ?? -1], (row) => pictureOf(row, range, limit, tile.form !== "number"))[0]!;
+  const isCombinedFuel = tile.value === COMBINED_FUEL_REF;
+  const keys = isCombinedFuel ? [FUEL_LEVEL_PID, FUEL_BELOW_EMPTY_PERCENT_KEY] : [value?.key ?? -1];
+  const rows = useLive(keys, (row) => row);
+  const picture = pictureOf(rows[0], range, limit, tile.form !== "number");
   const name = value?.name ?? refName(tile.value);
   if (!value || missing) {
     return (
@@ -108,6 +112,61 @@ export const Tile = memo(function Tile({ tile, value, missing, histories, waitin
         <div className="board-missing">{missing ?? tr("Nicht verfügbar")}</div>
       </>
     );
+  }
+  if (isCombinedFuel) {
+    const state = evalCombinedFuelState(rows[0], rows[1], trustedRange);
+    const unit = shownUnit("%", value.name);
+    if (state.kind === "below-empty") {
+      const shown = toShown(state.row.value, "%", value.name);
+      const places = placesOf(shown, range, "%");
+      return (
+        <>
+          <div className="board-name">{name}</div>
+          <div className="board-number num below-empty">
+            <span>{localeNumber(shown, places)}</span>
+            <small className="ltr">{unit}</small>
+          </div>
+        </>
+      );
+    }
+    if (state.kind === "above-trusted") {
+      // The top already went through the reading's calibration curve; it now
+      // gets the same user and locale conversion as the displayed reading.
+      const topShown = state.top === null ? null : toShown(state.top, state.unit, value.name);
+      if (topShown === null || !Number.isFinite(topShown)) {
+        return (
+          <>
+            <div className="board-name">{name}</div>
+            <div className="board-number num text">
+              <span>#</span>
+            </div>
+          </>
+        );
+      }
+      const places = placesOf(topShown, range, state.unit);
+      return (
+        <>
+          <div className="board-name">{name}</div>
+          <div className="board-number num">
+            <span>{`> ${localeNumber(topShown, places)}`}</span>
+            <small className="ltr">{shownUnit(state.unit, value.name)}</small>
+          </div>
+        </>
+      );
+    }
+    if (state.kind === "below-trusted") {
+      const shown = toShown(state.row.value, "%", value.name);
+      const places = placesOf(shown, range, "%");
+      return (
+        <>
+          <div className="board-name">{name}</div>
+          <div className="board-number num below-trusted">
+            <span>{`${localeNumber(shown, places)} ?`}</span>
+            <small className="ltr">{unit}</small>
+          </div>
+        </>
+      );
+    }
   }
   // What to say while the value has not come yet, instead of two dashes.
   if (waiting && (picture === "" || picture.trim() === "t")) {

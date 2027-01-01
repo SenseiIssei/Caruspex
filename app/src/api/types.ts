@@ -88,6 +88,15 @@ export interface LiveRow {
   session?: boolean;
   // Why the value is missing (its text then says "unavailable" or "no value").
   reason?: string;
+  // The value before a calibration curve, the same value the calibration
+  // collector receives: after the PID's own formula and chain, before the
+  // curve. Absent when it equals `value`.
+  uncalibrated?: number;
+  // The top of the fuel-level trusted range, put through the same calibration
+  // curve and chain stages as `value`, in the unit of `value`. Only on the
+  // fuel-level row; absent when there is no trusted range or it cannot be
+  // worked out.
+  trustedTop?: number;
 }
 
 export interface FreezeFrameRow {

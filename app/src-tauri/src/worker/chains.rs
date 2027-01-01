@@ -523,6 +523,8 @@ impl Worker {
         self.chains.inputs.clear();
         self.chains.told.clear();
         self.round_derived_values.clear();
+        self.fuel_top_chained = None;
+        self.fuel_top_chain_seen = false;
         if !chains.is_empty() {
             let mut pool = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
             pool.extend(BuiltInDerived::all_pids());
@@ -908,6 +910,10 @@ impl Worker {
         let native = self.chains.native.get(&number).copied().flatten();
         let value = self.run_chain(chain, native, "", list, readings);
         self.chains.last.insert(number, value);
+        if pid == FUEL_PID {
+            self.fuel_top_chain_seen = true;
+            self.fuel_top_chained = self.fuel_top_through_chain(chain, value, list, readings);
+        }
         let value = value?;
         let spec = find_pid(pid)?;
         let first = spec.values.first()?;
@@ -1243,4 +1249,300 @@ fn ranked(mut chains: Vec<(ChainTarget, Chain)>) -> BTreeMap<ChainTarget, Arc<Ch
     }
     let shared = chains.into_iter().map(|(t, c)| (t, Arc::new(c)));
     shared.collect()
+}
+
+// --- The top of the fuel trusted range in the shown unit (#542) ---
+
+const FUEL_PID: i32 = 0x2F;
+
+fn near(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 1e-9 * (1.0 + a.abs().max(b.abs()))
+}
+
+/// The `x` with `f(x) = y`. None when there is none, or when `f` cannot be
+/// worked out or is not monotonic.
+fn invert(f: &dyn Fn(f64) -> Option<f64>, y: f64) -> Option<f64> {
+    let probes = [y, y + 1.0, y - 1.0, 0.0, 1.0];
+    let mut values = Vec::new();
+    for &p in &probes {
+        values.push((p, f(p)?));
+    }
+    if values.iter().all(|&(p, v)| near(p, v)) {
+        return Some(y);
+    }
+    let (x0, y0) = values[3];
+    let (_, y1) = values[4];
+    let slope = y1 - y0;
+    if slope.abs() > 1e-12 {
+        let affine = |x: f64| y0 + slope * (x - x0);
+        if values.iter().all(|&(p, v)| near(affine(p), v)) {
+            let x = x0 + (y - y0) / slope;
+            return (x.is_finite() && near(f(x)?, y)).then_some(x);
+        }
+    }
+    let mut sorted = values.clone();
+    sorted.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let rising = sorted.last()?.1 >= sorted.first()?.1;
+    let mut span = 1.0;
+    for _ in 0..60 {
+        let (mut lo, mut hi) = (y - span, y + span);
+        let (flo, fhi) = (f(lo)?, f(hi)?);
+        let inside = if rising {
+            flo <= y && y <= fhi
+        } else {
+            fhi <= y && y <= flo
+        };
+        if inside {
+            for _ in 0..200 {
+                let mid = (lo + hi) / 2.0;
+                if (f(mid)? < y) == rising {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            let x = (lo + hi) / 2.0;
+            return near(f(x)?, y).then_some(x);
+        }
+        span *= 2.0;
+    }
+    None
+}
+
+/// What a source equation gives when the value it gives with its INTERP
+/// tables passing through is `x`. None when that cannot be worked out.
+fn source_at(
+    equation: &TorqueEquation,
+    x: f64,
+    values: &dyn EquationValues,
+    tables: &caruspex_record::LookupTables,
+) -> Option<f64> {
+    if equation.interp_count() == 0 {
+        return Some(x);
+    }
+    if equation.interp_count() != 1 {
+        return None;
+    }
+    let f = |c: f64| equation.value_with_interp_constant(c, values, tables);
+    let at = invert(&f, x)?;
+    let curved = equation.interp_table_at(at, tables)?;
+    f(curved)
+}
+
+/// The source value that [`in_unit`] turns into `value`.
+fn from_unit(stage: &ChainStage, value: f64, from: &str, to: &str) -> Option<f64> {
+    let unscale = |v: f64| {
+        if stage.factor == 0.0 {
+            return None;
+        }
+        let out = (v - stage.offset) / stage.factor;
+        out.is_finite().then_some(out)
+    };
+    if (stage.factor - 1.0).abs() > f64::EPSILON || stage.offset != 0.0 {
+        unscale(value)
+    } else {
+        convert_stage_unit(value, to, from).and_then(unscale)
+    }
+}
+
+fn stateless(formula: &Formula, helpers: &[(String, Formula)]) -> bool {
+    !formula.equation.uses_state() && helpers.iter().all(|(_, h)| !h.equation.uses_state())
+}
+
+impl Worker {
+    /// Works out the stages of `chain` from stage `from` on, starting with
+    /// `start`, the same way [`Self::run_chain`] does, without changing
+    /// anything the live evaluation keeps. None when a stage gives no value
+    /// or keeps a state over time.
+    fn replay_chain(
+        &self,
+        chain: &Chain,
+        from: usize,
+        start: f64,
+        unit: &str,
+        list: &[CustomPid],
+        readings: &[CustomReading],
+    ) -> Option<f64> {
+        let now = super::clock::sample_seconds();
+        let unit = if chain.unit.is_empty() {
+            unit
+        } else {
+            &chain.unit
+        };
+        let native = u8::try_from(FUEL_PID)
+            .ok()
+            .and_then(|n| self.chains.native.get(&n).copied().flatten());
+        let values = Values {
+            chain,
+            base: native,
+            list,
+            readings,
+            car: &self.car_settings,
+            all: &self.chains,
+        };
+        let mut current = Some(start);
+        for stage in &chain.stages[from..] {
+            let input = current;
+            current = if let Some(formula) = &stage.formula {
+                if !stateless(formula, &stage.helpers) {
+                    return None;
+                }
+                let mut locals: HashMap<String, EquationValue> = HashMap::new();
+                let work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
+                    let input = input.map(EquationValue::Number);
+                    let values = StageValues::new(&values, &chain.target, input, locals);
+                    formula
+                        .equation
+                        .value_with_tables(
+                            &[],
+                            &values,
+                            None,
+                            formula.state,
+                            now,
+                            &self.lookup_tables,
+                        )
+                        .ok()
+                };
+                for (name, helper) in &stage.helpers {
+                    if let Some(value) = work_out(helper, &locals) {
+                        locals.insert(name.clone(), value);
+                    }
+                }
+                work_out(formula, &locals)
+                    .and_then(|v| v.number())
+                    .filter(|v| v.is_finite())
+                    .and_then(|v| stage.spec.scale(v))
+            } else {
+                let at = stage
+                    .source
+                    .and_then(|k| list.iter().position(|p| p.key == k));
+                at.map(|i| &readings[i])
+                    .filter(|r| r.ok)
+                    .and_then(|r| in_unit(&stage.spec, r.value.value, &r.value.unit, unit))
+            };
+        }
+        current
+    }
+
+    /// The top of the trusted range of the fuel-level curve, in the sensor's
+    /// x units. None without such a range.
+    fn fuel_trusted_top(&self) -> Option<f64> {
+        let base = self.calibration.borrow().folder()?;
+        let (curves, _) = crate::calibration::store::list_curves(&base, &self.own.car);
+        let stand_in = self
+            .own
+            .stand_ins
+            .iter()
+            .find(|s| s.pid == FUEL_PID && self.stands_in(s));
+        let wanted = stand_in
+            .map(|s| s.request.trim().to_ascii_uppercase())
+            .filter(|r| !r.is_empty())
+            .unwrap_or_else(|| "012F".to_string());
+        let configs: Vec<_> = curves.into_iter().map(|c| c.config).collect();
+        let found = configs
+            .iter()
+            .find(|c| {
+                c.x.request.trim().to_ascii_uppercase() == wanted && c.trusted_range.is_some()
+            })
+            .or_else(|| {
+                configs
+                    .iter()
+                    .find(|c| c.name == "fuel_level" && c.trusted_range.is_some())
+            })?;
+        let [lo, hi] = found.trusted_range?;
+        (lo.is_finite() && hi.is_finite() && lo < hi).then_some(hi)
+    }
+
+    /// The top of the trusted range put through the chain of [012F], in the
+    /// unit of that row. `shown` is the value the chain gives now.
+    fn fuel_top_through_chain(
+        &self,
+        chain: &Chain,
+        shown: Option<f64>,
+        list: &[CustomPid],
+        readings: &[CustomReading],
+    ) -> Option<f64> {
+        let top = self.fuel_trusted_top()?;
+        let unit = if chain.unit.is_empty() {
+            find_pid(FUEL_PID)
+                .and_then(|spec| spec.values.first())
+                .map(|v| v.unit)
+                .unwrap_or("")
+        } else {
+            &chain.unit
+        };
+        // The last stage whose input is the value before a curve, as in run_chain.
+        let mut curve_stage = None;
+        let mut source_curve = None;
+        for (i, stage) in chain.stages.iter().enumerate() {
+            if stage.formula.is_some() {
+                if stage.calibrates {
+                    curve_stage = Some(i);
+                    source_curve = None;
+                }
+            } else if curve_stage.is_none() && source_curve.is_none() {
+                let at = stage
+                    .source
+                    .and_then(|k| list.iter().position(|p| p.key == k));
+                // A named table keeps its pre-curve value; an inline curve
+                // does not, so the equation itself says whether it curves.
+                if let Some(at) = at
+                    && (readings[at].uncalibrated.is_some()
+                        || list
+                            .get(at)
+                            .is_some_and(|p| TorqueEquation::new(&p.equation).interp_count() > 0))
+                {
+                    source_curve = Some((i, at));
+                }
+            }
+        }
+        if let Some(i) = curve_stage {
+            return self.replay_chain(chain, i, top, unit, list, readings);
+        }
+        if let Some((i, at)) = source_curve {
+            let stage = &chain.stages[i];
+            let reading = &readings[at];
+            let pid = list.get(at)?;
+            let equation = TorqueEquation::new(&pid.equation);
+            let x = from_unit(&stage.spec, top, &reading.value.unit, unit)?;
+            let values = Values {
+                chain,
+                base: None,
+                list,
+                readings,
+                car: &self.car_settings,
+                all: &self.chains,
+            };
+            let y = source_at(&equation, x, &values, &self.lookup_tables)?;
+            let start = in_unit(&stage.spec, y, &reading.value.unit, unit)?;
+            return self.replay_chain(chain, i + 1, start, unit, list, readings);
+        }
+        // No curve on the path: the top is in the unit of the shown value.
+        let _ = shown;
+        if chain.stages.iter().any(|s| {
+            s.formula
+                .as_ref()
+                .is_some_and(|f| f.equation.interp_count() > 0)
+        }) {
+            return None;
+        }
+        Some(top)
+    }
+
+    /// The top of the trusted range in the unit the fuel row shows, for the
+    /// fuel row. None when there is no trusted range or it cannot be worked
+    /// out.
+    pub(super) fn fuel_top_for_row(&self) -> Option<f64> {
+        let top = self.fuel_trusted_top()?;
+        if let Some(v) = self.fuel_top_chained {
+            return Some(v);
+        }
+        if self.fuel_top_chain_seen {
+            return None;
+        }
+        if self.is_chained(FUEL_PID) {
+            return None;
+        }
+        Some(top)
+    }
 }

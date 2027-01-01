@@ -8,6 +8,7 @@ import { language, t } from "../../i18n";
 import { packRef, pidRef } from "../../state/boards";
 import { carSettingBoardValues } from "../../state/carSettings";
 import { derivedBoardValues } from "../../state/derivedCatalog";
+import { COMBINED_FUEL_REF, FUEL_LEVEL_PID } from "./fuelTile";
 import { plainName } from "../../state/obdbNames";
 import { isOff, refOf, useImported, useOwnValues } from "../../state/ownValues";
 import { useSession } from "../../state/session";
@@ -100,6 +101,15 @@ export function useBoardValues(withPacks: boolean): { values: Map<string, BoardV
     }
     for (const v of carSettingBoardValues()) map.set(v.ref, v);
     for (const v of derivedBoardValues()) map.set(v.ref, v);
+    map.set(COMBINED_FUEL_REF, {
+      ref: COMBINED_FUEL_REF,
+      key: FUEL_LEVEL_PID,
+      pid: FUEL_LEVEL_PID,
+      name: t("caruspex::BoardPage", "Tankstand mit Unter-Leer"),
+      unit: "%",
+      group: t("caruspex::LivePage", "Berechnete Werte"),
+      range: [0, 100],
+    });
     for (const row of imported) {
       if (row.alarm) continue;
       const ref = refOf(row);
