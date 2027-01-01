@@ -314,10 +314,12 @@ mod tests {
     #[test]
     fn an_ended_connection_gives_the_watch_only_to_an_automatic_return() {
         let ended = || {
-            let mut watch = FaultWatch::default();
-            watch.started = true;
-            watch.known = vec!["P0300".into()];
-            watch.vin = "CAR".into();
+            let mut watch = FaultWatch {
+                started: true,
+                known: vec!["P0300".into()],
+                vin: "CAR".into(),
+                ..Default::default()
+            };
             watch.connection_ended();
             assert!(watch.known.is_empty() && watch.vin.is_empty());
             watch
