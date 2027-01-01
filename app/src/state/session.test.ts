@@ -11,7 +11,8 @@ import { driveWarnings, spokenWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
 import { carKey, createManualCar, garageStore, touchCar } from "./garage";
 import { liveRunning, startLive } from "./liveRun";
-import { chooseModel, live, liveFrames, recordCheck, session, startSession } from "./session";
+import { chooseModel, live, liveFrames, recordCheck, selectGarageCar, session, startSession } from "./session";
+import { usedCarStore } from "./usedCar";
 
 function row(pid: number, value: number): LiveRow {
   return { pid, name: "", unit: "", text: "", value, warn: false, time: 0, displayMin: 0, displayMax: 0 };
@@ -584,5 +585,93 @@ describe("connect-time vehicle_identified handling", () => {
     const named = await nameAfter(unknownTitle());
     expect(named).toBe(session.get().identity!.title);
     expect(await nameAfter("Mein Auto")).toBe("Mein Auto");
+  });
+});
+
+describe("displayed faults and checks when switching cars", () => {
+  const fault = (code: string) => ({ code, kind: "", text: "", stored: true, permanent: false, ecu: "" }) as FaultRow;
+  const status = { valid: true, mil: true, faultCount: 1, monitorNames: ["Catalyst"], monitorReady: [false] };
+  const monitor = { id: "21:80", name: "", component: "", value: 1, minimum: 0, maximum: 2, unit: "", hasMinimum: true, hasMaximum: true, passed: true };
+
+  function readCar(select: boolean) {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    const a = createManualCar("First car");
+    const b = createManualCar("Second car");
+    emit("connected", { adapter: "ELM327", transport: "COM5", protocol: "CAN" });
+    if (select) selectGarageCar(a);
+    emit("faults", { rows: [fault("P0171")] });
+    emit("new_faults", { rows: [fault("P0300")], before: false });
+    emit("fault_watch", { read: false });
+    emit("status", { row: status });
+    emit("vehicle_info", { vin: "", freezeCode: "P0171", freezeRows: [row(0x0c, 800)] });
+    emit("freeze_frames", { frames: [{ frame: 0, dtc: "P0171", ecu: "", values: [] }] });
+    emit("monitor_results", { rows: [monitor], note: "" });
+    emit("health_result", { row: { score: 50, grade: 1, summary: "", findings: [{ id: "fault", level: 2, title: "P0300", explanation: "", advice: "" }], checksRun: 1 } } as never);
+    session.set({
+      score: 50,
+      scoreCaption: "50",
+      findings: [{ icon: "warn", tone: "warn", title: "P0300", text: "", meta: "" }],
+      udsEcus: [{ request: "7E0" } as UdsEcuRow],
+      udsOtherBuses: [{ request: "7E1" } as UdsEcuRow],
+    });
+    usedCarStore.set({ result: {} as never, when: 1 });
+    live.set(0x0c, row(0x0c, 800));
+    return { a, b };
+  }
+
+  function cleared() {
+    expect(session.get()).toMatchObject({
+      connected: true,
+      link: "online",
+      adapter: "ELM327",
+      haveFaults: false,
+      faults: [],
+      newFaults: [],
+      watchUnread: false,
+      status: null,
+      freezeCode: "",
+      freezeRows: [],
+      freezeFrames: [],
+      monitors: [],
+      score: -1,
+      scoreCaption: "",
+      findings: [],
+      healthFindings: [],
+      udsEcus: [],
+      udsOtherBuses: [],
+      udsLeftOut: [],
+    });
+    expect(usedCarStore.get()).toEqual({ result: null, when: 0 });
+    expect(live.size).toBe(0);
+  }
+
+  it("clears them when the worker reports another car during one connection", () => {
+    const { a, b } = readCar(true);
+    expect(session.get().faults).toHaveLength(2);
+    expect(session.get().healthFindings).toHaveLength(1);
+    emit("car_switched", { car: b, previous: a, trip: null });
+    cleared();
+    emit("faults", { rows: [fault("P0420")] });
+    expect(session.get().faults.map((f) => f.code)).toEqual(["P0420"]);
+    expect(session.get().haveFaults).toBe(true);
+  });
+
+  it("does not store the previous car's check under the newly selected car", () => {
+    const { b } = readCar(true);
+    selectGarageCar(b);
+    cleared();
+    expect(session.get().carId).toBe(b);
+    expect(garageStore.get().cars.find((c) => carKey(c) === b)!.checks).toEqual([]);
+    emit("faults", { rows: [fault("P0420")] });
+    expect(garageStore.get().cars.find((c) => carKey(c) === b)!.checks.map((c) => c.codes)).toEqual([["P0420"]]);
+  });
+
+  it("keeps them when the same car is selected again or first identified", () => {
+    const { a } = readCar(false);
+    selectGarageCar(a);
+    expect(session.get().faults.map((f) => f.code)).toEqual(["P0171", "P0300"]);
+    selectGarageCar(a);
+    expect(session.get().haveFaults).toBe(true);
+    expect(session.get().healthFindings).toHaveLength(1);
   });
 });

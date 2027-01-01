@@ -6,7 +6,7 @@ import { KklCannot } from "../components/KklInfo";
 import { Term } from "../components/Term";
 import { Button, Card, Page, PageHeader } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
-import { useBackendEvent } from "../lib/hooks";
+import { useBackendEvent, useCarSwitch } from "../lib/hooks";
 import { endsTyping, halfWidth } from "../lib/typing";
 import { shownUnit, toShown, useUnits } from "../lib/units";
 import { kkl, useOverKkl } from "../state/kLine";
@@ -86,14 +86,16 @@ export default function ToolsPage() {
   const [replies, setReplies] = useState<string[]>([]);
   const repliesRef = useRef<HTMLTextAreaElement>(null);
 
-  // setConnected(false) empties what belonged to the last car.
+  // setConnected(false) and another car empty what belonged to the last car.
+  const forget = () => {
+    setReadiness(null);
+    setDetail(null);
+    setInfo(null);
+  };
   useEffect(() => {
-    if (!connected) {
-      setReadiness(null);
-      setDetail(null);
-      setInfo(null);
-    }
+    if (!connected) forget();
   }, [connected]);
+  useCarSwitch(forget);
 
   useBackendEvent("status", ({ row }) => {
     setReadiness(readinessFrom(row));

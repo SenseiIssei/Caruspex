@@ -17,7 +17,14 @@ export function useNewConnection(forget: () => void): void {
   useBackendEvent("connected", ({ again }) => {
     if (!again) forget();
   });
+  useCarSwitch(forget);
+}
+
+// The interface selects another car, and the worker later confirms that it
+// left the previous one. Both clear what the pages show of the previous car.
+export function useCarSwitch(forget: () => void): void {
   useBackendEvent("car_switched", () => forget());
+  useAppEvent("car:left", () => forget());
 }
 
 // Same for the events pages send each other (see lib/store.ts).

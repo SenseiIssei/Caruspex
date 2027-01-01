@@ -39,6 +39,7 @@ import { addCheck, addLimits, addUsual, carKey, dropFuelSearches, findCar, garag
 import { carValue, connectSession } from "./carAccess";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
+import { usedCarStore } from "./usedCar";
 
 const MW = "caruspex::MainWindow";
 
@@ -545,11 +546,56 @@ function afterBreak(carId: string): void {
   carBefore = null;
 }
 
+// Results read from one car. The connection, its supported values and the
+// identity of the newly selected car stay.
+function resetCarResults(): Partial<SessionState> {
+  fullCheck = null;
+  usedCarStore.set({ result: null, when: 0 });
+  live.clear();
+  liveFrames.markAll();
+  return {
+    unitVin: null,
+    j1939Units: [],
+    j1939Ids: [],
+    haveFaults: false,
+    faults: [],
+    newFaults: [],
+    watchUnread: false,
+    status: null,
+    freezeCode: "",
+    freezeRows: [],
+    freezeFrames: [],
+    monitors: [],
+    calibration: "",
+    ecuName: "",
+    score: -1,
+    scoreCaption: "",
+    findings: [],
+    healthFindings: [],
+    udsEcus: [],
+    udsOtherBuses: [],
+    udsLeftOut: [],
+    lineUnits: [],
+  };
+}
+
+// The interface knows of another car before the worker does. Clear the old
+// results before anything can store them as a check of the new car.
+function leaveCar(next: string): Partial<SessionState> {
+  const previous = activeCarId();
+  const before = garageStore.get().cars.find((c) => carKey(c) === previous);
+  if (!before || !next || previous === next || findCar(next) === before) return {};
+  const reset = resetCarResults();
+  emitApp("car:left");
+  return reset;
+}
+
 function setVin(raw: string, fingerprint?: CarFingerprint): void {
   const clean = raw.trim().toUpperCase();
   if (!clean || clean === session.get().vin) return;
   const known = findCar(clean);
-  session.set({ vin: clean, carId: known ? carKey(known) : "", pendingIdPrompt: null });
+  const next = known ? carKey(known) : clean;
+  session.set({ ...leaveCar(next), vin: clean, carId: known ? carKey(known) : "", pendingIdPrompt: null });
   void onVin(clean, { fingerprint });
 }
 
@@ -565,7 +611,7 @@ export function selectGarageCar(
   const car = findCar(id);
   const { vin, carId } = session.get();
   // Without a VIN the model hangs on the garage car.
-  session.set({ carId: id, pendingIdPrompt: null, ...(vin || carId === id ? {} : { identity: null }) });
+  session.set({ ...leaveCar(id), carId: id, pendingIdPrompt: null, ...(vin || carId === id ? {} : { identity: null }) });
   if (!vin) void identifySaved(id);
   if (!vin && session.get().unitVin) void import("./unitVin").then((m) => m.takeUnitVin());
   if (fingerprint) updateCarFingerprint(id, fingerprint);
@@ -655,8 +701,8 @@ export function startSession(): void {
   });
 
   on("car_switched", () => {
-    live.clear();
-    liveFrames.markAll();
+    session.set(resetCarResults());
+    remindServices(false);
   });
 
   on("closed", ({ lost, reconnecting }) => {
@@ -735,8 +781,8 @@ export function startSession(): void {
     const clean = vin.trim().toUpperCase();
     const known = findCar(clean);
     afterBreak(known ? carKey(known) : clean);
-    session.set({ freezeCode, freezeRows });
     setVin(vin);
+    session.set({ freezeCode, freezeRows });
   });
 
   on("vehicle_identified", (ev) => {
@@ -768,8 +814,8 @@ export function startSession(): void {
   on("freeze_frames", ({ frames }) => session.set({ freezeFrames: frames }));
 
   on("identity", ({ vin, calibration, ecuName }) => {
-    session.set({ calibration, ecuName });
     setVin(vin);
+    session.set({ calibration, ecuName });
   });
 
   on("monitor_results", ({ rows }) => {

@@ -5,7 +5,7 @@ import { call } from "../../api";
 import type { EcuScanRow, FaultUnit } from "../../api";
 import { CarZone } from "../../api";
 import { codeForHelp } from "../../lib/faultHelp";
-import { useBackendEvent } from "../../lib/hooks";
+import { useBackendEvent, useCarSwitch } from "../../lib/hooks";
 import { hasFaults, scanState, unitName, unitOf, unitState } from "../../lib/unitFaults";
 import { useSession, type SessionState } from "../../state/session";
 import { EcuKind, type EcuInput } from "../../xray/layout";
@@ -91,6 +91,16 @@ export function useXrayUnits({
     setScanning(null);
     setAsking(null);
   }, [connected]);
+  useCarSwitch(() => {
+    if (askTimer.current !== null) window.clearTimeout(askTimer.current);
+    askTimer.current = null;
+    nextAsk.current = null;
+    pendingPacket.current = null;
+    scanQueue.current = [];
+    setKklRows([]);
+    setScanning(null);
+    setAsking(null);
+  });
 
   const otherBuses = useSession((s) => s.udsOtherBuses);
   const ecuInputs = useMemo<EcuInput[]>(() => {

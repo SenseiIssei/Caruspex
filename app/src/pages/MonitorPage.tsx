@@ -10,7 +10,7 @@ import { toast } from "../components/Toast";
 import { KklCannot } from "../components/KklInfo";
 import { Button, EmptyState, Page, PageHeader, cx } from "../components/ui";
 import { fixed, localeNumber, t, translator } from "../i18n";
-import { useBackendEvent } from "../lib/hooks";
+import { useBackendEvent, useCarSwitch } from "../lib/hooks";
 import { kkl, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
 import "./MonitorPage.css";
@@ -77,8 +77,7 @@ export default function MonitorPage() {
   const lists = useRef<{ monitors: MonitorRow[]; oxygen: OxygenRow[] }>({ monitors: [], oxygen: [] });
   const [collapsed, setCollapsed] = useState<{ monitors: boolean; oxygen: boolean }>({ monitors: false, oxygen: false });
 
-  useEffect(() => {
-    if (connected) return;
+  const forget = () => {
     setTreeMonitors(null);
     setTreeOxygen(null);
     setMonitors([]);
@@ -87,7 +86,12 @@ export default function MonitorPage() {
     setIdentity(null);
     setExportEnabled(false);
     setStatus(tr("Noch nichts ausgelesen."));
+  };
+  const resetMonitors = useRef(forget);
+  useEffect(() => {
+    if (!connected) resetMonitors.current();
   }, [connected]);
+  useCarSwitch(() => resetMonitors.current());
 
   useBackendEvent("identity", (payload) => setIdentity(payload));
 
