@@ -150,7 +150,19 @@ fn kind(v: &Value) -> &'static str {
 
 /// Reports keys that the schema does not know. They are ignored.
 fn known_keys(map: &Map<String, Value>, allowed: &[&str], path: &str, p: &mut Problems) {
-    for key in map.keys() {
+    for (key, value) in map {
+        // A "note" is a comment for people who read the pack. It is not
+        // stored and changes nothing.
+        if key == "note" {
+            if !value.is_string() {
+                p.repairable(
+                    &format!("{path}.note"),
+                    format!("\"note\" must be a string, found {}", kind(value)),
+                    "ignore the field",
+                );
+            }
+            continue;
+        }
         if !allowed.contains(&key.as_str()) {
             p.repairable(
                 &format!("{path}.{key}"),
@@ -6269,5 +6281,104 @@ mod formula_loader_tests {
                 loaded.problems
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod note_tests {
+    use super::*;
+    use crate::pack::PackRuntime;
+    use std::sync::Arc;
+
+    /// A pack with a "note" on the pack, a unit, a reply, a field, a curve,
+    /// signals, a constant, an event, an event action and a variant.
+    const WITH_NOTES: &str = r#"{
+      "format": 1, "id": "notes", "protocol": "6", "note": "the pack",
+      "curves": {"c": {"points": [[0, 0], [1, 10]], "note": "a curve"}},
+      "signals": {
+        "k": {"const": 3, "note": "a constant"},
+        "a": {"formula": "val{k} + RANDOM()", "note": "a formula signal"},
+        "b": {"formula": "val{a} * 2 + SMOOTHNOISE(RANDOM():2)"},
+        "n": {"noise": {"amplitude": 1, "note": "noise"}, "note": "a noise signal"}
+      },
+      "events": [
+        {"at_s": 1, "note": "an event", "set_signal": {"signal": "k", "value": 4, "note": "an action"}}
+      ],
+      "variants": {"v": {"note": "a variant", "signals": {"k": {"const": 5, "note": "variant constant"}}}},
+      "units": [{"name": "ECM", "request_header": "7E0", "response_header": "7E8", "note": "a unit",
+        "mode01": {"supported": ["0C"], "note": "mode 01",
+          "values": {"0C": {"fields": [{"bytes": 2, "signal": "b", "note": "a field"}], "note": "a reply"}}}}]
+    }"#;
+
+    fn without_notes(text: &str) -> String {
+        fn strip(v: &mut serde_json::Value) {
+            match v {
+                serde_json::Value::Object(m) => {
+                    m.remove("note");
+                    for x in m.values_mut() {
+                        strip(x);
+                    }
+                }
+                serde_json::Value::Array(a) => a.iter_mut().for_each(strip),
+                _ => {}
+            }
+        }
+        let mut v: serde_json::Value = serde_json::from_str(text).expect("json");
+        strip(&mut v);
+        v.to_string()
+    }
+
+    fn run(pack: &VehiclePack) -> Vec<u64> {
+        let pack = Arc::new(pack.clone());
+        let mut rt = PackRuntime::new(Arc::clone(&pack), 42, 0.0);
+        let names: Vec<String> = pack.signals.keys().cloned().collect();
+        let mut out = Vec::new();
+        for k in 0..=40 {
+            let t = k as f64 * pack.step_s;
+            rt.advance_time(t);
+            for name in &names {
+                out.push(rt.signal(name, t).to_bits());
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn note_is_accepted_on_every_pack_object() {
+        let loaded = VehiclePack::from_json_with(WITH_NOTES, false)
+            .unwrap_or_else(|e| panic!("notes refused: {e}"));
+        assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
+    }
+
+    #[test]
+    fn note_does_not_change_seed_42_output() {
+        let with = VehiclePack::from_json(WITH_NOTES).expect("with notes");
+        let without = VehiclePack::from_json(&without_notes(WITH_NOTES)).expect("without notes");
+        let a = run(&with);
+        assert!(a.iter().any(|b| *b != 0), "no values");
+        assert_eq!(a, run(&without));
+        let with_v = with.with_variant("v").expect("variant");
+        let without_v = without.with_variant("v").expect("variant");
+        assert_eq!(run(&with_v), run(&without_v));
+    }
+
+    #[test]
+    fn a_note_that_is_not_a_string_and_other_unknown_fields_are_reported() {
+        let text = r#"{"format":1,"id":"x","protocol":"6","units":[],
+            "signals":{"a":{"const":1,"note":5},"b":{"const":1,"notes":"x"}}}"#;
+        let err = VehiclePack::from_json_with(text, false).expect_err("problems");
+        let found = &err.problems;
+        assert!(
+            found
+                .iter()
+                .any(|p| p.path == "signals.a.note" && p.message.contains("must be a string")),
+            "{found:?}"
+        );
+        assert!(
+            found
+                .iter()
+                .any(|p| p.path == "signals.b.notes" && p.message.contains("unknown field")),
+            "{found:?}"
+        );
     }
 }

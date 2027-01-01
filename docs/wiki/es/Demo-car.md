@@ -80,5 +80,6 @@ paquete que responde como el coche grabado.
 - **Tras un corte** causado por un evento, al volver a conectar continúa la misma ejecución. Si desconectas tú o eliges otro
   paquete u otra semilla, empieza de nuevo.
 - **Repetir una ejecución**: los eventos que van por tiempo pueden caer en otra petición en un ordenador más lento.
+- **Notas (`note`)**: cada objeto de un paquete puede tener una cadena `"note"`, un comentario para quien lee el paquete. No se guarda, no cambia nada mientras el paquete se ejecuta, no se muestra en la aplicación y no se traduce. Los demás campos desconocidos se siguen indicando.
 - **Límites**: un archivo tiene como máximo 1 MB. Se rechazan los campos desconocidos, los valores que se refieren unos a otros en círculo y las cadenas de más de 16
   valores. Cada error se indica con su lugar, por ejemplo `signals.fuel.then[1].clamp`.

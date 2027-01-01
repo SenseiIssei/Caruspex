@@ -80,5 +80,6 @@ pakiet, który odpowiada tak jak nagrane auto.
 - **Po przerwie** spowodowanej zdarzeniem ponowne połączenie kontynuuje ten sam przebieg. Jeśli sam się rozłączysz albo wybierzesz
   inny pakiet lub ziarno, przebieg zaczyna się od nowa.
 - **Powtarzanie przebiegu**: zdarzenia zależne od czasu mogą na wolniejszym komputerze trafić w inne zapytanie.
+- **Notatki (`note`)**: każdy obiekt w pakiecie może mieć łańcuch `"note"`, czyli komentarz dla osób czytających pakiet. Nie jest zapisywany, niczego nie zmienia podczas działania pakietu, nie jest pokazywany w aplikacji i nie jest tłumaczony. Inne nieznane pola są nadal zgłaszane.
 - **Ograniczenia**: plik ma najwyżej 1 MB. Nieznane pola, wartości odwołujące się do siebie w kółko i łańcuchy dłuższe niż
   16 wartości są odrzucane. Każdy błąd jest podany razem z miejscem, na przykład `signals.fuel.then[1].clamp`.

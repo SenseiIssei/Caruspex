@@ -73,4 +73,5 @@ Di halaman **Hubungkan** pilih mobil demo, lalu pilih paketnya di daftar di bawa
 - **Tabrakan**: `collision` membuat sebuah jawaban tiba sebagai `data_error`, `garbled`, atau `duplicate`.
 - **Setelah terputus** akibat sebuah peristiwa, menyambungkan lagi melanjutkan jalannya demo yang sama. Kalau kamu memutuskan sendiri atau memilih paket atau benih lain, semuanya mulai dari awal.
 - **Mengulang jalannya demo**: peristiwa yang mengikuti waktu bisa mengenai permintaan lain di komputer yang lebih lambat.
+- **Catatan (`note`)**: setiap objek dalam sebuah paket boleh memiliki string `"note"`, yaitu komentar bagi orang yang membaca paket. Catatan ini tidak disimpan, tidak mengubah apa pun saat paket berjalan, tidak ditampilkan di aplikasi, dan tidak diterjemahkan. Kolom lain yang tidak dikenal tetap dilaporkan.
 - **Batas**: satu berkas maksimal 1 MB. Kolom yang tidak dikenal, nilai yang saling merujuk secara melingkar, dan rantai lebih dari 16 nilai ditolak. Setiap kesalahan disebut beserta tempatnya, misalnya `signals.fuel.then[1].clamp`.

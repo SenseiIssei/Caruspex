@@ -81,5 +81,6 @@ balíček, který odpovídá jako nahrané auto.
 - **Po přerušení** způsobeném událostí pokračuje opětovné připojení ve stejném průběhu. Když se odpojíte sami nebo vyberete jiný
   balíček či počáteční hodnotu, začne se znovu.
 - **Opakování průběhu**: události řízené časem mohou na pomalejším počítači zasáhnout jiný dotaz.
+- **Poznámky (`note`)**: každý objekt v balíčku může mít řetězec `"note"`, poznámku pro ty, kdo balíček čtou. Neukládá se, nic nemění, dokud balíček běží, nezobrazuje se v aplikaci a nepřekládá se. Jiná neznámá pole se nadále hlásí.
 - **Omezení**: soubor má nejvýše 1 MB. Neznámá pole, hodnoty, které na sebe odkazují v kruhu, a řetězce delší než 16 hodnot se
   odmítnou. Každá chyba je uvedena i s místem, například `signals.fuel.then[1].clamp`.

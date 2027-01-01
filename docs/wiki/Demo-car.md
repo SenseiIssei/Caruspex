@@ -156,5 +156,6 @@ pack that answers like the recorded car.
 - **After a break** caused by an event, connecting again goes on with the same run. If you disconnect yourself or choose another
   pack or seed, it starts again.
 - **Repeating a run**: events that go by time can hit another request on a slower computer.
+- **Notes (`note`)**: every object in a pack can have a string `"note"`, a comment for people who read the pack. It is not stored, changes nothing while the pack runs, is not shown in the app and is not translated. Other unknown fields are still reported.
 - **Limits**: a file has at most 1 MB. Unknown fields, values that refer to each other in a circle and chains of more than 16
   values are refused, and so are values that need more than 4096 evaluations and J1939 broadcasts that do not fit on the bus. Every mistake is named with its place, for example `signals.fuel.then[1].clamp`.

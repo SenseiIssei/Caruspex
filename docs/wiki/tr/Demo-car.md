@@ -82,5 +82,6 @@ araç gibi yanıt veren bir pakete dönüştürür.
 - **Bir olayın yol açtığı kesintiden sonra** yeniden bağlanmak aynı çalıştırmayla devam eder. Bağlantıyı kendiniz keserseniz veya
   başka bir paket ya da tohum seçerseniz baştan başlar.
 - **Bir çalıştırmayı tekrarlamak**: zamana bağlı olaylar, daha yavaş bir bilgisayarda başka bir isteğe denk gelebilir.
+- **Notlar (`note`)**: bir paketteki her nesne, paketi okuyanlar için bir yorum olan `"note"` dizesini içerebilir. Kaydedilmez, paket çalışırken hiçbir şeyi değiştirmez, uygulamada gösterilmez ve çevrilmez. Diğer bilinmeyen alanlar yine bildirilir.
 - **Sınırlar**: bir dosya en fazla 1 MB olabilir. Bilinmeyen alanlar, birbirine döngü halinde başvuran değerler ve 16 değerden
   uzun zincirler reddedilir. Her hata yeriyle birlikte belirtilir, örneğin `signals.fuel.then[1].clamp`.

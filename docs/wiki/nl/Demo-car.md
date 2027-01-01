@@ -82,5 +82,6 @@ pakket dat antwoordt zoals de opgenomen auto.
 - **Na een onderbreking** door een gebeurtenis gaat opnieuw verbinden verder met dezelfde doorloop. Verbreek je zelf de verbinding
   of kies je een ander pakket of een andere startwaarde, dan begint die opnieuw.
 - **Een doorloop herhalen**: gebeurtenissen die op tijd gaan, kunnen op een langzamere computer een ander verzoek raken.
+- **Notities (`note`)**: elk object in een pakket kan een tekenreeks `"note"` hebben, een opmerking voor wie het pakket leest. Die wordt niet opgeslagen, verandert niets terwijl het pakket draait, wordt niet in de app getoond en niet vertaald. Andere onbekende velden worden nog steeds gemeld.
 - **Grenzen**: een bestand is hooguit 1 MB. Onbekende velden, waarden die in een kring naar elkaar verwijzen en ketens van meer
   dan 16 waarden worden geweigerd. Elke fout wordt met zijn plek genoemd, bijvoorbeeld `signals.fuel.then[1].clamp`.

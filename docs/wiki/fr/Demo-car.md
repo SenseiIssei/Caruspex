@@ -79,5 +79,6 @@ paquet qui répond comme la voiture enregistrée.
 - **Après une coupure** causée par un événement, une nouvelle connexion poursuit le même déroulement. Si vous vous déconnectez vous-même ou choisissez un autre
   paquet ou une autre graine, il recommence.
 - **Reproduire un déroulement** : les événements réglés sur le temps peuvent tomber sur une autre requête sur un ordinateur plus lent.
+- **Notes (`note`)** : chaque objet d'un paquet peut avoir une chaîne `"note"`, un commentaire pour ceux qui lisent le paquet. Elle n'est pas enregistrée, ne change rien pendant l'exécution du paquet, n'est pas affichée dans l'application et n'est pas traduite. Les autres champs inconnus sont toujours signalés.
 - **Limites** : un fichier fait au plus 1 MB. Les champs inconnus, les valeurs qui se réfèrent les unes aux autres en boucle et les chaînes de plus de 16
   valeurs sont refusés. Chaque erreur est indiquée avec son emplacement, par exemple `signals.fuel.then[1].clamp`.

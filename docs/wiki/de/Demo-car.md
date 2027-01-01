@@ -84,5 +84,6 @@ ein Paket, das wie das aufgezeichnete Auto antwortet.
   wählst ein anderes Paket oder einen anderen Startwert, beginnt er von vorn.
 - **Einen Durchlauf wiederholen**: Ereignisse, die nach der Zeit gehen, können auf einem langsameren Computer eine andere Anfrage
   treffen.
+- **Notizen (`note`)**: Jedes Objekt in einem Paket kann eine Zeichenkette `"note"` haben, einen Kommentar für Leute, die das Paket lesen. Sie wird nicht gespeichert, ändert nichts, während das Paket läuft, wird in der App nicht angezeigt und nicht übersetzt. Andere unbekannte Felder werden weiterhin gemeldet.
 - **Grenzen**: Eine Datei hat höchstens 1 MB. Unbekannte Felder, Werte, die im Kreis aufeinander verweisen, und Ketten von mehr
   als 16 Werten werden abgelehnt. Jeder Fehler wird mit seiner Stelle genannt, zum Beispiel `signals.fuel.then[1].clamp`.

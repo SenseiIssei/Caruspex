@@ -80,5 +80,6 @@ pacchetto che risponde come l'auto registrata.
 - **Dopo un'interruzione** causata da un evento, ricollegandosi prosegue la stessa esecuzione. Se ti scolleghi tu o scegli un altro
   pacchetto o un altro seme, ricomincia da capo.
 - **Ripetere un'esecuzione**: gli eventi che vanno a tempo possono capitare su un'altra richiesta in un computer più lento.
+- **Note (`note`)**: ogni oggetto di un pacchetto può avere una stringa `"note"`, un commento per chi legge il pacchetto. Non viene salvata, non cambia nulla mentre il pacchetto è in esecuzione, non viene mostrata nell'app e non viene tradotta. Gli altri campi sconosciuti vengono ancora segnalati.
 - **Limiti**: un file è al massimo di 1 MB. I campi sconosciuti, i valori che rimandano l'uno all'altro in cerchio e le catene di più di 16
   valori vengono rifiutati. Ogni errore è indicato con la sua posizione, per esempio `signals.fuel.then[1].clamp`.
