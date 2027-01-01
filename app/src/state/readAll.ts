@@ -26,6 +26,9 @@ export interface ReadAllState {
   byItself: boolean;
   // Cancel was pressed; the step that runs may take a moment to end.
   stopping: boolean;
+  // Stopped for a page that needs the adapter, not by the person: it goes on
+  // afterwards (autoRead.ts).
+  madeWay: boolean;
   // The control unit asked right now.
   unit: { name: string; index: number; total: number } | null;
   // Why control units could not be asked, all of them or some.
@@ -34,7 +37,7 @@ export interface ReadAllState {
   seconds: Partial<Record<AnyStep, number>>;
 }
 
-const initial: ReadAllState = { steps: null, running: false, byItself: false, stopping: false, unit: null, unitsNote: "", seconds: {} };
+const initial: ReadAllState = { steps: null, running: false, byItself: false, stopping: false, madeWay: false, unit: null, unitsNote: "", seconds: {} };
 
 export const readAllStore = createStore<ReadAllState>(initial);
 
@@ -193,9 +196,9 @@ export async function readEverything(list: readonly Step[] = STEPS.map((id) => [
 
 // The step that runs ends as soon as the car has answered the question it was
 // just asked; what was read stays.
-export function stopReading(): void {
+export function stopReading(madeWay = false): void {
   if (!readAllStore.get().running) return;
-  readAllStore.set({ stopping: true });
+  readAllStore.set({ stopping: true, madeWay });
   void call("cancel_scan");
 }
 
