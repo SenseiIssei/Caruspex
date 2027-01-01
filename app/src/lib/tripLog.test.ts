@@ -164,4 +164,3 @@ describe("a trip when another car is chosen", () => {
     expect(stored.length).toBe(1);
   });
 });
-

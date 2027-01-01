@@ -143,6 +143,10 @@ impl FaultWatch {
             self.last = None;
             self.unread = false;
             self.after_break = false;
+        } else {
+            let before = self.before_break.take();
+            self.start_over();
+            self.before_break = before;
         }
     }
 
