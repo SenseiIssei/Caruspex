@@ -35,8 +35,8 @@ describe("the part of a fault in the drawn car", () => {
       expect(y, id).toBeLessThan(a4.hull.height + 0.1);
       expect(Math.abs(z), id).toBeLessThan(a4.hull.width / 2 + 0.1);
     }
-    // A petrol car has no high voltage, and "lamp" alone says no place.
-    expect(missing).toEqual(["hv_battery", "inverter", "drive_motor", "charger", "lamp"]);
+    // A petrol car has no high voltage or 48 volts, and "lamp" alone says no place.
+    expect(missing).toEqual(["battery_48v", "hv_battery", "inverter", "drive_motor", "charger", "lamp"]);
   });
 
   it("takes the wheel of the corner", () => {

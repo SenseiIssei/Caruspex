@@ -168,7 +168,7 @@ export default function ConnectPage() {
           {error !== null ? (
             <div className="connect-error fade-in" role="alert" ref={errorBox}>
               <div className="connect-error-head">{lost ? tr("Die Verbindung ist abgerissen") : tr("Das hat nicht geklappt")}</div>
-              <div className="wrap selectable">{error}</div>
+              <div className="wrap selectable">{silentStick && !pro ? tr("Der Adapter ist da, aber vom Auto ist noch nichts zu hören.") : error}</div>
               {help || lost || silentStick ? null : (
                 <div className="subtle">
                   {tr(
@@ -183,12 +183,14 @@ export default function ConnectPage() {
           {error !== null && silentStick && !connecting ? (
             <div className="connect-silent">
               <div className="subtle">
-                {tr(
-                  "Viele neuere Autos sind an der Buchse still, bis man sie fragt. Bei eingeschalteter Zündung hört Caruspex noch einmal zu und fragt dann mit 500 kbit/s, der Bitrate fast aller Autos.",
-                )}
+                {pro
+                  ? tr(
+                      "Viele neuere Autos sind an der Buchse still, bis man sie fragt. Bei eingeschalteter Zündung hört Caruspex noch einmal zu und fragt dann mit 500 kbit/s, der Bitrate fast aller Autos.",
+                    )
+                  : tr("Sitzt der Stecker fest, und ist die Zündung an? Viele neuere Autos melden sich erst, wenn man sie fragt.")}
               </div>
               <Button variant="primary" onClick={askSilentBus}>
-                {tr("Mit 500 kbit/s verbinden")}
+                {pro ? tr("Mit 500 kbit/s verbinden") : tr("Auto fragen")}
               </Button>
             </div>
           ) : null}

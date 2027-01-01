@@ -2,47 +2,47 @@
  {
   "id": "c3000",
   "de": "Getriebeöldrucksensor/-schalter A - Signal zu hoch",
-  "en": "Transmission fluid pressure sensor/switch A - circuit high"
+  "en": "Transmission fluid pressure sensor/switch A - circuit voltage too high"
  },
  {
   "id": "c3001",
   "de": "Getriebeöldrucksensor/-schalter A - Signal setzt zeitweise aus",
-  "en": "Transmission fluid pressure sensor/switch A - circuit intermittent"
+  "en": "Transmission fluid pressure sensor/switch A - circuit drops out at times"
  },
  {
   "id": "c3002",
   "de": "Getriebeöldrucksensor/-schalter A - Signal zu niedrig",
-  "en": "Transmission fluid pressure sensor/switch A - circuit low"
+  "en": "Transmission fluid pressure sensor/switch A - circuit voltage too low"
  },
  {
   "id": "c3003",
   "de": "Getriebeöldrucksensor/-schalter A - Signal unplausibel",
-  "en": "Transmission fluid pressure sensor/switch A - circuit range/performance"
+  "en": "Transmission fluid pressure sensor/switch A - implausible signal"
  },
  {
   "id": "c3004",
-  "de": "Getriebeöldrucksensor/-schalter B - Stromkreis",
-  "en": "Transmission fluid pressure sensor/switch B - circuit"
+  "de": "Getriebeöldrucksensor/-schalter B - Fehler im Stromkreis",
+  "en": "Transmission fluid pressure sensor/switch B - circuit fault"
  },
  {
   "id": "c3005",
   "de": "Getriebeöldrucksensor/-schalter B - Signal zu hoch",
-  "en": "Transmission fluid pressure sensor/switch B - circuit high"
+  "en": "Transmission fluid pressure sensor/switch B - circuit voltage too high"
  },
  {
   "id": "c3006",
   "de": "Getriebeöldrucksensor/-schalter B - Signal setzt zeitweise aus",
-  "en": "Transmission fluid pressure sensor/switch B - circuit intermittent"
+  "en": "Transmission fluid pressure sensor/switch B - circuit drops out at times"
  },
  {
   "id": "c3007",
   "de": "Getriebeöldrucksensor/-schalter B - Signal zu niedrig",
-  "en": "Transmission fluid pressure sensor/switch B - circuit low"
+  "en": "Transmission fluid pressure sensor/switch B - circuit voltage too low"
  },
  {
   "id": "c3008",
   "de": "Getriebeöldrucksensor/-schalter B - Signal unplausibel",
-  "en": "Transmission fluid pressure sensor/switch B - circuit range/performance"
+  "en": "Transmission fluid pressure sensor/switch B - implausible signal"
  },
  {
   "id": "c3009",
@@ -51,28 +51,28 @@
  },
  {
   "id": "c3010",
-  "de": "Getriebeöltemperatursensor A - Stromkreis",
-  "en": "Transmission fluid temperature sensor A - circuit"
+  "de": "Getriebeöltemperatursensor A - Fehler im Stromkreis",
+  "en": "Transmission fluid temperature sensor A - circuit fault"
  },
  {
   "id": "c3011",
   "de": "Getriebeöltemperatursensor A - Signal zu hoch",
-  "en": "Transmission fluid temperature sensor A - circuit high"
+  "en": "Transmission fluid temperature sensor A - circuit voltage too high"
  },
  {
   "id": "c3012",
   "de": "Getriebeöltemperatursensor A - Signal setzt zeitweise aus",
-  "en": "Transmission fluid temperature sensor A - circuit intermittent"
+  "en": "Transmission fluid temperature sensor A - circuit drops out at times"
  },
  {
   "id": "c3013",
   "de": "Getriebeöltemperatursensor A - Signal zu niedrig",
-  "en": "Transmission fluid temperature sensor A - circuit low"
+  "en": "Transmission fluid temperature sensor A - circuit voltage too low"
  },
  {
   "id": "c3014",
   "de": "Getriebeöltemperatursensor A - Signal unplausibel",
-  "en": "Transmission fluid temperature sensor A - circuit range/performance"
+  "en": "Transmission fluid temperature sensor A - implausible signal"
  },
  {
   "id": "c3015",
@@ -96,33 +96,33 @@
  },
  {
   "id": "c3019",
-  "de": "Ganganzeige - Stromkreis",
+  "de": "Ganganzeige - Fehler im Stromkreis",
   "en": "Transmission range display circuit"
  },
  {
   "id": "c3020",
-  "de": "Getriebebereichssensor A (Wählhebel) - Stromkreis",
-  "en": "Transmission range sensor A (PRNDL input) - circuit"
+  "de": "Getriebebereichssensor A (Wählhebel) - Fehler im Stromkreis",
+  "en": "Transmission range sensor A (PRNDL input) - circuit fault"
  },
  {
   "id": "c3021",
   "de": "Getriebebereichssensor A (Wählhebel) - Signal zu hoch",
-  "en": "Transmission range sensor A (PRNDL input) - circuit high"
+  "en": "Transmission range sensor A (PRNDL input) - circuit voltage too high"
  },
  {
   "id": "c3022",
   "de": "Getriebebereichssensor A (Wählhebel) - Signal setzt zeitweise aus",
-  "en": "Transmission range sensor A (PRNDL input) - circuit intermittent"
+  "en": "Transmission range sensor A (PRNDL input) - circuit drops out at times"
  },
  {
   "id": "c3023",
   "de": "Getriebebereichssensor A (Wählhebel) - Signal zu niedrig",
-  "en": "Transmission range sensor A (PRNDL input) - circuit low"
+  "en": "Transmission range sensor A (PRNDL input) - circuit voltage too low"
  },
  {
   "id": "c3024",
   "de": "Getriebebereichssensor A (Wählhebel) - Signal unplausibel",
-  "en": "Transmission range sensor A (PRNDL input) - circuit range/performance"
+  "en": "Transmission range sensor A (PRNDL input) - implausible signal"
  },
  {
   "id": "c3025",
@@ -177,26 +177,26 @@
  {
   "id": "c3035",
   "de": "Ladedruckregelung A - Spannung zu hoch",
-  "en": "Turbo/super charger boost control A - circuit high"
+  "en": "Turbo/super charger boost control A - circuit voltage too high"
  },
  {
   "id": "c3036",
   "de": "Ladedruckregelung A - Spannung zu niedrig",
-  "en": "Turbo/super charger boost control A - circuit low"
+  "en": "Turbo/super charger boost control A - circuit voltage too low"
  },
  {
   "id": "c3037",
-  "de": "Ladedruckregelung A - Funktion",
-  "en": "Turbo/super charger boost control A - circuit range/performance"
+  "de": "Ladedruckregelung A - arbeitet nicht wie vorgesehen",
+  "en": "Turbo/super charger boost control A - implausible signal"
  },
  {
   "id": "c3038",
-  "de": "Ladedruckregelung A - Stromkreis oder Unterbrechung",
-  "en": "Turbo/super charger boost control A - circuit/open"
+  "de": "Ladedruckregelung A - Stromkreis gestört oder unterbrochen",
+  "en": "Turbo/super charger boost control A - circuit faulty or interrupted"
  },
  {
   "id": "c3039",
-  "de": "Turbolader - Ladedrucksystem Funktion",
+  "de": "Turbolader - Ladedrucksystem arbeitet nicht wie vorgesehen",
   "en": "Turbo/super charger boost system performance"
  },
  {
@@ -212,12 +212,12 @@
  {
   "id": "c3042",
   "de": "Ladedruckregelventil A (Wastegate) - Spannung zu hoch",
-  "en": "Turbo/super charger wastegate solenoid A - high"
+  "en": "Turbo/super charger wastegate solenoid A - too high"
  },
  {
   "id": "c3043",
   "de": "Ladedruckregelventil A (Wastegate) - Spannung zu niedrig",
-  "en": "Turbo/super charger wastegate solenoid A - low"
+  "en": "Turbo/super charger wastegate solenoid A - too low"
  },
  {
   "id": "c3044",
@@ -226,18 +226,18 @@
  },
  {
   "id": "c3045",
-  "de": "Ladedruckregelventil A (Wastegate) - Funktion",
-  "en": "Turbo/super charger wastegate solenoid A - range/performance"
+  "de": "Ladedruckregelventil A (Wastegate) - arbeitet nicht wie vorgesehen",
+  "en": "Turbo/super charger wastegate solenoid A - implausible reading or faulty function"
  },
  {
   "id": "c3046",
   "de": "Ladedruckregelventil B (Wastegate) - Spannung zu hoch",
-  "en": "Turbo/super charger wastegate solenoid B - high"
+  "en": "Turbo/super charger wastegate solenoid B - too high"
  },
  {
   "id": "c3047",
   "de": "Ladedruckregelventil B (Wastegate) - Spannung zu niedrig",
-  "en": "Turbo/super charger wastegate solenoid B - low"
+  "en": "Turbo/super charger wastegate solenoid B - too low"
  },
  {
   "id": "c3048",
@@ -246,8 +246,8 @@
  },
  {
   "id": "c3049",
-  "de": "Ladedruckregelventil B (Wastegate) - Funktion",
-  "en": "Turbo/super charger wastegate solenoid B - range/performance"
+  "de": "Ladedruckregelventil B (Wastegate) - arbeitet nicht wie vorgesehen",
+  "en": "Turbo/super charger wastegate solenoid B - implausible reading or faulty function"
  },
  {
   "id": "c3050",
@@ -271,67 +271,67 @@
  },
  {
   "id": "c3054",
-  "de": "Ladedrucksteller Positionssensor A - Stromkreis",
-  "en": "Turbocharger boost control position sensor A - circuit"
+  "de": "Ladedrucksteller Positionssensor A - Fehler im Stromkreis",
+  "en": "Turbocharger boost control position sensor A - circuit fault"
  },
  {
   "id": "c3055",
   "de": "Ladedrucksteller Positionssensor A - Signal zu hoch",
-  "en": "Turbocharger boost control position sensor A - circuit high"
+  "en": "Turbocharger boost control position sensor A - circuit voltage too high"
  },
  {
   "id": "c3056",
   "de": "Ladedrucksteller Positionssensor A - Signal zu niedrig",
-  "en": "Turbocharger boost control position sensor A - circuit low"
+  "en": "Turbocharger boost control position sensor A - circuit voltage too low"
  },
  {
   "id": "c3057",
   "de": "Ladedrucksteller Positionssensor A - Signal unplausibel",
-  "en": "Turbocharger boost control position sensor A - circuit range/performance"
+  "en": "Turbocharger boost control position sensor A - implausible signal"
  },
  {
   "id": "c3058",
-  "de": "Ladedrucksensor A - Stromkreis",
-  "en": "Turbocharger boost sensor A - circuit"
+  "de": "Ladedrucksensor A - Fehler im Stromkreis",
+  "en": "Turbocharger boost sensor A - circuit fault"
  },
  {
   "id": "c3059",
   "de": "Ladedrucksensor A - Signal zu hoch",
-  "en": "Turbocharger boost sensor A - circuit high"
+  "en": "Turbocharger boost sensor A - circuit voltage too high"
  },
  {
   "id": "c3060",
   "de": "Ladedrucksensor A - Signal zu niedrig",
-  "en": "Turbocharger boost sensor A - circuit low"
+  "en": "Turbocharger boost sensor A - circuit voltage too low"
  },
  {
   "id": "c3061",
   "de": "Ladedrucksensor A - Signal unplausibel",
-  "en": "Turbocharger boost sensor A - circuit range/performance"
+  "en": "Turbocharger boost sensor A - implausible signal"
  },
  {
   "id": "c3062",
-  "de": "Ladedrucksensor B - Stromkreis",
-  "en": "Turbocharger boost sensor B - circuit"
+  "de": "Ladedrucksensor B - Fehler im Stromkreis",
+  "en": "Turbocharger boost sensor B - circuit fault"
  },
  {
   "id": "c3063",
   "de": "Ladedrucksensor B - Signal zu hoch",
-  "en": "Turbocharger boost sensor B - circuit high"
+  "en": "Turbocharger boost sensor B - circuit voltage too high"
  },
  {
   "id": "c3064",
   "de": "Ladedrucksensor B - Signal zu niedrig",
-  "en": "Turbocharger boost sensor B - circuit low"
+  "en": "Turbocharger boost sensor B - circuit voltage too low"
  },
  {
   "id": "c3065",
   "de": "Ladedrucksensor B - Signal unplausibel",
-  "en": "Turbocharger boost sensor B - circuit range/performance"
+  "en": "Turbocharger boost sensor B - implausible signal"
  },
  {
   "id": "c3066",
-  "de": "Schubumluftventil (Turbo-Bypass) - Steuerkreis",
+  "de": "Schubumluftventil (Turbo-Bypass) - Fehler im Steuerkreis",
   "en": "Turbocharger bypass valve control circuit"
  },
  {
@@ -346,7 +346,7 @@
  },
  {
   "id": "c3069",
-  "de": "Schubumluftventil (Turbo-Bypass) - Funktion",
+  "de": "Schubumluftventil (Turbo-Bypass) - arbeitet nicht wie vorgesehen",
   "en": "Turbocharger bypass valve control circuit range/performance"
  },
  {
@@ -456,7 +456,7 @@
  },
  {
   "id": "c3091",
-  "de": "Schalter Hoch-/Herunterschalten - Stromkreis",
+  "de": "Schalter Hoch-/Herunterschalten - Fehler im Stromkreis",
   "en": "Up and down shift switch circuit"
  },
  {
@@ -471,7 +471,7 @@
  },
  {
   "id": "c3094",
-  "de": "Hochschaltschalter - Stromkreis",
+  "de": "Hochschaltschalter - Fehler im Stromkreis",
   "en": "Upshift switch circuit"
  },
  {
@@ -561,7 +561,7 @@
  },
  {
   "id": "c3112",
-  "de": "Bypassventil des Unterdruck-Trennventils - Funktion",
+  "de": "Bypassventil des Unterdruck-Trennventils - arbeitet nicht wie vorgesehen",
   "en": "Vacuum cut valve bypass valve"
  },
  {
@@ -651,7 +651,7 @@
  },
  {
   "id": "c3130",
-  "de": "Geschwindigkeit",
+  "de": "Fahrgeschwindigkeit",
   "en": "Vehicle speed"
  },
  {
@@ -677,7 +677,7 @@
  {
   "id": "c3135",
   "de": "Geschwindigkeitssensor A - Signal unplausibel",
-  "en": "Vehicle speed sensor A - range/performance"
+  "en": "Vehicle speed sensor A - implausible reading or faulty function"
  },
  {
   "id": "c3136",
@@ -687,7 +687,7 @@
  {
   "id": "c3137",
   "de": "Geschwindigkeitssensor B - Signal zu niedrig",
-  "en": "Vehicle speed sensor B - circuit low"
+  "en": "Vehicle speed sensor B - circuit voltage too low"
  },
  {
   "id": "c3138",
@@ -702,7 +702,7 @@
  {
   "id": "c3140",
   "de": "Geschwindigkeitssensor B - Signal unplausibel",
-  "en": "Vehicle speed sensor B - range/performance"
+  "en": "Vehicle speed sensor B - implausible reading or faulty function"
  },
  {
   "id": "c3141",
@@ -816,28 +816,28 @@
  },
  {
   "id": "c3163",
-  "de": "Wasser-im-Kraftstoff-Sensor - Stromkreis",
-  "en": "Water in fuel sensor - circuit"
+  "de": "Wasser-im-Kraftstoff-Sensor - Fehler im Stromkreis",
+  "en": "Water in fuel sensor - circuit fault"
  },
  {
   "id": "c3164",
   "de": "Wasser-im-Kraftstoff-Sensor - Signal zu hoch",
-  "en": "Water in fuel sensor - circuit high"
+  "en": "Water in fuel sensor - circuit voltage too high"
  },
  {
   "id": "c3165",
   "de": "Wasser-im-Kraftstoff-Sensor - Signal setzt zeitweise aus",
-  "en": "Water in fuel sensor - circuit intermittent"
+  "en": "Water in fuel sensor - circuit drops out at times"
  },
  {
   "id": "c3166",
   "de": "Wasser-im-Kraftstoff-Sensor - Signal zu niedrig",
-  "en": "Water in fuel sensor - circuit low"
+  "en": "Water in fuel sensor - circuit voltage too low"
  },
  {
   "id": "c3167",
   "de": "Wasser-im-Kraftstoff-Sensor - Signal unplausibel",
-  "en": "Water in fuel sensor - circuit range/performance"
+  "en": "Water in fuel sensor - implausible signal"
  },
  {
   "id": "c3168",
@@ -901,7 +901,7 @@
  },
  {
   "id": "c3180",
-  "de": "Abschaltung der Klimaanlage bei Volllast - Stromkreis",
+  "de": "Abschaltung der Klimaanlage bei Volllast - Fehler im Stromkreis",
   "en": "Wide open throttle A/C cutoff relay circuit"
  },
  {
@@ -1211,7 +1211,7 @@
  },
  {
   "id": "c3242",
-  "de": "Fehler im Bussignal oder in der Botschaft",
+  "de": "Fehler im Bussignal",
   "en": "bus signal or message failure"
  },
  {
@@ -1246,7 +1246,7 @@
  },
  {
   "id": "c3249",
-  "de": "sporadischer Fehler im Stromkreis",
-  "en": "circuit intermittent"
+  "de": "Stromkreis setzt zeitweise aus",
+  "en": "circuit drops out at times"
  }
 ]

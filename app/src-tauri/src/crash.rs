@@ -20,8 +20,8 @@ static DIR: OnceLock<PathBuf> = OnceLock::new();
 /// Lines of the call chain kept in a report.
 const BACKTRACE_LINES: usize = 60;
 
-/// In the file before what happened up to the crash. A release ends with the
-/// panic, and the history in memory with it (problem.rs).
+/// In the file before what happened up to the crash. A panic outside the worker
+/// ends the app, and the history in memory with it (problem.rs).
 const BEFORE: &str = "\nBefore it:\n";
 
 /// What goes wrong while a panic is being written down is not written down.

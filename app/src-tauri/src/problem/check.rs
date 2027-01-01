@@ -122,6 +122,8 @@ pub(crate) struct CheckFile {
     report: String,
     /// Lines of the raw log.
     lines: usize,
+    /// Why the raw log ends before the check did, empty if it does not.
+    early: String,
 }
 
 /// The part for people: the fields of the cleaned report, its lines, and
@@ -245,6 +247,7 @@ pub(crate) async fn check_finish(app: AppHandle, input: ProblemInput) -> Result<
             bytes: packed.len(),
             report,
             lines: lines.saturating_sub(1),
+            early,
         })
     })
     .await

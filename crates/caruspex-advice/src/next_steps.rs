@@ -274,7 +274,13 @@ fn fault_item(fault: &FaultInput, input: &AdviceInput) -> AdviceItem {
     let flashing = misfire && input.mil_flashing;
     let urgency = fault_urgency(info.severity, confirmed, misfire, input.mil_flashing);
 
-    let title = if info.known || fault.text.is_empty() {
+    // A five digit number that came without its unit keeps the text of the
+    // unit that was read, which knew its address.
+    let number = fault.code.split('-').next().unwrap_or_default();
+    let own = fault.unit.vag_address < 0
+        && number.len() == 5
+        && number.bytes().all(|b| b.is_ascii_digit());
+    let title = if info.known || fault.text.is_empty() || !own {
         info.text.clone()
     } else {
         fault.text.clone()

@@ -87,13 +87,15 @@ function draft(urgency: Urgency, source: AdviceItem["source"], title: string, wh
 }
 
 function faultItem(f: AdviceInput["faults"][number], input: AdviceInput): Draft {
-  const info = lookupDtc(f.code);
+  const info = lookupDtc(f.code, f.unit);
   const pending = isPending(f);
   const confirmed = !pending;
   const misfire = isMisfireCode(info.code);
   const flashing = misfire && input.milFlashing;
   const urgency = faultUrgency(info.severity, confirmed, misfire, input.milFlashing);
-  const title = info.known || !f.text ? info.text : f.text;
+  // A five digit number without its unit keeps the text of the unit that was read.
+  const own = !f.unit && /^\d{5}(-|$)/.test(f.code);
+  const title = info.known || !f.text || !own ? info.text : f.text;
   const why = flashing
     ? flashingSentence()
     : pending && urgency === WAIT
