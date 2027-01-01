@@ -716,6 +716,8 @@ struct Node {
     pack_call: Option<Box<PackCallSpec>>,
     /// Named, PidRef: the name or the ModeAndPID, as written. Text: the text.
     text: String,
+    /// Whether this node was explicitly wrapped in parentheses.
+    parenthesized: bool,
 }
 
 impl Node {
@@ -732,6 +734,7 @@ impl Node {
             curve_kind: CurveKind::Linear,
             pack_call: None,
             text: String::new(),
+            parenthesized: false,
         }
     }
 }
@@ -741,6 +744,7 @@ impl Node {
 struct Program {
     nodes: Vec<Node>,
     root: usize,
+    ambiguous_power: bool,
 }
 
 /// Recursive descent over the grammar
@@ -793,6 +797,7 @@ struct Parser<'a> {
     error: String,
     pack_mode: bool,
     random_calls: usize,
+    ambiguous_power: bool,
 }
 
 type Parsed = Option<usize>;
@@ -808,6 +813,7 @@ impl<'a> Parser<'a> {
             error: String::new(),
             pack_mode,
             random_calls: 0,
+            ambiguous_power: false,
         }
     }
 
@@ -824,6 +830,7 @@ impl<'a> Parser<'a> {
                 Program {
                     nodes: self.nodes,
                     root,
+                    ambiguous_power: self.ambiguous_power,
                 },
                 self.bytes_needed,
             )),
@@ -1064,6 +1071,16 @@ impl<'a> Parser<'a> {
         }
         self.pos += 1;
         let right = self.power(depth + 1)?;
+        let is_ambig = |n: &Node| {
+            !n.parenthesized
+                && matches!(
+                    n.op,
+                    Op::Add | Op::Subtract | Op::Multiply | Op::Divide | Op::Negate
+                )
+        };
+        if is_ambig(&self.nodes[left]) || is_ambig(&self.nodes[right]) {
+            self.ambiguous_power = true;
+        }
         self.binary(Op::Power, left, right)
     }
 
@@ -2085,6 +2102,7 @@ impl<'a> Parser<'a> {
                 ));
             }
             self.pos += 1;
+            self.nodes[inner].parenthesized = true;
             return Some(inner);
         }
         if c.is_ascii_digit() || c == b'.' {
@@ -4003,6 +4021,13 @@ impl TorqueEquation {
 
     /// Whether the equation contains vehicle-only references (`[...]`, `A`..`ZZ`,
     /// `BARO()`, `car{...}`) that have no meaning in a demo pack.
+    /// True when `^` sits directly next to `+`, `-`, `*` or `/` without
+    /// parentheses making the grouping explicit. Torque evaluates `^` loosest
+    /// of all (`1 - x^2` means `(1 - x)^2`, `2 * 3^2` means `(2 * 3)^2`).
+    pub fn has_ambiguous_power(&self) -> bool {
+        self.program.as_ref().is_some_and(|p| p.ambiguous_power)
+    }
+
     /// Named curves referenced by INTERP(x:'name') or RANDOM(curve='name').
     pub fn referenced_curves(&self) -> Vec<String> {
         let Some(program) = &self.program else {
@@ -4156,6 +4181,7 @@ mod fold {
             curve_kind: n.curve_kind,
             pack_call,
             text: n.text.clone(),
+            parenthesized: n.parenthesized,
         })
     }
 
@@ -4302,7 +4328,11 @@ impl TorqueEquation {
             &mut nodes,
         )?;
         Some(TorqueEquation {
-            program: Some(Arc::new(Program { nodes, root })),
+            program: Some(Arc::new(Program {
+                nodes,
+                root,
+                ambiguous_power: src.ambiguous_power || repl.ambiguous_power,
+            })),
             bytes_needed: self.bytes_needed,
             text: self.text.clone(),
             error: String::new(),
@@ -4830,6 +4860,48 @@ mod math_and_curve_tests {
 
         let sn = TorqueEquation::new_for_pack("SMOOTHNOISE(CLAMP(COS(RANDOM()):0:1):10)");
         assert!(sn.ok(), "{}", sn.error());
+    }
+
+    #[test]
+    fn ambiguous_power_precedence_warns_without_changing_torque_eval() {
+        // Torque precedence is preserved.
+        assert!((eval_num("2 * 3^2").unwrap() - 36.0).abs() < 1e-12);
+        assert!((eval_num("1 - 3^2").unwrap() - 4.0).abs() < 1e-12);
+        assert!((eval_num("-2^2").unwrap() - 4.0).abs() < 1e-12);
+
+        for expr in [
+            "1 - A^2",
+            "2 * 3^2",
+            "A / B^2",
+            "A^2 + 1",
+            "A^2 - 1",
+            "A^2 * 3",
+            "A^2 / 2",
+            "-A^2",
+            "A^-2",
+            "(A + B) * C^2",
+        ] {
+            let eq = TorqueEquation::new(expr);
+            assert!(eq.ok(), "{expr}: {}", eq.error());
+            assert!(eq.has_ambiguous_power(), "expected warning for {expr}");
+        }
+
+        for expr in [
+            "A^2",
+            "(1 - A)^2",
+            "1 - (A^2)",
+            "(2 * 3)^2",
+            "2 * (3^2)",
+            "(-A)^2",
+            "A^(-2)",
+            "A^(2 + 1)",
+            "2^3^2",
+            "EXP(A^2)",
+        ] {
+            let eq = TorqueEquation::new(expr);
+            assert!(eq.ok(), "{expr}: {}", eq.error());
+            assert!(!eq.has_ambiguous_power(), "unexpected warning for {expr}");
+        }
     }
 
     #[test]

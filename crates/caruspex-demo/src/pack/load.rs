@@ -5242,6 +5242,92 @@ fn tmp_warnings(
     warnings
 }
 
+const POWER_PRECEDENCE_WARNING: &str = "'^' binds more loosely than +, -, * and / (Torque precedence, so 1 - x^2 means (1 - x)^2); add parentheses to make the grouping explicit";
+
+fn check_signal_power_warning(sig: &Signal, path: &str, out: &mut Vec<PackProblem>) {
+    match sig {
+        Signal::Formula(eq) if eq.has_ambiguous_power() => {
+            out.push(PackProblem {
+                path: path.to_string(),
+                message: POWER_PRECEDENCE_WARNING.to_string(),
+                repair: None,
+            });
+        }
+        Signal::Chain { base, .. } => check_signal_power_warning(base, path, out),
+        Signal::Math { args, .. } => {
+            for arg in args {
+                if let SignalOrName::Signal(inner) = arg {
+                    check_signal_power_warning(inner, path, out);
+                }
+            }
+        }
+        Signal::If {
+            then, otherwise, ..
+        } => {
+            if let SignalOrName::Signal(inner) = then.as_ref() {
+                check_signal_power_warning(inner, path, out);
+            }
+            if let SignalOrName::Signal(inner) = otherwise.as_ref() {
+                check_signal_power_warning(inner, path, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn power_precedence_warnings(
+    signals: &BTreeMap<String, Signal>,
+    events: &[Event],
+    variants: &BTreeMap<String, PackVariant>,
+) -> Vec<PackProblem> {
+    let mut out = Vec::new();
+    for (name, sig) in signals {
+        check_signal_power_warning(sig, &format!("signals.{name}"), &mut out);
+    }
+    for (i, event) in events.iter().enumerate() {
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger
+            && eq.has_ambiguous_power()
+        {
+            out.push(PackProblem {
+                path: format!("events[{i}].at_s"),
+                message: POWER_PRECEDENCE_WARNING.to_string(),
+                repair: None,
+            });
+        }
+        if let Some(eq) = &event.when
+            && eq.has_ambiguous_power()
+        {
+            out.push(PackProblem {
+                path: format!("events[{i}].when"),
+                message: POWER_PRECEDENCE_WARNING.to_string(),
+                repair: None,
+            });
+        }
+        let action_eq = match &event.action {
+            Action::Disconnect { seconds } => Some(("disconnect.seconds", seconds)),
+            Action::Silence { seconds, .. } => Some(("silence.seconds", seconds)),
+            Action::Delay { ms, .. } => Some(("delay.ms", ms)),
+            Action::SetSignal { value, .. } => Some(("set_signal.value", value)),
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some((field, ValueOrFormula::Formula(eq))) = action_eq
+            && eq.has_ambiguous_power()
+        {
+            out.push(PackProblem {
+                path: format!("events[{i}].{field}"),
+                message: POWER_PRECEDENCE_WARNING.to_string(),
+                repair: None,
+            });
+        }
+    }
+    for (vname, variant) in variants {
+        for (name, sig) in &variant.signals {
+            check_signal_power_warning(sig, &format!("variants.{vname}.signals.{name}"), &mut out);
+        }
+    }
+    out
+}
+
 /// Loads a pack from JSON text. Problems are collected; the pack is
 /// returned only when there are none, or when accept_problems is set and
 /// every problem has a repair.
@@ -5874,7 +5960,8 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         }
         return Err(fail(p));
     }
-    let warnings = tmp_warnings(&signals, &units, &events, &battery_volts, &j1939, &variants);
+    let mut warnings = tmp_warnings(&signals, &units, &events, &battery_volts, &j1939, &variants);
+    warnings.extend(power_precedence_warnings(&signals, &events, &variants));
     Ok(LoadedPack {
         warnings,
         pack: VehiclePack {
@@ -6632,6 +6719,25 @@ mod tmp_warning_tests {
             r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "tmp_unused": {{"const": 1}}}}}}"#
         );
         assert!(VehiclePack::from_json(&text).is_ok());
+    }
+
+    #[test]
+    fn ambiguous_power_in_pack_formula_warns_but_parenthesized_does_not() {
+        let bad = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 3}}, "y": {{"formula": "1 - val{{x}}^2"}}}}}}"#
+        );
+        let w = warnings(&bad);
+        assert_eq!(w.len(), 1, "{w:?}");
+        assert!(
+            w[0].starts_with("signals.y:") && w[0].contains("Torque precedence"),
+            "{w:?}"
+        );
+        assert!(parse_pack_with(&bad, false).is_ok());
+
+        let good = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 3}}, "y": {{"formula": "1 - (val{{x}}^2)"}}}}}}"#
+        );
+        assert!(warnings(&good).is_empty(), "{:?}", warnings(&good));
     }
 
     #[test]
