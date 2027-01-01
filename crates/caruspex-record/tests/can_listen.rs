@@ -11,7 +11,9 @@ use caruspex_i18n::Language;
 use caruspex_link::Elm327;
 use caruspex_net::{decode_can_signal, parse_can_signals};
 use caruspex_protocols::Obd2;
-use caruspex_record::{CustomPidReader, USER_KEY_BASE, pack_names, pack_pids, parse_torque_csv};
+use caruspex_record::{
+    CustomPidReader, USER_KEY_BASE, pack_names, pack_pids, pack_values_en, parse_torque_csv,
+};
 
 use common::{language, near, tesla};
 
@@ -105,9 +107,14 @@ fn broadcast_values_in_an_imported_csv() {
 
 #[test]
 fn tesla_energies_in_every_layout_of_message_352() {
-    let pack = pack_pids("tesla-model3-y");
+    // English short names are the same whatever language a parallel test sets.
+    let pack = pack_values_en("tesla-model3-y");
     let read = |short: &str, frame: &str| -> Option<f64> {
-        let pid = pack.iter().find(|p| p.short_name == short).unwrap();
+        let pid = &pack
+            .iter()
+            .find(|p| p.short_en == short)
+            .unwrap_or_else(|| panic!("no value {short}"))
+            .pid;
         let bytes: Vec<u8> = (0..frame.len())
             .step_by(2)
             .map(|i| u8::from_str_radix(&frame[i..i + 2], 16).unwrap())
@@ -143,9 +150,16 @@ fn tesla_energies_in_every_layout_of_message_352() {
 
 #[test]
 fn tesla_model_s_battery_from_the_frames_of_the_source() {
-    let pack = pack_pids("tesla-model-s-x");
+    // The default language is German, and other tests of this file switch the
+    // global language to English and back while this one runs. The English
+    // short names stay the same in every case.
+    let pack = pack_values_en("tesla-model-s-x");
     let read = |short: &str, bytes: [u8; 8]| -> Option<f64> {
-        let pid = pack.iter().find(|p| p.short_name == short).unwrap();
+        let pid = &pack
+            .iter()
+            .find(|p| p.short_en == short)
+            .unwrap_or_else(|| panic!("no value {short}"))
+            .pid;
         parse_can_signals(&pid.equation)
             .unwrap()
             .iter()
@@ -175,9 +189,10 @@ fn tesla_model_s_battery_from_the_frames_of_the_source() {
     is("Batt T max", cells, 25.0);
     is("Batt T min", cells, 20.0);
     // A message without values shows none.
-    for pid in &pack {
+    for value in &pack {
+        let pid = &value.pid;
         if !pid.request.ends_with("3D2") {
-            assert_eq!(read(&pid.short_name, [0xFF; 8]), None, "{}", pid.name);
+            assert_eq!(read(&value.short_en, [0xFF; 8]), None, "{}", value.name_en);
         }
     }
     for short in ["Batt V", "SOC min", "Full kWh", "Cell V min", "Batt T min"] {
