@@ -61,6 +61,7 @@ impl Default for FaultWatch {
             after_break: false,
             vin: String::new(),
             every: LOOK_EVERY,
+            before_break: None,
         }
     }
 }

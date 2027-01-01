@@ -112,6 +112,7 @@ impl Job {
             | Job::SetFuelPrice { .. }
             | Job::GarageCars(_)
             | Job::ResetFuelTotals { .. }
+            | Job::SaveStatisticsReset
             | Job::Shutdown => true,
         }
     }

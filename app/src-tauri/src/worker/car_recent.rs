@@ -297,7 +297,7 @@ impl Worker {
         }
     }
 
-    fn car_recent_mode_changed(&mut self) {
+    pub(super) fn car_recent_mode_changed(&mut self) {
         if self.car_recent.owner.is_some() {
             self.sink.forget_car_statistics();
             self.restore_car_recent(false);
