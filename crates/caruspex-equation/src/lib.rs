@@ -109,6 +109,10 @@ enum Op {
     Keep,
     SmoothNoise,
     Feedback,
+    State,
+    StateTime,
+    StatePrev,
+    StateEntered,
     /// A text in single quotes.
     Text,
     /// if, then, else: two or three children.
@@ -504,6 +508,24 @@ enum SlotState {
     /// Previous valid value of pack-only FEEDBACK(x:start).
     PackFeedback {
         last_valid: Option<EquationValue>,
+    },
+    /// Current state of pack-only STATE(start:cond1=next1:...).
+    PackState {
+        current: f64,
+    },
+    /// State and entry timestamp of pack-only STATETIME(x).
+    PackStateTime {
+        current: f64,
+        entered_at: f64,
+    },
+    /// Current and previous state of pack-only STATEPREV(x).
+    PackStatePrev {
+        current: f64,
+        prev: Option<f64>,
+    },
+    /// Last seen state of pack-only STATEENTERED(x[:target]).
+    PackStateEntered {
+        current: f64,
     },
 }
 
@@ -1937,6 +1959,88 @@ impl<'a> Parser<'a> {
         self.add(call)
     }
 
+    fn parse_state(&mut self, start: usize, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let initial = self.expression(depth + 1)?;
+        if self.peek() != b':' {
+            self.pos = start;
+            return self.fail(l("Doppelpunkt erwartet", "Colon expected"));
+        }
+        let mut args = vec![initial];
+        loop {
+            self.pos += 1; // ':'
+            let cond = self.expression(depth + 1)?;
+            if self.peek() != b'=' {
+                return self.fail(l("Unerwartetes Zeichen", "Unexpected character"));
+            }
+            self.pos += 1; // '='
+            let next = self.expression(depth + 1)?;
+            args.push(cond);
+            args.push(next);
+            let sep = self.peek();
+            if sep == b')' {
+                self.pos += 1;
+                break;
+            }
+            if sep != b':' {
+                return self.fail(l(
+                    "Schließende Klammer fehlt",
+                    "Missing closing parenthesis",
+                ));
+            }
+        }
+        let mut call = Node::new(Op::State);
+        call.args = args;
+        self.add(call)
+    }
+
+    fn parse_state_query(
+        &mut self,
+        start: usize,
+        op: Op,
+        min_args: usize,
+        max_args: usize,
+        depth: i32,
+    ) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let mut args = Vec::new();
+        loop {
+            args.push(self.expression(depth + 1)?);
+            let sep = self.peek();
+            if sep == b':' || sep == b',' {
+                self.pos += 1;
+                continue;
+            }
+            if sep == b')' {
+                self.pos += 1;
+                break;
+            }
+            return self.fail(l(
+                "Schließende Klammer fehlt",
+                "Missing closing parenthesis",
+            ));
+        }
+        if args.len() < min_args || args.len() > max_args {
+            self.pos = start;
+            return self.fail(l("Falsche Anzahl Parameter", "Wrong number of arguments"));
+        }
+        let mut call = Node::new(op);
+        call.args = args;
+        self.add(call)
+    }
+
     fn identifier(&mut self) -> String {
         let start = self.pos;
         while self.pos < self.s.len() && self.s[self.pos].is_ascii_alphanumeric() {
@@ -2109,7 +2213,17 @@ impl<'a> Parser<'a> {
             }
             if matches!(
                 name.as_str(),
-                "RANDOM" | "POISSON" | "BINOMIAL" | "GAMMA" | "KEEP" | "SMOOTHNOISE" | "FEEDBACK"
+                "RANDOM"
+                    | "POISSON"
+                    | "BINOMIAL"
+                    | "GAMMA"
+                    | "KEEP"
+                    | "SMOOTHNOISE"
+                    | "FEEDBACK"
+                    | "STATE"
+                    | "STATETIME"
+                    | "STATEPREV"
+                    | "STATEENTERED"
             ) {
                 if !self.pack_mode {
                     self.pos = start;
@@ -2126,6 +2240,10 @@ impl<'a> Parser<'a> {
                     "KEEP" => self.parse_keep(start, depth),
                     "SMOOTHNOISE" => self.parse_smoothnoise(start, depth),
                     "FEEDBACK" => self.parse_feedback(start, depth),
+                    "STATE" => self.parse_state(start, depth),
+                    "STATETIME" => self.parse_state_query(start, Op::StateTime, 1, 1, depth),
+                    "STATEPREV" => self.parse_state_query(start, Op::StatePrev, 1, 1, depth),
+                    "STATEENTERED" => self.parse_state_query(start, Op::StateEntered, 1, 2, depth),
                     _ => unreachable!(),
                 };
             }
@@ -2614,6 +2732,16 @@ impl Evaluator<'_> {
             Op::Hold | Op::Latch => self.keep(index, node),
             Op::Keep => self.eval_pack_keep(index, node),
             Op::Feedback => self.eval_feedback(index, node),
+            Op::State => self.eval_pack_state(index, node).map(EquationValue::Number),
+            Op::StateTime => self
+                .eval_pack_state_time(index, node)
+                .map(EquationValue::Number),
+            Op::StatePrev => self
+                .eval_pack_state_prev(index, node)
+                .map(EquationValue::Number),
+            Op::StateEntered => self
+                .eval_pack_state_entered(index, node)
+                .map(EquationValue::Number),
             Op::SmoothNoise => self.eval_smoothnoise(node).map(EquationValue::Number),
             Op::Random => self.eval_random(node).map(EquationValue::Number),
             Op::Poisson | Op::Binomial | Op::Gamma => {
@@ -3489,6 +3617,162 @@ impl Evaluator<'_> {
         }
     }
 
+    fn eval_pack_state(&mut self, index: usize, node: &Node) -> Result<f64, EquationFault> {
+        let key = (self.pid_key, index);
+        let existing = self.state.as_deref().and_then(|s| match s.slots.get(&key) {
+            Some(&SlotState::PackState { current }) => Some(current),
+            _ => None,
+        });
+        let Some(current) = existing else {
+            let start = self.number(node.args[0])?;
+            if !start.is_finite() {
+                return Err(not_finite());
+            }
+            if let Some(state) = self.state.as_deref_mut() {
+                state
+                    .slots
+                    .insert(key, SlotState::PackState { current: start });
+            }
+            return Ok(start);
+        };
+        for pair in node.args[1..].as_chunks::<2>().0 {
+            let cond = self.number(pair[0])?;
+            if !cond.is_finite() {
+                return Err(not_finite());
+            }
+            if cond != 0.0 {
+                let next = self.number(pair[1])?;
+                if !next.is_finite() {
+                    return Err(not_finite());
+                }
+                if let Some(state) = self.state.as_deref_mut() {
+                    state
+                        .slots
+                        .insert(key, SlotState::PackState { current: next });
+                }
+                return Ok(next);
+            }
+        }
+        Ok(current)
+    }
+
+    fn eval_pack_state_time(&mut self, index: usize, node: &Node) -> Result<f64, EquationFault> {
+        let val = self.number(node.args[0])?;
+        if !val.is_finite() {
+            return Err(not_finite());
+        }
+        let key = (self.pid_key, index);
+        let existing = self.state.as_deref().and_then(|s| match s.slots.get(&key) {
+            Some(&SlotState::PackStateTime {
+                current,
+                entered_at,
+            }) => Some((current, entered_at)),
+            _ => None,
+        });
+        match existing {
+            Some((current, entered_at)) if current == val => {
+                Ok((self.now_secs - entered_at).max(0.0))
+            }
+            _ => {
+                if let Some(state) = self.state.as_deref_mut() {
+                    state.slots.insert(
+                        key,
+                        SlotState::PackStateTime {
+                            current: val,
+                            entered_at: self.now_secs,
+                        },
+                    );
+                }
+                Ok(0.0)
+            }
+        }
+    }
+
+    fn eval_pack_state_prev(&mut self, index: usize, node: &Node) -> Result<f64, EquationFault> {
+        let val = self.number(node.args[0])?;
+        if !val.is_finite() {
+            return Err(not_finite());
+        }
+        let key = (self.pid_key, index);
+        let existing = self.state.as_deref().and_then(|s| match s.slots.get(&key) {
+            Some(&SlotState::PackStatePrev { current, prev }) => Some((current, prev)),
+            _ => None,
+        });
+        match existing {
+            None => {
+                if let Some(state) = self.state.as_deref_mut() {
+                    state.slots.insert(
+                        key,
+                        SlotState::PackStatePrev {
+                            current: val,
+                            prev: None,
+                        },
+                    );
+                }
+                Err(fail("Kein vorheriger Zustand.", "No previous state."))
+            }
+            Some((current, prev)) => {
+                if val != current {
+                    if let Some(state) = self.state.as_deref_mut() {
+                        state.slots.insert(
+                            key,
+                            SlotState::PackStatePrev {
+                                current: val,
+                                prev: Some(current),
+                            },
+                        );
+                    }
+                    Ok(current)
+                } else if let Some(p) = prev {
+                    Ok(p)
+                } else {
+                    Err(fail("Kein vorheriger Zustand.", "No previous state."))
+                }
+            }
+        }
+    }
+
+    fn eval_pack_state_entered(&mut self, index: usize, node: &Node) -> Result<f64, EquationFault> {
+        let val = self.number(node.args[0])?;
+        if !val.is_finite() {
+            return Err(not_finite());
+        }
+        let target = if let Some(&target_node) = node.args.get(1) {
+            let t = self.number(target_node)?;
+            if !t.is_finite() {
+                return Err(not_finite());
+            }
+            Some(t)
+        } else {
+            None
+        };
+        let key = (self.pid_key, index);
+        let existing = self.state.as_deref().and_then(|s| match s.slots.get(&key) {
+            Some(&SlotState::PackStateEntered { current }) => Some(current),
+            _ => None,
+        });
+        match existing {
+            None => {
+                if let Some(state) = self.state.as_deref_mut() {
+                    state
+                        .slots
+                        .insert(key, SlotState::PackStateEntered { current: val });
+                }
+                Ok(0.0)
+            }
+            Some(current) => {
+                let changed = val != current;
+                if let Some(state) = self.state.as_deref_mut() {
+                    state
+                        .slots
+                        .insert(key, SlotState::PackStateEntered { current: val });
+                }
+                let matched = changed && target.is_none_or(|t| val == t);
+                Ok(if matched { 1.0 } else { 0.0 })
+            }
+        }
+    }
+
     fn interp(&mut self, node: &Node) -> Evaluated {
         let input = self.eval(node.args[0])?;
         let x = as_number(&input)?;
@@ -3951,6 +4235,10 @@ impl TorqueEquation {
                         | Op::SmoothNoise
                         | Op::Feedback
                         | Op::Keep
+                        | Op::State
+                        | Op::StateTime
+                        | Op::StatePrev
+                        | Op::StateEntered
                         | Op::Reset
                 )
         })
@@ -3973,7 +4261,7 @@ impl TorqueEquation {
                         walk(nodes, first, out);
                     }
                 }
-                Op::Feedback | Op::Keep => {}
+                Op::Feedback | Op::Keep | Op::State => {}
                 Op::Hold | Op::Latch => {
                     if let Some(&cond) = n.args.get(1) {
                         walk(nodes, cond, out);
@@ -4642,6 +4930,11 @@ mod pack_function_tests {
             "KEEP(1:5)",
             "SMOOTHNOISE(RANDOM():1)",
             "FEEDBACK(1:0)",
+            "STATE(0:1=1)",
+            "STATETIME(val{a})",
+            "STATEPREV(val{a})",
+            "STATEENTERED(val{a})",
+            "STATEENTERED(val{a}:1)",
         ] {
             assert!(
                 !TorqueEquation::new(expr).ok(),
@@ -5059,5 +5352,364 @@ mod pack_function_tests {
             .number()
             .unwrap();
         assert!((1.0..=4.0).contains(&gv));
+    }
+
+    fn eval_pack_res(
+        eq: &TorqueEquation,
+        values: &MapValues,
+        state: &mut EquationState,
+        now: f64,
+        counter: u64,
+    ) -> Result<f64, EquationFault> {
+        eq.value_for_pack(
+            values,
+            Some(state),
+            7,
+            now,
+            &LookupTables::new(),
+            PackEvalContext {
+                stream_seed: 1,
+                counter,
+            },
+        )
+        .map(|v| v.number().expect("number"))
+    }
+
+    #[test]
+    fn state_transitions_priority_reset_and_missing_inputs() {
+        let eq = TorqueEquation::new_for_pack("STATE(0:val{a} gt 0=1:val{b} gt 0=2:val{c} gt 0=0)");
+        assert!(eq.ok(), "{}", eq.error());
+        assert!(!eq.is_foldable_candidate());
+        let mut st = EquationState::new();
+
+        // At t=0, start is returned even if conditions are already true.
+        assert_eq!(
+            eval_pack_res(
+                &eq,
+                &vals(&[("a", 1.0), ("b", 1.0), ("c", 0.0)]),
+                &mut st,
+                0.0,
+                0
+            )
+            .unwrap(),
+            0.0
+        );
+        // First true condition wins (a=1 and b=1 -> state 1, not 2).
+        assert_eq!(
+            eval_pack_res(
+                &eq,
+                &vals(&[("a", 1.0), ("b", 1.0), ("c", 0.0)]),
+                &mut st,
+                0.1,
+                1
+            )
+            .unwrap(),
+            1.0
+        );
+        // No condition true -> state stays 1.
+        assert_eq!(
+            eval_pack_res(
+                &eq,
+                &vals(&[("a", 0.0), ("b", 0.0), ("c", 0.0)]),
+                &mut st,
+                0.2,
+                2
+            )
+            .unwrap(),
+            1.0
+        );
+        // Missing condition gives Missing and keeps stored state unchanged.
+        assert!(matches!(
+            eval_pack_res(&eq, &vals(&[("b", 1.0), ("c", 0.0)]), &mut st, 0.3, 3),
+            Err(EquationFault::Missing(_))
+        ));
+        assert_eq!(
+            eval_pack_res(
+                &eq,
+                &vals(&[("a", 0.0), ("b", 0.0), ("c", 0.0)]),
+                &mut st,
+                0.4,
+                4
+            )
+            .unwrap(),
+            1.0
+        );
+        // Second condition true -> transitions to 2.
+        assert_eq!(
+            eval_pack_res(
+                &eq,
+                &vals(&[("a", 0.0), ("b", 1.0), ("c", 0.0)]),
+                &mut st,
+                0.5,
+                5
+            )
+            .unwrap(),
+            2.0
+        );
+        // Third condition true -> transitions back to 0.
+        assert_eq!(
+            eval_pack_res(
+                &eq,
+                &vals(&[("a", 0.0), ("b", 0.0), ("c", 1.0)]),
+                &mut st,
+                0.6,
+                6
+            )
+            .unwrap(),
+            0.0
+        );
+
+        // Missing next value leaves current state intact.
+        let eq_next = TorqueEquation::new_for_pack("STATE(5:val{go} gt 0=val{next})");
+        let mut st2 = EquationState::new();
+        assert_eq!(
+            eval_pack_res(&eq_next, &vals(&[("go", 0.0)]), &mut st2, 0.0, 0).unwrap(),
+            5.0
+        );
+        assert!(matches!(
+            eval_pack_res(&eq_next, &vals(&[("go", 1.0)]), &mut st2, 0.1, 1),
+            Err(EquationFault::Missing(_))
+        ));
+        assert_eq!(
+            eval_pack_res(&eq_next, &vals(&[("go", 0.0)]), &mut st2, 0.2, 2).unwrap(),
+            5.0
+        );
+
+        // RESET returns STATE to start on the reset step.
+        let eq_rst = TorqueEquation::new_for_pack("RESET(STATE(10:val{go} gt 0=20):val{rst} gt 0)");
+        let mut st3 = EquationState::new();
+        assert_eq!(
+            eval_pack_res(
+                &eq_rst,
+                &vals(&[("go", 0.0), ("rst", 0.0)]),
+                &mut st3,
+                0.0,
+                0
+            )
+            .unwrap(),
+            10.0
+        );
+        assert_eq!(
+            eval_pack_res(
+                &eq_rst,
+                &vals(&[("go", 1.0), ("rst", 0.0)]),
+                &mut st3,
+                0.1,
+                1
+            )
+            .unwrap(),
+            20.0
+        );
+        assert_eq!(
+            eval_pack_res(
+                &eq_rst,
+                &vals(&[("go", 1.0), ("rst", 1.0)]),
+                &mut st3,
+                0.2,
+                2
+            )
+            .unwrap(),
+            10.0
+        );
+    }
+
+    #[test]
+    fn state_time_prev_and_entered_track_edges_reset_and_missing() {
+        let eq_time = TorqueEquation::new_for_pack("STATETIME(val{s})");
+        let eq_prev = TorqueEquation::new_for_pack("STATEPREV(val{s})");
+        let eq_ent = TorqueEquation::new_for_pack("STATEENTERED(val{s})");
+        let eq_ent2 = TorqueEquation::new_for_pack("STATEENTERED(val{s}:2)");
+        for eq in [&eq_time, &eq_prev, &eq_ent, &eq_ent2] {
+            assert!(eq.ok(), "{}", eq.error());
+            assert!(!eq.is_foldable_candidate());
+        }
+        let mut st_t = EquationState::new();
+        let mut st_p = EquationState::new();
+        let mut st_e = EquationState::new();
+        let mut st_e2 = EquationState::new();
+
+        // t=0.0, state 1: time=0, prev=Invalid (no previous state), entered=0.
+        assert_eq!(
+            eval_pack_res(&eq_time, &vals(&[("s", 1.0)]), &mut st_t, 0.0, 0).unwrap(),
+            0.0
+        );
+        assert!(matches!(
+            eval_pack_res(&eq_prev, &vals(&[("s", 1.0)]), &mut st_p, 0.0, 0),
+            Err(EquationFault::Invalid(_))
+        ));
+        assert_eq!(
+            eval_pack_res(&eq_ent, &vals(&[("s", 1.0)]), &mut st_e, 0.0, 0).unwrap(),
+            0.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_ent2, &vals(&[("s", 1.0)]), &mut st_e2, 0.0, 0).unwrap(),
+            0.0
+        );
+
+        // t=0.5, stay in state 1: time=0.5, prev still Invalid, entered=0.
+        assert!(
+            (eval_pack_res(&eq_time, &vals(&[("s", 1.0)]), &mut st_t, 0.5, 5).unwrap() - 0.5).abs()
+                < 1e-12
+        );
+        assert!(matches!(
+            eval_pack_res(&eq_prev, &vals(&[("s", 1.0)]), &mut st_p, 0.5, 5),
+            Err(EquationFault::Invalid(_))
+        ));
+        assert_eq!(
+            eval_pack_res(&eq_ent, &vals(&[("s", 1.0)]), &mut st_e, 0.5, 5).unwrap(),
+            0.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_ent2, &vals(&[("s", 1.0)]), &mut st_e2, 0.5, 5).unwrap(),
+            0.0
+        );
+
+        // t=1.0, transition 1 -> 2: entry step time=0, prev=1, entered=1, entered(2)=1.
+        assert_eq!(
+            eval_pack_res(&eq_time, &vals(&[("s", 2.0)]), &mut st_t, 1.0, 10).unwrap(),
+            0.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_prev, &vals(&[("s", 2.0)]), &mut st_p, 1.0, 10).unwrap(),
+            1.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_ent, &vals(&[("s", 2.0)]), &mut st_e, 1.0, 10).unwrap(),
+            1.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_ent2, &vals(&[("s", 2.0)]), &mut st_e2, 1.0, 10).unwrap(),
+            1.0
+        );
+
+        // t=1.4, stay in state 2: time=0.4, prev=1, entered=0.
+        assert!(
+            (eval_pack_res(&eq_time, &vals(&[("s", 2.0)]), &mut st_t, 1.4, 14).unwrap() - 0.4)
+                .abs()
+                < 1e-12
+        );
+        assert_eq!(
+            eval_pack_res(&eq_prev, &vals(&[("s", 2.0)]), &mut st_p, 1.4, 14).unwrap(),
+            1.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_ent, &vals(&[("s", 2.0)]), &mut st_e, 1.4, 14).unwrap(),
+            0.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_ent2, &vals(&[("s", 2.0)]), &mut st_e2, 1.4, 14).unwrap(),
+            0.0
+        );
+
+        // t=1.6, missing input gives Missing and preserves state.
+        assert!(matches!(
+            eval_pack_res(&eq_time, &vals(&[]), &mut st_t, 1.6, 16),
+            Err(EquationFault::Missing(_))
+        ));
+        assert!(matches!(
+            eval_pack_res(&eq_prev, &vals(&[]), &mut st_p, 1.6, 16),
+            Err(EquationFault::Missing(_))
+        ));
+        assert!(matches!(
+            eval_pack_res(&eq_ent, &vals(&[]), &mut st_e, 1.6, 16),
+            Err(EquationFault::Missing(_))
+        ));
+        assert!(matches!(
+            eval_pack_res(&eq_ent2, &vals(&[]), &mut st_e2, 1.6, 16),
+            Err(EquationFault::Missing(_))
+        ));
+
+        // t=2.0, transition 2 -> 3: time=0, prev=2, entered=1, entered(2)=0.
+        assert_eq!(
+            eval_pack_res(&eq_time, &vals(&[("s", 3.0)]), &mut st_t, 2.0, 20).unwrap(),
+            0.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_prev, &vals(&[("s", 3.0)]), &mut st_p, 2.0, 20).unwrap(),
+            2.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_ent, &vals(&[("s", 3.0)]), &mut st_e, 2.0, 20).unwrap(),
+            1.0
+        );
+        assert_eq!(
+            eval_pack_res(&eq_ent2, &vals(&[("s", 3.0)]), &mut st_e2, 2.0, 20).unwrap(),
+            0.0
+        );
+
+        // RESET clears STATETIME, STATEPREV, STATEENTERED back to initial behavior.
+        let eq_rst_t = TorqueEquation::new_for_pack("RESET(STATETIME(val{s}):val{r} gt 0)");
+        let eq_rst_p = TorqueEquation::new_for_pack("RESET(STATEPREV(val{s}):val{r} gt 0)");
+        let eq_rst_e = TorqueEquation::new_for_pack("RESET(STATEENTERED(val{s}):val{r} gt 0)");
+        let mut rt = EquationState::new();
+        let mut rp = EquationState::new();
+        let mut re = EquationState::new();
+        assert_eq!(
+            eval_pack_res(&eq_rst_t, &vals(&[("s", 1.0), ("r", 0.0)]), &mut rt, 0.0, 0).unwrap(),
+            0.0
+        );
+        assert!(
+            (eval_pack_res(
+                &eq_rst_t,
+                &vals(&[("s", 1.0), ("r", 0.0)]),
+                &mut rt,
+                3.0,
+                30
+            )
+            .unwrap()
+                - 3.0)
+                .abs()
+                < 1e-12
+        );
+        assert_eq!(
+            eval_pack_res(
+                &eq_rst_t,
+                &vals(&[("s", 1.0), ("r", 1.0)]),
+                &mut rt,
+                4.0,
+                40
+            )
+            .unwrap(),
+            0.0
+        );
+
+        let _ = eval_pack_res(&eq_rst_p, &vals(&[("s", 1.0), ("r", 0.0)]), &mut rp, 0.0, 0);
+        assert_eq!(
+            eval_pack_res(
+                &eq_rst_p,
+                &vals(&[("s", 2.0), ("r", 0.0)]),
+                &mut rp,
+                1.0,
+                10
+            )
+            .unwrap(),
+            1.0
+        );
+        assert!(matches!(
+            eval_pack_res(
+                &eq_rst_p,
+                &vals(&[("s", 2.0), ("r", 1.0)]),
+                &mut rp,
+                2.0,
+                20
+            ),
+            Err(EquationFault::Invalid(_))
+        ));
+
+        assert_eq!(
+            eval_pack_res(&eq_rst_e, &vals(&[("s", 1.0), ("r", 0.0)]), &mut re, 0.0, 0).unwrap(),
+            0.0
+        );
+        assert_eq!(
+            eval_pack_res(
+                &eq_rst_e,
+                &vals(&[("s", 2.0), ("r", 1.0)]),
+                &mut re,
+                1.0,
+                10
+            )
+            .unwrap(),
+            0.0
+        );
     }
 }

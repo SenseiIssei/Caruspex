@@ -453,6 +453,16 @@ The following functions are available only in vehicle pack formulas (they are re
 | `KEEP(x:s)`, `KEEP(x:'run')`, `KEEP(x:until=c)` | holds the value of `x` for each `s`-second interval, for the whole run, or until `c` next becomes non-zero |
 | `SMOOTHNOISE(x:T)` | linear interpolation between draws of `x` at the start of each `T`-second interval (`x` may contain only random draws, constants, math, and constant/named curves) |
 | `FEEDBACK(x:start)` | previous simulation step's value of `x`, or `start` on the first step (keeps the last valid value across a gap; `RESET` returns to `start`) |
+| `STATE(start:cond1=next1:cond2=next2:...)` | state machine starting at `start`; on each later step, the first true condition picks its `next` state, otherwise the state stays |
+| `STATETIME(x)` | seconds spent in the current value of `x` (0 on the initial step and on each entry step) |
+| `STATEPREV(x)` | previous value of `x` before the last change (no value before the first change) |
+| `STATEENTERED(x)`, `STATEENTERED(x:s)` | 1 on the step `x` changes to a new value (or to `s`), 0 otherwise (0 on the initial step) |
 
 
-`if`, `and` and `or` work out only the branch that is taken, the same as for `HOLD`, `LATCH` and `TOT`. `KEEP` and `FEEDBACK` update their stored state only when they are worked out. A `KEEP(x:until=c)` that sits in a skipped branch does not see `c` fall, so the next rise of `c` is not a rising edge and the held value stays. A `FEEDBACK` that is skipped does not store the value of that step, so a later `FEEDBACK` gives the value from the last step on which it was worked out. Put `KEEP` and `FEEDBACK` where every step evaluates them, and choose with `if` afterwards.
+`if`, `and` and `or` work out only the branch that is taken, the same as for `HOLD`, `LATCH` and `TOT`. `KEEP` and `FEEDBACK` update their stored state only when they are worked out. A `KEEP(x:until=c)` that sits in a skipped branch does not see `c` fall, so the next rise of `c` is not a rising edge and the held value stays. A `FEEDBACK` that is skipped does not store the value of that step, so a later `FEEDBACK` gives the value from the last step on which it was worked out. Put `KEEP`, `FEEDBACK`, `STATE`, `STATETIME`, `STATEPREV` and `STATEENTERED` where every step evaluates them, and choose with `if` afterwards.
+
+State machine rules:
+
+- **Initial step (`t = 0`) and `RESET`:** `STATE(start:...)` evaluates `start`, stores it, and skips the transition conditions on that step. `STATETIME(x)` returns `0`, `STATEPREV(x)` returns no value (there is no previous state yet), and `STATEENTERED(x)` returns `0` (so `KEEP(...:until=STATEENTERED(val{s}))` draws once at `t = 0` and sees a clean rising edge on the first real transition). Wrapping any of them in `RESET(expr:cond)` clears its slot when `cond` is true, so the reset step behaves like `t = 0`.
+- **Evaluation order within a step:** signals run in dependency order. On steps after `t = 0`, `STATE` tests `cond1`, `cond2`, ... in order and stops at the first finite non-zero condition, evaluating only that branch's `next` expression. Downstream signals reading `val{s}` on the same step see the new state immediately, with `STATETIME(val{s}) = 0`, `STATEPREV(val{s})` set to the state just left, and `STATEENTERED(val{s}) = 1`.
+- **No-value inputs:** if `start`, a tested condition, the chosen `next` value, or the input to `STATETIME` / `STATEPREV` / `STATEENTERED` has no value or is not finite, the function returns no value and leaves its stored state unchanged.
