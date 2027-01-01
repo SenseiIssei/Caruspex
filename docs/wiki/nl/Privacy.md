@@ -1,4 +1,4 @@
-<!-- en: 9db27e02 -->
+<!-- en: 1b4bbed6 -->
 # Privacy
 
 Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen tracking.
@@ -20,6 +20,7 @@ Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen trac
 
 - **De updatecontrole**, alleen nadat je ja hebt gezegd. Die vraagt GitHub naar de nieuwste versie. Zoals bij elke website ziet
   GitHub je IP-adres. Er wordt niets over jou of de auto verstuurd.
+- Vanaf versie 0.42 is er nog één verzoek, en alleen als je in de boordcomputer een land voor de brandstofprijs kiest. Caruspex laadt dan hooguit één keer per dag een klein bestand met de gemiddelde prijzen van alle landen van zijn website, die bij GitHub draait. Het gekozen land wordt niet meegestuurd. GitHub ziet je IP-adres en de versie van Caruspex.
 - **Een probleemrapport of het bestand van een volledige controle**, alleen als je op **Anoniem versturen** of **Bestand versturen** drukt. Het gaat naar mijn server in Duitsland en wordt daar uiterlijk na 30 dagen gewist, een kopie om de fout op te lossen uiterlijk na 180 dagen. De server ziet je IP-adres en slaat het niet op.
 - **Verder niets uit zichzelf.** Knoppen zoals *Melden op GitHub* openen alleen je browser.
 - **Wat was het uiteindelijk?** blijft op je apparaat. Druk je op **Delen**, dan zie je eerst de tekst. Daarna stuur je hem anoniem naar mijn server, of open je GitHub of je mailprogramma; die twee manieren zijn niet anoniem. Er staat geen VIN in.

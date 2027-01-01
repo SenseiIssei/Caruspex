@@ -64,32 +64,30 @@ async function readOnce(): Promise<void> {
   const id = now.carId || now.vin;
   done.add(id);
   const end = await readEverything(STEPS, true);
-  if (!madeWay) return;
-  if (end.steps?.units === "done") madeWay = false;
+  if (!readAllStore.get().madeWay) return;
+  // The last unit was through before the stop came.
+  if (end.steps?.units === "done") readAllStore.set({ madeWay: false });
   else done.delete(id);
 }
 
-// Stopped for another page, not by the person: it goes on once they are back.
-let madeWay = false;
 // The page that was open gives its values back first.
 const BACK_MS = 1000;
 let back: ReturnType<typeof setTimeout> | undefined;
 
+// Stops for another page, and goes on once the person is back.
 function makeWay(): void {
-  const { running, byItself, stopping } = readAllStore.get();
+  const { running, byItself, stopping, madeWay } = readAllStore.get();
   if (running && byItself) {
-    if (quiet() || stopping) return;
-    madeWay = true;
-    stopReading();
+    if (!quiet() && !stopping) stopReading(true);
     return;
   }
-  // Pressed by hand meanwhile: that reads the same.
-  if (running) madeWay = false;
-  if (!madeWay) return;
+  // A run by hand meanwhile reads the same and has no madeWay.
+  if (running || !madeWay) return;
   clearTimeout(back);
   back = setTimeout(() => {
-    if (!madeWay || !quiet() || readAllStore.get().running) return;
-    madeWay = false;
+    const now = readAllStore.get();
+    if (!now.madeWay || !quiet() || now.running) return;
+    readAllStore.set({ madeWay: false });
     void readOnce();
   }, BACK_MS);
 }
@@ -100,7 +98,6 @@ export function startAutoRead(): void {
   if (wired) return;
   wired = true;
   on("connected", ({ again }) => {
-    madeWay = false;
     if (!again) void readNewCar();
   });
   navStore.subscribe(makeWay);

@@ -220,8 +220,7 @@ export const consumptionText = (litresPer100Km: number, none = "--"): string => 
 // Amounts are never converted, only written with the chosen currency.
 const moneyFormats = new Map<string, Intl.NumberFormat>();
 
-function moneyFormat(): Intl.NumberFormat {
-  const { currency } = unitsStore.get();
+function moneyFormat(currency = unitsStore.get().currency): Intl.NumberFormat {
   const key = `${locale()}|${currency}`;
   let format = moneyFormats.get(key);
   if (!format) {
@@ -239,12 +238,18 @@ function moneyFormat(): Intl.NumberFormat {
 
 export const money = (value: number): string => moneyFormat().format(value);
 export const moneyNumber = (value: number): string => localeNumber(value, moneyFormat().resolvedOptions().maximumFractionDigits ?? 2);
-export const currencySign = (): string => moneyFormat().formatToParts(0).find((p) => p.type === "currency")?.value ?? unitsStore.get().currency;
+export const currencySign = (currency = unitsStore.get().currency): string => moneyFormat(currency).formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
 
 // Fuel is paid per litre, in the USA per gallon; kept per litre.
 export const priceUnit = (): string => `${currencySign()}/${shownUnit("l")}`;
 export const priceToShown = (perLitre: number): number => perLitre / toShown(1, "l");
 export const priceFromShown = (price: number): number => price * toShown(1, "l");
 export const priceText = (perLitre: number): string => leftToRight(`${localeNumber(priceToShown(perLitre), 3)} ${priceUnit()}`);
+// The price as the signs at the pumps of a country say it, whatever this app
+// shows: dollars a gallon in the USA, zloty a litre in Poland.
+export function pumpPriceText(perLitre: number, currency: string, country: string): string {
+  const [price, unit] = country === "US" ? [perLitre * GALLON, "gal"] : [perLitre, "l"];
+  return leftToRight(`${localeNumber(price, price >= 100 ? 1 : price >= 10 ? 2 : 3)} ${currencySign(currency)}/${unit}`);
+}
 // Rupiah and yen have large numbers for a litre.
 export const MAX_PRICE = 100_000;

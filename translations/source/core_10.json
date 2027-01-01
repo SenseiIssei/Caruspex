@@ -1,22 +1,22 @@
 [
  {
   "id": "c2500",
-  "de": "AdBlue-Dosierventil Bank 1 Einheit 1 - Steuerkreis Spannung zu hoch",
-  "en": "Reductant injector bank 1 unit 1 - control circuit high"
+  "de": "AdBlue-Dosierventil Bank 1 Einheit 1 - Spannung im Steuerkreis zu hoch",
+  "en": "Reductant injector bank 1 unit 1 - control circuit voltage too high"
  },
  {
   "id": "c2501",
-  "de": "AdBlue-Dosierventil Bank 1 Einheit 1 - Steuerkreis Spannung zu niedrig",
-  "en": "Reductant injector bank 1 unit 1 - control circuit low"
+  "de": "AdBlue-Dosierventil Bank 1 Einheit 1 - Spannung im Steuerkreis zu niedrig",
+  "en": "Reductant injector bank 1 unit 1 - control circuit voltage too low"
  },
  {
   "id": "c2502",
-  "de": "AdBlue-Dosierventil Bank 1 Einheit 1 - Steuerkreis oder Unterbrechung",
-  "en": "Reductant injector bank 1 unit 1 - control circuit/open"
+  "de": "AdBlue-Dosierventil Bank 1 Einheit 1 - Steuerkreis gestört oder unterbrochen",
+  "en": "Reductant injector bank 1 unit 1 - control circuit faulty or interrupted"
  },
  {
   "id": "c2503",
-  "de": "AdBlue-Füllstandssensor - Stromkreis",
+  "de": "AdBlue-Füllstandssensor - Fehler im Stromkreis",
   "en": "Reductant level sensor circuit"
  },
  {
@@ -36,7 +36,7 @@
  },
  {
   "id": "c2507",
-  "de": "AdBlue-System - Funktion",
+  "de": "AdBlue-System - arbeitet nicht wie vorgesehen",
   "en": "Reductant system performance"
  },
  {
@@ -161,17 +161,17 @@
  },
  {
   "id": "c2532",
-  "de": "Rückwärtsgangsperre - Steuerkreis",
+  "de": "Rückwärtsgangsperre - Fehler im Steuerkreis",
   "en": "Reverse inhibit control circuit"
  },
  {
   "id": "c2533",
-  "de": "Rückwärtsgang-Eingang - Stromkreis",
+  "de": "Rückwärtsgang-Eingang - Fehler im Stromkreis",
   "en": "Reverse input circuit"
  },
  {
   "id": "c2534",
-  "de": "Rückwärtsgang-Ausgang - Stromkreis",
+  "de": "Rückwärtsgang-Ausgang - Fehler im Stromkreis",
   "en": "Reverse output circuit"
  },
  {
@@ -301,12 +301,12 @@
  },
  {
   "id": "c2560",
-  "de": "SOC",
+  "de": "Ladestand",
   "en": "SOC"
  },
  {
   "id": "c2561",
-  "de": "SOC BMS",
+  "de": "Ladest. BMS",
   "en": "SOC BMS"
  },
  {
@@ -386,57 +386,57 @@
  },
  {
   "id": "c2577",
-  "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 1 - Stromkreis",
-  "en": "Secondary air injection system air flow/pressure sensor bank 1 - circuit"
+  "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 1 - Fehler im Stromkreis",
+  "en": "Secondary air injection system air flow/pressure sensor bank 1 - circuit fault"
  },
  {
   "id": "c2578",
   "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 1 - Signal zu hoch",
-  "en": "Secondary air injection system air flow/pressure sensor bank 1 - circuit high"
+  "en": "Secondary air injection system air flow/pressure sensor bank 1 - circuit voltage too high"
  },
  {
   "id": "c2579",
   "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 1 - Signal setzt zeitweise aus",
-  "en": "Secondary air injection system air flow/pressure sensor bank 1 - circuit intermittent"
+  "en": "Secondary air injection system air flow/pressure sensor bank 1 - circuit drops out at times"
  },
  {
   "id": "c2580",
   "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 1 - Signal zu niedrig",
-  "en": "Secondary air injection system air flow/pressure sensor bank 1 - circuit low"
+  "en": "Secondary air injection system air flow/pressure sensor bank 1 - circuit voltage too low"
  },
  {
   "id": "c2581",
   "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 1 - Signal unplausibel",
-  "en": "Secondary air injection system air flow/pressure sensor bank 1 - circuit range/performance"
+  "en": "Secondary air injection system air flow/pressure sensor bank 1 - implausible signal"
  },
  {
   "id": "c2582",
-  "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 2 - Stromkreis",
-  "en": "Secondary air injection system air flow/pressure sensor bank 2 - circuit"
+  "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 2 - Fehler im Stromkreis",
+  "en": "Secondary air injection system air flow/pressure sensor bank 2 - circuit fault"
  },
  {
   "id": "c2583",
   "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 2 - Signal zu hoch",
-  "en": "Secondary air injection system air flow/pressure sensor bank 2 - circuit high"
+  "en": "Secondary air injection system air flow/pressure sensor bank 2 - circuit voltage too high"
  },
  {
   "id": "c2584",
   "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 2 - Signal setzt zeitweise aus",
-  "en": "Secondary air injection system air flow/pressure sensor bank 2 - circuit intermittent"
+  "en": "Secondary air injection system air flow/pressure sensor bank 2 - circuit drops out at times"
  },
  {
   "id": "c2585",
   "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 2 - Signal zu niedrig",
-  "en": "Secondary air injection system air flow/pressure sensor bank 2 - circuit low"
+  "en": "Secondary air injection system air flow/pressure sensor bank 2 - circuit voltage too low"
  },
  {
   "id": "c2586",
   "de": "Sekundärluft-Durchfluss-/Drucksensor Bank 2 - Signal unplausibel",
-  "en": "Secondary air injection system air flow/pressure sensor bank 2 - circuit range/performance"
+  "en": "Secondary air injection system air flow/pressure sensor bank 2 - implausible signal"
  },
  {
   "id": "c2587",
-  "de": "Sekundärluftpumpe oder Relais A - Steuerkreis",
+  "de": "Sekundärluftpumpe oder Relais A - Fehler im Steuerkreis",
   "en": "Secondary air injection system control A circuit"
  },
  {
@@ -451,7 +451,7 @@
  },
  {
   "id": "c2590",
-  "de": "Sekundärluftpumpe oder Relais B - Steuerkreis",
+  "de": "Sekundärluftpumpe oder Relais B - Fehler im Steuerkreis",
   "en": "Secondary air injection system control B circuit"
  },
  {
@@ -491,7 +491,7 @@
  },
  {
   "id": "c2598",
-  "de": "Sekundärluft-Umschaltventil A - Stromkreis",
+  "de": "Sekundärluft-Umschaltventil A - Fehler im Stromkreis",
   "en": "Secondary air injection system switching valve A circuit"
  },
  {
@@ -506,7 +506,7 @@
  },
  {
   "id": "c2601",
-  "de": "Sekundärluft-Umschaltventil B - Stromkreis",
+  "de": "Sekundärluft-Umschaltventil B - Fehler im Stromkreis",
   "en": "Secondary air injection system switching valve B circuit"
  },
  {
@@ -587,47 +587,47 @@
  {
   "id": "c2617",
   "de": "Sensor-Referenzspannung A - Spannung zu hoch",
-  "en": "Sensor reference voltage A - circuit high"
+  "en": "Sensor reference voltage A - circuit voltage too high"
  },
  {
   "id": "c2618",
   "de": "Sensor-Referenzspannung A - Spannung zu niedrig",
-  "en": "Sensor reference voltage A - circuit low"
+  "en": "Sensor reference voltage A - circuit voltage too low"
  },
  {
   "id": "c2619",
-  "de": "Sensor-Referenzspannung A - Stromkreis oder Unterbrechung",
-  "en": "Sensor reference voltage A - circuit/open"
+  "de": "Sensor-Referenzspannung A - Stromkreis gestört oder unterbrochen",
+  "en": "Sensor reference voltage A - circuit faulty or interrupted"
  },
  {
   "id": "c2620",
   "de": "Sensor-Referenzspannung B - Spannung zu hoch",
-  "en": "Sensor reference voltage B - circuit high"
+  "en": "Sensor reference voltage B - circuit voltage too high"
  },
  {
   "id": "c2621",
   "de": "Sensor-Referenzspannung B - Spannung zu niedrig",
-  "en": "Sensor reference voltage B - circuit low"
+  "en": "Sensor reference voltage B - circuit voltage too low"
  },
  {
   "id": "c2622",
-  "de": "Sensor-Referenzspannung B - Stromkreis oder Unterbrechung",
-  "en": "Sensor reference voltage B - circuit/open"
+  "de": "Sensor-Referenzspannung B - Stromkreis gestört oder unterbrochen",
+  "en": "Sensor reference voltage B - circuit faulty or interrupted"
  },
  {
   "id": "c2623",
   "de": "Sensor-Referenzspannung C - Spannung zu hoch",
-  "en": "Sensor reference voltage C - circuit high"
+  "en": "Sensor reference voltage C - circuit voltage too high"
  },
  {
   "id": "c2624",
   "de": "Sensor-Referenzspannung C - Spannung zu niedrig",
-  "en": "Sensor reference voltage C - circuit low"
+  "en": "Sensor reference voltage C - circuit voltage too low"
  },
  {
   "id": "c2625",
-  "de": "Sensor-Referenzspannung C - Stromkreis oder Unterbrechung",
-  "en": "Sensor reference voltage C - circuit/open"
+  "de": "Sensor-Referenzspannung C - Stromkreis gestört oder unterbrochen",
+  "en": "Sensor reference voltage C - circuit faulty or interrupted"
  },
  {
   "id": "c2626",
@@ -666,18 +666,18 @@
  },
  {
   "id": "c2633",
-  "de": "Schaltmagnetventil A - Steuerkreis Spannung zu hoch",
-  "en": "Shift solenoid A - control circuit high"
+  "de": "Schaltmagnetventil A - Spannung im Steuerkreis zu hoch",
+  "en": "Shift solenoid A - control circuit voltage too high"
  },
  {
   "id": "c2634",
-  "de": "Schaltmagnetventil A - Steuerkreis Spannung zu niedrig",
-  "en": "Shift solenoid A - control circuit low"
+  "de": "Schaltmagnetventil A - Spannung im Steuerkreis zu niedrig",
+  "en": "Shift solenoid A - control circuit voltage too low"
  },
  {
   "id": "c2635",
-  "de": "Schaltmagnetventil A - Steuerkreis Funktion",
-  "en": "Shift solenoid A - control circuit range/performance"
+  "de": "Schaltmagnetventil A - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Shift solenoid A - control circuit not working as intended"
  },
  {
   "id": "c2636",
@@ -687,7 +687,7 @@
  {
   "id": "c2637",
   "de": "Schaltmagnetventil A - Signal setzt zeitweise aus",
-  "en": "Shift solenoid A - intermittent"
+  "en": "Shift solenoid A - drops out at times"
  },
  {
   "id": "c2638",
@@ -696,8 +696,8 @@
  },
  {
   "id": "c2639",
-  "de": "Schaltmagnetventil A - Funktion oder bleibt ausgeschaltet",
-  "en": "Shift solenoid A - performance/stuck off"
+  "de": "Schaltmagnetventil A - arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet",
+  "en": "Shift solenoid A - not working as intended or stuck off"
  },
  {
   "id": "c2640",
@@ -706,18 +706,18 @@
  },
  {
   "id": "c2641",
-  "de": "Schaltmagnetventil B - Steuerkreis Spannung zu hoch",
-  "en": "Shift solenoid B - control circuit high"
+  "de": "Schaltmagnetventil B - Spannung im Steuerkreis zu hoch",
+  "en": "Shift solenoid B - control circuit voltage too high"
  },
  {
   "id": "c2642",
-  "de": "Schaltmagnetventil B - Steuerkreis Spannung zu niedrig",
-  "en": "Shift solenoid B - control circuit low"
+  "de": "Schaltmagnetventil B - Spannung im Steuerkreis zu niedrig",
+  "en": "Shift solenoid B - control circuit voltage too low"
  },
  {
   "id": "c2643",
-  "de": "Schaltmagnetventil B - Steuerkreis Funktion",
-  "en": "Shift solenoid B - control circuit range/performance"
+  "de": "Schaltmagnetventil B - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Shift solenoid B - control circuit not working as intended"
  },
  {
   "id": "c2644",
@@ -727,7 +727,7 @@
  {
   "id": "c2645",
   "de": "Schaltmagnetventil B - Signal setzt zeitweise aus",
-  "en": "Shift solenoid B - intermittent"
+  "en": "Shift solenoid B - drops out at times"
  },
  {
   "id": "c2646",
@@ -736,8 +736,8 @@
  },
  {
   "id": "c2647",
-  "de": "Schaltmagnetventil B - Funktion oder bleibt ausgeschaltet",
-  "en": "Shift solenoid B - performance/stuck off"
+  "de": "Schaltmagnetventil B - arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet",
+  "en": "Shift solenoid B - not working as intended or stuck off"
  },
  {
   "id": "c2648",
@@ -746,18 +746,18 @@
  },
  {
   "id": "c2649",
-  "de": "Schaltmagnetventil C - Steuerkreis Spannung zu hoch",
-  "en": "Shift solenoid C - control circuit high"
+  "de": "Schaltmagnetventil C - Spannung im Steuerkreis zu hoch",
+  "en": "Shift solenoid C - control circuit voltage too high"
  },
  {
   "id": "c2650",
-  "de": "Schaltmagnetventil C - Steuerkreis Spannung zu niedrig",
-  "en": "Shift solenoid C - control circuit low"
+  "de": "Schaltmagnetventil C - Spannung im Steuerkreis zu niedrig",
+  "en": "Shift solenoid C - control circuit voltage too low"
  },
  {
   "id": "c2651",
-  "de": "Schaltmagnetventil C - Steuerkreis Funktion",
-  "en": "Shift solenoid C - control circuit range/performance"
+  "de": "Schaltmagnetventil C - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Shift solenoid C - control circuit not working as intended"
  },
  {
   "id": "c2652",
@@ -767,7 +767,7 @@
  {
   "id": "c2653",
   "de": "Schaltmagnetventil C - Signal setzt zeitweise aus",
-  "en": "Shift solenoid C - intermittent"
+  "en": "Shift solenoid C - drops out at times"
  },
  {
   "id": "c2654",
@@ -776,8 +776,8 @@
  },
  {
   "id": "c2655",
-  "de": "Schaltmagnetventil C - Funktion oder bleibt ausgeschaltet",
-  "en": "Shift solenoid C - performance/stuck off"
+  "de": "Schaltmagnetventil C - arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet",
+  "en": "Shift solenoid C - not working as intended or stuck off"
  },
  {
   "id": "c2656",
@@ -786,18 +786,18 @@
  },
  {
   "id": "c2657",
-  "de": "Schaltmagnetventil D - Steuerkreis Spannung zu hoch",
-  "en": "Shift solenoid D - control circuit high"
+  "de": "Schaltmagnetventil D - Spannung im Steuerkreis zu hoch",
+  "en": "Shift solenoid D - control circuit voltage too high"
  },
  {
   "id": "c2658",
-  "de": "Schaltmagnetventil D - Steuerkreis Spannung zu niedrig",
-  "en": "Shift solenoid D - control circuit low"
+  "de": "Schaltmagnetventil D - Spannung im Steuerkreis zu niedrig",
+  "en": "Shift solenoid D - control circuit voltage too low"
  },
  {
   "id": "c2659",
-  "de": "Schaltmagnetventil D - Steuerkreis Funktion",
-  "en": "Shift solenoid D - control circuit range/performance"
+  "de": "Schaltmagnetventil D - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Shift solenoid D - control circuit not working as intended"
  },
  {
   "id": "c2660",
@@ -807,7 +807,7 @@
  {
   "id": "c2661",
   "de": "Schaltmagnetventil D - Signal setzt zeitweise aus",
-  "en": "Shift solenoid D - intermittent"
+  "en": "Shift solenoid D - drops out at times"
  },
  {
   "id": "c2662",
@@ -816,8 +816,8 @@
  },
  {
   "id": "c2663",
-  "de": "Schaltmagnetventil D - Funktion oder bleibt ausgeschaltet",
-  "en": "Shift solenoid D - performance/stuck off"
+  "de": "Schaltmagnetventil D - arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet",
+  "en": "Shift solenoid D - not working as intended or stuck off"
  },
  {
   "id": "c2664",
@@ -826,18 +826,18 @@
  },
  {
   "id": "c2665",
-  "de": "Schaltmagnetventil E - Steuerkreis Spannung zu hoch",
-  "en": "Shift solenoid E - control circuit high"
+  "de": "Schaltmagnetventil E - Spannung im Steuerkreis zu hoch",
+  "en": "Shift solenoid E - control circuit voltage too high"
  },
  {
   "id": "c2666",
-  "de": "Schaltmagnetventil E - Steuerkreis Spannung zu niedrig",
-  "en": "Shift solenoid E - control circuit low"
+  "de": "Schaltmagnetventil E - Spannung im Steuerkreis zu niedrig",
+  "en": "Shift solenoid E - control circuit voltage too low"
  },
  {
   "id": "c2667",
-  "de": "Schaltmagnetventil E - Steuerkreis Funktion",
-  "en": "Shift solenoid E - control circuit range/performance"
+  "de": "Schaltmagnetventil E - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Shift solenoid E - control circuit not working as intended"
  },
  {
   "id": "c2668",
@@ -847,7 +847,7 @@
  {
   "id": "c2669",
   "de": "Schaltmagnetventil E - Signal setzt zeitweise aus",
-  "en": "Shift solenoid E - intermittent"
+  "en": "Shift solenoid E - drops out at times"
  },
  {
   "id": "c2670",
@@ -856,8 +856,8 @@
  },
  {
   "id": "c2671",
-  "de": "Schaltmagnetventil E - Funktion oder bleibt ausgeschaltet",
-  "en": "Shift solenoid E - performance/stuck off"
+  "de": "Schaltmagnetventil E - arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet",
+  "en": "Shift solenoid E - not working as intended or stuck off"
  },
  {
   "id": "c2672",
@@ -867,17 +867,17 @@
  {
   "id": "c2673",
   "de": "Schalt-/Zeitsteuerungs-Magnetventil - Spannung zu hoch",
-  "en": "Shift/timing solenoid - high"
+  "en": "Shift/timing solenoid - too high"
  },
  {
   "id": "c2674",
   "de": "Schalt-/Zeitsteuerungs-Magnetventil - Signal setzt zeitweise aus",
-  "en": "Shift/timing solenoid - intermittent"
+  "en": "Shift/timing solenoid - drops out at times"
  },
  {
   "id": "c2675",
   "de": "Schalt-/Zeitsteuerungs-Magnetventil - Spannung zu niedrig",
-  "en": "Shift/timing solenoid - low"
+  "en": "Shift/timing solenoid - too low"
  },
  {
   "id": "c2676",
@@ -886,8 +886,8 @@
  },
  {
   "id": "c2677",
-  "de": "Schalt-/Zeitsteuerungs-Magnetventil - Funktion",
-  "en": "Shift/timing solenoid - range/performance"
+  "de": "Schalt-/Zeitsteuerungs-Magnetventil - arbeitet nicht wie vorgesehen",
+  "en": "Shift/timing solenoid - implausible reading or faulty function"
  },
  {
   "id": "c2678",
@@ -1006,7 +1006,7 @@
  },
  {
   "id": "c2701",
-  "de": "Tempomatleuchte - Steuerkreis",
+  "de": "Tempomatleuchte - Fehler im Steuerkreis",
   "en": "Speed control lamp control circuit"
  },
  {
@@ -1071,27 +1071,27 @@
  },
  {
   "id": "c2714",
-  "de": "Anlasssperre - Stromkreis",
+  "de": "Anlasssperre - Fehler im Stromkreis",
   "en": "Starter disable circuit"
  },
  {
   "id": "c2715",
-  "de": "Anlasserrelais - Stromkreis",
-  "en": "Starter relay - circuit"
+  "de": "Anlasserrelais - Fehler im Stromkreis",
+  "en": "Starter relay - circuit fault"
  },
  {
   "id": "c2716",
   "de": "Anlasserrelais - Spannung zu hoch",
-  "en": "Starter relay - circuit high"
+  "en": "Starter relay - circuit voltage too high"
  },
  {
   "id": "c2717",
   "de": "Anlasserrelais - Spannung zu niedrig",
-  "en": "Starter relay - circuit low"
+  "en": "Starter relay - circuit voltage too low"
  },
  {
   "id": "c2718",
-  "de": "Startanforderung - Stromkreis",
+  "de": "Startanforderung - Fehler im Stromkreis",
   "en": "Starter request circuit"
  },
  {
@@ -1191,7 +1191,7 @@
  },
  {
   "id": "c2738",
-  "de": "CVT-Schrittmotor - Funktion",
+  "de": "CVT-Schrittmotor - arbeitet nicht wie vorgesehen",
   "en": "Step motor function"
  },
  {

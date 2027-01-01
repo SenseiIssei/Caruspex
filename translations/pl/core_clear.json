@@ -1,0 +1,12 @@
+{
+ "c-clear-1": "Sterownik %1 zgłasza usterkę",
+ "c-clear-2": "Sterownik %1 zgłasza: %2",
+ "c-clear-3": "Akumulator 48 V",
+ "c-clear-4": "Część zamienna, która nie pasuje do tego auta",
+ "c-clear-5": "Numer usterki BMW, dokładne znaczenie nie jest swobodnie publikowane",
+ "c-clear-6": "Silnik, skrzynia biegów lub napęd elektryczny",
+ "c-clear-7": "Poproś warsztat o sprawdzenie: oprogramowanie producenta zna dokładne znaczenie tego kodu",
+ "c-clear-8": "Prawdopodobnie napęd hybrydowy i elektryczny",
+ "c-clear-9": "Prawdopodobnie skrzynia biegów",
+ "c-clear-10": "chwilami przerywa"
+}

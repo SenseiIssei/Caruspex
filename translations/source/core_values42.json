@@ -101,7 +101,7 @@
  },
  {
   "id": "c-values42-21",
-  "de": "Innenraum",
+  "de": "Innen",
   "en": "Cabin T"
  },
  {
@@ -111,7 +111,7 @@
  },
  {
   "id": "c-values42-23",
-  "de": "Innenraumtemperatur",
+  "de": "Innentemperatur",
   "en": "Cabin temperature"
  },
  {
@@ -131,7 +131,7 @@
  },
  {
   "id": "c-values42-27",
-  "de": "Spannung Zelle {n}",
+  "de": "Zellspannung {n}",
   "en": "Cell voltage {n}"
  },
  {
@@ -191,7 +191,7 @@
  },
  {
   "id": "c-values42-39",
-  "de": "Gleichspannungswandler, Eingangsstrom",
+  "de": "Eingangsstrom des Gleichspannungswandlers",
   "en": "DC/DC converter input current"
  },
  {
@@ -201,7 +201,7 @@
  },
  {
   "id": "c-values42-41",
-  "de": "Gleichspannungswandler, Ausgangsspannung",
+  "de": "Gleichspannungswandler Ausgangsspannung",
   "en": "DC/DC converter output voltage"
  },
  {

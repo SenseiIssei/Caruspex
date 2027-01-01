@@ -39,10 +39,10 @@ describe("reading a new car by itself", () => {
     expect(readAllStore.get()).toMatchObject({ running: true, byItself: true });
     open("values");
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(readAllStore.get()).toMatchObject({ running: false, steps: { units: "stopped" } });
+    expect(readAllStore.get()).toMatchObject({ running: false, madeWay: true, steps: { units: "stopped" } });
     open("start");
     await vi.advanceTimersByTimeAsync(120_000);
-    expect(readAllStore.get()).toMatchObject({ running: false, steps: { units: "done" } });
+    expect(readAllStore.get()).toMatchObject({ running: false, madeWay: false, steps: { units: "done" } });
   });
 
   it("does it once for each car", async () => {

@@ -21,7 +21,7 @@
  },
  {
   "id": "c2004",
-  "de": "Magnetkupplung der Drosselklappe - Stromkreis",
+  "de": "Magnetkupplung der Drosselklappe - Fehler im Stromkreis",
   "en": "Magnetic clutch circuit"
  },
  {
@@ -56,7 +56,7 @@
  },
  {
   "id": "c2011",
-  "de": "Motorkontrollleuchte (MIL) - Steuerkreis",
+  "de": "Motorkontrollleuchte (MIL) - Fehler im Steuerkreis",
   "en": "Malfunction indicator lamp (MIL) control circuit"
  },
  {
@@ -76,28 +76,28 @@
  },
  {
   "id": "c2015",
-  "de": "Saugrohrdruck-/Luftdrucksensor - Stromkreis",
-  "en": "Manifold absolute pressure/barometric pressure sensor - circuit"
+  "de": "Saugrohrdruck-/Luftdrucksensor - Fehler im Stromkreis",
+  "en": "Manifold absolute pressure/barometric pressure sensor - circuit fault"
  },
  {
   "id": "c2016",
   "de": "Saugrohrdruck-/Luftdrucksensor - Signal zu hoch",
-  "en": "Manifold absolute pressure/barometric pressure sensor - circuit high"
+  "en": "Manifold absolute pressure/barometric pressure sensor - circuit voltage too high"
  },
  {
   "id": "c2017",
   "de": "Saugrohrdruck-/Luftdrucksensor - Signal setzt zeitweise aus",
-  "en": "Manifold absolute pressure/barometric pressure sensor - circuit intermittent"
+  "en": "Manifold absolute pressure/barometric pressure sensor - circuit drops out at times"
  },
  {
   "id": "c2018",
   "de": "Saugrohrdruck-/Luftdrucksensor - Signal zu niedrig",
-  "en": "Manifold absolute pressure/barometric pressure sensor - circuit low"
+  "en": "Manifold absolute pressure/barometric pressure sensor - circuit voltage too low"
  },
  {
   "id": "c2019",
   "de": "Saugrohrdruck-/Luftdrucksensor - Signal unplausibel",
-  "en": "Manifold absolute pressure/barometric pressure sensor - circuit range/performance"
+  "en": "Manifold absolute pressure/barometric pressure sensor - implausible signal"
  },
  {
   "id": "c2020",
@@ -171,28 +171,28 @@
  },
  {
   "id": "c2034",
-  "de": "Luftmassenmesser - Stromkreis",
-  "en": "Mass or volume air flow sensor A - circuit"
+  "de": "Luftmassenmesser - Fehler im Stromkreis",
+  "en": "Mass or volume air flow sensor A - circuit fault"
  },
  {
   "id": "c2035",
   "de": "Luftmassenmesser - Signal zu hoch",
-  "en": "Mass or volume air flow sensor A - circuit high"
+  "en": "Mass or volume air flow sensor A - circuit voltage too high"
  },
  {
   "id": "c2036",
   "de": "Luftmassenmesser - Signal setzt zeitweise aus",
-  "en": "Mass or volume air flow sensor A - circuit intermittent"
+  "en": "Mass or volume air flow sensor A - circuit drops out at times"
  },
  {
   "id": "c2037",
   "de": "Luftmassenmesser - Signal zu niedrig",
-  "en": "Mass or volume air flow sensor A - circuit low"
+  "en": "Mass or volume air flow sensor A - circuit voltage too low"
  },
  {
   "id": "c2038",
   "de": "Luftmassenmesser - Signal unplausibel",
-  "en": "Mass or volume air flow sensor A - circuit range/performance"
+  "en": "Mass or volume air flow sensor A - implausible signal"
  },
  {
   "id": "c2039",
@@ -331,7 +331,7 @@
  },
  {
   "id": "c2066",
-  "de": "Medium-Speed-CAN-Bus - Funktion",
+  "de": "Medium-Speed-CAN-Bus - arbeitet nicht wie vorgesehen",
   "en": "Medium speed CAN - communication bus performance"
  },
  {
@@ -471,12 +471,12 @@
  },
  {
   "id": "c2094",
-  "de": "Schließende Klammer fehlt",
+  "de": "Schliessende Klammer fehlt",
   "en": "Missing closing parenthesis"
  },
  {
   "id": "c2095",
-  "de": "Mitsubishi",
+  "de": "P1400",
   "en": "Mitsubishi"
  },
  {
@@ -681,43 +681,43 @@
  },
  {
   "id": "c2136",
-  "de": "NOx-Sensor Bank 1 - Stromkreis",
-  "en": "NOx sensor bank 1 - circuit"
+  "de": "NOx-Sensor Bank 1 - Fehler im Stromkreis",
+  "en": "NOx sensor bank 1 - circuit fault"
  },
  {
   "id": "c2137",
   "de": "NOx-Sensor Bank 1 - Signal zu hoch",
-  "en": "NOx sensor bank 1 - circuit high"
+  "en": "NOx sensor bank 1 - circuit voltage too high"
  },
  {
   "id": "c2138",
   "de": "NOx-Sensor Bank 1 - Signal setzt zeitweise aus",
-  "en": "NOx sensor bank 1 - circuit intermittent"
+  "en": "NOx sensor bank 1 - circuit drops out at times"
  },
  {
   "id": "c2139",
   "de": "NOx-Sensor Bank 1 - Signal zu niedrig",
-  "en": "NOx sensor bank 1 - circuit low"
+  "en": "NOx sensor bank 1 - circuit voltage too low"
  },
  {
   "id": "c2140",
   "de": "NOx-Sensor Bank 1 - Signal unplausibel",
-  "en": "NOx sensor bank 1 - circuit range/performance"
+  "en": "NOx sensor bank 1 - implausible signal"
  },
  {
   "id": "c2141",
-  "de": "NOx-Sensor Bank 1 Heizung - Steuerkreis Spannung zu hoch",
-  "en": "NOx sensor heater bank 1 - control circuit high"
+  "de": "NOx-Sensor Bank 1 Heizung - Spannung im Steuerkreis zu hoch",
+  "en": "NOx sensor heater bank 1 - control circuit voltage too high"
  },
  {
   "id": "c2142",
-  "de": "NOx-Sensor Bank 1 Heizung - Steuerkreis Spannung zu niedrig",
-  "en": "NOx sensor heater bank 1 - control circuit low"
+  "de": "NOx-Sensor Bank 1 Heizung - Spannung im Steuerkreis zu niedrig",
+  "en": "NOx sensor heater bank 1 - control circuit voltage too low"
  },
  {
   "id": "c2143",
-  "de": "NOx-Sensor Bank 1 Heizung - Steuerkreis oder Unterbrechung",
-  "en": "NOx sensor heater bank 1 - control circuit/open"
+  "de": "NOx-Sensor Bank 1 Heizung - Steuerkreis gestört oder unterbrochen",
+  "en": "NOx sensor heater bank 1 - control circuit faulty or interrupted"
  },
  {
   "id": "c2144",
@@ -886,7 +886,7 @@
  },
  {
   "id": "c2177",
-  "de": "Schalter Normal/Sport - Stromkreis",
+  "de": "Schalter Normal/Sport - Fehler im Stromkreis",
   "en": "Normal/performance switch circuit"
  },
  {
@@ -1001,32 +1001,32 @@
  },
  {
   "id": "c2200",
-  "de": "Lambdasonde Bank 1, Sonde 1 - Stromkreis",
+  "de": "Lambdasonde Bank 1, Sonde 1 - Fehler im Stromkreis",
   "en": "O2 sensor circuit - bank 1 sensor 1"
  },
  {
   "id": "c2201",
-  "de": "Lambdasonde Bank 1, Sonde 2 - Stromkreis",
+  "de": "Lambdasonde Bank 1, Sonde 2 - Fehler im Stromkreis",
   "en": "O2 sensor circuit - bank 1 sensor 2"
  },
  {
   "id": "c2202",
-  "de": "Lambdasonde Bank 1, Sonde 3 - Stromkreis",
+  "de": "Lambdasonde Bank 1, Sonde 3 - Fehler im Stromkreis",
   "en": "O2 sensor circuit - bank 1 sensor 3"
  },
  {
   "id": "c2203",
-  "de": "Lambdasonde Bank 2, Sonde 1 - Stromkreis",
+  "de": "Lambdasonde Bank 2, Sonde 1 - Fehler im Stromkreis",
   "en": "O2 sensor circuit - bank 2 sensor 1"
  },
  {
   "id": "c2204",
-  "de": "Lambdasonde Bank 2, Sonde 2 - Stromkreis",
+  "de": "Lambdasonde Bank 2, Sonde 2 - Fehler im Stromkreis",
   "en": "O2 sensor circuit - bank 2 sensor 2"
  },
  {
   "id": "c2205",
-  "de": "Lambdasonde Bank 2, Sonde 3 - Stromkreis",
+  "de": "Lambdasonde Bank 2, Sonde 3 - Fehler im Stromkreis",
   "en": "O2 sensor circuit - bank 2 sensor 3"
  },
  {
