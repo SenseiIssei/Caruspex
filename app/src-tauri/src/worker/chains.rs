@@ -1244,7 +1244,7 @@ impl Worker {
                         saved,
                         built_in,
                     };
-                    self.chain_inputs(
+                    Self::chain_inputs(
                         &chain,
                         &named,
                         asks,
@@ -1267,7 +1267,7 @@ impl Worker {
                                 saved,
                                 built_in,
                             };
-                            self.chain_inputs(
+                            Self::chain_inputs(
                                 &chain,
                                 &named,
                                 asks,
