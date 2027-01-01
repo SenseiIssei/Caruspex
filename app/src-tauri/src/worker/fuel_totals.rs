@@ -283,6 +283,18 @@ impl FuelTotalsStore {
         self.inputs = Inputs::default();
     }
 
+    /// Forgets the last reading of one input, so a later calculation does not
+    /// use it after it failed or after nobody asks for it any more.
+    fn forget_input(&mut self, pid: i32) {
+        if pid == 0x2F {
+            self.inputs.level_pct = None;
+        } else if pid == J1939_KEY_BASE + 185 {
+            self.inputs.truck_km_per_l = None;
+        } else {
+            self.inputs.rate.remove(&pid);
+        }
+    }
+
     fn fresh(&self, held: Option<(f64, f64)>, secs: f64) -> Option<f64> {
         held.filter(|(_, at)| self.now - at <= secs).map(|(v, _)| v)
     }
@@ -555,6 +567,10 @@ impl Worker {
                 self.fuel_totals.integrator.on_speed_gap();
             } else if Self::fuel_input(row.pid) {
                 self.fuel_totals.integrator.on_fuel_gap();
+                self.fuel_totals.forget_input(row.pid);
+            } else if row.pid == 0x44 {
+                // [0144] changes the rate worked out from [0110].
+                self.fuel_totals.forget_input(row.pid);
             } else if row.pid == 0x2F {
                 self.fuel_totals.inputs.level_pct = None;
             }
@@ -565,6 +581,8 @@ impl Worker {
             } else if Self::fuel_input(pid) {
                 self.fuel_totals.integrator.on_fuel_gap();
             }
+            // An asked input that did not come back is no longer known.
+            self.fuel_totals.forget_input(pid);
         }
     }
 
@@ -594,6 +612,30 @@ impl Worker {
     /// current polling plan against the previous one.
     pub(super) fn note_fuel_economy_plan(&mut self) {
         let wanted = self.data_wanted();
+        // A cached input that nobody asks for any more is not used again,
+        // even while it is still fresh.
+        let truck = self.truck_connected();
+        let cached: Vec<i32> = self
+            .fuel_totals
+            .inputs
+            .rate
+            .keys()
+            .copied()
+            .chain(self.fuel_totals.inputs.level_pct.map(|_| 0x2F))
+            .chain(
+                self.fuel_totals
+                    .inputs
+                    .truck_km_per_l
+                    .map(|_| J1939_KEY_BASE + 185),
+            )
+            .collect();
+        for pid in cached {
+            let asked = wanted.contains(&pid)
+                || (truck && (pid == J1939_KEY_BASE + 183 || pid == J1939_KEY_BASE + 185));
+            if !asked {
+                self.fuel_totals.forget_input(pid);
+            }
+        }
         let speed = wanted.contains(&0x0D);
         let fuel = self.fuel_requested(&wanted);
         if self.fuel_totals.plan_known {

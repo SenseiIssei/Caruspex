@@ -3120,3 +3120,47 @@ fn a_level_cannot_be_worked_out_from_what_it_starts() {
     worker.handle(Job::SetOwnValues(with_chain("pid:012F", fine)));
     assert!(Collect::named(&sink.take(), "chain_warning").is_empty());
 }
+
+#[test]
+fn a_fuel_level_that_did_not_come_back_is_not_used_again() {
+    use caruspex_record::BuiltInDerived;
+    let (mut w, _) = worker();
+    w.own.car = "car-level-gap".to_string();
+    w.own.tank_litres = Some(100.0);
+    w.car_settings = w.own.car_settings();
+    w.handle(Job::StartLive(vec![0x2F]));
+    w.feed_fuel_economy(&[fuel_row(0x2F, 50.0, 0.0)]);
+    assert_eq!(
+        w.eval_built_in_derived(BuiltInDerived::FuelRemaining),
+        Some(50.0)
+    );
+    // [012F] was asked and did not come back.
+    w.note_fuel_economy_gaps(&[], &[0x2F]);
+    assert_eq!(w.eval_built_in_derived(BuiltInDerived::FuelRemaining), None);
+}
+
+#[test]
+fn a_fuel_input_that_left_the_plan_is_not_used_again() {
+    use caruspex_record::BuiltInDerived;
+    let (mut w, _) = worker();
+    w.own.car = "car-level-plan".to_string();
+    w.own.tank_litres = Some(100.0);
+    w.car_settings = w.own.car_settings();
+    w.handle(Job::StartLive(vec![0x2F]));
+    w.feed_fuel_economy(&[fuel_row(0x2F, 50.0, 0.0)]);
+    assert_eq!(
+        w.eval_built_in_derived(BuiltInDerived::FuelRemaining),
+        Some(50.0)
+    );
+    // [012F] is no longer asked: its last reading says nothing now.
+    w.handle(Job::StartLive(vec![0x0D]));
+    assert_eq!(w.eval_built_in_derived(BuiltInDerived::FuelRemaining), None);
+    // Asked again, it counts again only with a new reading.
+    w.handle(Job::StartLive(vec![0x2F]));
+    assert_eq!(w.eval_built_in_derived(BuiltInDerived::FuelRemaining), None);
+    w.feed_fuel_economy(&[fuel_row(0x2F, 40.0, 2.0)]);
+    assert_eq!(
+        w.eval_built_in_derived(BuiltInDerived::FuelRemaining),
+        Some(40.0)
+    );
+}
