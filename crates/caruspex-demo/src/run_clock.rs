@@ -2038,3 +2038,44 @@ mod tests {
         thread.join().unwrap();
     }
 }
+
+#[cfg(test)]
+mod pause_check_tests {
+    use super::*;
+
+    #[test]
+    fn pause_during_a_check_waits_until_the_check_finishes() {
+        let clock = DemoRunClock::new(DemoTiming::preset(Preset::SequencingOnly), 0.0, 0).unwrap();
+        clock.begin_check();
+        clock.pause().unwrap();
+        assert!(clock.pause_pending());
+        assert!(!clock.is_paused(), "pause waits until the check finishes");
+        let before = clock.now_ns();
+        clock.sleep_run_ms(100);
+        assert!(clock.now_ns() >= before + 100_000_000);
+        clock.end_check();
+        assert!(!clock.pause_pending());
+        assert!(clock.is_paused());
+        assert_eq!(clock.pause_effective_run_ns(), Some(clock.now_ns()));
+    }
+
+    #[test]
+    fn resume_during_a_check_restarts_the_clock_at_once() {
+        let clock = DemoRunClock::new(DemoTiming::preset(Preset::SequencingOnly), 0.0, 0).unwrap();
+        clock.pause().unwrap();
+        assert!(clock.is_paused());
+        clock.begin_check();
+        clock.resume().unwrap();
+        assert!(!clock.is_paused());
+        clock.end_check();
+        assert!(!clock.is_paused());
+    }
+
+    #[test]
+    fn simulated_sleep_advances_run_time_when_it_does_not_follow_the_wall() {
+        let clock = DemoRunClock::new(DemoTiming::preset(Preset::Collapsed), 0.0, 0).unwrap();
+        let before = clock.now_ns();
+        clock.sleep_run_ms(250);
+        assert_eq!(clock.now_ns(), before + 250_000_000);
+    }
+}
