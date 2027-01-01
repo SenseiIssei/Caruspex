@@ -67,7 +67,7 @@ Toto je výstup `caruspex_cli help`:
 
 ## Dobré vědět
 
-- `clear` a `j1939 --clear` smažou paměť závad **bez dotazu**, protože rozhodnutím je samotný příkaz. Nejdřív si
+- `clear` a `j1939 --clear` smažou paměť závad až poté, co odpovíte `y`. `--yes` dotaz přeskočí, pro skripty. Nejdřív si
   přečtěte, [co mazání dělá](Faults-and-what-to-do.md#clearing-faults). Všechny ostatní příkazy jen čtou; u
   `mcp` se mazání musí nejdřív povolit.
 - `caruspex_cli mcp` je určen pro [programy s AI](AI-programs.md). V terminálu jen čeká.

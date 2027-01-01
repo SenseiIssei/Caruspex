@@ -126,6 +126,22 @@ fn demo_info_and_clear() {
 }
 
 #[test]
+fn clearing_a_car_asks_first() {
+    // Nobody answers, and nothing listens there: the question comes before
+    // the connection.
+    let car = ["--tcp", "127.0.0.1:1"];
+    for command in [&["clear"][..], &["j1939", "--clear"]] {
+        let r = run(&[command, &car].concat());
+        assert!(r.err.contains("[y/N]"), "{command:?}: {}", r.err);
+        assert!(r.out.contains("Nothing was cleared."), "{}{}", r.out, r.err);
+        assert_eq!(r.code, 1);
+        let r = run(&[command, &["--yes"], &car].concat());
+        assert!(!r.err.contains("[y/N]"), "{command:?}: {}", r.err);
+        assert!(!r.out.contains("Nothing was cleared."), "{}", r.out);
+    }
+}
+
+#[test]
 fn clearing_that_fails_ends_with_code_4() {
     // The recording has no answer to 04, and reading back still finds the
     // two faults: a script must see that nothing was cleared.

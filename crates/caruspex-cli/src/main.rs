@@ -197,6 +197,18 @@ fn command_enet(host: &str) -> i32 {
     0
 }
 
+/// Asks before the fault memory of a real car is cleared, before anything is
+/// opened. On stderr, so that --json stays readable. No answer is a no.
+fn clearing_wanted() -> bool {
+    say_err(
+        "Clear the fault memory of this car? The freeze frames and the readiness go with it,\n\
+         read and write down the codes first. [y/N] ",
+    );
+    let mut answer = String::new();
+    let _ = std::io::stdin().read_line(&mut answer);
+    matches!(answer.trim().to_lowercase().as_str(), "y" | "yes")
+}
+
 fn run(argv: &[String]) -> i32 {
     // The console tool speaks English, including the texts that come from the core.
     set_language(Language::English);
@@ -242,6 +254,16 @@ fn run(argv: &[String]) -> i32 {
     {
         say(&format!("Unknown option: {}\n\n{USAGE}", opt.output));
         return 1;
+    }
+
+    let clears = command == "clear" || (command == "j1939" && opt.clear);
+    // The demo car and a recording have nothing to lose.
+    if clears && !opt.yes && !opt.demo && opt.replay_path.is_empty() && !clearing_wanted() {
+        return commands::fail(
+            as_json,
+            "Nothing was cleared. Answer y, or add --yes in a script.",
+            1,
+        );
     }
 
     match command.as_str() {

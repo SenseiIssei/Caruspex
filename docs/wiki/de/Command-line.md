@@ -67,7 +67,7 @@ Das ist die Ausgabe von `caruspex_cli help`:
 
 ## Gut zu wissen
 
-- `clear` und `j1939 --clear` löschen den Fehlerspeicher **ohne Nachfrage**, weil der Befehl selbst die Entscheidung ist.
+- `clear` und `j1939 --clear` löschen den Fehlerspeicher erst, wenn du mit `y` antwortest. `--yes` überspringt die Frage, für Skripte.
   Lies vorher, [was das Löschen bewirkt](Faults-and-what-to-do.md#clearing-faults). Alle anderen Befehle lesen nur; bei
   `mcp` muss das Löschen erst erlaubt werden.
 - `caruspex_cli mcp` ist für [KI-Programme](AI-programs.md) gedacht. Im Terminal wartet es nur.
