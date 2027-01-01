@@ -1,4 +1,4 @@
-<!-- en: 9db27e02 -->
+<!-- en: 1b4bbed6 -->
 # Datenschutz
 
 Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tracking.
@@ -20,6 +20,7 @@ Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tr
 
 - **Die Update-Suche**, erst nachdem du Ja gesagt hast. Sie fragt GitHub nach der neuesten Version. Wie bei jeder Website
   sieht GitHub dabei deine IP-Adresse. Nichts über dich oder das Auto wird gesendet.
+- Ab Version 0.42 gibt es eine weitere Anfrage, und nur, wenn man im Bordcomputer ein Land für den Spritpreis wählt. Dann lädt Caruspex höchstens einmal am Tag eine kleine Datei mit den Durchschnittspreisen aller Länder von seiner Website, die bei GitHub läuft. Das gewählte Land wird nicht mitgeschickt. GitHub sieht die IP-Adresse und die Version von Caruspex.
 - **Ein Problembericht oder die Datei einer kompletten Prüfung**, nur wenn du auf **Anonym senden** oder **Datei senden**
   drückst. Sie gehen an meinen Server in Deutschland und werden dort spätestens nach 30 Tagen gelöscht, eine Kopie zum
   Beheben des Fehlers spätestens nach 180 Tagen. Der Server sieht deine IP-Adresse und speichert sie nicht.
