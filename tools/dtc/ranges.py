@@ -6,9 +6,12 @@ serious that area tends to be. The first matching rule wins, so narrow
 ranges come before wide ones. Bounds are the hex value of the four digits
 after the letter (P0A80 -> 0x0A80).
 
-Manufacturer ranges carry their topic too, because most makers follow the
-SAE grouping for their own codes. The runtime adds "manufacturer-specific"
-and the brand family to the text.
+In P1 every maker numbers as it likes. Counted over our known codes, a block
+keeps the topic of SAE only where at least five makers have three or more
+codes and two thirds of the codes of each of them fit: P17, P18 and P1A. Its
+text says "probably". In every other block some maker uses the numbers for
+something else, or too few makers are known, so it names no topic. The
+runtime adds "manufacturer-specific" and the brand family to the text.
 """
 
 from __future__ import annotations
@@ -44,10 +47,14 @@ _POWERTRAIN_GROUPS = [
     (0xA00, 0xFFF, "Hybrid- und Elektroantrieb", "Hybrid and electric propulsion", "high", "hybrid"),
 ]
 
-# P0: SAE, P1: manufacturer, both with the same topics.
-for base in (0x0000, 0x1000):
-    for lo, hi, de, en, sev, sys in _POWERTRAIN_GROUPS:
-        rule("P", base + lo, base + hi, de, en, sev, sys)
+for _lo, _hi, _de, _en, _sev, _sys in _POWERTRAIN_GROUPS:
+    rule("P", _lo, _hi, _de, _en, _sev, _sys)
+
+rule("P", 0x1700, 0x18FF, "Vermutlich Getriebe", "Probably the transmission", "medium", "transmission")
+rule("P", 0x1A00, 0x1AFF, "Vermutlich Hybrid- und Elektroantrieb", "Probably hybrid and electric drive", "high",
+     "hybrid")
+rule("P", 0x1000, 0x1FFF, "Motor, Getriebe oder Elektroantrieb", "Engine, gearbox or electric drive",
+     "medium", "unknown")
 
 rule("P", 0x2000, 0x22FF, "Kraftstoff-/Luftgemisch und Abgasnachbehandlung",
      "Fuel/air metering and exhaust aftertreatment", "medium", "fuel")
@@ -59,15 +66,18 @@ rule("P", 0x2600, 0x26FF, "Steuergerät und Ausgänge", "Control module and outp
 rule("P", 0x2700, 0x27FF, "Getriebe", "Transmission", "medium", "transmission")
 rule("P", 0x2800, 0x2FFF, "Antrieb und Abgasnachbehandlung", "Powertrain and exhaust aftertreatment",
      "medium", "engine")
-rule("P", 0x3000, 0x33FF, "Antrieb", "Powertrain", "medium", "engine")
+rule("P", 0x3000, 0x33FF, "Motor, Getriebe oder Elektroantrieb", "Engine, gearbox or electric drive",
+     "medium", "unknown")
 rule("P", 0x3400, 0x34FF, "Zylinderabschaltung", "Cylinder deactivation", "medium", "timing", "cyl_deactivation")
-rule("P", 0x3500, 0x3FFF, "Antrieb (von SAE reserviert)", "Powertrain (reserved by SAE)", "medium", "engine")
+rule("P", 0x3500, 0x3FFF, "Motor, Getriebe oder Elektroantrieb", "Engine, gearbox or electric drive",
+     "medium", "unknown")
 
 rule("C", 0x0000, 0x0FFF, "Fahrwerk: Bremsen, ABS, ESP, Lenkung", "Chassis: brakes, ABS, stability control, steering",
      "medium", "brakes")
 rule("C", 0x1000, 0x2FFF, "Fahrwerk: Bremsen, ABS, ESP, Lenkung", "Chassis: brakes, ABS, stability control, steering",
      "medium", "chassis")
-rule("C", 0x3000, 0x3FFF, "Fahrwerk (von SAE reserviert)", "Chassis (reserved by SAE)", "medium", "chassis")
+rule("C", 0x3000, 0x3FFF, "Fahrwerk: Bremsen, ABS, ESP, Lenkung", "Chassis: brakes, ABS, stability control, steering",
+     "medium", "chassis")
 
 rule("B", 0x0000, 0x00FF, "Rückhaltesysteme: Airbag und Gurtstraffer",
      "Restraint systems: airbags and seat belt pretensioners", "high", "airbag", "airbag")
@@ -83,7 +93,8 @@ rule("B", 0x0150, 0x0FFF, "Karosserie, Komfort und Rückhaltesysteme", "Body, co
      "medium", "body")
 rule("B", 0x1000, 0x2FFF, "Karosserie, Komfort und Rückhaltesysteme", "Body, comfort and restraint systems",
      "medium", "body")
-rule("B", 0x3000, 0x3FFF, "Karosserie (von SAE reserviert)", "Body (reserved by SAE)", "low", "body")
+rule("B", 0x3000, 0x3FFF, "Karosserie, Komfort und Rückhaltesysteme", "Body, comfort and restraint systems",
+     "low", "body")
 
 rule("U", 0x0000, 0x00FF, "Datenbus: Leitungen und Busfunktion", "Network: wiring and bus operation", "high",
      "network", "can_bus")

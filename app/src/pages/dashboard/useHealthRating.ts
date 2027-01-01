@@ -7,7 +7,7 @@ import { gradeCaption, rate } from "../../lib/rating";
 import { unreadText, unreadUnits } from "../../lib/unitFaults";
 import { codesOf, recordCheck, session, useSession, type SessionState } from "../../state/session";
 import { faultUrgency } from "../../state/advice";
-import { codeForHelp, faultHelp } from "../../lib/faultHelp";
+import { codeForHelp, faultHelp, faultText } from "../../lib/faultHelp";
 import { severityColor, severityTone } from "../FaultsPage";
 import { tierTitle } from "./tiers";
 import { finding, levelIcon, levelTone, mostUrgentFirst, stepLabel, type Shown, type ShownFinding } from "./findings";
@@ -138,7 +138,7 @@ export function useHealthRating({
           finding(
             "alert",
             severityTone(info.severity),
-            `${f.code}  ${info.known ? info.text : f.text}`,
+            `${f.code}  ${faultText(info, f)}`,
             `${tierTitle(urgency)} · ${f.kind} · ${where.name}`,
             "",
             severityColor(info.severity),

@@ -1451,7 +1451,7 @@
  },
  {
   "id": "c-dtc38-291",
-  "de": "Kühlmitteldurchfluss zu gering oder Funktion",
+  "de": "Kühlmitteldurchfluss zu gering oder Funktion gestört",
   "en": "Engine coolant flow low/performance"
  },
  {
@@ -1821,7 +1821,7 @@
  },
  {
   "id": "c-dtc38-365",
-  "de": "Kraftstoffpumpe %1 - Fördermenge zu gering oder Funktion",
+  "de": "Kraftstoffpumpe %1 - Fördermenge zu gering oder Funktion gestört",
   "en": "Fuel pump %1 low flow/performance"
  },
  {
@@ -3816,68 +3816,63 @@
  },
  {
   "id": "c-dtc38-764",
-  "de": "Stromkreis",
-  "en": "circuit"
+  "de": "Fehler im Stromkreis",
+  "en": "circuit fault"
  },
  {
   "id": "c-dtc38-765",
-  "de": "Stromkreis Spannung zu hoch",
-  "en": "circuit high"
+  "de": "Spannung im Stromkreis zu hoch",
+  "en": "circuit voltage too high"
  },
  {
   "id": "c-dtc38-766",
   "de": "Signal setzt aus oder springt",
-  "en": "circuit intermittent or erratic"
+  "en": "signal drops out or jumps"
  },
  {
   "id": "c-dtc38-767",
-  "de": "Stromkreis Spannung zu niedrig",
-  "en": "circuit low"
- },
- {
-  "id": "c-dtc38-768",
-  "de": "Signal unplausibel",
-  "en": "circuit range/performance"
+  "de": "Spannung im Stromkreis zu niedrig",
+  "en": "circuit voltage too low"
  },
  {
   "id": "c-dtc38-769",
-  "de": "Stromkreis oder Unterbrechung",
-  "en": "circuit/open"
+  "de": "Stromkreis gestört oder unterbrochen",
+  "en": "circuit faulty or interrupted"
  },
  {
   "id": "c-dtc38-770",
-  "de": "Steuerkreis",
-  "en": "control circuit"
+  "de": "Fehler im Steuerkreis",
+  "en": "control circuit fault"
  },
  {
   "id": "c-dtc38-771",
-  "de": "Steuerkreis Spannung zu hoch",
-  "en": "control circuit high"
+  "de": "Spannung im Steuerkreis zu hoch",
+  "en": "control circuit voltage too high"
  },
  {
   "id": "c-dtc38-772",
-  "de": "Steuerkreis Spannung zu niedrig",
-  "en": "control circuit low"
+  "de": "Spannung im Steuerkreis zu niedrig",
+  "en": "control circuit voltage too low"
  },
  {
   "id": "c-dtc38-773",
-  "de": "Steuerkreis Funktion",
-  "en": "control circuit range/performance"
+  "de": "Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "control circuit not working as intended"
  },
  {
   "id": "c-dtc38-774",
-  "de": "Steuerkreis oder Unterbrechung",
-  "en": "control circuit/open"
+  "de": "Steuerkreis gestört oder unterbrochen",
+  "en": "control circuit faulty or interrupted"
  },
  {
   "id": "c-dtc38-775",
   "de": "Strom zu hoch",
-  "en": "current high"
+  "en": "current too high"
  },
  {
   "id": "c-dtc38-776",
   "de": "Strom zu niedrig",
-  "en": "current low"
+  "en": "current too low"
  },
  {
   "id": "c-dtc38-777",
@@ -3897,7 +3892,7 @@
  {
   "id": "c-dtc38-780",
   "de": "setzt aus oder springt",
-  "en": "intermittent or erratic"
+  "en": "drops out or jumps"
  },
  {
   "id": "c-dtc38-781",
@@ -3912,52 +3907,52 @@
  {
   "id": "c-dtc38-783",
   "de": "Drehzahl zu hoch",
-  "en": "overspeed"
+  "en": "speed too high"
  },
  {
   "id": "c-dtc38-784",
-  "de": "Funktion",
-  "en": "performance"
+  "de": "arbeitet nicht wie vorgesehen",
+  "en": "not working as intended"
  },
  {
   "id": "c-dtc38-785",
-  "de": "Funktion oder bleibt ausgeschaltet",
-  "en": "performance or stuck off"
+  "de": "arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet",
+  "en": "not working as intended or stuck off"
  },
  {
   "id": "c-dtc38-786",
-  "de": "Funktion oder hängt offen",
-  "en": "performance or stuck open"
+  "de": "arbeitet nicht wie vorgesehen oder hängt offen",
+  "en": "not working as intended or stuck open"
  },
  {
   "id": "c-dtc38-787",
-  "de": "Messbereich oder Funktion",
-  "en": "range/performance"
+  "de": "Messwert unplausibel oder Funktion gestört",
+  "en": "implausible reading or faulty function"
  },
  {
   "id": "c-dtc38-788",
-  "de": "Messleitung",
-  "en": "sense circuit"
+  "de": "Fehler in der Messleitung",
+  "en": "sensing circuit fault"
  },
  {
   "id": "c-dtc38-789",
-  "de": "Messleitung Spannung zu hoch",
-  "en": "sense circuit high"
+  "de": "Spannung in der Messleitung zu hoch",
+  "en": "sensing circuit voltage too high"
  },
  {
   "id": "c-dtc38-790",
-  "de": "Messleitung Spannung zu niedrig",
-  "en": "sense circuit low"
+  "de": "Spannung in der Messleitung zu niedrig",
+  "en": "sensing circuit voltage too low"
  },
  {
   "id": "c-dtc38-791",
-  "de": "Messleitung Signal unplausibel",
-  "en": "sense circuit range/performance"
+  "de": "Messleitung: Signal unplausibel",
+  "en": "sensing circuit: implausible signal"
  },
  {
   "id": "c-dtc38-792",
   "de": "Kurzschluss",
-  "en": "shorted"
+  "en": "short circuit"
  },
  {
   "id": "c-dtc38-793",
@@ -3981,18 +3976,18 @@
  },
  {
   "id": "c-dtc38-797",
-  "de": "Versorgungsspannung",
-  "en": "supply voltage circuit"
+  "de": "Fehler in der Versorgungsspannung",
+  "en": "supply voltage fault"
  },
  {
   "id": "c-dtc38-798",
   "de": "Versorgungsspannung zu niedrig",
-  "en": "supply voltage circuit low"
+  "en": "supply voltage too low"
  },
  {
   "id": "c-dtc38-799",
-  "de": "Versorgungsspannung oder Unterbrechung",
-  "en": "supply voltage circuit/open"
+  "de": "Versorgungsspannung gestört oder unterbrochen",
+  "en": "supply voltage faulty or interrupted"
  },
  {
   "id": "c-dtc38-800",
@@ -4007,17 +4002,17 @@
  {
   "id": "c-dtc38-802",
   "de": "Drehzahl zu niedrig",
-  "en": "underspeed"
+  "en": "speed too low"
  },
  {
   "id": "c-dtc38-803",
   "de": "Spannung zu hoch",
-  "en": "voltage high"
+  "en": "voltage too high"
  },
  {
   "id": "c-dtc38-804",
   "de": "Spannung zu niedrig",
-  "en": "voltage low"
+  "en": "voltage too low"
  },
  {
   "id": "c-dtc38-805",
@@ -4116,7 +4111,7 @@
  },
  {
   "id": "c-dtc38-824",
-  "de": "Allradkupplung %1 - Funktion oder bleibt offen",
+  "de": "Allradkupplung %1 - arbeitet nicht wie vorgesehen oder bleibt offen",
   "en": "4WD/AWD clutch %1 performance/stuck disengaged"
  },
  {
@@ -4171,7 +4166,7 @@
  },
  {
   "id": "c-dtc38-835",
-  "de": "Allrad-Geländeuntersetzung Steller - Funktion oder hängt",
+  "de": "Allrad-Geländeuntersetzung Steller - arbeitet nicht wie vorgesehen oder hängt",
   "en": "4WD/AWD range actuator performance/stuck"
  },
  {
@@ -5356,7 +5351,7 @@
  },
  {
   "id": "c-dtc38-1072",
-  "de": "Bremsunterdrucksensor",
+  "de": "Sensor für Bremsunterdruck",
   "en": "Brake vacuum sensor"
  },
  {
@@ -7281,7 +7276,7 @@
  },
  {
   "id": "c-dtc38-1457",
-  "de": "Kraftstoffdruck im Rail bei abgestelltem Motor - Funktion",
+  "de": "Kraftstoffdruck im Rail bei abgestelltem Motor - nicht wie vorgesehen",
   "en": "Fuel rail pressure performance - engine off"
  },
  {
@@ -9126,7 +9121,7 @@
  },
  {
   "id": "c-dtc38-1826",
-  "de": "Servolenkungs-Steuergerät hinten - Messbereich oder Funktion",
+  "de": "Servolenkungs-Steuergerät hinten - Messwert unplausibel oder Funktion gestört",
   "en": "Power steering control module range/performance - rear"
  },
  {
@@ -10941,37 +10936,37 @@
  },
  {
   "id": "c-dtc38-2189",
-  "de": "Rückmeldeleitung",
-  "en": "feedback circuit"
+  "de": "Fehler in der Rückmeldeleitung",
+  "en": "feedback circuit fault"
  },
  {
   "id": "c-dtc38-2190",
-  "de": "Rückmeldeleitung Spannung zu hoch",
-  "en": "feedback circuit high"
+  "de": "Spannung in der Rückmeldeleitung zu hoch",
+  "en": "feedback circuit voltage too high"
  },
  {
   "id": "c-dtc38-2191",
-  "de": "Rückmeldeleitung Spannung zu niedrig",
-  "en": "feedback circuit low"
+  "de": "Spannung in der Rückmeldeleitung zu niedrig",
+  "en": "feedback circuit voltage too low"
  },
  {
   "id": "c-dtc38-2192",
   "de": "Unterbrechung",
-  "en": "open"
+  "en": "open circuit"
  },
  {
   "id": "c-dtc38-2193",
-  "de": "Funktion oder bleibt eingeschaltet",
-  "en": "performance or stuck on"
+  "de": "arbeitet nicht wie vorgesehen oder bleibt eingeschaltet",
+  "en": "not working as intended or stuck on"
  },
  {
   "id": "c-dtc38-2194",
   "de": "Messleitung setzt zeitweise aus",
-  "en": "sense circuit intermittent"
+  "en": "sensing circuit drops out at times"
  },
  {
   "id": "c-dtc38-2195",
   "de": "Versorgungsspannung zu hoch",
-  "en": "supply voltage circuit high"
+  "en": "supply voltage too high"
  }
 ]

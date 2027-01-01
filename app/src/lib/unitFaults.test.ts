@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { EcuScanRow, FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
+import type { DtcInfo, EcuScanRow, FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
+import { faultText } from "./faultHelp";
 import { hasFaults, isOlderVag, scanBus, scanState, unitFaults, unitName, unitOf, unitState, withoutGone } from "./unitFaults";
 
 const dtc = (code: string, more: Partial<UdsDtcRow> = {}): UdsDtcRow => ({
@@ -121,4 +122,27 @@ it("names the unit of a fault for the lookup of its code", () => {
   expect(row?.fullCode).toBeUndefined();
   const [typed] = unitFaults([], [unit(0x737, "", [dtc("B1234", { confirmed: true, fullCode: "B1234-13", failureText: "circuit open" })], 3)]);
   expect(typed).toMatchObject({ fullCode: "B1234-13", failureText: "circuit open", unit: { kind: 3 } });
+});
+
+it("keeps the same five digit number of two units apart", () => {
+  const older = (address: number, kind: number) => ({
+    ...unit(0x200, "", [dtc("01314", { confirmed: true })], kind),
+    response: 0x200 + address,
+    bus: "tp20",
+  });
+  const rows = unitFaults([], [older(0x03, 2), older(0x17, 5)]);
+  expect(rows.map((r) => r.unit?.vagAddress)).toEqual([0x03, 0x17]);
+  // Any other code means the same in every unit: one entry names both.
+  const shared = [unit(0x760, "", [dtc("U0100", { confirmed: true })]), unit(0x737, "", [dtc("U0100", { confirmed: true })])];
+  expect(unitFaults([], shared)).toHaveLength(1);
+});
+
+it("calls a fault what the lookup says, not the text that came with it", () => {
+  const info = (known: boolean) => ({ known, text: "from the lookup" }) as DtcInfo;
+  expect(faultText(info(true), { code: "P0420", text: "raw" })).toBe("from the lookup");
+  expect(faultText(info(false), { code: "B1234", text: "raw" })).toBe("from the lookup");
+  expect(faultText(undefined, { code: "B1234", text: "raw" })).toBe("raw");
+  // A number of Volkswagen without its unit: only the unit knew what it means.
+  expect(faultText(info(false), { code: "01314", text: "raw" })).toBe("raw");
+  expect(faultText(info(false), { code: "01314", text: "raw", unit: { kind: 2, vagAddress: 3 } })).toBe("from the lookup");
 });

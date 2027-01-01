@@ -4,7 +4,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { setCoreLanguage } from "./core";
 import { knowledgeHandlers } from "./areas/knowledge";
-import { describeDtc, lookupDtc } from "./dtc";
+import { describeDtc, locateDtc, lookupDtc } from "./dtc";
 
 describe("demo fault code texts", () => {
   afterAll(() => setCoreLanguage("de"));
@@ -54,5 +54,17 @@ describe("demo fault code texts", () => {
     const french = (await knowledgeHandlers.dtc_lexicon!(undefined as never)).find((e) => e.family === "FIAT" && e.code === "P1046");
     expect(french?.text).not.toBe(fiat?.text);
     expect(french?.text).not.toMatch(/%\d/);
+  });
+
+  it("a code without a meaning says what is known", async () => {
+    await setCoreLanguage("en");
+    const info = lookupDtc("B3FFF-1A", { kind: 3 });
+    expect(info.known).toBe(false);
+    expect(info.text).toBe("Airbag control unit reports: circuit resistance below threshold - exact meaning not published freely");
+    expect(info.checks.at(-1)).toContain("workshop");
+  });
+
+  it("finds the part of a code that came with its failure type", () => {
+    expect(locateDtc("C0035-1C").part).toMatchObject({ id: "wheel_speed", corner: "fl" });
   });
 });

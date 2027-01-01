@@ -1,0 +1,12 @@
+{
+ "c-clear-1": "%1 kontrol ünitesi bir arıza bildiriyor",
+ "c-clear-2": "%1 kontrol ünitesi şunu bildiriyor: %2",
+ "c-clear-3": "48 voltluk akü",
+ "c-clear-4": "Bu araca ait olmayan bir yedek parça",
+ "c-clear-5": "BMW arıza numarası, tam anlamı serbestçe yayımlanmamış",
+ "c-clear-6": "Motor, şanzıman veya elektrikli tahrik",
+ "c-clear-7": "Serviste baktır: üreticinin yazılımı bu kodun tam anlamını bilir",
+ "c-clear-8": "Muhtemelen hibrit ve elektrikli tahrik",
+ "c-clear-9": "Muhtemelen şanzıman",
+ "c-clear-10": "zaman zaman kesiliyor"
+}

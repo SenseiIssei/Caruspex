@@ -451,7 +451,7 @@ fn composed_codes_read_like_written_ones() {
     assert_eq!(hv.system, DtcSystem::Hybrid);
     assert!(hv.text.starts_with("Hybridbatterie"), "{}", hv.text);
     assert!(
-        hv.text.contains(" A ") && hv.text.ends_with(" - Stromkreis Spannung zu niedrig"),
+        hv.text.contains(" A ") && hv.text.ends_with(" - Spannung im Stromkreis zu niedrig"),
         "{}",
         hv.text
     );
@@ -463,7 +463,7 @@ fn composed_codes_read_like_written_ones() {
     lang.set(Language::English);
     assert_eq!(
         lookup_dtc("P0ABC", "").text,
-        "Hybrid/EV battery pack voltage sense A - circuit low"
+        "Hybrid/EV battery pack voltage sense A - circuit voltage too low"
     );
     assert_eq!(
         lookup_dtc("U0201", "").text,
@@ -472,7 +472,7 @@ fn composed_codes_read_like_written_ones() {
     // Two arguments, bank and sensor.
     assert_eq!(
         lookup_dtc("P2082", "").text,
-        "Exhaust gas temperature sensor bank 2 sensor 1 - circuit range/performance"
+        "Exhaust gas temperature sensor bank 2 sensor 1 - implausible signal"
     );
     // Every other language translates the phrases instead of falling back to English.
     for info in languages() {
@@ -889,11 +889,12 @@ fn bmw_numbers_have_their_own_table() {
     assert_eq!(lookup_dtc(" 0317f1 ", "BMW").code, "0317F1");
     assert!(lookup_dtc("0317F1", "BMW").single_source);
 
-    // One that no source names keeps the hint at the workshop software and
-    // is not called invalid.
+    // One that no source names says so and is not called invalid. The next
+    // step is the workshop software.
     let unknown = lookup_dtc("480A10", "BMW");
     assert!(!unknown.known);
-    assert!(unknown.text.contains("ISTA"), "{}", unknown.text);
+    assert!(unknown.text.contains("nicht frei"), "{}", unknown.text);
+    assert!(unknown.checks.last().unwrap().contains("nachschlagen"));
     // Other brands do not use these numbers.
     for brand in ["VAG", "TOYOTA", ""] {
         assert!(!lookup_dtc("102001", brand).known, "{brand}");
@@ -1018,7 +1019,11 @@ fn corrected_rows_say_what_their_sources_say() {
             "BMW",
             "Inverter in the electric machine electronics - internal fault",
         ),
-        ("135B11", "BMW", "Valvetronic servomotor 2, phase V - open"),
+        (
+            "135B11",
+            "BMW",
+            "Valvetronic servomotor 2, phase V - open circuit",
+        ),
     ] {
         let info = lookup_dtc(code, brand);
         assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
@@ -1112,9 +1117,13 @@ fn corrected_meanings_of_all_brands() {
         (
             "P1411",
             "GMC",
-            "EGR cooler bypass valve - control circuit low",
+            "EGR cooler bypass valve - control circuit voltage too low",
         ),
-        ("P1135", "Saab", "HO2S heater bank 1 sensor 1 - circuit low"),
+        (
+            "P1135",
+            "Saab",
+            "HO2S heater bank 1 sensor 1 - circuit voltage too low",
+        ),
     ] {
         let info = lookup_dtc(code, brand);
         assert!(info.text.starts_with(text), "{brand} {code}: {}", info.text);
@@ -1172,7 +1181,7 @@ fn new_codes_of_bmw_vag_and_porsche() {
     }
     for (number, text) in [
         ("805981", "High beam headlight - defective"),
-        ("930A5B", "Door airbag sensor front left - open"),
+        ("930A5B", "Door airbag sensor front left - open circuit"),
         (
             "8031A8",
             "Rear side right ultrasonic sensor - software fault",
@@ -1195,11 +1204,11 @@ fn new_codes_of_gm() {
     for (code, text) in [
         (
             "P1A9D",
-            "Starter/generator inverter phase U temperature sensor - circuit high",
+            "Starter/generator inverter phase U temperature sensor - circuit voltage too high",
         ),
         (
             "P1A85",
-            "Starter/generator control module coolant level sensor 4 - circuit low",
+            "Starter/generator control module coolant level sensor 4 - circuit voltage too low",
         ),
         (
             "U1844",
@@ -1238,7 +1247,7 @@ fn new_codes_of_hyundai_volvo_and_subaru() {
         (
             "C2922",
             "Subaru",
-            "Front left damper control acceleration sensor - circuit high",
+            "Front left damper control acceleration sensor - circuit voltage too high",
         ),
         (
             "P1C46",
@@ -1377,7 +1386,7 @@ fn mitsubishi_codes_name_their_car() {
         ),
         (
             "P1A3F",
-            "Gear lever position sensor 5 - circuit high (documented for: Outlander PHEV 2023)",
+            "Gear lever position sensor 5 - circuit voltage too high (documented for: Outlander PHEV 2023)",
         ),
         (
             "P1D07",
@@ -1385,7 +1394,7 @@ fn mitsubishi_codes_name_their_car() {
         ),
         (
             "B1435",
-            "Activation of the left side airbag - open \
+            "Activation of the left side airbag - open circuit \
              (documented for: Mirage 2014-2018, Mirage G4 2017-2018)",
         ),
         (
@@ -1434,7 +1443,7 @@ fn airbag_codes_never_sound_harmless() {
     for code in ["B0111", "B0116"] {
         for brand in ["Toyota", "Lexus"] {
             let info = lookup_dtc(code, brand);
-            assert_eq!(info.text, "Side airbag deployment loop - open");
+            assert_eq!(info.text, "Side airbag deployment loop - open circuit");
             assert_eq!(info.system, DtcSystem::Airbag);
         }
     }
@@ -1777,10 +1786,96 @@ fn the_unit_places_a_code_without_a_meaning() {
     };
     let airbag = lookup_fault("B1FFF", "Ford", in_unit(EcuKind::Airbag));
     assert_eq!(airbag.system, DtcSystem::Airbag);
-    assert_eq!(airbag.checks.len(), 1);
+    // Hands off, and have it looked up: nothing to do yourself.
+    assert_eq!(airbag.checks.len(), 2);
     // A silent bus stays one, and a known code keeps its area.
     let lost = lookup_fault("U1FFF", "Ford", in_unit(EcuKind::Airbag));
     assert_eq!(lost.system, DtcSystem::Network);
     let known = lookup_fault("P0301", "Ford", in_unit(EcuKind::Gearbox));
     assert_eq!(known.system, DtcSystem::Ignition);
+}
+
+#[test]
+fn a_code_without_a_meaning_says_what_is_known() {
+    let _lang = german();
+    let in_unit = |kind| FaultUnit {
+        kind,
+        ..FaultUnit::default()
+    };
+    let text = |code: &str, brand: &str, unit| lookup_fault(code, brand, unit).text;
+    // The unit, the kind of failure, and that the rest is not known.
+    assert_eq!(
+        text("C1F12-64", "Renault", in_unit(EcuKind::Brakes)),
+        "Steuergerät Bremsen und ABS meldet: Signal unplausibel - genaue Bedeutung nicht frei veröffentlicht"
+    );
+    // No subtype, a reserved one and one of the maker say nothing.
+    for byte in ["00", "B2", "F4"] {
+        assert_eq!(
+            text(&format!("B1B2F-{byte}"), "Ford", in_unit(EcuKind::Doors)),
+            "Steuergerät Türen meldet einen Fehler - genaue Bedeutung nicht frei veröffentlicht"
+        );
+    }
+    // Without the unit the range and the maker are left, without brackets in brackets.
+    let psa = text("C1F12-13", "Peugeot", FaultUnit::default());
+    assert!(psa.contains("Lenkung: Unterbrechung (herstellerspezifisch, PSA"));
+    assert_eq!(psa.matches('(').count(), 1, "{psa}");
+    // The numbers of BMW and of older VWs name the unit too.
+    for (code, brand, unit) in [
+        ("4F8AB1", "BMW", in_unit(EcuKind::Gearbox)),
+        ("01999", "VW", FaultUnit::vag(0x02)),
+    ] {
+        let info = lookup_fault(code, brand, unit);
+        assert!(!info.known);
+        assert!(
+            info.text.starts_with("Steuergerät Getriebe meldet"),
+            "{}",
+            info.text
+        );
+        assert!(info.text.contains("nicht frei veröffentlicht"));
+    }
+    // A code with a meaning keeps its text.
+    assert_eq!(
+        text("P0301-00", "Ford", in_unit(EcuKind::Engine)),
+        lookup_dtc("P0301", "Ford").text
+    );
+}
+
+#[test]
+fn a_makers_number_does_not_pretend_to_know_its_area() {
+    let _lang = german();
+    // Ford has no published P1F code, so nobody knows that this is the hybrid drive.
+    let ford = lookup_dtc("P1F2A", "Ford");
+    assert!(!ford.known);
+    assert_eq!(ford.severity, Severity::Medium);
+    assert_ne!(ford.system, DtcSystem::Hybrid);
+    assert!(!ford.text.contains("Elektroantrieb:"));
+    // In P17 every maker we know numbers its gearbox.
+    let gearbox = lookup_dtc("P17FE", "Renault");
+    assert_eq!(gearbox.system, DtcSystem::Transmission);
+    assert!(
+        gearbox.text.starts_with("Vermutlich Getriebe"),
+        "{}",
+        gearbox.text
+    );
+}
+
+#[test]
+fn checks_of_an_unknown_code_need_no_known_part() {
+    let _lang = german();
+    for code in ["P1F2A", "P1F2A-13", "B1B2F-62", "C1F12-1C", "U1F0A-87"] {
+        let info = lookup_dtc(code, "Ford");
+        assert!(!info.known, "{code}");
+        assert!(info.checks.len() > 1, "{code}");
+        assert!(
+            info.checks.last().unwrap().contains("nachschlagen"),
+            "{code}"
+        );
+        assert!(
+            !info.checks.iter().any(|c| c.contains("am Bauteil")),
+            "{code}"
+        );
+    }
+    // A known code needs no look-up.
+    let known = lookup_dtc("P0301", "Ford");
+    assert!(!known.checks.iter().any(|c| c.contains("nachschlagen")));
 }

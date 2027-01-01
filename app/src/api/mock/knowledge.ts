@@ -7,7 +7,7 @@ import { L } from "./core";
 import type { PartialHandlers } from "./runtime";
 
 export const knowledgeHandlers: PartialHandlers = {
-  lookup_dtc: ({ code }) => lookupDtc(code),
+  lookup_dtc: ({ code, unit }) => lookupDtc(code, unit),
   // A few parts are enough to look at; ?shared shows counts of other cars.
   repair_parts: ({ code }) => ({
     parts: [

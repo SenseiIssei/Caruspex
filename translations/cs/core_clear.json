@@ -1,0 +1,12 @@
+{
+ "c-clear-1": "Řídicí jednotka %1 hlásí závadu",
+ "c-clear-2": "Řídicí jednotka %1 hlásí: %2",
+ "c-clear-3": "48V baterie",
+ "c-clear-4": "Náhradní díl, který k tomuto vozu nepatří",
+ "c-clear-5": "Číslo závady BMW, přesný význam není volně zveřejněn",
+ "c-clear-6": "Motor, převodovka nebo elektrický pohon",
+ "c-clear-7": "Nech kód vyhledat v servisu: software výrobce zná jeho přesný význam",
+ "c-clear-8": "Pravděpodobně hybridní a elektrický pohon",
+ "c-clear-9": "Pravděpodobně převodovka",
+ "c-clear-10": "občas vypadává"
+}
