@@ -612,8 +612,6 @@ function clearing(c: Partial<GarageCleared> | undefined): Pick<GarageCar, "clear
   return codes.length > 0 ? { cleared: { when: c.when, codes } } : {};
 }
 
-// The monitors by their English names (monitor_key in caruspex-data). Older
-// versions saved them in the language the app had then, and after a change of
 // Merges by id (or VIN for legacy backups). For a car that exists already,
 // BACKUP_LOADING says how each field is loaded: single values are restored,
 // lists are joined or merged by item, and identity and connection history keep

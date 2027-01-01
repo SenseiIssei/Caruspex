@@ -1,7 +1,17 @@
 // The garage (Garage.cpp): every car Caruspex has seen, recognised by its
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
-import { call } from "../api";import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageChainStage, GarageCheck, GarageFuel, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, UsualRow } from "../api";import { t, tn } from "../i18n";import { toast } from "../components/Toast";import { createStore, useStore } from "../lib/store";import { distance } from "../lib/units";import { isShortVin } from "../lib/vin";import { joinLimits, withReading } from "./limitHistory";import { joinUsual, withUsual } from "./usualValues";import { carValue, connectGarage, fuelLogConsumptionOf } from "./carAccess";
+import { call } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageChainStage, GarageCheck, GarageFuel, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, UsualRow } from "../api";
+import { t, tn } from "../i18n";
+import { toast } from "../components/Toast";
+import { createStore, useStore } from "../lib/store";
+import { distance } from "../lib/units";
+import { isShortVin } from "../lib/vin";
+import { joinLimits, withReading } from "./limitHistory";
+import { joinUsual, withUsual } from "./usualValues";
+import { carValue, connectGarage, fuelLogConsumptionOf } from "./carAccess";
+
 const G = "caruspex::Garage";
 
 export interface FuelSearchState {
@@ -1128,6 +1138,8 @@ export function joinRepairs(mine: GarageRepair[] = [], more: GarageRepair[] = []
   return all.sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0)).slice(-MAX_REPAIRS);
 }
 
+// The monitors by their English names (monitor_key in caruspex-data). Older
+// versions saved them in the language the app had then, and after a change of
 // it no car without a VIN was recognised any more.
 const MONITOR_KEYS: Record<string, string> = {
   Verbrennungsaussetzer: "Misfire",
@@ -1182,4 +1194,3 @@ export function cleanFingerprint(raw: CarFingerprint): CarFingerprint | undefine
   if (str(raw.ecuName)) out.ecuName = raw.ecuName;
   return Object.keys(out).length > 0 ? out : undefined;
 }
-
