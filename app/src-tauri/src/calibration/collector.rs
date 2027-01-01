@@ -12,7 +12,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use caruspex_analysis::curve_fit::observe::{self, DriveSample, SteadyStatus, check_steady};
+use caruspex_analysis::curve_fit::observe::{
+    self, DriveSample, SteadyStatus, TrustedRange, check_steady,
+};
 use caruspex_i18n::l;
 use caruspex_record::CustomPid;
 use serde::Serialize;
@@ -88,6 +90,67 @@ fn no_reading() -> String {
         "No live reading available.",
     )
     .to_string()
+}
+
+/// The fuel sender points of the Garage, in the value before the curve:
+/// `reliable_from` (fuel_reliable_from_percent:012F) and `stops_at`
+/// (fuel_gauge_stops_at_percent:012F). A point that is not known is None
+/// and bounds nothing.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct FuelSenderPoints {
+    pub reliable_from: Option<f64>,
+    pub stops_at: Option<f64>,
+}
+
+impl FuelSenderPoints {
+    /// Whether the sensor reading `x` is outside the points that are known.
+    fn excludes(&self, x: f64) -> bool {
+        self.reliable_from.is_some_and(|lo| x < lo) || self.stops_at.is_some_and(|hi| x > hi)
+    }
+
+    fn refusal(&self, x: f64) -> String {
+        let bound = |v: Option<f64>| v.map_or_else(|| "?".to_string(), |v| v.to_string());
+        args(
+            l(
+                "Der Wert (%1) liegt außerhalb des Vertrauensbereichs [%2, %3].",
+                "Reading (%1) is outside the trusted range [%2, %3].",
+            ),
+            &[
+                &format_args!("{x:.2}"),
+                &bound(self.reliable_from),
+                &bound(self.stops_at),
+            ],
+        )
+    }
+}
+
+/// Whether a curve is the curve of the fuel level of the only tank, whose
+/// sender points the Garage holds.
+fn is_fuel_curve(name: &str, sensor: &SensorRef) -> bool {
+    name.trim() == "fuel_level"
+        || (sensor.pack.is_empty()
+            && matches!(
+                sensor.request.trim().to_ascii_uppercase().as_str(),
+                "012F" | "2F"
+            ))
+}
+
+/// The input x the curve hook noted for the curve `name` of the sensor
+/// `key`: by the table name for a named curve, by the sensor or the chain
+/// of [012F] for an inline curve.
+fn noted_x(samples: &[caruspex_record::CurveSample], name: &str, key: Option<i32>) -> Option<f64> {
+    samples
+        .iter()
+        .rev()
+        .find(|s| {
+            s.x.is_finite()
+                && if s.name.is_empty() {
+                    key.is_some_and(|k| s.pid_key == k || s.owner == k)
+                } else {
+                    s.name == name
+                }
+        })
+        .map(|s| s.x)
 }
 
 fn no_step_session() -> String {
@@ -180,6 +243,8 @@ struct LiveTracker {
     /// The curve the tab shows, and when it last asked.
     watched: Option<(String, Instant)>,
     step_session: Option<StepSessionState>,
+    /// The fuel sender points of the connected car, from the Garage.
+    fuel_points: FuelSenderPoints,
 }
 
 /// State shared between the worker thread and Tauri commands.
@@ -198,6 +263,17 @@ fn steady_scatter_limit(cfg: &CurveConfig) -> f64 {
 }
 
 impl SharedCalibration {
+    /// The fuel sender points of the car, as the Garage holds them.
+    pub(crate) fn set_fuel_points(&self, points: FuelSenderPoints) {
+        if let Ok(mut g) = self.live.lock() {
+            g.fuel_points = points;
+        }
+    }
+
+    fn fuel_points(&self) -> FuelSenderPoints {
+        self.live.lock().map(|g| g.fuel_points).unwrap_or_default()
+    }
+
     /// Signals the worker collector to reload curve configs on the next tick.
     pub(crate) fn bump_config(&self) {
         self.config_generation.fetch_add(1, Ordering::SeqCst);
@@ -457,6 +533,10 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x = st.median_x.ok_or_else(no_reading)?;
+        let points = g.fuel_points;
+        if is_fuel_curve(&cfg.name, &cfg.x) && points.excludes(x) {
+            return Err(points.refusal(x));
+        }
         let session = g
             .step_session
             .as_mut()
@@ -498,6 +578,10 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x_end = st.median_x.ok_or_else(no_reading)?;
+        let points = g.fuel_points;
+        if is_fuel_curve(&cfg.name, &cfg.x) && points.excludes(x_end) {
+            return Err(points.refusal(x_end));
+        }
         let session = g
             .step_session
             .as_mut()
@@ -596,6 +680,10 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x = st.median_x.ok_or_else(no_reading)?;
+        let points = g.fuel_points;
+        if is_fuel_curve(&cfg.name, &cfg.x) && points.excludes(x) {
+            return Err(points.refusal(x));
+        }
         let sigma = st.sd_x.unwrap_or(0.1);
         let obs = Observation::new(
             "anc",
@@ -840,19 +928,12 @@ impl Collector {
         if !row.reason.is_empty() {
             return;
         }
-        let hook_x = |name: &str| {
-            samples
-                .iter()
-                .rev()
-                .find(|s| s.name == name && s.x.is_finite())
-                .map(|s| s.x)
-        };
         if self.sensors.iter().any(|(_, _, key)| *key == row.pid) {
             let x = self
-                .curves
+                .sensors
                 .iter()
-                .filter(|c| c.x_key == Some(row.pid))
-                .find_map(|c| hook_x(&c.config.name))
+                .filter(|(_, _, key)| *key == row.pid)
+                .find_map(|(name, _, key)| noted_x(samples, name, Some(*key)))
                 .unwrap_or(raw_value);
             self.shared.push_live(row.pid, row.time, x);
         }
@@ -871,7 +952,7 @@ impl Collector {
         for c in &mut self.curves {
             if !c.samples.is_empty() && t - c.last_t > DRIVE_GAP_S {
                 if let Some(ref base_dir) = base {
-                    Self::flush_one(base_dir, &self.loaded_car, c);
+                    Self::flush_one(base_dir, &self.loaded_car, c, self.shared.fuel_points());
                 } else {
                     c.samples.clear();
                 }
@@ -882,7 +963,7 @@ impl Collector {
                     t,
                 });
             }
-            let raw_value = hook_x(&c.config.name).unwrap_or(raw_value);
+            let raw_value = noted_x(samples, &c.config.name, c.x_key).unwrap_or(raw_value);
             if c.x_key == Some(row.pid) && raw_value.is_finite() {
                 // What flowed during a pause is unknown: the part before it
                 // ends here, or its amount would be too small.
@@ -890,7 +971,9 @@ impl Collector {
                     || (c.integral_known && c.rate.and_then(|h| h.fresh(t)).is_none());
                 if (paused && c.config.rate.is_some()) || c.samples.len() >= DRIVE_SAMPLES_MAX {
                     match base.as_deref() {
-                        Some(dir) => Self::flush_one(dir, &self.loaded_car, c),
+                        Some(dir) => {
+                            Self::flush_one(dir, &self.loaded_car, c, self.shared.fuel_points())
+                        }
                         None => c.samples.clear(),
                     }
                     c.integrated_t = None;
@@ -933,7 +1016,7 @@ impl Collector {
         }
     }
 
-    fn flush_one(base: &Path, car: &str, c: &mut ActiveCurveDrive) {
+    fn flush_one(base: &Path, car: &str, c: &mut ActiveCurveDrive, points: FuelSenderPoints) {
         if c.samples.is_empty() {
             return;
         }
@@ -946,7 +1029,17 @@ impl Collector {
             return;
         }
 
-        let trusted = None;
+        // Readings outside the fuel sender points of the Garage are left out.
+        let trusted = if is_fuel_curve(&c.config.name, &c.config.x)
+            && (points.reliable_from.is_some() || points.stops_at.is_some())
+        {
+            Some(TrustedRange {
+                min: points.reliable_from.unwrap_or(f64::NEG_INFINITY),
+                max: points.stops_at.unwrap_or(f64::INFINITY),
+            })
+        } else {
+            None
+        };
         let col = observe::collect(std::slice::from_ref(&samples), trusted);
         if col.snippets.is_empty() && col.settled_stops.is_empty() && !c.config.raw_capture {
             return;
@@ -997,7 +1090,7 @@ impl Collector {
         };
         let car = self.loaded_car.clone();
         for c in &mut self.curves {
-            Self::flush_one(&base, &car, c);
+            Self::flush_one(&base, &car, c, self.shared.fuel_points());
         }
     }
 
@@ -1471,6 +1564,41 @@ mod tests {
             xs.iter().any(|x| (x - 75.0).abs() < 4.0),
             "no sample near sender 75"
         );
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn anchor_outside_the_garage_fuel_sender_points_is_refused() {
+        let base = temp_base("sender-points");
+        store::save_curve(&base, "van", fuel_cfg(false, false)).unwrap();
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+        let shared = col.shared();
+        shared.set_fuel_points(FuelSenderPoints {
+            reliable_from: Some(5.0),
+            stops_at: Some(95.0),
+        });
+        for s in 0..30 {
+            col.feed(&row(0x2F, 97.0, f64::from(s)), 97.0, "van", false, &[]);
+        }
+        let refused = shared.record_anchor(&base, "van", "fuel_level", 50.0, Some(0x2F));
+        assert!(refused.is_err(), "{refused:?}");
+        // The noted curve input is what is compared: shown 97, noted 50.
+        let noted = [caruspex_record::CurveSample {
+            name: "fuel_level".into(),
+            x: 50.0,
+            y: 97.0,
+            pid_key: 0x2F,
+            owner: 0x2F,
+        }];
+        for s in 30..60 {
+            col.poll_needs("van", false, &[]);
+            col.take(&row(0x2F, 97.0, f64::from(s)), 97.0, &noted);
+        }
+        let recorded = shared
+            .record_anchor(&base, "van", "fuel_level", 50.0, Some(0x2F))
+            .unwrap();
+        assert!(matches!(recorded.kind, ObservationKind::Anchor { x, .. } if x == 50.0));
         let _ = std::fs::remove_dir_all(&base);
     }
 }

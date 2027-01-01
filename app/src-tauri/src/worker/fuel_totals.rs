@@ -652,15 +652,12 @@ impl Worker {
         if let Some((pct, t)) = level {
             let stands = self.fuel_totals.stands_still();
             // The empty reading is a point of the sender, in the value before
-            // a calibration curve, so it is compared with that value when the
-            // curve recorded one.
-            let pct = self
-                .uncalibrated
-                .get(&0x2F)
-                .copied()
-                .filter(|v| v.is_finite())
-                .unwrap_or(pct);
-            if let Some(litres) = self.fuel_totals.below_empty.level(pct, t, stands) {
+            // a calibration curve, so it is compared with the input the curve
+            // hook noted. When a curve is on the way and noted nothing, this
+            // level says nothing and is not compared.
+            if let Some(pct) = self.fuel_before_curve(pct)
+                && let Some(litres) = self.fuel_totals.below_empty.level(pct, t, stands)
+            {
                 self.learn_reserve(litres, false);
             }
         }

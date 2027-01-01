@@ -109,17 +109,15 @@ pub struct LiveRow {
     /// else empty.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub reason: String,
-    /// The value before a calibration curve, the same value the calibration
-    /// collector receives as `raw_value`: after the PID's own formula and
-    /// chain, before the curve. Absent when it equals `value`.
+    /// `fuel_gauge_stops_at_percent:012F` of the Garage, put forward through
+    /// the fuel curve and the chain stages after it, in the unit of the fuel
+    /// level row. Only on that row, and only while a page asks for
+    /// val{FuelBelowEmptyPercent} (the optional fuel tile).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub uncalibrated: Option<f64>,
-    /// The top of the fuel-level trusted range, put through the same
-    /// calibration curve and chain stages as `value`, in the unit of
-    /// `value`. Only on the fuel-level row, and absent when there is no
-    /// trusted range or it cannot be worked out.
+    pub fuel_gauge_stops_at_shown: Option<f64>,
+    /// `fuel_reliable_from_percent:012F`, put forward the same way.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub trusted_top: Option<f64>,
+    pub fuel_reliable_from_shown: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

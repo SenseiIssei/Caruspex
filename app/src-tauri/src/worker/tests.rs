@@ -6101,189 +6101,109 @@ fn clearing_all_units_over_the_kkl_connection_reads_the_engine_again() {
         );
     }
 }
+#[test]
+fn garage_fuel_sender_points_go_forward_through_the_curve_and_are_direct_without_one() {
+    let (mut worker, _sink) = demo_worker();
+    // No curve: the point is used as it is.
+    assert_eq!(worker.fuel_point_shown(90.0), Some(90.0));
 
-/// The fuel row of the demo car after a few ticks, with a fuel curve.
-fn fuel_row_with_curve(
-    tag: &str,
-    equation: &str,
-    tables: std::collections::BTreeMap<String, Vec<[f64; 2]>>,
-    extra_stages: Vec<crate::worker::own_values::WorkerChainStage>,
-    trusted: Option<[f64; 2]>,
-) -> serde_json::Value {
-    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, save_curve};
-    use caruspex_record::{CustomPid, USER_KEY_BASE};
-
-    let dir = std::env::temp_dir().join(format!("caruspex-top-{tag}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    let custom_key = USER_KEY_BASE + 1;
-    let cfg = CurveConfig {
-        name: "fuel_level".into(),
-        x: SensorRef {
-            pack: "user".into(),
-            header: String::new(),
-            request: "012F".into(),
-            name: "Custom Fuel".into(),
-            unit: "V".into(),
-        },
-        rate: None,
-        output_unit: "%".into(),
-        trusted_range: trusted,
-        monotonic: "increasing".into(),
-        capacity: None,
-        collectors: CollectorModes::default(),
-        collect: false,
-        raw_capture: false,
+    let mut tables = std::collections::BTreeMap::new();
+    // 0 = 0, 100 = 50: the curve halves.
+    tables.insert("fuel_level".into(), vec![[0.0, 0.0], [100.0, 50.0]]);
+    let stage = |id: &str, formula: &str| crate::worker::own_values::WorkerChainStage {
+        id: id.into(),
+        formula: formula.into(),
+        factor: 1.0,
+        offset: 0.0,
+        enabled: true,
+        ..Default::default()
     };
-    save_curve(&dir, "car-top", cfg).unwrap();
-    let (mut worker, sink) = demo_worker();
-    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
-    worker.user_pids.lock().unwrap().push(CustomPid {
-        key: custom_key,
-        pack: "user".into(),
-        name: "Custom Fuel".into(),
-        request: "012F".into(),
-        equation: equation.into(),
-        unit: "%".into(),
-        ..CustomPid::default()
-    });
     let mut chains = std::collections::BTreeMap::new();
-    if !extra_stages.is_empty() {
-        chains.insert("pid:012F".to_string(), extra_stages);
-    }
+    chains.insert(
+        "pid:012F".to_string(),
+        vec![
+            stage("curve", "INTERP(INPUT():'fuel_level')"),
+            stage("double", "INPUT()*2"),
+        ],
+    );
     worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
-        car: "car-top".into(),
-        stand_ins: vec![crate::worker::own_values::StandIn {
-            pid: 0x2F,
-            key: custom_key,
-            always: true,
+        car: "car-b".into(),
+        chains,
+        lookup_tables: tables,
+        fuel_gauge_stops_at_percent: Some(90.0),
+        fuel_reliable_from_percent: Some(10.0),
+        ..Default::default()
+    }));
+    // 90 -> 45 -> 90, 10 -> 5 -> 10.
+    assert_eq!(worker.fuel_point_shown(90.0), Some(90.0));
+    assert_eq!(worker.fuel_point_shown(10.0), Some(10.0));
+    assert_eq!(worker.fuel_points_shown(), (Some(90.0), Some(10.0)));
+
+    // Nothing is put on rows while no page asks for the tile.
+    let mut rows = vec![crate::rows::LiveRow {
+        pid: 0x2F,
+        ..Default::default()
+    }];
+    worker.mark_fuel_points_shown(&mut rows);
+    assert_eq!(rows[0].fuel_gauge_stops_at_shown, None);
+    worker.custom_poll_keys = vec![caruspex_record::BuiltInDerived::FuelBelowEmptyPercent.key()];
+    worker.mark_fuel_points_shown(&mut rows);
+    assert_eq!(rows[0].fuel_gauge_stops_at_shown, Some(90.0));
+    assert_eq!(rows[0].fuel_reliable_from_shown, Some(10.0));
+}
+
+#[test]
+fn the_empty_reading_uses_the_noted_curve_input_and_nothing_when_a_curve_noted_none() {
+    let (mut worker, _sink) = demo_worker();
+    caruspex_record::start_curve_samples();
+    // No curve on the way: the shown level.
+    assert_eq!(worker.fuel_before_curve(42.0), Some(42.0));
+
+    let mut chains = std::collections::BTreeMap::new();
+    chains.insert(
+        "pid:012F".to_string(),
+        vec![crate::worker::own_values::WorkerChainStage {
+            id: "curve".into(),
+            formula: "INTERP(INPUT():'fuel_level')".into(),
             factor: 1.0,
             offset: 0.0,
+            enabled: true,
             ..Default::default()
         }],
-        lookup_tables: tables,
+    );
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-b".into(),
         chains,
         ..Default::default()
     }));
-    worker.handle(Job::StartLive(vec![0x2F]));
-    let _ = sink.take();
-    for _ in 0..6 {
-        worker.poll_tick();
+    worker.rebuild_chains();
+    // A curve on the way that noted nothing: no value, not the shown level.
+    assert_eq!(worker.fuel_before_curve(42.0), None);
+    struct Input(f64);
+    impl caruspex_record::EquationValues for Input {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn named(&self, _name: &str) -> Option<caruspex_record::EquationValue> {
+            None
+        }
+        fn by_pid(&self, _pid: &str) -> Option<caruspex_record::EquationValue> {
+            None
+        }
+        fn input(&self) -> Option<caruspex_record::EquationValue> {
+            Some(caruspex_record::EquationValue::Number(self.0))
+        }
     }
-    let rows = Collect::live_rows(&sink.take());
-    let row = rows
-        .iter()
-        .rev()
-        .find(|r| r["pid"] == 0x2F)
-        .cloned()
-        .unwrap_or(serde_json::Value::Null);
-    let _ = std::fs::remove_dir_all(&dir);
-    row
-}
-
-#[test]
-fn fuel_trusted_top_goes_through_the_curve_of_the_reading() {
     let mut tables = std::collections::BTreeMap::new();
-    // The table has another name than the curve: 0.5 V = 0 %, 4.5 V = 90 %.
-    tables.insert("sender".into(), vec![[0.5, 0.0], [4.5, 90.0]]);
-    let row = fuel_row_with_curve(
-        "curve",
-        "INTERP(A*5/255:'sender')",
-        tables,
-        vec![],
-        Some([0.5, 4.5]),
-    );
-    assert_eq!(row["trustedTop"].as_f64(), Some(90.0), "{row}");
-    assert!(row["uncalibrated"].is_number(), "{row}");
-}
-
-#[test]
-fn fuel_trusted_top_goes_through_later_chain_stages() {
-    let mut tables = std::collections::BTreeMap::new();
-    tables.insert("sender".into(), vec![[0.5, 0.0], [4.5, 90.0]]);
-    let half = crate::worker::own_values::WorkerChainStage {
-        id: "half".into(),
-        formula: "INPUT()/2".into(),
-        ..Default::default()
-    };
-    let row = fuel_row_with_curve(
-        "stage",
-        "INTERP(A*5/255:'sender')",
-        tables,
-        vec![half],
-        Some([0.5, 4.5]),
-    );
-    assert_eq!(row["trustedTop"].as_f64(), Some(45.0), "{row}");
-}
-
-#[test]
-fn fuel_trusted_top_is_absent_when_the_path_cannot_be_worked_out_at_the_top() {
-    let mut tables = std::collections::BTreeMap::new();
-    tables.insert("sender".into(), vec![[0.5, 0.0], [4.5, 90.0]]);
-    // An average over time after the curve: its result at the top depends on
-    // the readings before, so no top is sent.
-    let average = crate::worker::own_values::WorkerChainStage {
-        id: "avg".into(),
-        formula: "AVG(INPUT():5)".into(),
-        ..Default::default()
-    };
-    let row = fuel_row_with_curve(
-        "avg",
-        "INTERP(A*5/255:'sender')",
-        tables,
-        vec![average],
-        Some([0.5, 4.5]),
-    );
-    assert!(row["value"].is_number(), "{row}");
-    assert!(row.get("trustedTop").is_none(), "{row}");
-
-    // A missing table: the reading itself has no value, and no top is sent.
-    let row = fuel_row_with_curve(
-        "missing",
-        "INTERP(A*5/255:'sender')",
-        std::collections::BTreeMap::new(),
-        vec![],
-        Some([0.5, 4.5]),
-    );
-    assert!(row.is_null() || row.get("trustedTop").is_none(), "{row}");
-}
-
-#[test]
-fn fuel_trusted_top_without_a_curve_is_the_top() {
-    let row = fuel_row_with_curve(
-        "plain",
-        "A*100/255",
-        std::collections::BTreeMap::new(),
-        vec![],
-        Some([5.0, 95.0]),
-    );
-    assert_eq!(row["trustedTop"].as_f64(), Some(95.0), "{row}");
-}
-
-#[test]
-fn fuel_trusted_top_goes_through_an_equation_around_interp_and_an_inline_curve() {
-    let mut tables = std::collections::BTreeMap::new();
-    tables.insert("sender".into(), vec![[0.5, 0.0], [4.5, 90.0]]);
-    // Before the curve: x + 10. At the top 4.5 that is x = -5.5? No: the
-    // pre-curve value is the INTERP input plus 10, so top 14.5 means input 4.5.
-    let row = fuel_row_with_curve(
-        "around",
-        "INTERP(A*5/255:'sender')+10",
-        tables,
-        vec![],
-        Some([0.5, 14.5]),
-    );
-    let top = row["trustedTop"].as_f64().unwrap_or(f64::NAN);
-    assert!((top - 100.0).abs() < 1e-6, "{row}");
-
-    // Inline curve 0.5 V = 0 %, 4.5 V = 80 %.
-    let row = fuel_row_with_curve(
-        "inline",
-        "INTERP(A*5/255:0.5=0:4.5=80)",
-        std::collections::BTreeMap::new(),
-        vec![],
-        Some([0.5, 4.5]),
-    );
-    let top = row["trustedTop"].as_f64().unwrap_or(f64::NAN);
-    assert!((top - 80.0).abs() < 1e-6, "{row}");
+    tables.insert("fuel_level".to_string(), vec![[0.0, 0.0], [100.0, 50.0]]);
+    let tables = caruspex_record::LookupTables::from_raw(tables);
+    caruspex_record::start_curve_samples();
+    {
+        let _owner = caruspex_record::curve_owner(0x2F);
+        caruspex_record::TorqueEquation::new("INTERP(INPUT():'fuel_level')")
+            .value_with_tables(&[], &Input(30.0), None, 1, 0.0, &tables)
+            .unwrap();
+    }
+    // The noted input 30, not the shown 15.
+    assert_eq!(worker.fuel_before_curve(15.0), Some(30.0));
 }

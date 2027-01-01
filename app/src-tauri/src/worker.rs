@@ -683,14 +683,10 @@ pub struct Worker {
     raw_log: Option<caruspex_record::RawLog>,
     /// Per-curve calibration data collection (calibration/collector.rs).
     calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
-    /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
-    uncalibrated: std::collections::HashMap<i32, f64>,
-    /// The top of the fuel trusted range through the chain of [012F], in the
-    /// unit of that row, from the last run of that chain. None when it
-    /// cannot be worked out.
-    fuel_top_chained: Option<f64>,
-    /// The chain of [012F] ran since the chains were set.
-    fuel_top_chain_seen: bool,
+    /// The fuel sender points of the Garage put forward through the fuel
+    /// curve, with what they were worked out from. Worked out again only
+    /// when that changes.
+    fuel_points_shown: std::cell::RefCell<Option<chains::FuelPointsShown>>,
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
@@ -991,9 +987,7 @@ impl Worker {
             calibration: std::cell::RefCell::new(
                 crate::calibration::collector::Collector::default(),
             ),
-            uncalibrated: std::collections::HashMap::new(),
-            fuel_top_chained: None,
-            fuel_top_chain_seen: false,
+            fuel_points_shown: std::cell::RefCell::new(None),
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
@@ -1398,41 +1392,18 @@ impl Worker {
     /// the calibration collectors. This runs with every tick of a
     /// measurement: a car without a curve ends it at once.
     fn collect_calibration(&self, rows: &[LiveRow]) {
-        let samples = caruspex_record::take_curve_samples();
+        // Peeked, not taken: the below-empty count reads the same notes later
+        // in this tick. The next tick starts noting anew.
+        let samples = caruspex_record::peek_curve_samples();
         let mut calibration = self.calibration.borrow_mut();
         if !calibration.follows(&self.own.car) {
-            caruspex_record::start_curve_samples();
             return;
         }
         for row in rows {
             if !calibration.uses(row.pid) {
                 continue;
             }
-            let raw = self
-                .uncalibrated
-                .get(&row.pid)
-                .copied()
-                .unwrap_or(row.value);
-            calibration.take(row, raw, &samples);
-        }
-        caruspex_record::start_curve_samples();
-    }
-
-    /// Puts on each row the value the calibration collector receives as
-    /// `raw_value` when it differs from the shown value, so a tile can compare
-    /// against the same value (the trusted range is in those units).
-    fn mark_uncalibrated(&self, rows: &mut [LiveRow]) {
-        for row in rows {
-            if !self.uncalibrated.is_empty()
-                && let Some(&raw) = self.uncalibrated.get(&row.pid)
-                && raw.is_finite()
-                && raw != row.value
-            {
-                row.uncalibrated = Some(raw);
-            }
-            if row.pid == 0x2F {
-                row.trusted_top = self.fuel_top_for_row().filter(|v| v.is_finite());
-            }
+            calibration.take(row, row.value, &samples);
         }
     }
 
@@ -1441,9 +1412,8 @@ impl Worker {
             return;
         }
         self.collect_calibration(rows);
-        let mut marked = rows.to_vec();
-        self.mark_uncalibrated(&mut marked);
-        let rows = marked.as_slice();
+        let marked = self.with_fuel_points_shown(rows);
+        let rows = marked.as_deref().unwrap_or(rows);
         for row in rows {
             self.sink.live(row);
         }
@@ -1462,7 +1432,7 @@ impl Worker {
         }
         self.feed_fuel_economy(&rows);
         self.collect_calibration(&rows);
-        self.mark_uncalibrated(&mut rows);
+        self.mark_fuel_points_shown(&mut rows);
         for row in &rows {
             self.sink.live(row);
         }
@@ -2068,7 +2038,6 @@ impl Worker {
                 self.trip_running = false;
                 self.fuel_totals.integrator.trip_running = false;
                 self.calibration.borrow_mut().finish();
-                self.uncalibrated.clear();
                 self.close_adapter();
             }
             Job::StartRecording(path) => self.start_recording(&path),
