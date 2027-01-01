@@ -2778,3 +2778,49 @@ fn only_a_pack_of_a_traction_battery_gives_battery_values() {
     let readings = vec![reading; other.len()];
     assert!(worker.battery_rows_after(&other, &readings).is_empty());
 }
+
+#[test]
+fn an_interval_of_zero_starts_at_five_seconds_and_stretches_without_a_warning() {
+    struct ResetClock;
+    impl Drop for ResetClock {
+        fn drop(&mut self) {
+            super::clock::set_poll_round_time(None);
+        }
+    }
+    let _reset = ResetClock;
+    let (mut worker, sink) = worker();
+    worker.settings.poll_interval_ms = 0;
+    worker.page_live = true;
+    worker.poll_pids = vec![0x0D];
+    worker.poll_cycle = Default::default();
+    let at = |worker: &mut Worker, time: f64| {
+        super::clock::set_poll_round_time(Some(time));
+        worker.note_cycle_standard(&[0x0D]);
+    };
+
+    assert_eq!(worker.poll_interval(), 0);
+    at(&mut worker, 100.0);
+    assert_eq!(worker.poll_cycle.effective(0.0), 0.0);
+    assert_eq!(worker.equation_state.gap_limit(), 5.0);
+    assert_eq!(worker.fuel_totals.integrator.gap_limit(), 5.0);
+
+    // A short round already stretches the cycle, and the limit stays at its floor.
+    at(&mut worker, 100.5);
+    assert_eq!(worker.poll_cycle.effective(0.0), 0.5);
+    assert_eq!(worker.equation_state.gap_limit(), 5.0);
+
+    // A longer round stretches both, as for every other interval.
+    at(&mut worker, 103.5);
+    assert_eq!(worker.poll_cycle.effective(0.0), 3.0);
+    assert_eq!(worker.equation_state.gap_limit(), 9.0);
+    assert_eq!(worker.fuel_totals.integrator.gap_limit(), 9.0);
+    let events = sink.take();
+    assert!(Collect::named(&events, "poll_cycle_warning").is_empty());
+
+    // The same long round with a positive interval does warn.
+    worker.settings.poll_interval_ms = 1000;
+    at(&mut worker, 104.0);
+    at(&mut worker, 107.0);
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "poll_cycle_warning").len(), 1);
+}
