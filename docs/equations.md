@@ -389,6 +389,10 @@ per car and excluded from the AI assistant.
 - Distance and fuel totals: `val{DistanceTrip}`, `val{DistanceSinceReset}`,
   `val{DistanceAllTime}`, `val{FuelUsedTrip}`, `val{FuelUsedSinceReset}`,
   `val{FuelUsedAllTime}`.
+- A page or board that shows one of them, or a formula that reads it, asks for
+  speed, fuel rate and fuel level as far as the value needs them and the car
+  has them. Nothing is asked for them otherwise, unless **Collect fuel and
+  distance data** is on for the car.
 - Economy variants (km/l): `val{FuelEconomyInstantCalculated}`,
   `val{FuelEconomyRecentTime}` (5 s), `val{FuelEconomyTimeWindow}` (30 min
   measured time), `val{FuelEconomyRecentDistance}` (100 km),

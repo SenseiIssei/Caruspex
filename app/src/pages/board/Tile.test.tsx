@@ -96,6 +96,8 @@ describe("Tile", () => {
 
     const barHtml = renderTile("bar", emptyText);
     expect(barHtml).toContain("<span>#</span>");
+
+    expect(renderTile("number", row({ pid: 0x60000000, text: "\u00a0", value: 0 }))).toContain("<span>--</span>");
   });
 
   it("makes a long number smaller, so that a mileage fits", () => {

@@ -10,6 +10,7 @@ import { outside, type Limit } from "../../lib/limits";
 import { NO_NUMBER, notANumber } from "../../lib/ownText";
 import { shownRange, shownText, shownUnit, tooMuch, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
+import { isDerivedKey } from "../../state/derivedValues";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
 import { live, liveFrames } from "../../state/session";
@@ -29,8 +30,8 @@ export function placesOf(value: number, range?: readonly [number, number], unit?
 // What is on the tile, as one string: the same picture is not drawn again.
 // The range is the one shown, the limit in the unit of the car.
 function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined, needsNumber: boolean): string {
-  // A calculated value without what it is worked out from is blank.
-  if (!row || (row.text && !row.text.trim())) return "";
+  // A built-in calculated value is blank without what it is worked out from.
+  if (!row || (isDerivedKey(row.pid) && row.text && !row.text.trim())) return "";
   if (row.text) return `t${needsNumber && notANumber(row) ? NO_NUMBER : shownText(row.text, row.unit)}`;
   if (!needsNumber && tooMuch(row.value, row.unit)) return "m";
   const value = toShown(row.value, row.unit, row.name);
