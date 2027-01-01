@@ -97,6 +97,8 @@ export function AdapterOptions({
   useEffect(() => onDemoClockFlag(() => setClockOn(demoClockOn())), []);
   useEffect(() => {
     if (!clockOn) return;
+    setMode("demo");
+    setTruck(false);
     let left = false;
     void call("demo_clock_state").then((state) => {
       if (left) return;
