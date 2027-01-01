@@ -3138,6 +3138,8 @@ fn detected_fuel_stage_converts_its_source_with_the_cars_tank_size() {
             ..WorkerChainStage::default()
         }],
     );
+    // Tank size is read only for a car in the Garage.
+    own.car = "van".into();
     own.tank_litres = Some(100.0);
     worker.handle(Job::SetOwnValues(own.clone()));
     worker.handle(Job::StartLive(vec![0x2F]));
