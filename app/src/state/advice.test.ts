@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { whatToDo } from "../api/mock/advice";
 import { drivingAdvice, lookupDtc } from "../api/mock/dtc";
-import { NO_OBSERVATIONS, faultUrgency, isUnconfirmed } from "./advice";
+import { NO_OBSERVATIONS, faultUrgency, isUnconfirmed, withUnread } from "./advice";
 
 const CODES = ["P0171", "P0300", "P0420", "P0442", "P0128", "P0217", "P0524", "C0035", "B0001", "U0100", "P1234"];
 const KINDS = [
@@ -11,6 +11,25 @@ const KINDS = [
   { stored: false, permanent: false },
   { stored: false, permanent: true },
 ];
+
+describe("a car without a fault", () => {
+  const answer = (faultsRead: boolean) =>
+    whatToDo({ brand: "", faultsRead, faults: [], milOn: false, readiness: [], findings: [], live: [], ...NO_OBSERVATIONS });
+
+  it("is not all good while a unit kept its fault memory to itself", () => {
+    const good = answer(true);
+    expect(good.items).toEqual([]);
+    expect(withUnread(good, true, "")).toBe(good);
+    const told = withUnread(good, true, "Fehlerspeicher nicht lesbar: PCM.");
+    expect(told.headline).not.toBe(good.headline);
+    expect(told.summary).toBe("Fehlerspeicher nicht lesbar: PCM.");
+  });
+
+  it("keeps saying that nothing was read", () => {
+    const open = answer(false);
+    expect(withUnread(open, false, "Fehlerspeicher nicht lesbar: PCM.")).toBe(open);
+  });
+});
 
 describe("the urgency of a fault", () => {
   it("is the same on the fault page and in what to do", () => {

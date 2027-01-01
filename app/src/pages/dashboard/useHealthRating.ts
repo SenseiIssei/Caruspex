@@ -1,10 +1,11 @@
 // The rating of the start page: the score ring and the findings beside it.
 import { useEffect, useRef, useState } from "react";
 import type { HealthFindingRow, Level } from "../../api";
-import { translator } from "../../i18n";
+import { t, translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
 import { gradeCaption, rate } from "../../lib/rating";
-import { codesOf, recordCheck, session, type SessionState } from "../../state/session";
+import { unreadText, unreadUnits } from "../../lib/unitFaults";
+import { codesOf, recordCheck, session, useSession, type SessionState } from "../../state/session";
 import { faultUrgency } from "../../state/advice";
 import { codeForHelp, faultHelp } from "../../lib/faultHelp";
 import { severityColor, severityTone } from "../FaultsPage";
@@ -26,6 +27,9 @@ export function useHealthRating({
   status: SessionState["status"];
   brand: string;
 }): Shown {
+  // Units that did not hand out their fault memory: the good line must not
+  // speak for them.
+  const unread = useSession((s) => unreadText(unreadUnits(s.udsEcus)));
   // The result of a full health check replaces the page's own rating until
   // the connection closes or the fault memory holds other codes: cleared, or
   // a new one came up while driving.
@@ -168,7 +172,11 @@ export function useHealthRating({
       if (list.length === 0) {
         // Without an answer about the lamp nothing is said about it.
         const text = status ? tr("Kein Fehler gespeichert, die Lampe ist aus.") : tr("Kein Fehler gespeichert.");
-        list.push(finding("check-circle", "good", tr("Alles in Ordnung"), text));
+        list.push(
+          unread
+            ? finding("info", "info", t("caruspex::EcuPage", "Kein Fehler gespeichert"), unread)
+            : finding("check-circle", "good", tr("Alles in Ordnung"), text),
+        );
       }
       const { score, grade } = rate(levels);
       // The most urgent first; without a finding there is only the good line.
@@ -178,7 +186,7 @@ export function useHealthRating({
     return () => {
       cancelled = true;
     };
-  }, [checked, connected, haveRead, faults, status, brand]);
+  }, [checked, connected, haveRead, faults, status, brand, unread]);
 
   return shown;
 }
