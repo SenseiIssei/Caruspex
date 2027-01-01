@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garage und Sicherung
 
 Jedes Auto, das Caruspex gesehen hat, bekommt einen Eintrag in der **Garage**, meistens erkannt an seiner Fahrgestellnummer.
@@ -58,3 +58,9 @@ Der Reiter **Kalibrierung** eines Autos sammelt die Messdaten, aus denen sich so
 Beim Fahren zeichnet der Sammler den Sensorwert auf, bevor eine Kurve angewendet wird, und speichert kurze Abschnitte der Fahrt und, getrennt davon, Stopps, an denen sich der Wert beruhigt hat. Gespeicherte Messdaten enthalten kein Datum, keine Position und keine Fahrgestellnummer. Demo- und Wiedergabeverbindungen lesen oder schreiben nie die Kalibrierdaten eines Autos. **Alle Daten löschen** entfernt auch die Kalibrierdaten.
 
 Die Sammlung läuft im Hintergrund der App, sobald das Auto verbunden ist, unabhängig davon, welche Seite geöffnet ist. Auf Android startet Caruspex bei aktiver Sammlung zusätzlich einen Vordergrunddienst mit einer lautlosen dauerhaften Benachrichtigung, damit beim Wechsel in eine andere App oder bei ausgeschaltetem Bildschirm weitergesammelt wird; der Dienst endet beim Trennen oder wenn die Sammlung ausgeschaltet wird. Android 13 und neuer fragen einmal nach der Benachrichtigungsberechtigung, damit die dauerhafte Benachrichtigung angezeigt werden kann. Ein gestarteter Fahrtcomputer hält den Dienst ebenso, und der Dienst läuft, solange die Sammlung oder der Fahrtcomputer ihn braucht. Die Einstellung **Im Hintergrund weiterlaufen** steuert den Dienst und ist standardmäßig eingeschaltet.
+
+## Reserve unter leer
+
+Die Tankanzeige steht auf leer, bevor der Tank leer ist. Caruspex merkt sich, wie viel danach höchstens noch kam. Beide Werte stehen im Notiz-Reiter des Autos, und eine Sicherung enthält sie. Nach einer Änderung der Tankanzeige bei leer oder der Quelle des Tankstands bitte prüfen, ob die Reserve noch stimmt.
+
+Das ist keine Garantie. Das Auto kann früher stehen bleiben, und eine trocken laufende Kraftstoffpumpe geht kaputt. Rechtzeitig tanken.

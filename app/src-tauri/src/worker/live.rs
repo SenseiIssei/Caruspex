@@ -155,6 +155,7 @@ impl Worker {
         // session before the adapter does anything else.
         self.sessions.leave_all(&mut self.elm);
         self.put_by();
+        self.fuel_totals.below_empty_pause();
         self.fuel_totals.integrator.on_disconnect();
         self.fuel_totals.forget_inputs();
         self.save_fuel_totals();
@@ -751,9 +752,11 @@ impl Worker {
                 r.withheld = true;
             }
         }
-        for (pid, r) in list.iter().zip(&readings) {
+        for (pid, r) in list.iter().zip(&mut readings) {
             if !r.ok {
                 self.equation_state.mark_gap(pid.key);
+            } else if let Some(derived) = BuiltInDerived::from_key(pid.key) {
+                r.value.warn |= derived.warns(r.value.value);
             }
         }
         self.note_direct(&direct, &list, &mut readings);

@@ -581,6 +581,33 @@ export function setTankLitres(id: string, litres: number | undefined): void {
   });
 }
 
+/** What counts as the level at which the fuel sender ends, in percent. */
+export const isEmptyReading = (v: unknown): v is number => typeof v === "number" && v >= 0 && v < 100;
+/** What counts as fuel below empty, in litres. */
+export const isReserve = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+
+// The level at which the fuel sender ends. Undefined removes it, and 0 counts.
+export function setFuelEmptyReading(id: string, percent: number | undefined): void {
+  changeCar(id, (car) => {
+    const { "fuel_empty_reading_percent:012F": _old, ...rest } = car;
+    return isEmptyReading(percent) ? { ...rest, "fuel_empty_reading_percent:012F": percent } : rest;
+  });
+}
+
+// The reserve below empty as the owner entered it. Undefined forgets it.
+export function setFuelReserve(id: string, litres: number | undefined): void {
+  changeCar(id, (car) => {
+    const { "fuel_reserve_below_empty_litres:012F": _old, ...rest } = car;
+    return isReserve(litres) ? { ...rest, "fuel_reserve_below_empty_litres:012F": litres } : rest;
+  });
+}
+
+// The tank gave this much below empty. Only more than before changes it.
+export function learnFuelReserve(id: string, litres: number): void {
+  const known = findCar(id)?.["fuel_reserve_below_empty_litres:012F"];
+  if (isReserve(litres) && litres > (known ?? 0)) setFuelReserve(id, litres);
+}
+
 // The fuel of the engine (1 petrol, 2 diesel) and its displacement in litres,
 // for the trip computer and the statistics. Undefined removes the value, so
 // the car goes back to the usual default.
@@ -1163,6 +1190,8 @@ const BACKUP_LOADING = {
   xrayModelTurned: "restore",
   tankLitres: "restore",
   tankSizeSource: "restore",
+  "fuel_empty_reading_percent:012F": "restore",
+  "fuel_reserve_below_empty_litres:012F": "restore",
   engineFuel: "restore",
   displacementLitres: "restore",
   fuelSource: "restore",
@@ -1213,6 +1242,8 @@ const RESTORE_FIELDS: Record<RestoreField, { name: CarValueName; valid: (v: unkn
   xrayModelTurned: { name: "XrayModel", valid: (v) => typeof v === "boolean" },
   tankLitres: { name: "TankCapacity", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 },
   tankSizeSource: { name: "TankSizeSource", valid: (v) => v === "user" || v === "derived" },
+  "fuel_empty_reading_percent:012F": { name: "FuelEmptyReading", valid: isEmptyReading },
+  "fuel_reserve_below_empty_litres:012F": { name: "FuelReserveBelowEmpty", valid: isReserve },
   engineFuel: { name: "FuelType", valid: (v) => v === 1 || v === 2 },
   displacementLitres: { name: "Displacement", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 8 },
   fuelSource: { name: "FuelSource", valid: (v) => cleanFuelSource(v) !== undefined },

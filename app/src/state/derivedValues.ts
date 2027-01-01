@@ -4,7 +4,7 @@
 
 export const BUILTIN_DERIVED_KEY_BASE = 0x60000000;
 export const FUEL_ECONOMY_TIME_WINDOW_KEY = BUILTIN_DERIVED_KEY_BASE + 9;
-export const DERIVED_VALUE_COUNT = 48;
+export const DERIVED_VALUE_COUNT = 54;
 
 export const BATTERY_HEALTH_KEY = BUILTIN_DERIVED_KEY_BASE + 35;
 export const BATTERY_POWER_KEY = BUILTIN_DERIVED_KEY_BASE + 36;
@@ -39,6 +39,7 @@ const LEVEL = [0x2f];
 export function carCanHave(key: number, has: ReadonlySet<number>): boolean {
   const at = key - BUILTIN_DERIVED_KEY_BASE;
   // Saved trips, lifetime, truck check, battery page, trip: read elsewhere.
+  // Below empty: only for who wants to know, and nothing to read above it.
   if (at > 24) return false;
   const needs =
     at === 16 || at === 19 ? [[]] : at >= 1 && at <= 3 ? [SPEED] : at === 0 || (at >= 4 && at <= 6) || at === 20 ? [RATE] : at === 23 ? [LEVEL] : at === 24 ? [SPEED, RATE, LEVEL] : [SPEED, RATE];

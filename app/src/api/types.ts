@@ -892,6 +892,12 @@ export interface GarageCar {
   // Where tankLitres came from: entered by the owner, or estimated from
   // litres and percentage readings; absent without a tank size.
   tankSizeSource?: "user" | "derived";
+  // The level in percent at which the fuel sender of the only tank reaches its
+  // end; absent means 0.
+  "fuel_empty_reading_percent:012F"?: number;
+  // The most fuel in litres this tank gave below empty, learned or entered;
+  // absent while not known.
+  "fuel_reserve_below_empty_litres:012F"?: number;
   // Fuel level source found for this car, or chosen by the owner.
   fuelSource?: GarageFuelSource;
   // Fuel of the engine for the trip computer and the statistics: 1 petrol,

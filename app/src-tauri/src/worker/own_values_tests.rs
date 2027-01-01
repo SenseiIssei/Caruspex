@@ -2945,3 +2945,178 @@ fn the_fuel_plan_changes_with_the_formulas_and_not_on_every_tick() {
     assert!(!w.fuel_totals.fuel_in_plan);
     assert!(!w.fuel_totals.speed_in_plan);
 }
+
+/// A car of the garage at a real connection, with 60 l of tank.
+fn with_tank(reserve: Option<f64>) -> OwnValues {
+    OwnValues {
+        tank_litres: Some(60.0),
+        fuel_reserve_below_empty_litres: reserve,
+        ..of_car("car-a")
+    }
+}
+
+/// Down to empty 100 s after `from`, and `seconds` more at 72 km/h and 7.2 l/h:
+/// 20 m and 2 ml each second.
+fn run_below_empty(worker: &mut Worker, from: f64, seconds: f64) {
+    let running = [(0x0C, 2000.0), (0x0D, 72.0), (0x5E, 7.2)];
+    let level = |pct: f64| [&running[..], &[(0x2F, pct)]].concat();
+    drive(worker, &level(1.0), from, from + 99.0);
+    drive(worker, &level(0.0), from + 100.0, from + 100.0 + seconds);
+}
+
+#[test]
+fn below_empty_fuel_and_distance_are_counted_and_the_reserve_is_learned() {
+    use caruspex_record::BuiltInDerived as D;
+    let (mut worker, sink) = worker();
+    worker.route.kind = "serial".into();
+    worker.handle(Job::SetOwnValues(with_tank(Some(0.5))));
+    worker.fuel_totals.fuel_log_l_per_100km = Some(10.0);
+    let learned = |sink: &Collect| Collect::named(&sink.take(), "fuel_reserve_learned");
+    // Above empty nothing is used yet, and nothing is said about what is left.
+    drive(&mut worker, &[(0x2F, 1.0), (0x0D, 72.0)], -2.0, -1.0);
+    near(derived(&worker, D::FuelBelowEmpty), 0.0);
+    near(derived(&worker, D::FuelReserveBelowEmpty), 0.5);
+    for left in [
+        D::FuelReserveRemainingBelowEmpty,
+        D::DistanceReserveRemainingBelowEmpty,
+    ] {
+        assert_eq!(worker.eval_built_in_derived(left), None, "{left:?}");
+    }
+    run_below_empty(&mut worker, 0.0, 100.0);
+    near(derived(&worker, D::FuelBelowEmpty), -0.2);
+    near(
+        derived(&worker, D::FuelBelowEmptyPercent),
+        -0.2 * 100.0 / 60.0,
+    );
+    near(derived(&worker, D::DistanceBelowEmpty), 2.0);
+    near(derived(&worker, D::FuelReserveRemainingBelowEmpty), 0.3);
+    // The average of the car comes from its fuel log: 10 km/l.
+    near(derived(&worker, D::DistanceReserveRemainingBelowEmpty), 3.0);
+    let shown = [D::FuelBelowEmpty, D::FuelReserveBelowEmpty].map(D::key);
+    let (_, readings, _) = worker.ask_custom(&shown);
+    assert_eq!([true, false], [0, 1].map(|i| readings[i].value.warn));
+    // Less than the tank gave before teaches nothing.
+    let filled = [(0x0C, 0.0), (0x0D, 0.0), (0x5E, 0.0), (0x2F, 60.0)];
+    drive(&mut worker, &filled, 201.0, 205.0);
+    assert!(learned(&sink).is_empty());
+    near(derived(&worker, D::FuelBelowEmpty), 0.0);
+    // More does, once.
+    worker.handle(Job::Close);
+    worker.route.kind = "serial".into();
+    run_below_empty(&mut worker, 1000.0, 400.0);
+    assert!(learned(&sink).is_empty());
+    worker.handle(Job::Close);
+    let events = learned(&sink);
+    assert_eq!(events.len(), 1, "{events:?}");
+    assert_eq!(events[0]["carId"], "car-a");
+    near(events[0]["litres"].as_f64().unwrap(), 0.8);
+    worker.handle(Job::Close);
+    assert!(learned(&sink).is_empty());
+}
+
+#[test]
+fn a_reserve_the_owner_sets_stays_and_another_source_starts_anew() {
+    use caruspex_record::BuiltInDerived as D;
+    let (mut worker, sink) = worker();
+    worker.route.kind = "serial".into();
+    worker.handle(Job::SetOwnValues(with_tank(None)));
+    run_below_empty(&mut worker, 0.0, 100.0);
+    // Corrected meanwhile: what runs on does not overwrite it.
+    worker.handle(Job::SetOwnValues(with_tank(Some(0.1))));
+    near(derived(&worker, D::FuelBelowEmpty), -0.2);
+    near(derived(&worker, D::FuelReserveRemainingBelowEmpty), 0.0);
+    worker.handle(Job::Close);
+    assert!(Collect::named(&sink.take(), "fuel_reserve_learned").is_empty());
+    // Another way to read the level, and another end of the sender.
+    for (round, other) in [
+        OwnValues {
+            chains: [("pid:012F".into(), vec![stage(0, "[012F]*2")])].into(),
+            ..with_tank(Some(0.1))
+        },
+        OwnValues {
+            fuel_empty_reading_percent: Some(4.0),
+            ..with_tank(Some(0.1))
+        },
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        worker.handle(Job::SetOwnValues(with_tank(Some(0.1))));
+        worker.route.kind = "serial".into();
+        run_below_empty(&mut worker, 1000.0 * (round + 1) as f64, 100.0);
+        near(derived(&worker, D::FuelBelowEmpty), -0.2);
+        worker.handle(Job::SetOwnValues(other));
+        assert_eq!(worker.eval_built_in_derived(D::FuelBelowEmpty), None);
+        worker.handle(Job::Close);
+        assert!(Collect::named(&sink.take(), "fuel_reserve_learned").is_empty());
+    }
+}
+
+#[test]
+fn a_reserve_of_the_last_moment_is_kept_and_a_demo_teaches_nothing() {
+    const ID: &str = "car-0123456789ab";
+    let folder = Folder::new("reserve-shutdown");
+    std::fs::create_dir_all(&folder.0).unwrap();
+    let file = folder.0.join("garage.json");
+    let car: crate::garage::GarageCar =
+        serde_json::from_value(serde_json::json!({ "id": ID, "name": "A" })).unwrap();
+    crate::garage::save(&file, &[car]).unwrap();
+    let kept = || crate::garage::load(&file).unwrap()[0].fuel_reserve_below_empty_litres;
+    let (mut worker, sink) = worker();
+    worker.fuel_totals.learn_into(Some(file.clone()));
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: ID.into(),
+        ..with_tank(None)
+    }));
+    for (from, kind, wanted) in [
+        (0.0, "demo", None),
+        (1000.0, "replay", None),
+        (2000.0, "serial", Some(0.2)),
+    ] {
+        worker.route.kind = kind.into();
+        run_below_empty(&mut worker, from, 100.0);
+        worker.end_below_empty(true);
+        assert_eq!(kept(), wanted, "{kind}");
+    }
+    // Less does not replace it, and a car that is gone is not made anew.
+    crate::garage::learn_reserve(&file, ID, 0.1).unwrap();
+    crate::garage::learn_reserve(&file, "car-b", 9.0).unwrap();
+    assert_eq!(kept(), Some(0.2));
+    assert_eq!(crate::garage::load(&file).unwrap().len(), 1);
+    assert!(Collect::named(&sink.take(), "fuel_reserve_learned").is_empty());
+    // While the window is there it hears of the demo car, and decides.
+    for (from, kind, told) in [(3000.0, "demo", 1), (4000.0, "replay", 0)] {
+        worker.route.kind = kind.into();
+        run_below_empty(&mut worker, from, 200.0);
+        worker.end_below_empty(false);
+        let events = Collect::named(&sink.take(), "fuel_reserve_learned");
+        assert_eq!(events.len(), told, "{kind}");
+        assert!(events.iter().all(|e| e["demo"] == true));
+    }
+}
+
+#[test]
+fn a_level_cannot_be_worked_out_from_what_it_starts() {
+    for value in [
+        "FuelBelowEmpty",
+        "FuelBelowEmptyPercent",
+        "DistanceBelowEmpty",
+        "FuelReserveRemainingBelowEmpty",
+        "DistanceReserveRemainingBelowEmpty",
+    ] {
+        let (mut worker, sink) = worker();
+        let formula = format!("[012F]+val{{{value}}}");
+        worker.handle(Job::SetOwnValues(with_chain(
+            "pid:012F",
+            vec![stage(0, &formula)],
+        )));
+        worker.handle(Job::StartLive(vec![0x2F]));
+        let warned = Collect::named(&sink.take(), "chain_warning");
+        assert_eq!(warned.len(), 1, "{value}");
+    }
+    // The reserve itself does not depend on the level.
+    let (mut worker, sink) = worker();
+    let fine = vec![stage(0, "[012F]+val{FuelReserveBelowEmpty}*0")];
+    worker.handle(Job::SetOwnValues(with_chain("pid:012F", fine)));
+    assert!(Collect::named(&sink.take(), "chain_warning").is_empty());
+}
