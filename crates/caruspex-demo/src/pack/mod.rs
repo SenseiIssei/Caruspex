@@ -261,6 +261,7 @@ impl VehiclePack {
             return Ok(LoadedPack {
                 pack: (*pack).clone(),
                 problems: Vec::new(),
+                warnings: Vec::new(),
             });
         }
         Self::from_path_with(id_or_path, accept_problems).map_err(|e| e.to_string())

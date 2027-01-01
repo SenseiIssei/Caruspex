@@ -451,6 +451,9 @@ fn run(argv: &[String]) -> i32 {
                     for problem in &loaded.problems {
                         eprintln!("demo pack repaired: {problem}");
                     }
+                    for warning in &loaded.warnings {
+                        eprintln!("demo pack warning: {}: {}", warning.path, warning.message);
+                    }
                     protocol_order = loaded.pack.protocol().number().to_string();
                     options.pack = Some(std::sync::Arc::new(loaded.pack));
                 }

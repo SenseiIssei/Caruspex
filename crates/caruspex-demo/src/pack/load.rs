@@ -102,6 +102,8 @@ impl std::fmt::Display for PackErrors {
 pub struct LoadedPack {
     pub pack: VehiclePack,
     pub problems: Vec<PackProblem>,
+    /// Warnings about `tmp_` signals. A warning does not stop the pack.
+    pub warnings: Vec<PackProblem>,
 }
 
 #[derive(Default)]
@@ -5061,6 +5063,185 @@ fn collect_diagnostics_refs(diag: &UnitDiagnostics, refs: &mut Vec<String>) {
     }
 }
 
+/// Signal names that a reply puts into an answer.
+fn reply_reads(reply: &Reply, out: &mut BTreeSet<String>) {
+    match reply {
+        Reply::Signal { signal, .. } => {
+            out.insert(signal.clone());
+        }
+        Reply::Fields { fields, .. } => {
+            for field in fields {
+                if let FieldSource::Signal(name) = &field.source {
+                    out.insert(name.clone());
+                }
+            }
+        }
+        Reply::Sequence { replies, .. } => {
+            for r in replies {
+                reply_reads(r, out);
+            }
+        }
+        Reply::Bytes(_) | Reply::Negative(_) | Reply::NoData | Reply::None | Reply::Lines(_) => {}
+    }
+}
+
+/// Warnings about `tmp_` signals: a `tmp_` signal that nothing reads, and a
+/// `tmp_` signal that a reply to a command or an event reads directly.
+/// Warnings do not stop the pack.
+fn tmp_warnings(
+    signals: &BTreeMap<String, Signal>,
+    units: &[Unit],
+    events: &[Event],
+    battery_volts: &BatteryVolts,
+    j1939: &Option<J1939Config>,
+    variants: &BTreeMap<String, PackVariant>,
+) -> Vec<PackProblem> {
+    let mut warnings = Vec::new();
+    let tmp: Vec<&String> = signals.keys().filter(|n| n.starts_with("tmp_")).collect();
+    if tmp.is_empty() {
+        return warnings;
+    }
+    // Readers that are signals, by the name of the reader.
+    let mut read_by_signal: BTreeSet<String> = BTreeSet::new();
+    for sig in signals.values() {
+        let mut refs = Vec::new();
+        collect_signal_refs(sig, units, &mut refs);
+        if let Signal::Formula(eq) = sig {
+            refs.extend(eq.pack_signal_refs().1);
+        }
+        read_by_signal.extend(refs);
+    }
+    for variant in variants.values() {
+        for sig in variant.signals.values() {
+            let mut refs = Vec::new();
+            collect_signal_refs(sig, units, &mut refs);
+            if let Signal::Formula(eq) = sig {
+                refs.extend(eq.pack_signal_refs().1);
+            }
+            read_by_signal.extend(refs);
+        }
+    }
+    // Replies answer commands.
+    let mut read_by_command: BTreeSet<String> = BTreeSet::new();
+    if let BatteryVolts::Signal { signal, .. } = battery_volts {
+        read_by_command.insert(signal.clone());
+    }
+    for unit in units {
+        for reply in unit.mode01.values.values() {
+            reply_reads(reply, &mut read_by_command);
+        }
+        for item in unit.mode09.iter().flat_map(|m| m.values()) {
+            reply_reads(&item.reply, &mut read_by_command);
+        }
+        for rule in &unit.requests {
+            reply_reads(&rule.reply, &mut read_by_command);
+        }
+        if let Some(uds) = &unit.uds {
+            for did in uds.dids.values() {
+                reply_reads(&did.reply, &mut read_by_command);
+            }
+        }
+        if let Some(diag) = &unit.diagnostics {
+            for name in [
+                &diag.clock,
+                &diag.distance_signal,
+                &diag.fuel_signal,
+                &diag.phase_signal,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                read_by_command.insert(name.clone());
+            }
+            for record in diag.mode06.iter().flat_map(|mid| &mid.records) {
+                match &record.value {
+                    Mode06Value::Const(_) => {}
+                    Mode06Value::Signal(s) => {
+                        read_by_command.insert(s.clone());
+                    }
+                    Mode06Value::Sum(list) => read_by_command.extend(list.iter().cloned()),
+                }
+            }
+            if let Some(frames) = &diag.freeze_frames {
+                for frame in &frames.frames {
+                    if let Some(before) = &frame.before_clear {
+                        read_by_command.extend(before.set.keys().cloned());
+                    }
+                    if let Some(after) = &frame.after_clear {
+                        read_by_command.extend(after.set.keys().cloned());
+                    }
+                }
+            }
+        }
+    }
+    if let Some(j) = j1939 {
+        for reply in j.nodes.iter().flat_map(|node| node.pgns.values()) {
+            reply_reads(reply, &mut read_by_command);
+        }
+        for reply in j.broadcasts.iter().filter_map(|b| b.reply.as_ref()) {
+            reply_reads(reply, &mut read_by_command);
+        }
+    }
+    let mut read_by_event: BTreeSet<String> = BTreeSet::new();
+    for event in events {
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+            let (a, b) = eq.pack_signal_refs();
+            read_by_event.extend(a);
+            read_by_event.extend(b);
+        }
+        if let Some(eq) = &event.when {
+            let (a, b) = eq.pack_signal_refs();
+            read_by_event.extend(a);
+            read_by_event.extend(b);
+        }
+        let value = match &event.action {
+            Action::Disconnect { seconds }
+            | Action::Silence { seconds, .. }
+            | Action::Delay { ms: seconds, .. } => Some(seconds),
+            Action::SetSignal { signal, value } => {
+                read_by_event.insert(signal.clone());
+                Some(value)
+            }
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some(ValueOrFormula::Formula(eq)) = value {
+            let (a, b) = eq.pack_signal_refs();
+            read_by_event.extend(a);
+            read_by_event.extend(b);
+        }
+    }
+    for name in tmp {
+        let path = format!("signals.{name}");
+        if read_by_command.contains(name) {
+            warnings.push(PackProblem {
+                path: path.clone(),
+                message: format!(
+                    "\"{name}\" is a tmp_ signal, but a reply to a command reads it directly"
+                ),
+                repair: None,
+            });
+        }
+        if read_by_event.contains(name) {
+            warnings.push(PackProblem {
+                path: path.clone(),
+                message: format!("\"{name}\" is a tmp_ signal, but an event reads it directly"),
+                repair: None,
+            });
+        }
+        if !read_by_signal.contains(name)
+            && !read_by_command.contains(name)
+            && !read_by_event.contains(name)
+        {
+            warnings.push(PackProblem {
+                path,
+                message: format!("\"{name}\" is a tmp_ signal, but nothing reads it"),
+                repair: None,
+            });
+        }
+    }
+    warnings
+}
+
 /// Loads a pack from JSON text. Problems are collected; the pack is
 /// returned only when there are none, or when accept_problems is set and
 /// every problem has a repair.
@@ -5693,7 +5874,9 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         }
         return Err(fail(p));
     }
+    let warnings = tmp_warnings(&signals, &units, &events, &battery_volts, &j1939, &variants);
     Ok(LoadedPack {
+        warnings,
         pack: VehiclePack {
             id,
             name,
@@ -6380,5 +6563,90 @@ mod note_tests {
                 .any(|p| p.path == "signals.b.notes" && p.message.contains("unknown field")),
             "{found:?}"
         );
+    }
+}
+
+#[cfg(test)]
+mod tmp_warning_tests {
+    use super::*;
+
+    fn warnings(text: &str) -> Vec<String> {
+        let loaded = parse_pack_with(text, false).unwrap_or_else(|e| panic!("refused: {e}"));
+        assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
+        loaded
+            .warnings
+            .iter()
+            .map(|w| format!("{}: {}", w.path, w.message))
+            .collect()
+    }
+
+    const HEAD: &str = r#""format": 1, "id": "w", "protocol": "6",
+        "units": [{"name": "ecu", "request_header": "7E0", "response_header": "7E8",
+          "mode01": {"values": {"0C": {"fields": [{"bytes": 2, "signal": "rpm"}]}}}}],"#;
+
+    #[test]
+    fn a_tmp_signal_that_nothing_reads_is_a_warning() {
+        let text = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "tmp_unused": {{"const": 1}}}}}}"#
+        );
+        let w = warnings(&text);
+        assert_eq!(w.len(), 1, "{w:?}");
+        assert!(w[0].starts_with("signals.tmp_unused:"), "{w:?}");
+        assert!(w[0].contains("nothing reads it"), "{w:?}");
+    }
+
+    #[test]
+    fn a_tmp_signal_read_by_a_formula_or_a_variant_is_no_warning() {
+        let text = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"formula": "val{{tmp_a}} + val{{tmp_v}}"}},
+              "tmp_a": {{"const": 1}}, "tmp_v": {{"const": 2}}}},
+              "variants": {{"v": {{"signals": {{"rpm": {{"formula": "val{{tmp_v}}"}}}}}}}}}}"#
+        );
+        assert!(warnings(&text).is_empty(), "{:?}", warnings(&text));
+    }
+
+    #[test]
+    fn a_command_or_an_event_that_reads_a_tmp_signal_directly_is_a_warning() {
+        let text = r#"{"format": 1, "id": "w", "protocol": "6",
+          "units": [{"name": "ecu", "request_header": "7E0", "response_header": "7E8",
+            "mode01": {"values": {"0C": {"fields": [{"bytes": 2, "signal": "tmp_rpm"}]}}}}],
+          "signals": {"tmp_rpm": {"const": 800}, "tmp_flag": {"const": 1}},
+          "events": [{"at_s": 1, "set_signal": {"signal": "tmp_flag", "value": 2}}]}"#;
+        let w = warnings(text);
+        assert_eq!(w.len(), 2, "{w:?}");
+        assert!(
+            w.iter()
+                .any(|x| x.contains("\"tmp_rpm\"") && x.contains("command")),
+            "{w:?}"
+        );
+        assert!(
+            w.iter()
+                .any(|x| x.contains("\"tmp_flag\"") && x.contains("event")),
+            "{w:?}"
+        );
+    }
+
+    #[test]
+    fn a_warning_does_not_stop_the_pack() {
+        let text = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "tmp_unused": {{"const": 1}}}}}}"#
+        );
+        assert!(VehiclePack::from_json(&text).is_ok());
+    }
+
+    #[test]
+    fn the_shipped_packs_produce_no_tmp_warnings() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("packs");
+        let mut seen = 0;
+        for entry in std::fs::read_dir(&dir).expect("packs dir") {
+            let path = entry.expect("entry").path();
+            if path.extension().is_some_and(|e| e == "json") {
+                let text = std::fs::read_to_string(&path).expect("pack");
+                let w = warnings(&text);
+                assert!(w.is_empty(), "{}: {w:?}", path.display());
+                seen += 1;
+            }
+        }
+        assert!(seen >= 13, "{seen} packs");
     }
 }
