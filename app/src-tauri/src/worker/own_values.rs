@@ -460,6 +460,13 @@ impl Worker {
         self.car_settings = own.car_settings();
         self.garage_derived_values = own.garage_derived_values();
         let was = std::mem::replace(&mut self.own, own);
+        // The calibration collector leaves out fuel readings outside these.
+        self.calibration.borrow().shared().set_fuel_points(
+            crate::calibration::collector::FuelSenderPoints {
+                reliable_from: self.own.fuel_reliable_from_percent,
+                stops_at: self.own.fuel_gauge_stops_at_percent,
+            },
+        );
         // The mixed-tank price of the connected car (PR #578), also while the
         // trip page is closed. What the trip burned so far keeps the price it
         // had, also when the app was closed in between.
