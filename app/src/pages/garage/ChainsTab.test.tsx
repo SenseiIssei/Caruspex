@@ -30,7 +30,9 @@ describe("ChainsTab", () => {
   });
 
   it("shows what stands in for the value so far", () => {
-    expect(page()).not.toContain("garage-stages");
+    expect(page()).toContain('<p class="subtle">Für diesen Wert gibt es noch keine Stufe.</p>');
+    expect(page()).toContain('<ol class="garage-stages"></ol>');
+    expect(page()).not.toContain(text);
     setFuelSource(id, { name: "Tank", request: "222203", header: "17FC0076", unit: "%", source: "OBDb", enabled: true, pack: "VW" });
     expect(page()).toContain(fuelStage);
     expect(page()).toContain("pack|VW|17FC0076|222203|Tank");

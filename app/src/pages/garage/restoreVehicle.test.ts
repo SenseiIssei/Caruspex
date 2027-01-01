@@ -220,7 +220,7 @@ describe("restoring the vehicle record from a backup", () => {
     garageStore.set({ cars: [car(A, { ...before, ...mine })], loaded: true });
     const text = serialiseGarage([car(A, { ...before, ...saved })]);
     const changes = previewGarageImport(text).changes;
-    expect(changes.map((c) => c.field + ":" + c.item).sort()).toEqual(["Boards:Shared", "LookupTables:fuel", "OwnValues:pid:012F", "OwnValues:own|a"]);
+    expect(changes.map((c) => c.field + ":" + c.item).sort()).toEqual(["Boards:Shared", "LookupTables:fuel", "OwnValues:own|a", "OwnValues:pid:012F"]);
     await loadGarageBackup(text);
     expect(asked).toHaveBeenCalledTimes(1);
     const question = dialogText(asked.mock.calls[0]![0].text);
