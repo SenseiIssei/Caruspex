@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 dist/
 # Generated before dev and build
 src/i18n/generated/
