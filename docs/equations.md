@@ -424,6 +424,21 @@ per car and excluded from the AI assistant.
   without clamping, and for at most 5 minutes after the last reading) and
   `val{DistanceToEmpty}` (`val{FuelRemaining} * val{FuelEconomy}`, reporting 0 km when fuel is 0 and
   unavailable when fuel > 0 with infinite economy).
+- Fuel below empty: `val{FuelBelowEmpty}` (l, negative),
+  `val{FuelBelowEmptyPercent}` (share of `car{TankCapacity}`) and
+  `val{DistanceBelowEmpty}` (km) count from the moment `[012F]` reaches the gauge
+  reading at empty (0 %, or what the Garage says) until the tank is filled or the
+  connection ends. Above empty they are 0. They have no value when the level was
+  already empty at the start, when it fell by more than 10 points at once, or
+  after a gap in fuel or distance. Filled means two readings at least 3 points
+  above empty with the engine below 300 rpm.
+  `val{FuelReserveBelowEmpty}` is the most fuel this tank ever gave below empty,
+  learned at the end of each count or entered in the Garage.
+  `val{FuelReserveRemainingBelowEmpty}` and
+  `val{DistanceReserveRemainingBelowEmpty}` (times `val{FuelEconomy}`) say what
+  would be left of it, only below empty and never under 0. All are estimates: the
+  car can stop sooner than the number says. A chain of `[012F]` cannot read the
+  counts, because they start from it.
 - Saved trips and fuel log of the garage: `val{DistanceSavedTrips}`,
   `val{FuelUsedSavedTrips}`, `val{FuelCostSavedTrips}`,
   `val{FuelEconomySavedTrips}`, `val{FuelCostFuelLog}`. They stay away from the

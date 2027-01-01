@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garaż i kopia zapasowa
 
 Każde auto, które widział Caruspex, dostaje wpis w **Garażu**, zwykle rozpoznawany po VIN. Wszystko zostaje na twoim
@@ -59,3 +59,9 @@ Karta **Kalibracja** pojazdu zbiera pomiary, z których można wyznaczyć taką 
 Podczas jazdy moduł zbierający zapisuje wskazanie czujnika przed zastosowaniem jakiejkolwiek krzywej, zapisuje krótkie odcinki jazdy w ruchu oraz, osobno, postoje, na których wskazanie się ustabilizowało. Zapisane pomiary nie zawierają daty, pozycji ani VIN. Połączenia demo i odtwarzania nigdy nie czytają ani nie zapisują danych kalibracji pojazdu. **Usuń wszystkie dane** usuwa także dane kalibracji.
 
 Zbieranie działa w tle aplikacji zawsze, gdy samochód jest połączony, niezależnie od otwartej strony. Na Androidzie Caruspex uruchamia też podczas aktywnego zbierania usługę pierwszego planu z cichym stałym powiadomieniem, dzięki czemu dane są dalej zbierane po przełączeniu aplikacji lub wyłączeniu ekranu; usługa zatrzymuje się po rozłączeniu lub wyłączeniu zbierania. Android 13 i nowsze proszą raz o uprawnienie do powiadomień, aby móc wyświetlać to powiadomienie. Uruchomiony komputer podróży utrzymuje usługę w ten sam sposób, a usługa działa, dopóki potrzebuje jej zbieranie lub komputer podróży. Ustawienie **Działaj dalej w tle** steruje usługą i jest domyślnie włączone.
+
+## Rezerwa poniżej zera
+
+Wskaźnik pokazuje zero, zanim zbiornik jest pusty. Caruspex zapamiętuje, ile najwięcej paliwa jeszcze potem popłynęło. Obie wartości są na karcie notatki samochodu, a kopia zapasowa je zawiera. Po zmianie wskazania przy pustym lub źródła poziomu paliwa sprawdź, czy rezerwa nadal się zgadza.
+
+To nie jest gwarancja. Samochód może stanąć wcześniej, a pompa paliwa pracująca na sucho ulega uszkodzeniu. Zatankuj na czas.

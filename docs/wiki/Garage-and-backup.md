@@ -56,3 +56,9 @@ The **Calibration** tab of a car collects the observations from which such a cur
 While driving, the collector records the sensor reading before any curve is applied, stores short segments of moving driving and, separately, stops at which the reading settled. Stored observations have no date, position or VIN. Demo and replay connections never read or write the calibration data of a car. **Delete all data** removes the calibration data too.
 
 Collection runs in the background of the app whenever the car is connected, regardless of which page is open. On Android, Caruspex also starts a foreground service with a silent ongoing notification while collection is active, so it keeps collecting when you switch apps or turn the screen off; the service stops when you disconnect or turn collection off. Android 13 and newer ask once for notification permission so the ongoing notification can be shown. A started trip computer keeps the service running in the same way, and the service stays up while collection or the trip computer needs it. The setting **Keep running in the background** controls the service and is on by default.
+
+## Reserve below empty
+
+The gauge shows empty before the tank is empty. Caruspex remembers the most fuel that ever came after that. Both values are in the note tab of the car, and a backup contains them. After changing the gauge reading at empty or the source of the fuel level, please check whether the reserve is still right.
+
+This is no guarantee. The car can stop sooner, and a fuel pump that runs dry gets damaged. Refuel in time.

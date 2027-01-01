@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garasi dan cadangan
 
 Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya dikenali dari VIN-nya. Semuanya tetap ada di perangkatmu.
@@ -54,3 +54,9 @@ Tab **Kalibrasi** sebuah kendaraan mengumpulkan data pengukuran yang darinya kur
 Saat berkendara, pengumpul mencatat nilai sensor sebelum kurva apa pun diterapkan, menyimpan segmen pendek berkendara saat bergerak dan, secara terpisah, berhenti saat nilai sudah stabil. Data pengukuran yang disimpan tidak memuat tanggal, posisi, atau VIN. Koneksi demo dan pemutaran ulang tidak pernah membaca atau menulis data kalibrasi sebuah kendaraan. **Hapus semua data** juga menghapus data kalibrasi.
 
 Pengumpulan berjalan di latar belakang aplikasi setiap kali mobil terhubung, terlepas dari halaman mana yang dibuka. Di Android, Caruspex juga menjalankan layanan latar depan dengan notifikasi senyap yang terus tampil saat pengumpulan aktif, sehingga pengumpulan tetap berlanjut saat Anda berpindah aplikasi atau mematikan layar; layanan berhenti saat koneksi diputus atau pengumpulan dimatikan. Android 13 dan yang lebih baru meminta izin notifikasi sekali agar notifikasi tersebut dapat ditampilkan. Komputer perjalanan yang dimulai menjaga layanan tetap berjalan dengan cara yang sama, dan layanan tetap berjalan selama pengumpulan atau komputer perjalanan membutuhkannya. Pengaturan **Tetap berjalan di latar belakang** mengendalikan layanan dan aktif secara bawaan.
+
+## Cadangan di bawah kosong
+
+Penunjuk menunjukkan kosong sebelum tangki benar-benar kosong. Caruspex mengingat jumlah terbanyak yang masih keluar setelah itu. Kedua nilai ada di tab catatan mobil dan ikut tersimpan dalam cadangan. Setelah mengubah angka penunjuk saat kosong atau sumber level bahan bakar, periksa apakah cadangannya masih benar.
+
+Ini bukan jaminan. Mobil bisa berhenti lebih cepat, dan pompa bahan bakar yang bekerja tanpa bahan bakar akan rusak. Isi bahan bakar tepat waktu.

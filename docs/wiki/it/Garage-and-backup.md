@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garage e backup
 
 Ogni auto che Caruspex ha visto ha una voce nel **Garage**, di solito riconosciuta dal suo VIN. Tutto resta sul tuo dispositivo.
@@ -57,3 +57,9 @@ La scheda **Calibrazione** di un'auto raccoglie le misurazioni da cui si può ri
 Durante la guida, il raccoglitore registra la lettura del sensore prima che venga applicata una curva, salva brevi segmenti di guida in movimento e, separatamente, le soste in cui la lettura si è stabilizzata. Le misurazioni salvate non hanno data, posizione né VIN. Le connessioni demo e di riproduzione non leggono né scrivono mai i dati di calibrazione di un'auto. **Elimina tutti i dati** rimuove anche i dati di calibrazione.
 
 La raccolta funziona in background nell'app ogni volta che l'auto è connessa, indipendentemente dalla pagina aperta. Su Android, Caruspex avvia anche un servizio in primo piano con una notifica silenziosa permanente mentre la raccolta è attiva, così continua a raccogliere dati quando cambi app o spegni lo schermo; il servizio si ferma alla disconnessione o quando disattivi la raccolta. Android 13 e versioni successive chiedono una volta il permesso per le notifiche per mostrare la notifica permanente. Un computer di bordo avviato mantiene attivo il servizio allo stesso modo, e il servizio resta attivo finché la raccolta o il computer di bordo ne hanno bisogno. L'impostazione **Continua a funzionare in background** controlla il servizio ed è attiva per impostazione predefinita.
+
+## Riserva sotto il vuoto
+
+L'indicatore segna vuoto prima che il serbatoio lo sia. Caruspex ricorda la quantità massima ancora uscita dopo. Entrambi i valori sono nella scheda delle note dell'auto, e un backup li contiene. Dopo aver cambiato la lettura dell'indicatore a vuoto o la fonte del livello carburante, controlla se la riserva è ancora giusta.
+
+Non è una garanzia. L'auto può fermarsi prima, e una pompa del carburante che gira a secco si danneggia. Fai rifornimento in tempo.

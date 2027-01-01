@@ -35,7 +35,7 @@ import { warningTone } from "../lib/tone";
 import { scanBus, withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, unknownTitle, type IdentifiedVehicle } from "../lib/vehicleIdentity";
-import { addCheck, addLimits, addUsual, carKey, dropFuelSearches, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
+import { addCheck, addLimits, addUsual, carKey, dropFuelSearches, findCar, garageStore, isoNow, latestOdometer, learnFuelReserve, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { carValue, connectSession } from "./carAccess";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
@@ -758,6 +758,11 @@ export function startSession(): void {
   on("fuel_source_detected", (ev) => {
     // Asked after the link was lost, it says nothing about the car.
     if (ev.carId && session.get().connected) void import("./fuelSourceState").then((m) => m.applyFuelSearch(ev.carId, ev.outcome));
+  });
+
+  on("fuel_reserve_learned", ({ carId, litres, demo }) => {
+    // The demo car teaches only its own record.
+    if (!demo || findCar(carId)?.vin === session.get().vin) learnFuelReserve(carId, litres);
   });
 
   on("freeze_frames", ({ frames }) => session.set({ freezeFrames: frames }));

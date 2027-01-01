@@ -8,6 +8,7 @@ import { endsTyping } from "../../lib/typing";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
 import { carKey, setEngine, setManualVin, setNote, setTankLitres } from "../../state/garage";
 import { engineOfCar } from "../../state/tripSetup";
+import { FuelReserve } from "./FuelReserve";
 
 const tr = translator("caruspex::GaragePage");
 const tt = translator("caruspex::TripPage");
@@ -56,6 +57,7 @@ export function NoteTab({ car }: { car: GarageCar }) {
   return (
     <div className="garage-tab">
       <TankSize car={car} />
+      <FuelReserve car={car} />
       <Engine car={car} />
       <Suspense fallback={null}>
         <FuelSourceControl car={car} />

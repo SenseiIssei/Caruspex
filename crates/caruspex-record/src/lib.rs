@@ -3,6 +3,7 @@
 //! small JSON writer of the console tool.
 #![forbid(unsafe_code)]
 
+pub mod below_empty;
 mod car_check;
 pub mod custom_pids;
 #[rustfmt::skip]
@@ -23,6 +24,7 @@ mod single_bytes;
 mod stn;
 pub mod twins;
 
+pub use below_empty::{BelowEmpty, compute_reserve_remaining, learned_reserve};
 pub use car_check::{traffic_facts, zip};
 pub use custom_pids::{
     AddressBytes, Ambiguity, CAR_KEY_BASE, CarSetting, CarSettings, CarValue, ChainStage,
@@ -36,7 +38,7 @@ pub use custom_pids::{
 pub use drive_log::read_drive;
 pub use fuel_economy::{
     BUILTIN_DERIVED_KEY_BASE, BuiltInDerived, FuelEconomyIntegrator, FuelRateInputs,
-    FuelRateReading, FuelRateSource, FuelTotalsSnapshot, MAX_GAP_SECS, PairedTotals,
+    FuelRateReading, FuelRateSource, FuelTotalsSnapshot, Increment, MAX_GAP_SECS, PairedTotals,
     RecentWindowConfig, battery_values, compute_distance_to_empty, compute_fuel_rate,
     compute_fuel_remaining, economy_km_per_l, instant_cost_per_km, trip_cost_per_km,
 };

@@ -237,8 +237,14 @@ async function tellBackend(): Promise<void> {
   // The settings of the car, for car{TankCapacity} and the tiles that show
   // them. Only the car in the garage: another car has none stored.
   const settings = car
-    ? { tankLitres: carValue("TankCapacity", car) ?? null, engineFuel: carValue("FuelType", car) ?? null, displacementLitres: carValue("Displacement", car) ?? null }
-    : { tankLitres: null, engineFuel: null, displacementLitres: null };
+    ? {
+        tankLitres: carValue("TankCapacity", car) ?? null,
+        engineFuel: carValue("FuelType", car) ?? null,
+        displacementLitres: carValue("Displacement", car) ?? null,
+        fuelEmptyReadingPercent: carValue("FuelEmptyReading", car) ?? null,
+        fuelReserveBelowEmptyLitres: carValue("FuelReserveBelowEmpty", car) ?? null,
+      }
+    : { tankLitres: null, engineFuel: null, displacementLitres: null, fuelEmptyReadingPercent: null, fuelReserveBelowEmptyLitres: null };
   const chains: Record<string, unknown[]> = {};
   for (const [target, list] of Object.entries(values.chains)) {
     chains[target] = list.map((st) => {
