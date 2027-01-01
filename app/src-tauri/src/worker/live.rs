@@ -491,9 +491,6 @@ impl Worker {
     /// values of the chains that read them. `custom`: a round of the own
     /// values comes as well. Says which PIDs the car answered.
     fn read_standard(&mut self, pids: &[i32], custom: bool) -> Vec<(i32, bool)> {
-        if !self.car_is_quiet() {
-            self.note_cycle_standard(pids);
-        }
         let (mut values, replied) = self.with_obd(|o| {
             let values = o.read_live_batch(pids, false);
             (values, o.live_replied())
@@ -518,6 +515,11 @@ impl Worker {
         self.note_fuel_economy_gaps(&rows, &missing);
         rows.extend(self.chain_rows(&Came::Asked { pids, custom }, &[], &[]));
         self.send_polled(rows);
+        // After the readings are fed, so that a pause before this tick does
+        // not raise the limit before the readings it lies between (#681).
+        if !self.car_is_quiet() {
+            self.note_cycle_standard(pids);
+        }
         self.note_car_answers(answered, true);
         came
     }
@@ -549,9 +551,6 @@ impl Worker {
     /// where a page asked for them, and under the key of the standard PID
     /// where they stand in for one. `all`: these are all values of the loop.
     fn custom_round(&mut self, keys: &[i32], all: bool) {
-        if !self.car_is_quiet() {
-            self.note_cycle_custom();
-        }
         let (list, readings, answered) = self.ask_custom(keys);
         let mut rows = self.chain_rows(&Came::Custom { all }, &list, &readings);
         let asked: Vec<_> = list
@@ -589,6 +588,10 @@ impl Worker {
         rows.append(&mut Self::reading_rows(&list, readings).0);
         rows.extend(battery);
         self.send_polled(rows);
+        // After the readings are fed, as for the standard inputs (#681).
+        if !self.car_is_quiet() {
+            self.note_cycle_custom();
+        }
         // A round of calculated values alone says nothing about the car.
         self.note_car_answers(answered, self.round_asks_car);
         self.note_missed(&asked);

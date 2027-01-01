@@ -2963,7 +2963,7 @@ fn the_fuel_plan_changes_with_the_formulas_and_not_on_every_tick() {
 }
 
 #[test]
-fn an_interval_of_zero_starts_at_five_seconds_and_stretches_without_a_warning() {
+fn an_interval_of_zero_uses_the_median_and_logs_once_when_the_limit_rises() {
     struct ResetClock;
     impl Drop for ResetClock {
         fn drop(&mut self) {
@@ -2980,32 +2980,42 @@ fn an_interval_of_zero_starts_at_five_seconds_and_stretches_without_a_warning() 
         super::clock::set_poll_round_time(Some(time));
         worker.note_cycle_standard(&[0x0D]);
     };
+    let slow_lines = |sink: &Collect| {
+        Collect::named(&sink.take(), "log_line")
+            .iter()
+            .filter(|e| {
+                let line = e["line"].as_str().unwrap_or_default();
+                line.contains("schneller eingestellt") || line.contains("faster than the car")
+            })
+            .count()
+    };
 
     assert_eq!(worker.poll_interval(), 0);
     at(&mut worker, 100.0);
+    // Two rounds: until 3 rounds, the configured cycle.
+    at(&mut worker, 103.0);
+    at(&mut worker, 106.0);
     assert_eq!(worker.poll_cycle.effective(0.0), 0.0);
     assert_eq!(worker.equation_state.gap_limit(), 5.0);
-    assert_eq!(worker.fuel_totals.integrator.gap_limit(), 5.0);
-
-    // A short round already stretches the cycle, and the limit stays at its floor.
-    at(&mut worker, 100.5);
-    assert_eq!(worker.poll_cycle.effective(0.0), 0.5);
-    assert_eq!(worker.equation_state.gap_limit(), 5.0);
-
-    // A longer round stretches both, as for every other interval.
-    at(&mut worker, 103.5);
+    // The third round of 3 s: the median is 3 s, the limit 9 s, one log line.
+    at(&mut worker, 109.0);
     assert_eq!(worker.poll_cycle.effective(0.0), 3.0);
     assert_eq!(worker.equation_state.gap_limit(), 9.0);
     assert_eq!(worker.fuel_totals.integrator.gap_limit(), 9.0);
+    assert_eq!(slow_lines(&sink), 1);
+    // Faster rounds shrink the median again, and no second line.
+    at(&mut worker, 109.5);
+    at(&mut worker, 110.0);
+    at(&mut worker, 110.5);
+    assert_eq!(worker.poll_cycle.effective(0.0), 0.5);
+    assert_eq!(worker.equation_state.gap_limit(), 5.0);
+    at(&mut worker, 113.5);
+    at(&mut worker, 116.5);
+    at(&mut worker, 119.5);
+    assert_eq!(worker.poll_cycle.effective(0.0), 3.0);
+    assert_eq!(slow_lines(&sink), 0);
     let events = sink.take();
     assert!(Collect::named(&events, "poll_cycle_warning").is_empty());
-
-    // The same long round with a positive interval does warn.
-    worker.settings.poll_interval_ms = 1000;
-    at(&mut worker, 104.0);
-    at(&mut worker, 107.0);
-    let events = sink.take();
-    assert_eq!(Collect::named(&events, "poll_cycle_warning").len(), 1);
 }
 
 #[test]
@@ -3081,4 +3091,98 @@ fn following_chains_warns_once_about_values_of_the_same_name_and_follows_as_befo
         let (_, readings, _) = worker.ask_custom(&[TWICE]);
         assert!(readings[0].answered, "unique again: {readings:?}");
     }
+}
+
+#[test]
+fn five_rounds_then_a_pause_add_nothing_for_the_pause() {
+    use caruspex_record::{EquationValue, EquationValues, LookupTables, TorqueEquation};
+    struct EmptyVals;
+    impl EquationValues for EmptyVals {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn named(&self, _: &str) -> Option<EquationValue> {
+            None
+        }
+        fn by_pid(&self, _: &str) -> Option<EquationValue> {
+            None
+        }
+    }
+    struct ResetClock;
+    impl Drop for ResetClock {
+        fn drop(&mut self) {
+            super::clock::set_poll_round_time(None);
+        }
+    }
+    let _reset = ResetClock;
+    let (mut w, sink) = worker();
+    w.settings.poll_interval_ms = 20;
+    w.page_live = true;
+    w.supported = [0x0C, 0x0D, 0x5E, 0x9D].into();
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    sink.take();
+    let mut trip = caruspex_analysis::trip_computer::TripComputer::new(Default::default());
+    let eq = TorqueEquation::new("INTEGRAL(A)");
+    let tables = LookupTables::default();
+    // One tick of polling, then the readings of that time: speed 60 km/h and
+    // fuel rate 4 l/h, as the demo car may stand still.
+    let tick =
+        |w: &mut Worker, trip: &mut caruspex_analysis::trip_computer::TripComputer, t: f64| {
+            super::clock::set_poll_round_time(Some(t));
+            w.poll_tick();
+            w.send_polled(vec![fuel_row(0x0D, 60.0, t), fuel_row(0x5E, 4.0, t)]);
+            trip.set_polling_cycle(w.poll_cycle.effective(0.02));
+            trip.add_sample(0x0D, 60.0, t);
+            trip.add_sample(0x5E, 4.0, t);
+            eq.value_with_tables(
+                &[10],
+                &EmptyVals,
+                Some(&mut w.equation_state),
+                10_002,
+                t,
+                &tables,
+            )
+            .unwrap()
+            .number()
+            .unwrap()
+        };
+    // The first tick starts the measuring, then 6 ticks give 5 rounds.
+    let mut t = 100.0;
+    let mut integral_last = 0.0;
+    for _ in 0..7 {
+        integral_last = tick(&mut w, &mut trip, t);
+        t += 0.3;
+    }
+    assert!((w.poll_cycle.effective(0.02) - 0.3).abs() < 1e-9);
+    assert_eq!(w.equation_state.gap_limit(), 5.0);
+    let snap = w.fuel_totals.integrator.snapshot();
+    let (dist, fuel) = (snap.distance_all_time_km, snap.fuel_all_time_l);
+    let trip_before = trip.summary().distance_km;
+    assert!(
+        dist > 0.0 && fuel > 0.0 && trip_before > 0.0,
+        "{dist} {fuel} {trip_before}"
+    );
+
+    // A pause of 20 s.
+    let t = 100.0 + 6.0 * 0.3 + 20.0;
+    let integral_after = tick(&mut w, &mut trip, t);
+    let snap = w.fuel_totals.integrator.snapshot();
+    assert_eq!(
+        snap.distance_all_time_km, dist,
+        "distance added across the pause"
+    );
+    assert_eq!(snap.fuel_all_time_l, fuel, "fuel added across the pause");
+    assert_eq!(
+        trip.summary().distance_km,
+        trip_before,
+        "trip added across the pause"
+    );
+    assert_eq!(
+        integral_after, integral_last,
+        "INTEGRAL added across the pause"
+    );
+    assert!(
+        (w.poll_cycle.effective(0.02) - 0.3).abs() < 1e-9,
+        "the pause moved the median"
+    );
 }

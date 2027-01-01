@@ -817,7 +817,7 @@ impl Collector {
     }
 
     /// The gap limit readings are held for, in seconds.
-    fn gap_limit(&self) -> f64 {
+    pub(crate) fn gap_limit(&self) -> f64 {
         self.shared.fresh_s()
     }
 

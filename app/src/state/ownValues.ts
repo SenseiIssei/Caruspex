@@ -310,16 +310,5 @@ export function startOwnValues(): void {
     if (rows.length > 0) void loadImported();
   });
   on("chain_warning", ({ path }) => toast(t("caruspex::GaragePage", "Ketten, die sich im Kreis lesen, ruhen: %1", path), "warning"));
-  on("poll_cycle_warning", ({ configured, took }) =>
-    toast(
-      t(
-        "caruspex::LivePage",
-        "Die Abfrage ist schneller eingestellt, als das Auto liefern kann: eine Runde dauerte %1 s, eingestellt sind %2 s.",
-        took,
-        configured,
-      ),
-      "warning",
-    ),
-  );
   void loadImported();
 }

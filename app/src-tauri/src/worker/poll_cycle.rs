@@ -3,11 +3,12 @@
 //! The polling cycle is the usual time between two readings of the same
 //! input. The configured cycle is what the schedule gives: the interval
 //! between two ticks times the ticks until the same input is asked again.
-//! When a round, one pass until the same input is asked again, takes longer
-//! than the configured cycle, the cycle is set faster than the car can
-//! deliver: the user is warned and the effective cycle is stretched to the
-//! time the round took. Time spent waiting on requests that got no answer is
-//! not part of that time; replies and refusals count.
+//! The effective cycle is the median of the last 5 rounds, but not below the
+//! configured cycle. Until 3 rounds are known, it is the configured cycle.
+//! A round that was itself a gap stays out of the median, and so does the
+//! time spent waiting on requests that got no answer; replies and refusals
+//! count. One long pause does not move the median, a car that is slow all
+//! the time does, and the median shrinks again when the rounds get faster.
 //!
 //! The gap limit is 3 times the effective cycle, at least 5 s and at most
 //! 30 s.
@@ -17,17 +18,23 @@ use std::collections::VecDeque;
 use super::Worker;
 use crate::texts::{args, w};
 
-/// How many recent rounds the stretch looks at: it follows the longest of
-/// them, so it shrinks again when the rounds get faster.
+/// How many recent rounds the effective cycle looks at.
 const RECENT_ROUNDS: usize = 5;
+
+/// Rounds needed before the median is used. Before that, the configured
+/// cycle is the effective cycle.
+const MIN_ROUNDS: usize = 3;
 
 /// What the worker knows about the rounds so far.
 #[derive(Clone, Debug, Default)]
 pub(super) struct PollCycle {
-    /// The answered time of the last [`RECENT_ROUNDS`] rounds, in seconds.
+    /// The answered time of the last [`RECENT_ROUNDS`] rounds that were not
+    /// gaps, in seconds.
     recent_rounds: VecDeque<f64>,
-    /// The configured cycle the stretch belongs to. Another schedule starts
-    /// the stretch again.
+    /// The gap limit in force, to tell a round that was itself a gap.
+    limit: f64,
+    /// The configured cycle the rounds belong to. Another schedule starts
+    /// the rounds again.
     schedule: Option<Schedule>,
     /// A round is being measured: when it began, and the answered and
     /// unanswered wait of the adapter then.
@@ -39,6 +46,8 @@ pub(super) struct PollCycle {
     asked_standard: usize,
     /// Custom rounds since the round began.
     custom_rounds: usize,
+    /// The log said once in this connection that the limit rose above 5 s.
+    told: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -59,22 +68,50 @@ struct OpenRound {
 pub(super) struct RoundEnd {
     /// The time the round took without the waits for no answer, in seconds.
     pub answered: f64,
-    /// The round took longer than the configured cycle.
-    pub slow: bool,
-    /// The stretch grew with this round.
-    pub grew: bool,
+    /// The gap limit before this round.
+    pub limit_before: f64,
+    /// The gap limit after this round.
+    pub limit_after: f64,
 }
 
 impl PollCycle {
-    /// The effective cycle for a configured cycle of `configured` seconds.
+    /// The effective cycle for a configured cycle of `configured` seconds:
+    /// the median of the last rounds, but not below the configured cycle.
+    /// Until [`MIN_ROUNDS`] rounds are known, the configured cycle.
     pub(super) fn effective(&self, configured: f64) -> f64 {
-        self.recent_rounds
-            .iter()
-            .copied()
-            .fold(configured, f64::max)
+        if self.recent_rounds.len() < MIN_ROUNDS {
+            return configured;
+        }
+        let mut rounds: Vec<f64> = self.recent_rounds.iter().copied().collect();
+        rounds.sort_by(f64::total_cmp);
+        let n = rounds.len();
+        let median = if n % 2 == 1 {
+            rounds[n / 2]
+        } else {
+            (rounds[n / 2 - 1] + rounds[n / 2]) / 2.0
+        };
+        median.max(configured)
     }
 
-    /// Notes the schedule. A changed schedule forgets the stretch and the
+    fn limit(&self, configured: f64) -> f64 {
+        caruspex_record::gap_limit::gap_limit_for_cycle(self.effective(configured))
+    }
+
+    /// A new connection: the log may say once more that the limit rose.
+    pub(super) fn new_connection(&mut self) {
+        self.told = false;
+    }
+
+    /// Whether the log has said in this connection that the limit rose.
+    pub(super) fn told(&self) -> bool {
+        self.told
+    }
+
+    pub(super) fn set_told(&mut self) {
+        self.told = true;
+    }
+
+    /// Notes the schedule. A changed schedule forgets the rounds and the
     /// round being measured.
     pub(super) fn note_schedule(&mut self, configured: f64, standard: usize, custom: bool) {
         let schedule = Schedule {
@@ -85,6 +122,7 @@ impl PollCycle {
         if self.schedule != Some(schedule) {
             self.schedule = Some(schedule);
             self.recent_rounds.clear();
+            self.limit = 0.0;
             self.forget_round();
         }
     }
@@ -159,16 +197,23 @@ impl PollCycle {
             return None;
         }
         let configured = self.schedule.map_or(0.0, |s| s.configured);
-        let before = self.effective(configured);
-        if self.recent_rounds.len() == RECENT_ROUNDS {
-            self.recent_rounds.pop_front();
+        let limit_before = self.limit(configured);
+        // A round that was itself a gap, longer than the limit in force,
+        // says nothing about the usual cycle and stays out.
+        // Before enough rounds are known, a long round is taken as the pace
+        // of a slow car.
+        if answered <= limit_before || self.recent_rounds.len() < MIN_ROUNDS {
+            if self.recent_rounds.len() == RECENT_ROUNDS {
+                self.recent_rounds.pop_front();
+            }
+            self.recent_rounds.push_back(answered);
         }
-        self.recent_rounds.push_back(answered);
-        let grew = self.effective(configured) > before;
+        let limit_after = self.limit(configured);
+        self.limit = limit_after;
         Some(RoundEnd {
             answered,
-            slow: configured > 0.0 && answered > configured,
-            grew,
+            limit_before,
+            limit_after,
         })
     }
 }
@@ -250,38 +295,37 @@ impl Worker {
         self.apply_gap_limit(configured);
     }
 
+    /// Logs once per connection when the gap limit rises above 5 s.
     fn cycle_round_ended(&mut self, end: super::poll_cycle::RoundEnd, configured: f64) {
-        if end.slow && end.grew {
-            let effective = self.poll_cycle.effective(configured);
-            self.warn_slow_cycle(configured, end.answered, effective);
+        let floor = caruspex_record::gap_limit::MIN_GAP_LIMIT_SECS;
+        if end.limit_after > floor && end.limit_after > end.limit_before && !self.poll_cycle.told()
+        {
+            self.poll_cycle.set_told();
+            let tenths = |v: f64| (v * 10.0).round() / 10.0;
+            self.log(args(
+                &w(
+                    "Die Abfrage ist schneller eingestellt, als das Auto liefern kann: eine Runde dauerte %1 s, eingestellt sind %2 s.",
+                    "The polling cycle is set faster than the car can deliver: a round took %1 s, the setting gives %2 s.",
+                ),
+                &[&tenths(end.answered), &tenths(configured)],
+            ));
         }
-    }
-
-    /// Tells the user that the cycle is set faster than the car can deliver.
-    fn warn_slow_cycle(&mut self, configured: f64, answered: f64, effective: f64) {
-        let tenths = |v: f64| (v * 10.0).round() / 10.0;
-        self.emit(
-            "poll_cycle_warning",
-            serde_json::json!({
-                "configured": tenths(configured),
-                "took": tenths(answered),
-                "effective": tenths(effective),
-            }),
-        );
-        self.log(args(
-            &w(
-                "Die Abfrage ist schneller eingestellt, als das Auto liefern kann: eine Runde dauerte %1 s, eingestellt sind %2 s.",
-                "The polling cycle is set faster than the car can deliver: a round took %1 s, the setting gives %2 s.",
-            ),
-            &[&tenths(answered), &tenths(configured)],
-        ));
     }
 
     /// Gives the gap limit of the effective cycle to every hold and integration.
     fn apply_gap_limit(&mut self, configured: f64) {
         let effective = self.poll_cycle.effective(configured);
         let limit = caruspex_record::gap_limit::gap_limit_for_cycle(effective);
-        // Always given: a new integrator or a reset starts at 5 s again.
+        // Only when it changed. A new integrator or a reset starts at 5 s
+        // again, so each one is also checked for the limit it has.
+        if self.applied_gap_limit == Some((effective, limit))
+            && self.fuel_totals.integrator.gap_limit() == limit
+            && self.equation_state.gap_limit() == limit
+            && self.calibration.borrow().gap_limit() == limit
+        {
+            return;
+        }
+        self.applied_gap_limit = Some((effective, limit));
         self.fuel_totals.integrator.set_gap_limit(limit);
         self.equation_state.set_gap_limit(limit);
         self.calibration.borrow_mut().set_gap_limit(limit);
@@ -293,6 +337,16 @@ impl Worker {
 mod tests {
     use super::*;
     use caruspex_record::gap_limit::gap_limit_for_cycle;
+
+    /// Rounds of these answered lengths, one after the other.
+    fn rounds(c: &mut PollCycle, lengths: &[f64]) {
+        let mut now = 0.0;
+        c.note_standard(now, (now, 0.0), Some(0x0D), true, 2, 2);
+        for &len in lengths {
+            now += len;
+            c.note_standard(now, (now, 0.0), Some(0x0D), true, 2, 2);
+        }
+    }
 
     #[test]
     fn configured_cycle_counts_the_ticks_until_the_same_input_is_asked_again() {
@@ -308,72 +362,59 @@ mod tests {
     }
 
     #[test]
-    fn a_slow_round_stretches_and_a_timeout_does_not() {
+    fn the_effective_cycle_is_the_median_of_the_last_rounds_and_never_below_the_configured() {
         let mut c = PollCycle::default();
         c.note_schedule(0.2, 2, false);
-        // Reference 0x0D asked at 0 s.
+        rounds(&mut c, &[3.0, 3.0]);
         assert_eq!(
-            c.note_standard(0.0, (0.0, 0.0), Some(0x0D), true, 2, 2),
-            None
+            c.effective(0.2),
+            0.2,
+            "until 3 rounds, the configured cycle"
         );
-        // Asked again after 0.2 s: on time.
-        let end = c
-            .note_standard(0.2, (0.15, 0.0), Some(0x0D), true, 2, 2)
-            .unwrap();
-        assert!(!end.slow);
-        assert_eq!(c.effective(0.2), 0.2);
-        // Asked again after 3 s of replies: slow, stretched to 3 s.
-        let end = c
-            .note_standard(3.2, (3.0, 0.0), Some(0x0D), true, 2, 2)
-            .unwrap();
-        assert!(end.slow);
+        rounds(&mut c, &[3.0]);
         assert!((c.effective(0.2) - 3.0).abs() < 1e-9);
         assert_eq!(gap_limit_for_cycle(c.effective(0.2)), 9.0);
-        // Asked again after 4 s, of which 3.85 s waited for no answer: the
-        // answered time is 0.15 s, within the configured 0.2 s, so the
-        // timeout does not stretch.
-        let end = c
-            .note_standard(7.2, (3.1, 3.85), Some(0x0D), true, 2, 2)
-            .unwrap();
-        assert!(!end.slow, "{end:?}");
-        assert!((end.answered - 0.15).abs() < 1e-9, "{end:?}");
-        assert!(
-            (c.effective(0.2) - 3.0).abs() < 1e-9,
-            "the earlier stretch stays"
-        );
+        // Rounds faster than the configured cycle do not lower it.
+        let mut c = PollCycle::default();
+        c.note_schedule(1.0, 2, false);
+        rounds(&mut c, &[0.3, 0.3, 0.3, 0.3]);
+        assert_eq!(c.effective(1.0), 1.0);
     }
-}
-
-#[cfg(test)]
-mod shrink_tests {
-    use super::*;
 
     #[test]
-    fn the_stretch_shrinks_when_the_last_rounds_get_faster() {
+    fn a_pause_stays_out_and_the_median_shrinks_again() {
+        let mut c = PollCycle::default();
+        c.note_schedule(0.02, 1, false);
+        rounds(&mut c, &[0.3, 0.3, 0.3, 0.3, 0.3]);
+        assert!((c.effective(0.02) - 0.3).abs() < 1e-9);
+        // A pause of 20 s is a gap and stays out.
+        rounds(&mut c, &[20.0]);
+        assert!((c.effective(0.02) - 0.3).abs() < 1e-9);
+        assert_eq!(gap_limit_for_cycle(c.effective(0.02)), 5.0);
+        // Slow rounds raise the median, faster ones lower it again.
+        rounds(&mut c, &[3.0, 3.0, 3.0]);
+        assert!((c.effective(0.02) - 3.0).abs() < 1e-9);
+        rounds(&mut c, &[0.3, 0.3, 0.3]);
+        assert!((c.effective(0.02) - 0.3).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_timeout_does_not_stretch() {
         let mut c = PollCycle::default();
         c.note_schedule(0.2, 2, false);
         let mut now = 0.0;
         let mut answered = 0.0;
-        c.note_standard(now, (answered, 0.0), Some(0x0D), true, 2, 2);
-        // One slow round of 3 s stretches to 3 s.
-        now += 3.0;
-        answered += 3.0;
-        let end = c
-            .note_standard(now, (answered, 0.0), Some(0x0D), true, 2, 2)
-            .unwrap();
-        assert!(end.slow && end.grew);
-        assert!((c.effective(0.2) - 3.0).abs() < 1e-9);
-        // Four fast rounds: the slow one is still among the last 5.
-        for _ in 0..4 {
-            now += 0.2;
-            answered += 0.2;
-            c.note_standard(now, (answered, 0.0), Some(0x0D), true, 2, 2);
-            assert!((c.effective(0.2) - 3.0).abs() < 1e-9);
+        let mut timeout = 0.0;
+        c.note_standard(now, (answered, timeout), Some(0x0D), true, 2, 2);
+        for _ in 0..3 {
+            now += 4.0;
+            answered += 0.15;
+            timeout += 3.85;
+            let end = c
+                .note_standard(now, (answered, timeout), Some(0x0D), true, 2, 2)
+                .unwrap();
+            assert!((end.answered - 0.15).abs() < 1e-9, "{end:?}");
         }
-        // The fifth fast round drops it: back to the configured 0.2 s.
-        now += 0.2;
-        answered += 0.2;
-        c.note_standard(now, (answered, 0.0), Some(0x0D), true, 2, 2);
-        assert!((c.effective(0.2) - 0.2).abs() < 1e-9);
+        assert_eq!(c.effective(0.2), 0.2);
     }
 }
