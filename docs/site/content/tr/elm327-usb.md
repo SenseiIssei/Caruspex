@@ -31,8 +31,6 @@ Linux'ta adaptör `/dev/ttyUSB0` veya `/dev/ttyACM0` olarak görünür. Kullanı
 
 [OpenDIAG adaptörü](https://github.com/maximus64/opendiag-firmware), USB üzerinden ELM327 konuşan, ESP32-S3 içeren açık kaynaklı bir karttır. Caruspex, ELM327 veri bağlantısı olan ilk USB portunu kullanır. İkinci port adaptörün hata ayıklama konsoludur. Kabuğu adaptörü değiştirebileceği ve pinlerini sürebileceği için Caruspex onu hiçbir zaman listelemez ya da açmaz. Kart tasarımı [opendiag-hardware](https://github.com/maximus64/opendiag-hardware) içindedir.
 
-> Henüz bir araçta test edilmedi. USB bağlantısı yalnızca bir tezgâh adaptörüyle denendi.
-
 ## Tipik sorunlar
 
 - **Hiç port görünmüyor**: sürücü eksik ya da kablo yalnızca şarj kablosu.

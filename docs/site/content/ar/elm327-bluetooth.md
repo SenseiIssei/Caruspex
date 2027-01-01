@@ -6,7 +6,7 @@
 
 المحوّلات الأحدث مثل Vgate iCar Pro BLE وvLinker وOBDLink CX وVeepeak BLE تستخدم Bluetooth Low Energy. هذه **لا تحتاج إلى اقتران**: في صفحة **اتصل** اختر **البلوتوث**، وانقر **البحث عن أجهزة بلوتوث**، واختر المحوّل من القائمة. يعمل هذا على Windows وLinux وmacOS وAndroid.
 
-يستخدم [محوّل OpenDIAG](elm327-usb.md#opendiag) أيضًا Bluetooth LE. يعلن عن نفسه باسم `OpenDIAG` ولا يحتاج إلى اقتران. لم يُختبر بعد على سيارة.
+يستخدم [محوّل OpenDIAG](elm327-usb.md#opendiag) أيضًا Bluetooth LE. يعلن عن نفسه باسم `OpenDIAG` ولا يحتاج إلى اقتران.
 
 ## البلوتوث الكلاسيكي
 

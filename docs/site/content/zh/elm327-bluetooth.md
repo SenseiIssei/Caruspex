@@ -6,7 +6,7 @@
 
 较新的适配器，例如 Vgate iCar Pro BLE、vLinker、OBDLink CX 和 Veepeak BLE，使用低功耗蓝牙。它们**不需要配对**：在 **连接** 页面选择 **蓝牙**，点击 **搜索蓝牙设备**，然后从列表中选出适配器。这在 Windows、Linux、macOS 和 Android 上都可以用。
 
-[OpenDIAG 适配器](elm327-usb.md#opendiag)也支持低功耗蓝牙（Bluetooth LE）。它以名称 `OpenDIAG` 广播，无需配对。尚未在汽车上测试。
+[OpenDIAG 适配器](elm327-usb.md#opendiag)也支持低功耗蓝牙（Bluetooth LE）。它以名称 `OpenDIAG` 广播，无需配对。
 
 ## 经典蓝牙
 

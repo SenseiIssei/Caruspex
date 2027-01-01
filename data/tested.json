@@ -101,7 +101,7 @@
  {
   "car": "Opel Combo E, 2020",
   "interface": "adapter",
-  "adapter": "ELM327 v2.3, USB and Bluetooth LE",
+  "adapter": "OpenDIAG, USB and Bluetooth LE",
   "version": "0.41.0",
   "date": "2027-01-01",
   "works": [["obd"], ["faults", "engine", "abs"]],
@@ -113,7 +113,7 @@
  {
   "car": "Opel Zafira B, 2012",
   "interface": "adapter",
-  "adapter": "ELM327 v2.3, Bluetooth LE",
+  "adapter": "OpenDIAG, USB and Bluetooth LE",
   "version": "0.41.0",
   "date": "2027-01-01",
   "works": [["obd"]],

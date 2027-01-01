@@ -231,7 +231,7 @@ Zuiver elektrische auto's hoeven geen OBD-II-emissiegegevens te leveren. Sommige
 - Elke **KKL-kabel (VAG 409.1)**. Kabels op basis van FTDI of CP2102 zijn veel betrouwbaarder op de K-Line dan de
   goedkoopste namaak; voor KWP1281 wordt een echte FTDI FT232RL aanbevolen.
   Ook op een Android-telefoon met een OTG-adapter, alleen om uit te lezen (nieuw in 0.36, nog niet op een auto geprobeerd).
-- De open-source **OpenDIAG-adapter** (ESP32-S3): ELM327 via USB en Bluetooth LE, en zijn J2534-driver. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), print in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Nog niet getest met een auto.
+- De open-source **OpenDIAG-adapter** (ESP32-S3): ELM327 via USB en Bluetooth LE, en zijn J2534-driver. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), print in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Getest met auto's via USB en Bluetooth LE, nog niet via J2534.
 
 Eigen interfaces zoals Delphi DS150E, Autocom of VAS 5054A worden niet ondersteund, ze spreken geen ELM327.
 
@@ -313,8 +313,8 @@ Wat tot nu toe echt met Caruspex is uitgeprobeerd, eerlijk opgesomd. Al het ande
 | BMW i4 G26 | ENET-netwerkkabel | • 28 regeleenheden met hun fouten<br>• hoogspanningsbatterij en kilometerstand | OBD-waarden via deze kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), met logboek |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | livewaarden, gereedheid en fouten via OBD (de auto meldt geen VIN) | afzonderlijke regeleenheden | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | livewaarden, gereedheid en fouten via OBD (de auto meldt geen VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
-| Opel Combo E, 2020 | ELM327 v2.3, USB and Bluetooth LE | • VIN, gereedheid en fouten via OBD<br>• fouten gelezen: motor, ABS | antwoordt maar soms: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
-| Opel Zafira B, 2012 | ELM327 v2.3, Bluetooth LE | VIN, gereedheid en fouten via OBD | afzonderlijke regeleenheden | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • VIN, gereedheid en fouten via OBD<br>• fouten gelezen: motor, ABS | antwoordt maar soms: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | VIN, gereedheid en fouten via OBD | afzonderlijke regeleenheden | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
 | VW Golf IV, 2001, 1.6 (AZD) | KKL-kabel, VAG 409.1, CH340 | • fouten gelezen: motor, ABS, airbag, airco, instrumentenpaneel, comfortsysteem<br>• fouten gewist: motor, ABS, airbag, airco, comfortsysteem | • antwoordt maar soms: airbag, airco<br>• geprobeerd met een eigen build van de melder, nog niet met een uitgebrachte versie | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | geen, adaptertest zonder auto | OBDLink met de STN2232-chip | chip, firmware en commando's herkend |  |  |
 |  | alle andere adapters en interfaces |  | nog niet in een echte auto getest |  |

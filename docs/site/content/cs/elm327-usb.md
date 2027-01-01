@@ -31,8 +31,6 @@ V Linuxu se adaptér objeví jako `/dev/ttyUSB0` nebo `/dev/ttyACM0`. Váš uži
 
 [Adaptér OpenDIAG](https://github.com/maximus64/opendiag-firmware) je open-source deska s ESP32-S3, která mluví ELM327 přes USB. Caruspex používá jeho první USB port, datové spojení ELM327. Druhý port je ladicí konzole adaptéru. Caruspex jej nikdy nevypisuje ani neotevírá, protože jeho shell může adaptér přepnout a ovládat jeho piny. Návrh desky je v [opendiag-hardware](https://github.com/maximus64/opendiag-hardware).
 
-> Zatím netestováno na autě. Připojení USB bylo ověřeno jen na laboratorním adaptéru.
-
 ## Typické problémy
 
 - **Neobjeví se žádný port**: chybí ovladač, nebo je kabel jen nabíjecí.
