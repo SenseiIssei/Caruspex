@@ -426,8 +426,6 @@ enum SlotState {
         /// False after any gap event (disconnect, pause, failed/invalid reading,
         /// dropped from polling, explicit demo jump, or backwards clock).
         open: bool,
-        /// Recent intervals that counted, for the gap limit.
-        intervals: crate::gap_limit::GapLimit,
     },
     Rate {
         prev: f64,
@@ -457,6 +455,9 @@ enum SlotState {
 pub struct EquationState {
     origin: Instant,
     slots: HashMap<(i32, usize), SlotState>,
+    /// The longest interval `INTEGRAL(x)` still adds, in seconds: 3 times the
+    /// polling cycle, 5 to 30 s (see [`crate::gap_limit`]).
+    gap_limit_secs: f64,
 }
 
 impl Default for EquationState {
@@ -470,7 +471,20 @@ impl EquationState {
         Self {
             origin: Instant::now(),
             slots: HashMap::new(),
+            gap_limit_secs: crate::gap_limit::MIN_GAP_LIMIT_SECS,
         }
+    }
+
+    /// Sets the gap limit of every `INTEGRAL(x)` of this state, in seconds.
+    pub fn set_gap_limit(&mut self, secs: f64) {
+        if secs.is_finite() && secs > 0.0 {
+            self.gap_limit_secs = secs;
+        }
+    }
+
+    /// The gap limit of every `INTEGRAL(x)` of this state, in seconds.
+    pub fn gap_limit(&self) -> f64 {
+        self.gap_limit_secs
     }
 
     /// Monotonic elapsed seconds since this state was created.
@@ -2059,6 +2073,7 @@ impl Evaluator<'_> {
 
         let key = (self.pid_key, index);
         let now = self.now_secs;
+        let gap_limit = state.gap_limit_secs;
 
         match node.op {
             Op::Avg => {
@@ -2266,19 +2281,14 @@ impl Evaluator<'_> {
                     prev,
                     last_time,
                     open,
-                    intervals,
                 }) => {
                     // Only count intervals between consecutive good readings.
                     // Any gap event (open == false) or backwards clock (now < last_time)
                     // adds nothing; this good reading opens a new interval.
-                    // An interval longer than the gap limit (3 times the median
-                    // of the recent counted intervals, 5 to 30 s) adds nothing.
-                    if now > *last_time {
-                        let dt = now - *last_time;
-                        if *open && intervals.counts(dt) {
-                            *acc += 0.5 * (*prev + val) * dt;
-                        }
-                        intervals.note(dt, !*open);
+                    // An interval longer than the gap limit (3 times the polling
+                    // cycle, 5 to 30 s) adds nothing.
+                    if *open && now > *last_time && now - *last_time <= gap_limit {
+                        *acc += 0.5 * (*prev + val) * (now - *last_time);
                     }
                     *prev = val;
                     *last_time = now;
@@ -2293,7 +2303,6 @@ impl Evaluator<'_> {
                             prev: val,
                             last_time: now,
                             open: true,
-                            intervals: crate::gap_limit::GapLimit::default(),
                         },
                     );
                     Ok(0.0)

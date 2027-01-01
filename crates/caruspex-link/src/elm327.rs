@@ -923,6 +923,12 @@ pub struct Elm327 {
     transport: Option<Box<dyn Transport>>,
     log: Option<LogFn>,
     timeout_scale: f64,
+    /// Time spent on requests to the car that got a reply, a refusal as
+    /// well, in microseconds (#681).
+    car_answered_us: u64,
+    /// Time spent waiting on requests to the car that got no answer, in
+    /// microseconds (#681).
+    car_timeout_us: u64,
     verbose: bool,
     adaptive_timing: AdaptiveTiming,
     timing_level: u8,
@@ -1023,6 +1029,19 @@ pub(crate) fn raised(interrupt: Option<&AtomicBool>) -> bool {
 }
 
 /// A request to the car, as opposed to a setting of the adapter.
+/// Whether the reply to a request holds an answer of the car: a value or a
+/// refusal (`7F`). NO DATA, bus errors and silence are no answer.
+fn car_replied(lines: &[String]) -> bool {
+    lines.iter().any(|line| {
+        let line = line.trim();
+        let error = line.eq_ignore_ascii_case("?")
+            || ERRORS
+                .iter()
+                .any(|err| *err != "?" && starts_with_upper(line, err));
+        !line.is_empty() && !error && !starts_with_upper(line, "NO DATA")
+    })
+}
+
 fn asks_the_car(command: &str) -> bool {
     let command = compact_upper(command);
     command.starts_with("STPX") || !(command.starts_with("AT") || command.starts_with("ST"))
@@ -1067,6 +1086,8 @@ impl Elm327 {
             transport: None,
             log: None,
             timeout_scale: 1.0,
+            car_answered_us: 0,
+            car_timeout_us: 0,
             verbose: true,
             adaptive_timing: AdaptiveTiming::Standard,
             timing_level: 0,
@@ -1530,6 +1551,16 @@ impl Elm327 {
     /// asks for it: only what reads and clearing the fault memory pass
     /// ([`crate::guard::may_leave`]). Writing has one way of its own,
     /// [`Elm327::write_to_car`].
+    /// Time spent on requests to the car that got a reply, a refusal as well,
+    /// and time spent waiting on requests that got no answer, in seconds.
+    /// Both only grow while the adapter lives.
+    pub fn car_wait_seconds(&self) -> (f64, f64) {
+        (
+            self.car_answered_us as f64 / 1e6,
+            self.car_timeout_us as f64 / 1e6,
+        )
+    }
+
     pub fn send(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
         let request = !is_for_the_adapter(command);
         // A change of the frames that was not confirmed: settled here, or
@@ -1705,6 +1736,7 @@ impl Elm327 {
 
         // The configured factor applies here, at the only place where we
         // actually wait.
+        let wait_started_us = crate::timing::clock_us();
         let wait_ms = (timeout_ms as f64 * scale) as u64;
 
         const MAX_REPLY_BYTES: usize = 1024 * 1024;
@@ -1745,6 +1777,15 @@ impl Elm327 {
             }
             if raised(interrupt) {
                 break;
+            }
+        }
+        if asks_the_car(command) {
+            let waited_us = crate::timing::clock_us().saturating_sub(wait_started_us);
+            let lines = reply_lines(&buffer, command);
+            if car_replied(&lines) {
+                self.car_answered_us = self.car_answered_us.saturating_add(waited_us);
+            } else {
+                self.car_timeout_us = self.car_timeout_us.saturating_add(waited_us);
             }
         }
         // Cut short: what came so far is no whole answer.

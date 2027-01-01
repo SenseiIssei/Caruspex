@@ -42,8 +42,7 @@ pub struct TripConfig {
     /// 0 = no cost.
     pub fuel_price_per_litre: f64,
     /// The shortest gap limit, in seconds. Longer pauses are gaps. The limit
-    /// itself is 3 times the median of the recent counted intervals, at least
-    /// this and at most 30 s.
+    /// itself is 3 times the polling cycle, at least this and at most 30 s.
     pub max_gap_seconds: f64,
     /// Smoothing of the live consumption.
     pub live_window_seconds: f64,
@@ -200,8 +199,9 @@ pub struct TripComputer {
     /// A suspicious speed jump, kept until confirmed.
     pending_jump: f64,
     pending_jump_valid: bool,
-    /// Recent counted intervals between readings, for the gap limit.
-    gaps: crate::gap_limit::GapLimit,
+    /// The polling cycle the gap limit follows, in seconds. 0: not known,
+    /// the limit is then `max_gap_seconds`.
+    cycle_seconds: f64,
 }
 
 impl Default for TripComputer {
@@ -212,13 +212,23 @@ impl Default for TripComputer {
 
 impl TripComputer {
     /// The longest interval between readings that still counts: 3 times the
-    /// median of the recent counted intervals, at least `max_gap_seconds`
-    /// and at most 30 s.
+    /// polling cycle, at least `max_gap_seconds` and at most 30 s.
     fn gap_limit(&self) -> f64 {
-        self.gaps
-            .limit()
+        if self.cycle_seconds <= 0.0 {
+            return self.config.max_gap_seconds;
+        }
+        crate::gap_limit::gap_limit_for_cycle(self.cycle_seconds)
             .max(self.config.max_gap_seconds)
             .min(crate::gap_limit::MAX_GAP_LIMIT_SECS.max(self.config.max_gap_seconds))
+    }
+
+    /// Sets the polling cycle the gap limit follows, in seconds.
+    pub fn set_polling_cycle(&mut self, cycle_seconds: f64) {
+        self.cycle_seconds = if cycle_seconds.is_finite() && cycle_seconds > 0.0 {
+            cycle_seconds
+        } else {
+            0.0
+        };
     }
 
     pub fn new(mut config: TripConfig) -> Self {
@@ -262,7 +272,7 @@ impl TripComputer {
             last_speed_t: 0.0,
             last_speed_valid: false,
             pending_jump: 0.0,
-            gaps: crate::gap_limit::GapLimit::default(),
+            cycle_seconds: 0.0,
             pending_jump_valid: false,
         }
     }
@@ -339,7 +349,9 @@ impl TripComputer {
 
     /// Forgets everything but the configuration.
     pub fn reset(&mut self) {
+        let cycle_seconds = self.cycle_seconds;
         *self = TripComputer::new(self.config);
+        self.cycle_seconds = cycle_seconds;
     }
 
     pub fn add_snapshot(&mut self, values: &[LiveValue], t_seconds: f64) {
@@ -549,7 +561,6 @@ impl TripComputer {
             } else {
                 self.integrate(self.last_tick, t);
             }
-            self.gaps.note(dt, false);
             self.last_tick = t;
         }
 

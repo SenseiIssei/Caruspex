@@ -12,8 +12,7 @@ use std::time::{Duration, Instant};
 
 use caruspex_record::{
     BuiltInDerived, ChainTarget, FuelEconomyIntegrator, FuelRateInputs, FuelTotalsSnapshot,
-    MAX_GAP_SECS, PairedTotals, compute_distance_to_empty, compute_fuel_rate,
-    compute_fuel_remaining,
+    PairedTotals, compute_distance_to_empty, compute_fuel_rate, compute_fuel_remaining,
 };
 use serde::{Deserialize, Serialize};
 
@@ -270,7 +269,12 @@ impl FuelTotalsStore {
     /// the longest gap does not count: an engine speed of 0 from before the
     /// start must not turn the fuel off for the whole drive.
     fn rate_inputs(&self) -> FuelRateInputs {
-        let held = |key: i32| self.fresh(self.inputs.rate.get(&key).copied(), MAX_GAP_SECS);
+        let held = |key: i32| {
+            self.fresh(
+                self.inputs.rate.get(&key).copied(),
+                self.integrator.gap_limit(),
+            )
+        };
         FuelRateInputs {
             pid_015e_lph: held(0x5E),
             pid_0110_maf_gs: held(0x10),

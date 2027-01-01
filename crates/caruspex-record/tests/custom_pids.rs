@@ -3672,9 +3672,17 @@ fn answered_follows_named_values_and_counts_only_asked_inputs() {
     // The car has 0110 and 010D, not 015E.
     reader.set_supported_pids([0x0D, 0x10].into_iter().collect());
     let readings = reader.read_all(&list);
-    assert_eq!(answered_of(&readings, 1), (true, true), "val{{Speed}}: {readings:?}");
+    assert_eq!(
+        answered_of(&readings, 1),
+        (true, true),
+        "val{{Speed}}: {readings:?}"
+    );
     assert_eq!(answered_of(&readings, 2), (true, true), "through two names");
-    assert_eq!(answered_of(&readings, 3), (true, false), "no car input: neither");
+    assert_eq!(
+        answered_of(&readings, 3),
+        (true, false),
+        "no car input: neither"
+    );
     assert_eq!(
         answered_of(&readings, 4),
         (true, true),

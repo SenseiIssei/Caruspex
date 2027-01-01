@@ -337,12 +337,16 @@ nothing, regardless of how short the gap is:
 - a backwards clock step.
 
 `INTEGRAL(x)` also leaves out an interval that is longer than the gap limit.
-The gap limit follows how often the input is read: it is 3 times the median of
-the recent intervals, at least 5 seconds and at most 30 seconds. A gap is an
-interval longer than 30 seconds, or one that a gap event lies in, and gaps are
-left out of the median. So at a slow polling cycle of 3 seconds the limit is
-9 seconds, and one missed reply still counts. The distance and fuel totals and
-the trip computer use the same limit.
+The gap limit follows the polling cycle, the usual time between two readings
+of the same input: it is 3 times the cycle, at least 5 seconds and at most
+30 seconds. The cycle is the configured one, from the interval between two
+queries and the number of ticks until the same input is asked again. When a
+round takes longer than the configured cycle, the cycle is set faster than
+the car can deliver: the user gets a warning, and the cycle the limit follows
+is stretched to the time the round took, without the time spent waiting on
+requests that got no answer. So at a configured cycle of 6 seconds the limit
+is 18 seconds, and one missed reply still counts. The distance and fuel
+totals and the trip computer use the same limit.
 
 Before, `INTEGRAL(x)` had no time limit, and a pause with the connection open
 counted as one interval. Such a pause now adds nothing when it is longer than

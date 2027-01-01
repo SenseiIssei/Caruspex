@@ -143,5 +143,6 @@
  "c3603": "Control de la transmisión (dirección PSA)",
  "c3604": "Número de bastidor de un coche fabricado para Japón. La parte anterior al guion indica el modelo: %1. No contiene el año del modelo.",
  "c3605": "El catálogo aún no tiene el modelo de este número de bastidor.",
- "c3606": "El adaptador OpenDIAG no tiene puerto de datos (puerto 0)."
+ "c3606": "El adaptador OpenDIAG no tiene puerto de datos (puerto 0).",
+ "c3607": "El ciclo de consulta está configurado más rápido de lo que el coche puede entregar: una ronda tardó %1 s, la configuración da %2 s."
 }

@@ -525,6 +525,8 @@ export interface DemoClockState {
 export interface Events {
   // Chains that read each other do not run; the way from one to the next.
   chain_warning: { path: string };
+  // A polling round took longer than the configured cycle: seconds, rounded to tenths (#681).
+  poll_cycle_warning: { configured: number; took: number; effective: number };
   // Input and output of each enabled stage of one override chain, after a change.
   chain_stages: { target: string; stages: { id: string; input: number | null; output: number | null }[] };
   log_line: { line: string };

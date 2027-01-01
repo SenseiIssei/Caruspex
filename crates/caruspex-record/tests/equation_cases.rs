@@ -1053,6 +1053,8 @@ fn going_on_from_here_next_time_for_tot_and_integral() {
     let engine_time = TorqueEquation::new("TOT(0:[0C] gt 0)");
     let fuel_used = TorqueEquation::new("INTEGRAL([015E] / 3600)");
     let mut state = EquationState::new();
+    // A polling cycle of 6 s: the gap limit is 18 s, so the 10 s steps count.
+    state.set_gap_limit(18.0);
     // Engine runs for 10 s, is off for 10 s, runs for 5 s.
     let rpm = [800.0, 800.0, 0.0, 0.0, 700.0, 700.0];
     let times: Vec<f64> = rpm
@@ -1061,24 +1063,23 @@ fn going_on_from_here_next_time_for_tot_and_integral() {
         .map(|(i, r)| number_at(&engine_time, &[("0C", *r)], &mut state, 300, (i * 5) as f64))
         .collect();
     assert_eq!(times, [0.0, 5.0, 5.0, 5.0, 10.0, 15.0]);
-    // 3.6 l/h for 20 s is 0.02 l. The first interval of 10 s is longer than
-    // the gap limit of 5 s at the start, so it adds nothing; it enters the
-    // median, and the next interval of 10 s counts.
+    // 3.6 l/h for 20 s is 0.02 l.
     assert_eq!(
         number_at(&fuel_used, &[("015E", 3.6)], &mut state, 301, 0.0),
         0.0
     );
     assert_eq!(
         number_at(&fuel_used, &[("015E", 3.6)], &mut state, 301, 10.0),
-        0.0
+        0.01
     );
     let used = number_at(&fuel_used, &[("015E", 3.6)], &mut state, 301, 20.0);
-    assert!(close(used, 0.01), "{used}");
+    assert!(close(used, 0.02), "{used}");
 
     // Kept, an hour later: both go on where they were.
     let saved_time = state.save(300, 25.0).unwrap();
     let saved_used = state.save(301, 20.0).unwrap();
     let mut next = EquationState::new();
+    next.set_gap_limit(18.0);
     assert!(next.restore(300, &saved_time, 0.0, 3600.0));
     assert!(next.restore(301, &saved_used, 0.0, 3600.0));
     assert_eq!(
@@ -1090,10 +1091,10 @@ fn going_on_from_here_next_time_for_tot_and_integral() {
         20.0
     );
     let used = number_at(&fuel_used, &[("015E", 3.6)], &mut next, 301, 0.0);
-    assert!(close(used, 0.01), "{used}");
-    // An hour passed, so nothing is added across the break.
+    assert!(close(used, 0.02), "{used}");
+    // 3.6 l/h for 10 s more.
     let used = number_at(&fuel_used, &[("015E", 3.6)], &mut next, 301, 10.0);
-    assert!(close(used, 0.01), "{used}");
+    assert!(close(used, 0.03), "{used}");
 
     // Not kept: both start at 0.
     let mut fresh = EquationState::new();
@@ -1427,12 +1428,11 @@ fn derived_fuel_car_settings_follow_fuel_type() {
 #[test]
 fn integral_gap_limit_follows_the_polling_cycle() {
     let eq = TorqueEquation::new("INTEGRAL(A)");
-    // A slow cycle of 6 s: the first interval is over the 5 s start limit and
-    // adds nothing, the next ones count once the median is 6 s (limit 18 s).
+    // A configured cycle of 6 s: the gap limit is 18 s from the first interval.
     let mut state = EquationState::new();
+    state.set_gap_limit(caruspex_record::gap_limit::gap_limit_for_cycle(6.0));
+    assert_eq!(state.gap_limit(), 18.0);
     let mut t = 0.0;
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, t).unwrap(), 0.0);
-    t += 6.0;
     assert_eq!(eq.evaluate_at(&[10], &mut state, 1, t).unwrap(), 0.0);
     t += 6.0;
     assert_eq!(eq.evaluate_at(&[10], &mut state, 1, t).unwrap(), 60.0);
@@ -1443,8 +1443,10 @@ fn integral_gap_limit_follows_the_polling_cycle() {
     t += 40.0;
     assert_eq!(eq.evaluate_at(&[10], &mut state, 1, t).unwrap(), 180.0);
 
-    // A fast cycle of 0.2 s keeps the 5 s floor: a 3 s Bluetooth hiccup counts.
+    // A fast cycle of 0.2 s keeps the 5 s floor: a 3 s Bluetooth hiccup counts,
+    // a pause of 6 s does not.
     let mut state = EquationState::new();
+    assert_eq!(state.gap_limit(), 5.0);
     let mut t = 0.0;
     for _ in 0..10 {
         eq.evaluate_at(&[10], &mut state, 2, t).unwrap();
@@ -1454,4 +1456,15 @@ fn integral_gap_limit_follows_the_polling_cycle() {
     t += 3.0;
     let after = eq.evaluate_at(&[10], &mut state, 2, t).unwrap();
     assert!(after > before, "{before} {after}");
+    t += 6.0;
+    let later = eq.evaluate_at(&[10], &mut state, 2, t).unwrap();
+    assert_eq!(later, after);
+
+    // A configured cycle of 15 s is capped: the limit is 30 s, not 45 s.
+    let mut state = EquationState::new();
+    state.set_gap_limit(caruspex_record::gap_limit::gap_limit_for_cycle(15.0));
+    assert_eq!(state.gap_limit(), 30.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 3, 0.0).unwrap(), 0.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 3, 30.0).unwrap(), 300.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 3, 61.0).unwrap(), 300.0);
 }

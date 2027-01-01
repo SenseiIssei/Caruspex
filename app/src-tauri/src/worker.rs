@@ -71,6 +71,7 @@ mod link;
 mod live;
 mod missed;
 pub(crate) mod own_values;
+mod poll_cycle;
 mod reconnect;
 mod silence;
 mod truck;
@@ -140,6 +141,9 @@ pub trait Sink: Send + Sync + 'static {
     /// A job begins or is done, for the problem report: when something
     /// hangs, it says what and for how long.
     fn work(&self, _name: &'static str, _begins: bool) {}
+    /// The polling cycle the gap limit of the trip computer and the
+    /// statistics follows, in seconds (#681).
+    fn polling_cycle(&self, _cycle_seconds: f64) {}
     /// Idle, CO2 and speed results of the trip computer, as far as it has them.
     fn trip_metrics(&self) -> [Option<f64>; 8] {
         [None; 8]
@@ -702,6 +706,8 @@ pub struct Worker {
     bmw_found: (String, Vec<(BmwProtocol, u8, String)>),
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
+    /// The polling cycle the gap limit follows (#681).
+    poll_cycle: poll_cycle::PollCycle,
     user_pids: Arc<Mutex<Vec<CustomPid>>>,
     user_pids_path: Option<PathBuf>,
     /// Checked and sorted named lookup tables of the connected car.
@@ -989,6 +995,7 @@ impl Worker {
             bmw_found: (String::new(), Vec::new()),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
+            poll_cycle: poll_cycle::PollCycle::default(),
             user_pids: Arc::new(Mutex::new(Vec::new())),
             user_pids_path: None,
             lookup_tables: caruspex_record::LookupTables::new(),

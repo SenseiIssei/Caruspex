@@ -271,7 +271,7 @@ impl Worker {
 
     /// The pause between two ticks. A curve needs each value about once a
     /// second; standard and own values take turns.
-    fn poll_interval(&self) -> u64 {
+    pub(super) fn poll_interval(&self) -> u64 {
         let set = self.settings.poll_interval_ms.max(0) as u64;
         if self.page_live {
             set
@@ -469,6 +469,9 @@ impl Worker {
     /// values of the chains that read them. `custom`: a round of the own
     /// values comes as well. Says which PIDs the car answered.
     fn read_standard(&mut self, pids: &[i32], custom: bool) -> Vec<(i32, bool)> {
+        if !self.car_is_quiet() {
+            self.note_cycle_standard(pids);
+        }
         let (mut values, replied) = self.with_obd(|o| {
             let values = o.read_live_batch(pids, false);
             (values, o.live_replied())
@@ -524,6 +527,9 @@ impl Worker {
     /// where a page asked for them, and under the key of the standard PID
     /// where they stand in for one. `all`: these are all values of the loop.
     fn custom_round(&mut self, keys: &[i32], all: bool) {
+        if !self.car_is_quiet() {
+            self.note_cycle_custom();
+        }
         let (list, readings, answered) = self.ask_custom(keys);
         let mut rows = self.chain_rows(&Came::Custom { all }, &list, &readings);
         let asked: Vec<_> = list

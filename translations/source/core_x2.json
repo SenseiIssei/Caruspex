@@ -723,5 +723,10 @@
   "id": "c3606",
   "de": "Der OpenDIAG-Adapter hat keinen Datenport (Anschluss 0).",
   "en": "The OpenDIAG adapter has no data port (port 0)."
+ },
+ {
+  "id": "c3607",
+  "de": "Die Abfrage ist schneller eingestellt, als das Auto liefern kann: eine Runde dauerte %1 s, eingestellt sind %2 s.",
+  "en": "The polling cycle is set faster than the car can deliver: a round took %1 s, the setting gives %2 s."
  }
 ]

@@ -143,5 +143,6 @@
  "c3603": "Sterowanie skrzynią biegów (adres PSA)",
  "c3604": "Numer ramy samochodu zbudowanego na rynek japoński. Część przed myślnikiem określa model: %1. Nie zawiera roku modelowego.",
  "c3605": "Katalog nie ma jeszcze modelu dla tego numeru ramy.",
- "c3606": "Adapter OpenDIAG nie ma portu danych (port 0)."
+ "c3606": "Adapter OpenDIAG nie ma portu danych (port 0).",
+ "c3607": "Cykl odpytywania jest ustawiony szybciej, niż samochód może dostarczyć: jedna runda trwała %1 s, ustawienie daje %2 s."
 }
