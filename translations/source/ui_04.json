@@ -222,5 +222,12 @@
   "de": "BMW-Steuergerät %1 (antwortet, Name unbekannt)",
   "en": "BMW unit %1 (answers, name unknown)",
   "plural": false
+ },
+ {
+  "id": "u1032",
+  "context": "main",
+  "de": "Das Demo-Auto oder einen Mitschnitt mit einer steuerbaren Uhr verwenden",
+  "en": "Use the demo car or a recording with a clock you can control",
+  "plural": false
  }
 ]

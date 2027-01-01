@@ -274,6 +274,13 @@ pub(crate) fn help_text() -> String {
             ),
         ),
         (
+            "--demo-clock",
+            main_text(
+                "Das Demo-Auto oder einen Mitschnitt mit einer steuerbaren Uhr verwenden",
+                "Use the demo car or a recording with a clock you can control",
+            ),
+        ),
+        (
             "--replay <file.jsonl>",
             main_text(
                 "Eine aufgezeichnete Sitzung abspielen",

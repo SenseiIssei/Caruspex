@@ -45,6 +45,9 @@ Connection (one of them):
   --demo-pack PACK    demo car from a vehicle pack, a built-in pack id or a pack
                       file (implies --demo); see docs/wiki/Demo-car.md
   --demo-seed N|random   seed of the pack run, a decimal number or random
+  --demo-clock        demo car or recording on one clock, at a rate set with
+                      --demo-rate (no real adapters or network connections);
+                      see docs/wiki/Demo-car.md
   --accept-pack-problems
                       use a demo pack that has problems, with the repairs
                       listed in the error; a pack that cannot be repaired is

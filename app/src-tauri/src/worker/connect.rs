@@ -1238,7 +1238,7 @@ impl Worker {
     fn attach_demo_replay(&mut self, protocol_order: &str) {
         let Some(replay) = self.demo_replay.clone() else {
             self.failed(w(
-                "Diese Demo-Sitzung ist nicht fuer eine Aufnahme eingerichtet.",
+                "Diese Demo-Sitzung ist nicht für eine Aufnahme eingerichtet.",
                 "This demo-clock instance is not configured for a recording.",
             ));
             return;
@@ -1281,14 +1281,14 @@ impl Worker {
             });
             let Some(configured_path) = configured_path else {
                 self.failed(w(
-                    "Diese Demo-Sitzung ist nicht fuer eine Aufnahme eingerichtet.",
+                    "Diese Demo-Sitzung ist nicht für eine Aufnahme eingerichtet.",
                     "This demo-clock instance is not configured for a recording.",
                 ));
                 return;
             };
             if !path.is_empty() && path != configured_path {
                 self.failed(w(
-                    "Nur die eingerichtete Aufnahme kann in dieser Demo-Sitzung geoeffnet werden.",
+                    "Nur die eingerichtete Aufnahme kann in dieser Demo-Sitzung geöffnet werden.",
                     "Only the configured recording can be opened in this demo-clock instance.",
                 ));
                 return;
