@@ -2938,6 +2938,9 @@ fn the_fuel_plan_changes_with_the_formulas_and_not_on_every_tick() {
     assert!(speed_after_second);
 
     crate::custom_pids::remove(&mut w.user_pids.lock().unwrap(), rate);
+    // Removing an imported value only notes down the plan: the AI keeps reading.
+    #[cfg(desktop)]
+    assert!(!Job::CustomPidsRemoved.goes_before_ai());
     w.handle(Job::CustomPidsRemoved);
     assert!(!w.fuel_totals.fuel_in_plan);
     assert!(!w.fuel_totals.speed_in_plan);
