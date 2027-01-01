@@ -15,7 +15,7 @@ pub fn demo_clock_hardware_block_started() {
 
 /// Called when a worker with the demo clock is dropped.
 pub fn demo_clock_hardware_block_ended() {
-    let _ = DEMO_CLOCK_WORKERS.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
+    let _ = DEMO_CLOCK_WORKERS.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
         Some(n.saturating_sub(1))
     });
 }
