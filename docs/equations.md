@@ -349,11 +349,11 @@ requested.
 The gap limit follows the polling cycle, the usual time between two readings
 of the same input: it is 3 times the cycle, at least 5 seconds and at most
 30 seconds. The cycle is the configured one, from the interval between two
-queries and the number of ticks until the same input is asked again. When a
-round takes longer than the configured cycle, the cycle is set faster than
-the car can deliver: the user gets a warning, and the cycle the limit follows
-is stretched to the time the round took, without the time spent waiting on
-requests that got no answer. So at a configured cycle of 6 seconds the limit
+queries and the number of ticks until the same input is asked again, or the
+median of the last 5 rounds when that is longer. Until 3 rounds are known,
+it is the configured cycle. A round that was itself a gap stays out of the
+median. The time spent waiting on requests that got no answer is not part of
+a round. So at a configured cycle of 6 seconds the limit
 is 18 seconds, and one missed reply still counts. The distance and fuel
 totals and the trip computer use the same limit.
 
