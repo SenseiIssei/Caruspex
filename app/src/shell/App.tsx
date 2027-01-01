@@ -31,7 +31,6 @@ import { PAGES, isPageId, loadEveryPage, loadPage, pageLoaded, type PageId } fro
 import { AiCallsHost } from "./AiAlong";
 import { BottomBar } from "./BottomBar";
 import { PageGuard } from "./PageGuard";
-import { PageSearch } from "./PageSearch";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 import { loadDemoClockFlag } from "../lib/demoClockFlag";
@@ -45,6 +44,8 @@ import { TestReportHost } from "./TestReportHost";
 import { WholeCheckHost } from "./WholeCheckHost";
 import { VehicleIdPromptHost } from "../pages/garage/dialogs";
 
+// Page search is needed only once it is opened.
+const PageSearch = lazy(() => import("./PageSearch").then((m) => ({ default: m.PageSearch })));
 const ReportPreview = lazy(() => import("../report/ReportPreview").then((m) => ({ default: m.ReportPreview })));
 
 const tu = (de: string) => t("caruspex::UpdateConsent", de);
@@ -342,7 +343,11 @@ export function App({ startPage }: { startPage: string | null }) {
       {phone ? (
         <BottomBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((v) => !v)} onNavigate={() => setMenuOpen(false)} />
       ) : null}
-      {searching ? <PageSearch onClose={() => setSearching(false)} /> : null}
+      {searching ? (
+        <Suspense fallback={null}>
+          <PageSearch onClose={() => setSearching(false)} />
+        </Suspense>
+      ) : null}
       <Toaster onError={reportAction} />
       {update && updateDialog ? (
         <UpdateDialog update={update} autoStart={updateDialog.autoStart} onClose={() => setUpdateDialog(null)} />
