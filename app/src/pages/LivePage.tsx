@@ -307,6 +307,8 @@ function CarLivePage() {
   useEffect(() => {
     void import("../state/derivedCatalog").then((m) => setDerivedCatalog(() => m.derivedRows));
   }, []);
+  // The backend sends them by the name formulas use.
+  const derivedLabels = useMemo(() => new Map((derivedCatalog?.() ?? []).map((r) => [r.key, r.label])), [derivedCatalog]);
   const [adjusting, setAdjusting] = useState<CustomRow | null>(null);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const offered = useSession((s) => s.supportedPids);
@@ -497,7 +499,9 @@ function CarLivePage() {
     // this chart nor in its file.
     const measured = runningRef.current && clockStart.current !== null;
     const takenAt = readingTime.of(rows);
-    for (const row of rows) {
+    for (const sent of rows) {
+      const label = derivedLabels.get(sent.pid);
+      const row = label === undefined ? sent : { ...sent, name: label, text: sent.text.trim() ? sent.text : sent.text && "--" };
       readings.rows.set(row.pid, row);
       readings.dirty = true;
       const wrong = notANumber(row);
