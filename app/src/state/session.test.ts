@@ -593,6 +593,11 @@ describe("displayed faults and checks when switching cars", () => {
   const status = { valid: true, mil: true, faultCount: 1, monitorNames: ["Catalyst"], monitorReady: [false] };
   const monitor = { id: "21:80", name: "", component: "", value: 1, minimum: 0, maximum: 2, unit: "", hasMinimum: true, hasMaximum: true, passed: true };
 
+  const unit = (request: number, bus: string): UdsEcuRow => ({
+    request, response: request + 8, extended29: false, kind: 0, name: "", present: true, dtcsRead: true,
+    partNumber: "", softwareVersion: "", hardwareVersion: "", systemName: "", serial: "", dtcs: [], note: "", bus,
+  });
+
   function readCar(select: boolean) {
     garageStore.set({ cars: [], loaded: true, locked: false });
     const a = createManualCar("First car");
@@ -611,8 +616,8 @@ describe("displayed faults and checks when switching cars", () => {
       score: 50,
       scoreCaption: "50",
       findings: [{ icon: "warn", tone: "warn", title: "P0300", text: "", meta: "" }],
-      udsEcus: [{ request: "7E0" } as UdsEcuRow],
-      udsOtherBuses: [{ request: "7E1" } as UdsEcuRow],
+      udsEcus: [unit(0x7e0, "hs")],
+      udsOtherBuses: [unit(0x7e1, "ms")],
     });
     usedCarStore.set({ result: {} as never, when: 1 });
     live.set(0x0c, row(0x0c, 800));
