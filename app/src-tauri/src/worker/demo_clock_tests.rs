@@ -678,7 +678,10 @@ fn fast_forward_while_paused_moves_and_stays_paused() {
     let before = clock.now_ns();
     let target = before + 10_000_000_000;
     worker.fast_forward_demo_clock_to(target).unwrap();
-    assert!(clock.now_ns() >= target, "fast forward did not reach the target");
+    assert!(
+        clock.now_ns() >= target,
+        "fast forward did not reach the target"
+    );
     assert!(clock.is_paused(), "fast forward left the clock running");
 }
 
@@ -694,7 +697,10 @@ fn fast_forward_while_panel_open_keeps_the_panel_open_and_paused() {
     worker.fast_forward_demo_clock_to(target).unwrap();
     assert!(clock.now_ns() >= target);
     assert!(clock.is_panel_open(), "fast forward closed the panel");
-    assert!(clock.is_paused(), "fast forward resumed the clock while the panel was open");
+    assert!(
+        clock.is_paused(),
+        "fast forward resumed the clock while the panel was open"
+    );
 }
 
 #[test]

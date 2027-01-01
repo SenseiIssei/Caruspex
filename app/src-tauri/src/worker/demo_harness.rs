@@ -289,6 +289,10 @@ impl Worker {
         }
     }
 
+    pub(super) fn demo_script_len(&self) -> usize {
+        self.harness.script.len()
+    }
+
     /// Runs every script command due at or before \`limit_ns\`, in order.
     pub(crate) fn run_due_script_commands(&mut self, limit_ns: u64) {
         loop {

@@ -1080,7 +1080,7 @@ impl Worker {
             loop {
                 let next_ns = self.next_demo_deadline_ns();
                 let before = vc.now_ns();
-                let script_before = self.harness.script.len();
+                let script_before = self.demo_script_len();
                 match next_ns {
                     Some(ev_ns) if ev_ns <= target_ns => {
                         self.send_waiting();
@@ -1109,7 +1109,7 @@ impl Worker {
                 }
                 let after = vc.now_ns();
                 let next_after = self.next_demo_deadline_ns();
-                let script_after = self.harness.script.len();
+                let script_after = self.demo_script_len();
                 let state = (after, next_after, script_after);
                 // Progress is a later run time, a different next event, or a consumed script command.
                 if after <= before && script_after >= script_before && previous == Some(state) {

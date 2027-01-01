@@ -628,7 +628,7 @@ impl DemoRunClock {
                 in_poll_round: false,
                 pending_sim_latency: None,
                 fast_forward_saved: None,
-            allow_move_while_paused: false,
+                allow_move_while_paused: false,
                 app_busy_depth: 0,
                 schedule_log: ScheduleLog::new(),
             }),
@@ -1327,7 +1327,6 @@ impl DemoRunClock {
         inner.set_anchor(cur, wall_now);
         Ok(())
     }
-
 
     /// While this guard lives, a paused clock may move for fast forward or jump.
     /// Dropping it pauses the clock again if it was paused, including on error or panic.
