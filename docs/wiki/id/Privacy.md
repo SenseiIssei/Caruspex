@@ -1,4 +1,4 @@
-<!-- en: 9db27e02 -->
+<!-- en: 1b4bbed6 -->
 # Privasi
 
 Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada pelacakan.
@@ -20,6 +20,7 @@ Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada 
 
 - **Pemeriksaan pembaruan**, hanya setelah kamu menjawab ya. Ia menanyakan versi terbaru ke GitHub. Seperti pada situs web mana pun, GitHub melihat
   alamat IP-mu. Tidak ada apa pun tentang dirimu atau mobilmu yang dikirim.
+- Mulai versi 0.42 ada satu permintaan lagi, dan hanya jika kamu memilih negara untuk harga bahan bakar di komputer perjalanan. Caruspex lalu memuat, paling banyak sekali sehari, sebuah berkas kecil berisi harga rata-rata semua negara dari situs webnya yang berjalan di GitHub. Negara yang dipilih tidak dikirim. GitHub melihat alamat IP dan versi Caruspex.
 - **Laporan masalah atau berkas pemeriksaan lengkap**, hanya saat kamu menekan **Kirim secara anonim** atau **Kirim berkas**. Isinya masuk ke serverku di Jerman dan dihapus di sana paling lambat setelah 30 hari, salinan untuk memperbaiki kesalahan paling lambat setelah 180 hari. Server melihat alamat IP-mu dan tidak menyimpannya.
 - **Tidak ada yang lain dengan sendirinya.** Tombol seperti *Laporkan di GitHub* hanya membuka perambanmu.
 - **Akhirnya apa penyebabnya?** tetap ada di perangkatmu. Kalau kamu menekan **Bagikan**, kamu melihat teksnya dulu. Lalu kamu mengirimnya secara anonim ke serverku, atau membuka GitHub atau program email; kedua cara itu tidak anonim. Tidak ada VIN di dalamnya.

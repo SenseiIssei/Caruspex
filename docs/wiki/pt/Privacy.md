@@ -1,4 +1,4 @@
-<!-- en: 9db27e02 -->
+<!-- en: 1b4bbed6 -->
 # Privacidade
 
 O Caruspex funciona no seu aparelho. Não há conta, nem nuvem, nem rastreamento.
@@ -20,6 +20,7 @@ O Caruspex funciona no seu aparelho. Não há conta, nem nuvem, nem rastreamento
 
 - **A verificação de atualizações**, só depois de você dizer sim. Ela pergunta ao GitHub pela versão mais nova. Como em qualquer
   site, o GitHub vê o seu endereço IP. Nada sobre você ou o carro é enviado.
+- A partir da versão 0.42 há mais uma solicitação, e só se você escolher um país para o preço do combustível no computador de bordo. Nesse caso, o Caruspex baixa, no máximo uma vez por dia, um pequeno arquivo com os preços médios de todos os países do site dele, hospedado no GitHub. O país escolhido não é enviado. O GitHub vê o seu endereço IP e a versão do Caruspex.
 - **Um relatório de problema ou o ficheiro de uma verificação completa**, só quando você toca em **Enviar de forma anónima** ou **Enviar o ficheiro**. Vai para o meu servidor na Alemanha e lá é apagado no máximo após 30 dias, uma cópia para corrigir o erro no máximo após 180 dias. O servidor vê o seu endereço IP e não o guarda.
 - **Nada mais por conta própria.** Botões como *Relatar no GitHub* só abrem o seu navegador.
 - **O que era no final?** fica no seu aparelho. Se você tocar em **Compartilhar**, vê o texto primeiro. Depois envia-o de forma anônima para o meu servidor, ou abre o GitHub ou o seu programa de e-mail; esses dois caminhos não são anônimos. Não há VIN nele.
