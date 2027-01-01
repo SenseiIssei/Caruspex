@@ -370,6 +370,9 @@ impl BleTransport {
     /// Refuses every device that is neither recognised as an OBD adapter nor
     /// confirmed by the user, before anything is written to it.
     pub fn open(device: &BleDevice) -> Result<Self, NotOpened> {
+        if let Err(error) = crate::hardware_guard::reject_real_hardware() {
+            return Err(NotOpened::from(error));
+        }
         let device = device.clone();
         run(OPEN_LIMIT, Self::open_async(device))?
     }

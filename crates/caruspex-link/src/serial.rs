@@ -464,6 +464,7 @@ impl Serial {
 
     pub fn open(&mut self, device: &str, baud: u32) -> Result<(), String> {
         self.close();
+        crate::hardware_guard::reject_real_hardware()?;
         // An ELM327 and a KKL cable on USB go through the plugin of the app
         // there; what comes by here is a K+DCAN cable.
         if cfg!(target_os = "android") {

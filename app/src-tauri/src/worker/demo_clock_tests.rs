@@ -726,3 +726,57 @@ fn fast_forward_while_running_still_reaches_the_target() {
     assert!(clock.now_ns() >= target);
     assert!(!clock.is_paused());
 }
+
+#[test]
+fn kkl_and_bmw_opens_are_refused_under_demo_clock() {
+    let (mut worker, sink, _clock) = demo_worker(
+        DemoVehicleChoice::Builtin,
+        DemoTiming::preset(Preset::SequencingOnly),
+    );
+    sink.events.lock().unwrap().clear();
+    worker.handle(Job::OpenKkl {
+        device: "/dev/ttyUSB0".into(),
+        ecu_address: 1,
+    });
+    let kkl: Vec<String> = sink
+        .events
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|(_, v)| v.to_string())
+        .collect();
+    assert!(
+        kkl.iter().any(|m| m.contains("--demo-clock")),
+        "KKL open was not refused: {kkl:?}"
+    );
+
+    sink.events.lock().unwrap().clear();
+    worker.handle(Job::ScanBmw {
+        device: "/dev/ttyUSB0".into(),
+        clear: false,
+    });
+    let bmw: Vec<String> = sink
+        .events
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|(_, v)| v.to_string())
+        .collect();
+    assert!(
+        bmw.iter().any(|m| m.contains("--demo-clock")),
+        "BMW open was not refused: {bmw:?}"
+    );
+}
+
+#[test]
+fn lowest_serial_open_is_refused_under_demo_clock() {
+    let (_worker, _sink, _clock) = demo_worker(
+        DemoVehicleChoice::Builtin,
+        DemoTiming::preset(Preset::SequencingOnly),
+    );
+    let mut serial = caruspex_link::serial::Serial::new();
+    let error = serial
+        .open("/dev/ttyUSB0", 9600)
+        .expect_err("real serial port opened while the demo clock is active");
+    assert!(error.contains("--demo-clock"), "{error}");
+}

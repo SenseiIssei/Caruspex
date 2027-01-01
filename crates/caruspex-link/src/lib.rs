@@ -23,6 +23,7 @@ pub mod bluetooth;
 pub mod bt_classic;
 pub mod elm327;
 pub mod guard;
+pub mod hardware_guard;
 pub mod introduction;
 pub mod kkl_cable;
 pub mod kline_port;

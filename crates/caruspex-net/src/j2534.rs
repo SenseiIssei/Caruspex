@@ -328,6 +328,7 @@ struct J2534Link {
 }
 
 pub(crate) fn open(library: &str, bitrate: u32, fd: bool) -> Result<Box<dyn CanLink>, String> {
+    caruspex_link::hardware_guard::reject_real_hardware()?;
     let mut driver = Driver::open(library)?;
     let protocol = if fd { PROTOCOL_FD_CAN } else { PROTOCOL_CAN };
     // Both kinds of identifiers at once is optional in J2534-1. A device
@@ -458,6 +459,7 @@ pub(crate) struct J2534KLine {
 }
 
 pub(crate) fn open_kline(library: &str, kind: KLineKind, baud: u32) -> Result<J2534KLine, String> {
+    caruspex_link::hardware_guard::reject_real_hardware()?;
     let protocol = match kind {
         KLineKind::Iso9141 => PROTOCOL_ISO9141,
         KLineKind::Iso14230 => PROTOCOL_ISO14230,
