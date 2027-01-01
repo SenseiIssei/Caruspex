@@ -1,0 +1,74 @@
+[
+  {
+    "context": "caruspex::BoardPage",
+    "de": "Tankstand mit Unter-Leer",
+    "en": "Fuel level with below empty",
+    "tr": {
+      "es": "Nivel de combustible con bajo vacío",
+      "fr": "Niveau de carburant avec sous-vide",
+      "pt": "Nível de combustível com abaixo do vazio",
+      "it": "Livello carburante con sotto il vuoto",
+      "nl": "Brandstofpeil met onder leeg",
+      "pl": "Poziom paliwa z wartością poniżej zera",
+      "cs": "Hladina paliva včetně pod nulou",
+      "ru": "Уровень топлива и ниже нуля",
+      "uk": "Рівень палива і нижче нуля",
+      "tr": "Boş altı ile yakıt seviyesi",
+      "ar": "مستوى الوقود مع ما تحت الصفر",
+      "he": "מפלס דלק כולל מתחת לריק",
+      "zh": "含空箱以下的油位",
+      "ja": "空表示以下を含む燃料残量",
+      "ko": "빈 눈금 이하 포함 연료 잔량",
+      "hi": "खाली के नीचे सहित ईंधन स्तर",
+      "id": "Level bahan bakar dengan di bawah kosong"
+    }
+  },
+  {
+    "context": "caruspex::GaragePage",
+    "de": "Zuverlässig ab … %",
+    "en": "Reliable from … %",
+    "tr": {
+      "es": "Fiable desde … %",
+      "fr": "Fiable à partir de … %",
+      "pt": "Fiável a partir de … %",
+      "it": "Affidabile da … %",
+      "nl": "Betrouwbaar vanaf … %",
+      "pl": "Wiarygodny od … %",
+      "cs": "Spolehlivé od … %",
+      "ru": "Достоверно от … %",
+      "uk": "Достовірно від … %",
+      "tr": "Şu değerden itibaren güvenilir … %",
+      "ar": "موثوق بدءًا من … %",
+      "he": "אמין החל מ … %",
+      "zh": "可靠起始值 … %",
+      "ja": "信頼できる下限 … %",
+      "ko": "신뢰 가능한 시작값 … %",
+      "hi": "इससे विश्वसनीय … %",
+      "id": "Andal mulai … %"
+    }
+  },
+  {
+    "context": "caruspex::GaragePage",
+    "de": "Die Anzeige bleibt stehen bei … %",
+    "en": "The gauge stops at … %",
+    "tr": {
+      "es": "El indicador se detiene en … %",
+      "fr": "La jauge s'arrête à … %",
+      "pt": "O indicador para em … %",
+      "it": "L'indicatore si ferma a … %",
+      "nl": "De meter stopt bij … %",
+      "pl": "Wskaźnik zatrzymuje się przy … %",
+      "cs": "Ukazatel se zastaví na … %",
+      "ru": "Указатель останавливается на … %",
+      "uk": "Покажчик зупиняється на … %",
+      "tr": "Gösterge şu değerde durur … %",
+      "ar": "يتوقف المؤشر عند … %",
+      "he": "המחוון נעצר ב … %",
+      "zh": "仪表停止于 … %",
+      "ja": "ゲージが止まる値 … %",
+      "ko": "게이지가 멈추는 값 … %",
+      "hi": "गेज यहाँ रुक जाता है … %",
+      "id": "Penunjuk berhenti pada … %"
+    }
+  }
+]
