@@ -827,6 +827,46 @@ impl Worker {
         }
     }
 
+    /// The loop that importing these values would create, named by its path.
+    fn import_dependency_cycle(&self, parsed: &[CustomPid]) -> Option<String> {
+        let before = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
+        let mut candidate = before.clone();
+        let merged = crate::custom_pids::merge(&mut candidate, parsed.to_vec());
+        candidate.extend(BuiltInDerived::all_pids());
+        let chains = self
+            .own
+            .chains
+            .iter()
+            .filter_map(|(key, stages)| {
+                Some((
+                    caruspex_record::ChainTarget::from_key(key)?,
+                    super::chains::stages_of(stages),
+                ))
+            })
+            .collect();
+        let cycle = caruspex_record::dependency_cycle(&chains, &candidate)?;
+        let mut previous = before;
+        previous.extend(BuiltInDerived::all_pids());
+        if caruspex_record::dependency_cycle(&chains, &previous).is_some()
+            && !merged.iter().any(|p| {
+                cycle
+                    .path
+                    .iter()
+                    .any(|n| n == &format!("val{{{}}}", p.name))
+            })
+        {
+            return None;
+        }
+        Some(format!(
+            "{} {}",
+            w(
+                "Die Verweise bilden einen Kreis.",
+                "The references form a circle.",
+            ),
+            cycle
+        ))
+    }
+
     pub(super) fn import_custom_csv(&mut self, path: &str) {
         let data = match std::fs::read(path) {
             Ok(data) => data,
@@ -842,6 +882,15 @@ impl Worker {
         self.put_by();
         let (parsed, mut problems) =
             parse_torque_csv(&String::from_utf8_lossy(&data), USER_KEY_BASE);
+        if !parsed.is_empty()
+            && let Some(cycle) = self.import_dependency_cycle(&parsed)
+        {
+            self.emit(
+                "custom_imported",
+                json!({ "rows": [], "errors": [cycle], "unclear": false }),
+            );
+            return;
+        }
         // Values of a unit that can set off this car's alarm are marked, the
         // page does not tick them by itself.
         let family = self.car_family.clone();

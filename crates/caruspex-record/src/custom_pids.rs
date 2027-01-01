@@ -70,7 +70,7 @@ mod references;
 pub use chains::{
     ChainStage, ChainTarget, CycleError, ExclusiveHelperMap, LegacySelfRef, LocalHelper,
     OutsideConsumer, StageValues, chains_in_cycles, check_cycles, convert_stage_unit,
-    detect_legacy_self_refs, exclusive_helpers,
+    dependency_cycle, detect_legacy_self_refs, exclusive_helpers,
 };
 pub use csv::{legacy_header_allowed, parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::{

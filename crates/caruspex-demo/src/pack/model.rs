@@ -818,7 +818,8 @@ impl VehiclePack {
         }
         // The loader has checked every variant alone, not their combination.
         if names.len() > 1
-            && let Some(problem) = super::load::signal_graph_problem(&out.signals, &out.units)
+            && let Some(problem) =
+                super::load::signal_graph_problem(&out.signals, &out.units, &out.events)
         {
             return Err(problem);
         }

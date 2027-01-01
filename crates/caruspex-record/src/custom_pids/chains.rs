@@ -649,10 +649,11 @@ impl<'a> Graph<'a> {
     }
 
     /// The cycles met on the way through everything the chains reach, at
-    /// least one of each group of values that depend on each other. Not
+    /// least one of each group of values that depend on each other. With
+    /// `all_formulas`, formulas that no chain reaches are searched too. Not
     /// recursive: a list of thousands of formulas that each name the next
     /// one must not use up the stack.
-    fn cycles(&self) -> Vec<Vec<GraphNode>> {
+    fn cycles(&self, all_formulas: bool) -> Vec<Vec<GraphNode>> {
         struct Open {
             node: GraphNode,
             next: std::vec::IntoIter<GraphNode>,
@@ -660,8 +661,14 @@ impl<'a> Graph<'a> {
         let mut out = Vec::new();
         // The place on the path while a node is open, None once it is done.
         let mut seen: HashMap<GraphNode, Option<usize>> = HashMap::new();
-        for target in self.chains.keys() {
-            let start = GraphNode::Target(target.clone());
+        let mut starts: Vec<GraphNode> =
+            self.chains.keys().cloned().map(GraphNode::Target).collect();
+        if all_formulas {
+            let mut formulas: Vec<i32> = self.pool.keys.keys().copied().collect();
+            formulas.sort_unstable();
+            starts.extend(formulas.into_iter().map(GraphNode::Custom));
+        }
+        for start in starts {
             if seen.contains_key(&start) {
                 continue;
             }
@@ -736,6 +743,20 @@ fn graph<'a>(
     (graph, exclusive)
 }
 
+/// A dependency cycle among the saved formulas and the chains, wherever it
+/// starts. Unlike check_cycles, this also looks at formulas that no chain
+/// uses.
+pub fn dependency_cycle(
+    chains: &BTreeMap<ChainTarget, Vec<ChainStage>>,
+    pool: &[CustomPid],
+) -> Option<CycleError> {
+    let (graph, _) = graph(chains, pool, &[]);
+    graph
+        .cycles(true)
+        .first()
+        .map(|cycle| graph.error(cycle, &[]))
+}
+
 /// Checks the enabled chains and everything they use for dependency cycles.
 /// Returns the exclusive helper map on success, or the complete cycle path on
 /// failure.
@@ -748,7 +769,7 @@ pub fn check_cycles(
         return Ok(ExclusiveHelperMap::new());
     }
     let (graph, exclusive) = graph(chains, pool, outside);
-    match graph.cycles().first() {
+    match graph.cycles(false).first() {
         Some(cycle) => Err(graph.error(cycle, outside)),
         None => Ok(exclusive),
     }
@@ -766,7 +787,7 @@ pub fn chains_in_cycles(
     // A second cycle can hide behind the first one.
     while !left.is_empty() {
         let (graph, _) = graph(&left, pool, &[]);
-        let cycles = graph.cycles();
+        let cycles = graph.cycles(false);
         if first.is_none() {
             first = cycles.first().map(|c| graph.error(c, &[]));
         }

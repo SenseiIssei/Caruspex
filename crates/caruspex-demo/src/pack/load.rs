@@ -3283,6 +3283,7 @@ fn parse_variants(
     has_schedule: bool,
     allow_unknown_signals: bool,
     base_signals: &BTreeMap<String, Signal>,
+    events: &[Event],
     p: &mut Problems,
 ) -> BTreeMap<String, PackVariant> {
     let path = "variants";
@@ -3448,7 +3449,7 @@ fn parse_variants(
                 // The variant replaces signals the rest of the pack reads.
                 let mut merged = base_signals.clone();
                 merged.extend(variant.signals.iter().map(|(k, v)| (k.clone(), v.clone())));
-                if let Some(problem) = signal_graph_problem(&merged, units) {
+                if let Some(problem) = signal_graph_problem(&merged, units, events) {
                     p.fatal(&spath, problem);
                 }
             }
@@ -4356,8 +4357,9 @@ fn find_costly_signal<'a>(
 pub(super) fn signal_graph_problem(
     signals: &BTreeMap<String, Signal>,
     units: &[Unit],
+    events: &[Event],
 ) -> Option<String> {
-    if let Some(cycle) = find_signal_cycle(signals, units) {
+    if let Some(cycle) = find_signal_cycle(signals, units, events) {
         return Some(format!("signals form a cycle: {cycle}"));
     }
     let depth = super::signal::MAX_SIGNAL_DEPTH;
@@ -4371,54 +4373,129 @@ pub(super) fn signal_graph_problem(
     })
 }
 
-/// Finds a cycle among named signals. The walk is iterative and visits each
-/// signal once, so a long chain cannot overflow the stack and a graph with
-/// shared parts (diamonds) is checked in linear time.
-fn find_signal_cycle(signals: &BTreeMap<String, Signal>, units: &[Unit]) -> Option<String> {
+/// A node of the pack dependency graph: a named signal, or an event that
+/// sets a signal.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum PackNode {
+    Signal(String),
+    Event(usize),
+}
+
+impl PackNode {
+    fn label(&self) -> String {
+        match self {
+            Self::Signal(name) => name.clone(),
+            Self::Event(index) => format!("events[{index}]"),
+        }
+    }
+}
+
+fn formula_current_refs(eq: &caruspex_equation::TorqueEquation, out: &mut Vec<String>) {
+    out.extend(eq.pack_signal_refs().0);
+}
+
+fn event_reads(event: &Event) -> Vec<String> {
+    let mut refs = Vec::new();
+    if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+        formula_current_refs(eq, &mut refs);
+    }
+    if let Some(eq) = &event.when {
+        formula_current_refs(eq, &mut refs);
+    }
+    let value = match &event.action {
+        Action::Disconnect { seconds }
+        | Action::Silence { seconds, .. }
+        | Action::Delay { ms: seconds, .. } => Some(seconds),
+        Action::SetSignal { value, .. } => Some(value),
+        Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+    };
+    if let Some(ValueOrFormula::Formula(eq)) = value {
+        formula_current_refs(eq, &mut refs);
+    }
+    refs
+}
+
+/// Finds a cycle among named signals and events that set signals.
+/// A read inside FEEDBACK is the previous step, so it is not an edge.
+/// The walk is iterative and visits each node once.
+fn find_signal_cycle(
+    signals: &BTreeMap<String, Signal>,
+    units: &[Unit],
+    events: &[Event],
+) -> Option<String> {
     #[derive(Clone, Copy, PartialEq)]
     enum State {
         Visiting,
         Done,
     }
-    let mut state: BTreeMap<&str, State> = BTreeMap::new();
-    for start in signals.keys() {
-        if state.get(start.as_str()) == Some(&State::Done) {
+    let mut writers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    for (index, event) in events.iter().enumerate() {
+        if let Action::SetSignal { signal, .. } = &event.action {
+            writers.entry(signal.clone()).or_default().push(index);
+        }
+    }
+    let next_of = |node: &PackNode| -> Vec<PackNode> {
+        let mut out = Vec::new();
+        match node {
+            PackNode::Signal(name) => {
+                let mut refs = Vec::new();
+                if let Some(signal) = signals.get(name) {
+                    collect_signal_refs(signal, units, &mut refs);
+                }
+                for r in refs {
+                    if signals.contains_key(&r) {
+                        out.push(PackNode::Signal(r));
+                    }
+                }
+                if let Some(list) = writers.get(name) {
+                    out.extend(list.iter().copied().map(PackNode::Event));
+                }
+            }
+            PackNode::Event(index) => {
+                for r in event_reads(&events[*index]) {
+                    if signals.contains_key(&r) {
+                        out.push(PackNode::Signal(r));
+                    }
+                }
+            }
+        }
+        out
+    };
+    let mut state: BTreeMap<PackNode, State> = BTreeMap::new();
+    let starts = signals
+        .keys()
+        .cloned()
+        .map(PackNode::Signal)
+        .chain((0..events.len()).map(PackNode::Event));
+    for start in starts {
+        if state.get(&start) == Some(&State::Done) {
             continue;
         }
-        let mut stack: Vec<(&str, usize)> = vec![(start.as_str(), 0)];
-        let mut path: Vec<&str> = vec![start.as_str()];
-        state.insert(start.as_str(), State::Visiting);
-        while let Some((name, next)) = stack.last_mut() {
-            let mut refs = Vec::new();
-            if let Some(signal) = signals.get(*name) {
-                collect_signal_refs(signal, units, &mut refs);
-            }
+        let mut stack: Vec<(PackNode, usize)> = vec![(start.clone(), 0)];
+        let mut path: Vec<PackNode> = vec![start.clone()];
+        state.insert(start, State::Visiting);
+        while let Some((node, next)) = stack.last_mut() {
+            let refs = next_of(node);
             if *next >= refs.len() {
-                state.insert(*name, State::Done);
+                state.insert(node.clone(), State::Done);
                 stack.pop();
                 path.pop();
                 continue;
             }
-            let target = refs[*next].as_str();
+            let target = refs[*next].clone();
             *next += 1;
-            let Some((key, _)) = signals.get_key_value(target) else {
-                continue;
-            };
-            match state.get(key.as_str()) {
+            match state.get(&target) {
                 Some(State::Done) => {}
                 Some(State::Visiting) => {
-                    let from = path
-                        .iter()
-                        .position(|seen| *seen == key.as_str())
-                        .unwrap_or(0);
-                    let mut cycle: Vec<&str> = path[from..].to_vec();
-                    cycle.push(key.as_str());
+                    let from = path.iter().position(|seen| seen == &target).unwrap_or(0);
+                    let mut cycle: Vec<String> = path[from..].iter().map(PackNode::label).collect();
+                    cycle.push(target.label());
                     return Some(cycle.join(" -> "));
                 }
                 None => {
-                    state.insert(key.as_str(), State::Visiting);
-                    stack.push((key.as_str(), 0));
-                    path.push(key.as_str());
+                    state.insert(target.clone(), State::Visiting);
+                    stack.push((target.clone(), 0));
+                    path.push(target);
                 }
             }
         }
@@ -5963,7 +6040,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             &mut p,
         );
     }
-    if let Some(problem) = signal_graph_problem(&signals, &units) {
+    if let Some(problem) = signal_graph_problem(&signals, &units, &events) {
         p.fatal("signals", problem);
     }
 
@@ -5982,6 +6059,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                 fuel_schedule.is_some(),
                 allow_unknown_signals,
                 &signals,
+                &events,
                 &mut p,
             )
         })
@@ -6868,5 +6946,70 @@ mod tmp_warning_tests {
             }
         }
         assert!(seen >= 13, "{seen} packs");
+    }
+    #[test]
+    fn a_loop_through_an_event_is_refused_and_feedback_breaks_it() {
+        let looped = r#"{
+            "format": 1, "id": "event-loop", "protocol": 6,
+            "signals": {
+                "a": { "formula": "val{b} + 1" },
+                "b": { "formula": "1" }
+            },
+            "events": [
+                { "at_s": 1, "set_signal": { "signal": "b", "value": "val{a}" } }
+            ],
+            "units": []
+        }"#;
+        let err = parse_pack(looped).unwrap_err();
+        assert!(err.contains("cycle"), "{err}");
+        assert!(err.contains("events[0]"), "{err}");
+        assert!(err.contains("a") && err.contains("b"), "{err}");
+
+        let delayed = r#"{
+            "format": 1, "id": "event-feedback", "protocol": 6,
+            "signals": {
+                "a": { "formula": "val{b} + 1" },
+                "b": { "formula": "1" }
+            },
+            "events": [
+                { "at_s": 1, "set_signal": { "signal": "b", "value": "FEEDBACK(val{a}:0)" } }
+            ],
+            "units": []
+        }"#;
+        parse_pack(delayed).expect("FEEDBACK breaks the event loop");
+    }
+
+    #[test]
+    fn a_loop_through_diagnostics_is_refused() {
+        let pack = r#"{
+            "format": 1, "id": "diag-loop", "protocol": 6,
+            "signals": {
+                "clock": { "formula": "val{since} + 1" },
+                "since": { "diag": { "unit": "ECM", "metric": "time_since_clear" } }
+            },
+            "units": [
+                {
+                    "name": "ECM",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "diagnostics": { "clock": "clock" }
+                }
+            ]
+        }"#;
+        let err = parse_pack(pack).unwrap_err();
+        assert!(err.contains("cycle"), "{err}");
+    }
+
+    #[test]
+    fn a_feedback_loop_between_formula_signals_is_accepted() {
+        let pack = r#"{
+            "format": 1, "id": "fb", "protocol": 6,
+            "signals": {
+                "a": { "formula": "FEEDBACK(val{b}:0) + 1" },
+                "b": { "formula": "val{a} + 1" }
+            },
+            "units": []
+        }"#;
+        parse_pack(pack).expect("FEEDBACK breaks the loop");
     }
 }
