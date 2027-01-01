@@ -4270,6 +4270,60 @@ impl TorqueEquation {
         })
     }
 
+    /// True when the root is `KEEP(x:'run')` (constant after the first valid step).
+    pub fn is_top_level_keep_run(&self) -> bool {
+        let Some(program) = &self.program else {
+            return false;
+        };
+        let root = &program.nodes[program.root];
+        root.op == Op::Keep
+            && matches!(
+                root.pack_call.as_deref(),
+                Some(PackCallSpec::Keep(KeepMode::Run))
+            )
+    }
+
+    /// When the root is `KEEP(x:until=c)` and `c` is a `val{name}` or an `or`
+    /// tree of `val{name}` nodes, returns those signal names.
+    pub fn top_level_keep_until_signals(&self) -> Option<Vec<String>> {
+        let program = self.program.as_ref()?;
+        let root = &program.nodes[program.root];
+        if root.op != Op::Keep {
+            return None;
+        }
+        let Some(PackCallSpec::Keep(KeepMode::Until(cond_idx))) = root.pack_call.as_deref() else {
+            return None;
+        };
+        fn collect_or_named(nodes: &[Node], idx: usize, out: &mut Vec<String>) -> bool {
+            let n = &nodes[idx];
+            match n.op {
+                Op::Named => {
+                    out.push(n.text.clone());
+                    true
+                }
+                Op::Or => n.args.iter().all(|&a| collect_or_named(nodes, a, out)),
+                _ => false,
+            }
+        }
+        let mut names = Vec::new();
+        if collect_or_named(&program.nodes, *cond_idx, &mut names) && !names.is_empty() {
+            Some(names)
+        } else {
+            None
+        }
+    }
+
+    /// When the root is `FEEDBACK(val{name}:start)`, returns `name`.
+    pub fn top_level_feedback_signal(&self) -> Option<&str> {
+        let program = self.program.as_ref()?;
+        let root = &program.nodes[program.root];
+        if root.op != Op::Feedback {
+            return None;
+        }
+        let first = &program.nodes[*root.args.first()?];
+        (first.op == Op::Named).then_some(first.text.as_str())
+    }
+
     /// Names read through `val{name}` on paths that are always evaluated:
     /// not inside a branch of `if`, not after the first operand of `and`,
     /// `or` or `COALESCE`, not in LOOKUP entries or its default, not in

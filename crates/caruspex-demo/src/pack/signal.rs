@@ -1,6 +1,6 @@
 //! Evaluating pack signals as functions of time, request count and seed.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 use super::model::*;
 use super::random::{derive, unit_at};
@@ -15,13 +15,34 @@ pub(super) struct DiagClearState {
     pub clear_fuel: f64,
 }
 
+#[derive(Clone, Copy)]
+pub(super) struct FormulaValues<'a> {
+    pub index: &'a HashMap<String, usize>,
+    pub values: &'a [Option<f64>],
+}
+
+impl<'a> FormulaValues<'a> {
+    pub fn empty() -> Self {
+        static EMPTY: std::sync::LazyLock<HashMap<String, usize>> =
+            std::sync::LazyLock::new(HashMap::new);
+        Self {
+            index: &EMPTY,
+            values: &[],
+        }
+    }
+
+    pub fn get(&self, name: &str) -> Option<Option<f64>> {
+        self.index.get(name).map(|&i| self.values[i])
+    }
+}
+
 pub(super) struct SignalCtx<'a> {
     pub t: f64,
     pub request_count: u64,
     pub seed: u64,
     pub engine_start: f64,
     pub overrides: &'a BTreeMap<String, f64>,
-    pub formula_values: &'a BTreeMap<String, Option<f64>>,
+    pub formula_values: FormulaValues<'a>,
     pub signals: &'a BTreeMap<String, Signal>,
     /// How often each sequence signal was read, by signal name.
     pub signal_sequences: &'a std::cell::RefCell<BTreeMap<String, usize>>,
@@ -633,11 +654,7 @@ pub(super) fn eval_signal(
                 0.0
             }
         }
-        Signal::Formula(_) => ctx
-            .formula_values
-            .get(name)
-            .and_then(|v| *v)
-            .unwrap_or(f64::NAN),
+        Signal::Formula(_) => ctx.formula_values.get(name).flatten().unwrap_or(f64::NAN),
         Signal::Chain {
             base,
             then,
@@ -870,7 +887,7 @@ mod tests {
             );
             let pack = VehiclePack::from_json(&text).unwrap_or_else(|e| panic!("{n}: {e}"));
             let overrides = BTreeMap::new();
-            let formula_values = BTreeMap::new();
+            let formula_values = FormulaValues::empty();
             let sequences = std::cell::RefCell::new(BTreeMap::new());
             let ctx = SignalCtx {
                 t: 0.0,
@@ -878,7 +895,7 @@ mod tests {
                 seed: 0,
                 engine_start: 0.0,
                 overrides: &overrides,
-                formula_values: &formula_values,
+                formula_values,
                 signals: &pack.signals,
                 signal_sequences: &sequences,
                 schedule: None,
@@ -971,7 +988,7 @@ mod tests {
 
         let mut overrides = BTreeMap::new();
         overrides.insert("nope".to_string(), 77.0);
-        let formula_values = BTreeMap::new();
+        let formula_values = FormulaValues::empty();
         let sequences = std::cell::RefCell::new(BTreeMap::new());
         let ctx = SignalCtx {
             t: 10.0,
@@ -979,7 +996,7 @@ mod tests {
             seed: 1,
             engine_start: 0.0,
             overrides: &overrides,
-            formula_values: &formula_values,
+            formula_values,
             signals: &signals,
             signal_sequences: &sequences,
             schedule: None,

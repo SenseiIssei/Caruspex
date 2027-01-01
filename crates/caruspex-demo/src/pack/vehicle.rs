@@ -1,13 +1,15 @@
 //! The runtime of a vehicle pack: requests, signals and events.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use super::j1939::J1939Runtime;
 use super::model::*;
 use super::random::{derive, unit_at};
 use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
-use super::signal::{DiagClearState, SignalCtx, encode_fields, encode_value, eval_named};
+use super::signal::{
+    DiagClearState, FormulaValues, SignalCtx, encode_fields, encode_value, eval_named,
+};
 use crate::codec::{put_dtc, range_reachable, support_mask};
 use crate::sim::CRANK_SECONDS;
 use crate::truck::TimedFrame;
@@ -89,17 +91,15 @@ pub struct PackRuntime {
     processed_second: i64,
     /// Formula signals evaluated every step, each with the `pid_key` it has
     /// without folding, so over-time state and draws keep their keys.
-    formula_order: Vec<(String, i32)>,
-    /// The equation evaluated for each signal in `formula_order`, with folded
-    /// signals already written into it.
-    formula_eqs: BTreeMap<String, caruspex_equation::TorqueEquation>,
+    formula_steps: Vec<FormulaStep>,
+    formula_index: HashMap<String, usize>,
     /// Formula signals folded into their readers. They are not evaluated every
     /// step; a direct read evaluates them for the last evaluated step.
     folded_formulas: BTreeMap<String, FoldedFormula>,
-    formula_seeds: BTreeMap<String, u64>,
     formula_state: caruspex_equation::EquationState,
-    formula_values: BTreeMap<String, Option<f64>>,
-    formula_prev_values: BTreeMap<String, Option<f64>>,
+    formula_values: Vec<Option<f64>>,
+    formula_prev_values: Vec<Option<f64>>,
+    formula_changed: Vec<bool>,
     last_step: Option<i64>,
     pub disconnected_until: f64,
     pub cable_off: bool,
@@ -114,6 +114,25 @@ pub struct PackRuntime {
     j1939: Option<J1939Runtime>,
     pub service: Option<crate::DemoService>,
     engine_start: f64,
+}
+
+/// When a formula signal can reuse its previous step value unchanged.
+#[derive(Clone, Debug)]
+enum SkipKind {
+    Always,
+    Pure { deps: Vec<usize> },
+    KeepRun,
+    KeepUntilSignals { conds: Vec<usize> },
+    FeedbackSignal { src: usize },
+}
+
+/// Precomputed per-step evaluation entry for one active formula signal.
+#[derive(Clone, Debug)]
+struct FormulaStep {
+    pid_key: i32,
+    seed: u64,
+    eq: caruspex_equation::TorqueEquation,
+    skip: SkipKind,
 }
 
 /// A formula signal folded into its single reader.
@@ -263,8 +282,28 @@ impl PackRuntime {
                 )
             })
             .collect();
-        let (formula_order, formula_eqs, folded_formulas) =
+        let (formula_order, mut formula_eqs, folded_formulas) =
             build_formula_plan(&pack, &unfolded_order, &formula_seeds, fold);
+        let formula_index: HashMap<String, usize> = formula_order
+            .iter()
+            .enumerate()
+            .map(|(i, (name, _))| (name.clone(), i))
+            .collect();
+        let formula_steps: Vec<FormulaStep> = formula_order
+            .into_iter()
+            .filter_map(|(name, pid_key)| {
+                let eq = formula_eqs.remove(&name)?;
+                let seed = formula_seeds.get(&name).copied().unwrap_or(seed);
+                let skip = classify_skip(&eq, &formula_index);
+                Some(FormulaStep {
+                    pid_key,
+                    seed,
+                    eq,
+                    skip,
+                })
+            })
+            .collect();
+        let n_steps = formula_steps.len();
         PackRuntime {
             pack,
             seed,
@@ -277,13 +316,13 @@ impl PackRuntime {
             signal_sequences: std::cell::RefCell::new(BTreeMap::new()),
             schedule,
             processed_second: 0,
-            formula_order,
-            formula_eqs,
+            formula_steps,
+            formula_index,
             folded_formulas,
-            formula_seeds,
             formula_state: caruspex_equation::EquationState::new(),
-            formula_values: BTreeMap::new(),
-            formula_prev_values: BTreeMap::new(),
+            formula_values: vec![None; n_steps],
+            formula_prev_values: vec![None; n_steps],
+            formula_changed: vec![true; n_steps],
             last_step: None,
             disconnected_until: f64::NEG_INFINITY,
             cable_off: false,
@@ -319,7 +358,10 @@ impl PackRuntime {
             seed: self.seed,
             engine_start: self.engine_start,
             overrides: &self.overrides,
-            formula_values: &self.formula_values,
+            formula_values: FormulaValues {
+                index: &self.formula_index,
+                values: &self.formula_values,
+            },
             signals: &self.pack.signals,
             signal_sequences: &self.signal_sequences,
             schedule: self.schedule.as_ref(),
@@ -398,7 +440,10 @@ impl PackRuntime {
             let request_count = self.request_count;
             let engine_start = self.engine_start;
             let overrides = &self.overrides;
-            let formula_values = &self.formula_values;
+            let formula_values = FormulaValues {
+                index: &self.formula_index,
+                values: &self.formula_values,
+            };
             let signal_sequences = &self.signal_sequences;
             let diag_clear = &self.diag_clear;
             let schedule = self.schedule.as_ref();
@@ -914,25 +959,51 @@ impl PackRuntime {
     }
 
     /// Evaluate every formula signal for simulation step k at step_t = k * step_s.
+    /// Signals whose inputs and trigger conditions are bit-identical to the
+    /// previous step reuse their previous value without re-evaluating.
     fn eval_formula_step(&mut self, step: i64, step_t: f64) {
-        self.formula_prev_values = self.formula_values.clone();
+        std::mem::swap(&mut self.formula_prev_values, &mut self.formula_values);
         let prev_t = ((step - 1).max(0) as f64) * self.pack.step_s;
-        for idx in 0..self.formula_order.len() {
-            let mut state = std::mem::take(&mut self.formula_state);
-            let name = self.formula_order[idx].0.as_str();
-            let pid_key = self.formula_order[idx].1;
-            let Some(eq) = self.formula_eqs.get(name) else {
-                self.formula_state = state;
+        let no_overrides = self.overrides.is_empty();
+        for idx in 0..self.formula_steps.len() {
+            let prev_val = self.formula_prev_values[idx];
+            let can_skip = no_overrides
+                && match &self.formula_steps[idx].skip {
+                    SkipKind::Always => false,
+                    SkipKind::Pure { deps } => {
+                        step >= 2 && !deps.iter().any(|&d| self.formula_changed[d])
+                    }
+                    SkipKind::KeepRun => step >= 1 && prev_val.is_some(),
+                    SkipKind::KeepUntilSignals { conds } => {
+                        step >= 2
+                            && prev_val.is_some()
+                            && conds.iter().all(|&c| {
+                                self.formula_prev_values[c] == Some(0.0)
+                                    && self.formula_values[c] == Some(0.0)
+                            })
+                    }
+                    SkipKind::FeedbackSignal { src } => {
+                        step >= 2
+                            && self.formula_prev_values[*src].is_some()
+                            && prev_val.map(f64::to_bits)
+                                == self.formula_prev_values[*src].map(f64::to_bits)
+                    }
+                };
+            if can_skip {
+                self.formula_values[idx] = prev_val;
+                self.formula_changed[idx] = false;
                 continue;
-            };
-            let seed = self.formula_seeds.get(name).copied().unwrap_or(self.seed);
+            }
+            let mut state = std::mem::take(&mut self.formula_state);
+            let pid_key = self.formula_steps[idx].pid_key;
+            let seed = self.formula_steps[idx].seed;
             let adapter = PackEquationValues {
                 runtime: self,
                 cur_t: step_t,
                 prev_t,
                 has_prev: step > 0,
             };
-            let res = eq.value_for_pack(
+            let res = self.formula_steps[idx].eq.value_for_pack(
                 &adapter,
                 Some(&mut state),
                 pid_key,
@@ -945,15 +1016,15 @@ impl PackRuntime {
             );
             self.formula_state = state;
             let val = res.ok().and_then(|v| v.number()).filter(|n| n.is_finite());
-            let key = self.formula_order[idx].0.clone();
-            self.formula_values.insert(key, val);
+            self.formula_values[idx] = val;
+            self.formula_changed[idx] = val.map(f64::to_bits) != prev_val.map(f64::to_bits);
         }
     }
 
     /// Advance run time to t, interleaving timed events in time order between
     /// fixed simulation steps.
     pub fn advance_time(&mut self, t: f64) {
-        if self.formula_order.is_empty() {
+        if self.formula_steps.is_empty() {
             self.advance_timed_events_to(t);
             return;
         }
@@ -975,7 +1046,7 @@ impl PackRuntime {
         if target_sec > self.processed_second {
             self.processed_second = target_sec;
         }
-        if self.formula_order.is_empty() {
+        if self.formula_steps.is_empty() {
             return;
         }
         let target_step = ((t / self.pack.step_s) + 1e-9).floor().max(0.0) as i64;
@@ -1086,7 +1157,10 @@ impl PackRuntime {
                     seed: this.seed,
                     engine_start: this.engine_start,
                     overrides: &merged,
-                    formula_values: &this.formula_values,
+                    formula_values: FormulaValues {
+                        index: &this.formula_index,
+                        values: &this.formula_values,
+                    },
                     signals: &this.pack.signals,
                     signal_sequences: &this.signal_sequences,
                     schedule: this.schedule.as_ref(),
@@ -2137,8 +2211,8 @@ impl caruspex_equation::EquationValues for PackEquationValues<'_> {
                 .is_finite()
                 .then_some(caruspex_equation::EquationValue::Number(v));
         }
-        if let Some(opt) = self.runtime.formula_values.get(name) {
-            return opt.map(caruspex_equation::EquationValue::Number);
+        if let Some(&idx) = self.runtime.formula_index.get(name) {
+            return self.runtime.formula_values[idx].map(caruspex_equation::EquationValue::Number);
         }
         if self.runtime.folded_formulas.contains_key(name) {
             return self
@@ -2164,8 +2238,9 @@ impl caruspex_equation::EquationValues for PackEquationValues<'_> {
                 .is_finite()
                 .then_some(caruspex_equation::EquationValue::Number(v));
         }
-        if let Some(opt) = self.runtime.formula_prev_values.get(name) {
-            return opt.map(caruspex_equation::EquationValue::Number);
+        if let Some(&idx) = self.runtime.formula_index.get(name) {
+            return self.runtime.formula_prev_values[idx]
+                .map(caruspex_equation::EquationValue::Number);
         }
         if self.runtime.pack.signals.contains_key(name) {
             let v = eval_named(name, &self.runtime.ctx(self.prev_t), 0);
@@ -2471,6 +2546,58 @@ type FormulaPlan = (
     BTreeMap<String, caruspex_equation::TorqueEquation>,
     BTreeMap<String, FoldedFormula>,
 );
+
+fn classify_skip(
+    eq: &caruspex_equation::TorqueEquation,
+    formula_index: &HashMap<String, usize>,
+) -> SkipKind {
+    if eq.is_foldable_candidate() {
+        let (cur_refs, fb_refs) = eq.pack_signal_refs();
+        if fb_refs.is_empty() {
+            let mut deps = Vec::with_capacity(cur_refs.len());
+            let mut all_formula = true;
+            for name in cur_refs {
+                if let Some(&idx) = formula_index.get(&name) {
+                    if !deps.contains(&idx) {
+                        deps.push(idx);
+                    }
+                } else {
+                    all_formula = false;
+                    break;
+                }
+            }
+            if all_formula {
+                return SkipKind::Pure { deps };
+            }
+        }
+    }
+    if eq.is_top_level_keep_run() {
+        return SkipKind::KeepRun;
+    }
+    if let Some(cond_names) = eq.top_level_keep_until_signals() {
+        let mut conds = Vec::with_capacity(cond_names.len());
+        let mut all_formula = true;
+        for name in cond_names {
+            if let Some(&idx) = formula_index.get(&name) {
+                if !conds.contains(&idx) {
+                    conds.push(idx);
+                }
+            } else {
+                all_formula = false;
+                break;
+            }
+        }
+        if all_formula {
+            return SkipKind::KeepUntilSignals { conds };
+        }
+    }
+    if let Some(src_name) = eq.top_level_feedback_signal()
+        && let Some(&src) = formula_index.get(src_name)
+    {
+        return SkipKind::FeedbackSignal { src };
+    }
+    SkipKind::Always
+}
 
 /// Plans formula evaluation. With `fold`, a plain formula signal is folded
 /// into its reader when all of these hold:
