@@ -45,6 +45,7 @@ pub(super) const TRIP_PIDS: [i32; 8] = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04
 mod adapter;
 #[cfg(desktop)]
 mod ai;
+mod battery_values;
 /// Bluetooth LE and classic Bluetooth through caruspex-link, as the worker
 /// needs it (android.rs has the same functions for the phone).
 #[cfg(not(target_os = "android"))]
@@ -131,6 +132,10 @@ pub trait Sink: Send + Sync + 'static {
     /// A job begins or is done, for the problem report: when something
     /// hangs, it says what and for how long.
     fn work(&self, _name: &'static str, _begins: bool) {}
+    /// Idle, CO2 and speed results of the trip computer, as far as it has them.
+    fn trip_metrics(&self) -> [Option<f64>; 8] {
+        [None; 8]
+    }
 }
 
 pub enum Job {
@@ -610,9 +615,15 @@ pub struct Worker {
     /// Settings of the connected car in the garage, for `car{Name}` and the
     /// values that show them.
     car_settings: caruspex_record::CarSettings,
+    /// Built-in derived values sent from the Garage (saved trips, fuel log).
+    garage_derived_values: std::collections::BTreeMap<i32, f64>,
     /// Built-in derived values of the current custom-value round, after override chains.
     /// Filled once so formulas and direct reads share one evaluation.
     round_derived_values: std::collections::BTreeMap<i32, Option<f64>>,
+    /// Built-in derived values published from explicit vehicle reads (lifetime counters, truck check).
+    runtime_derived_values: std::collections::BTreeMap<i32, f64>,
+    /// What the packs of the traction battery gave last.
+    battery: battery_values::BatteryReadings,
     /// The last round of own values read something from the car, not only
     /// calculated values.
     round_asks_car: bool,
@@ -869,7 +880,10 @@ impl Worker {
             user_pids_path: None,
             lookup_tables: caruspex_record::LookupTables::new(),
             car_settings: caruspex_record::CarSettings::default(),
+            garage_derived_values: std::collections::BTreeMap::new(),
             round_derived_values: std::collections::BTreeMap::new(),
+            runtime_derived_values: std::collections::BTreeMap::new(),
+            battery: battery_values::BatteryReadings::default(),
             round_asks_car: false,
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),

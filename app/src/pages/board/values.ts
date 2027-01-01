@@ -7,7 +7,7 @@ import type { PidInfo, PidPackInfo } from "../../api";
 import { t } from "../../i18n";
 import { packRef, pidRef } from "../../state/boards";
 import { carSettingBoardValues } from "../../state/carSettings";
-import { derivedBoardValues } from "../../state/derivedValues";
+import { derivedBoardValues } from "../../state/derivedCatalog";
 import { isOff, refOf, useImported, useOwnValues } from "../../state/ownValues";
 import { useSession } from "../../state/session";
 

@@ -600,6 +600,33 @@ impl Worker {
                 self.eval_built_in_derived(BuiltInDerived::FuelRemaining),
                 self.eval_built_in_derived(BuiltInDerived::FuelEconomy),
             ),
+            BuiltInDerived::DistanceSavedTrips
+            | BuiltInDerived::FuelUsedSavedTrips
+            | BuiltInDerived::FuelCostSavedTrips
+            | BuiltInDerived::FuelEconomySavedTrips
+            | BuiltInDerived::FuelCostFuelLog => {
+                self.garage_derived_values.get(&derived.key()).copied()
+            }
+            BuiltInDerived::VehicleLifetimeDistance
+            | BuiltInDerived::VehicleLifetimeFuel
+            | BuiltInDerived::VehicleLifetimeEconomy
+            | BuiltInDerived::VehicleRecentEconomy
+            | BuiltInDerived::TruckFuelEconomy
+            | BuiltInDerived::BatteryHealth
+            | BuiltInDerived::BatteryPower
+            | BuiltInDerived::BatteryCellSpread
+            | BuiltInDerived::BatteryCharge
+            | BuiltInDerived::BatteryTemperature => {
+                self.runtime_derived_values.get(&derived.key()).copied()
+            }
+            BuiltInDerived::TripIdleTime => self.sink.trip_metrics()[0],
+            BuiltInDerived::TripIdleFuel => self.sink.trip_metrics()[1],
+            BuiltInDerived::TripIdleFuelRate => self.sink.trip_metrics()[2],
+            BuiltInDerived::TripCO2 => self.sink.trip_metrics()[3],
+            BuiltInDerived::TripCO2PerKm => self.sink.trip_metrics()[4],
+            BuiltInDerived::TripAvgSpeed => self.sink.trip_metrics()[5],
+            BuiltInDerived::TripMovingAvgSpeed => self.sink.trip_metrics()[6],
+            BuiltInDerived::TripMaxSpeed => self.sink.trip_metrics()[7],
         }
     }
 

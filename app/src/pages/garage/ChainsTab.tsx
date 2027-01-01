@@ -18,7 +18,7 @@ import {
   type OwnValues,
 } from "../../state/ownValues";
 import { adoptStandIn, chainSources, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, standInOf, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
-import { derivedRows } from "../../state/derivedValues";
+import { derivedRows } from "../../state/derivedCatalog";
 import { session } from "../../state/session";
 
 const tr = translator("caruspex::GaragePage");

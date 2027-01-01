@@ -26,7 +26,7 @@ import { SampleLog } from "../lib/sampleLog";
 import { fromShown, limitQuantity, shownText, shownUnit, tooMuch, toShown, turned, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { carSettingRows, isCarSettingKey } from "../state/carSettings";
-import { derivedRows, isDerivedKey } from "../state/derivedValues";
+import { isDerivedKey, type DerivedRow } from "../state/derivedValues";
 import { readsAlong, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { isOff, loadImported, refOf, switchAll, toOffer, useImported, useOwnValues } from "../state/ownValues";
 import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
@@ -303,6 +303,12 @@ function CarLivePage() {
   const onKLine = useSession((s) => s.connected && /9141|14230|KWP|K-Line/i.test(s.protocol));
   const userPids = useImported();
   const [own, setOwn] = useOwnValues();
+  const [derivedCatalog, setDerivedCatalog] = useState<(() => DerivedRow[]) | null>(null);
+  useEffect(() => {
+    void import("../state/derivedCatalog").then((m) => setDerivedCatalog(() => m.derivedRows));
+  }, []);
+  // The backend sends them by the name formulas use.
+  const derivedLabels = useMemo(() => new Map((derivedCatalog?.() ?? []).map((r) => [r.key, r.label])), [derivedCatalog]);
   const [adjusting, setAdjusting] = useState<CustomRow | null>(null);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const offered = useSession((s) => s.supportedPids);
@@ -423,8 +429,9 @@ function CarLivePage() {
       }
     }
     out.push({ kind: "head", key: -1, label: t("caruspex::LivePage", "Berechnete Werte") });
-    for (const r of derivedRows()) {
-      out.push({ kind: "custom", key: r.key, label: r.label, tooltip: "val{" + r.name + "}" });
+    for (const r of derivedCatalog ? derivedCatalog() : []) {
+      const tip = r.note ? "val{" + r.name + "} - " + r.note : "val{" + r.name + "}";
+      out.push({ kind: "custom", key: r.key, label: r.label, tooltip: tip });
     }
     out.push({ kind: "head", key: -1, label: t("caruspex::BoardPage", "Einstellungen des Autos") });
     for (const r of carSettingRows()) {
@@ -452,7 +459,7 @@ function CarLivePage() {
       }
     }
     return out;
-  }, [table, packs, carPacks, userPids, own]);
+  }, [table, packs, carPacks, userPids, own, derivedCatalog]);
 
   // Not to be read: the car lacks it, or the owner has switched it off.
   const unread = (item: ListItem) =>
@@ -492,7 +499,9 @@ function CarLivePage() {
     // this chart nor in its file.
     const measured = runningRef.current && clockStart.current !== null;
     const takenAt = readingTime.of(rows);
-    for (const row of rows) {
+    for (const sent of rows) {
+      const label = derivedLabels.get(sent.pid);
+      const row = label === undefined ? sent : { ...sent, name: label, text: sent.text.trim() ? sent.text : sent.text && "--" };
       readings.rows.set(row.pid, row);
       readings.dirty = true;
       const wrong = notANumber(row);

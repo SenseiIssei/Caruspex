@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { BoardValue } from "../pages/board/values";
 import { UNTRIED, askFor, sectionsOf, withoutEmptyParts } from "./allValues";
 import { pidRef } from "./boards";
-import { derivedBoardValues } from "./derivedValues";
+import { derivedBoardValues } from "./derivedCatalog";
 import { carSettingBoardValues } from "./carSettings";
 
 const pid = (key: number, of = key): BoardValue => ({ ref: pidRef(key), key, pid: of, name: `P${key}`, unit: "", group: "Engine" });

@@ -826,10 +826,51 @@ pub enum BuiltInDerived {
     TripFuelCostPerKm,
     FuelRemaining,
     DistanceToEmpty,
+    DistanceSavedTrips,
+    FuelUsedSavedTrips,
+    FuelCostSavedTrips,
+    FuelEconomySavedTrips,
+    FuelCostFuelLog,
+    /// Distance since the vehicle was new, published after read_lifetime or used_car_check.
+    VehicleLifetimeDistance,
+    /// Fuel consumed since the vehicle was new, published after read_lifetime or used_car_check.
+    VehicleLifetimeFuel,
+    /// Lifetime average fuel economy (km/l), published after read_lifetime or used_car_check.
+    VehicleLifetimeEconomy,
+    /// Recent fuel economy reported by the vehicle (km/l), published after read_lifetime or used_car_check.
+    VehicleRecentEconomy,
+    /// Average fuel economy from the used-truck check (km/l), published after used_truck_check.
+    TruckFuelEconomy,
+    /// Traction battery state of health (%), worked out from battery pack readings.
+    BatteryHealth,
+    /// Traction battery power (kW), worked out from battery pack readings.
+    BatteryPower,
+    /// Difference between highest and lowest cell voltage (V), worked out from battery pack readings.
+    BatteryCellSpread,
+    /// Traction battery state of charge (%), worked out from battery pack readings.
+    BatteryCharge,
+    /// Traction battery temperature (°C), worked out from battery pack readings.
+    BatteryTemperature,
+    /// Time spent idling during the current trip (s).
+    TripIdleTime,
+    /// Fuel used while idling during the current trip (l).
+    TripIdleFuel,
+    /// Average fuel rate while idling during the current trip (l/h).
+    TripIdleFuelRate,
+    /// Total CO2 emitted during the current trip (kg).
+    TripCO2,
+    /// Average CO2 emitted per kilometre during the current trip (g/km).
+    TripCO2PerKm,
+    /// Average speed over the current trip (km/h).
+    TripAvgSpeed,
+    /// Average speed while moving during the current trip (km/h).
+    TripMovingAvgSpeed,
+    /// Maximum speed reached during the current trip (km/h).
+    TripMaxSpeed,
 }
 
 impl BuiltInDerived {
-    pub const ALL: [BuiltInDerived; 25] = [
+    pub const ALL: [BuiltInDerived; 48] = [
         Self::FuelRate,
         Self::DistanceTrip,
         Self::DistanceSinceReset,
@@ -855,6 +896,29 @@ impl BuiltInDerived {
         Self::TripFuelCostPerKm,
         Self::FuelRemaining,
         Self::DistanceToEmpty,
+        Self::DistanceSavedTrips,
+        Self::FuelUsedSavedTrips,
+        Self::FuelCostSavedTrips,
+        Self::FuelEconomySavedTrips,
+        Self::FuelCostFuelLog,
+        Self::VehicleLifetimeDistance,
+        Self::VehicleLifetimeFuel,
+        Self::VehicleLifetimeEconomy,
+        Self::VehicleRecentEconomy,
+        Self::TruckFuelEconomy,
+        Self::BatteryHealth,
+        Self::BatteryPower,
+        Self::BatteryCellSpread,
+        Self::BatteryCharge,
+        Self::BatteryTemperature,
+        Self::TripIdleTime,
+        Self::TripIdleFuel,
+        Self::TripIdleFuelRate,
+        Self::TripCO2,
+        Self::TripCO2PerKm,
+        Self::TripAvgSpeed,
+        Self::TripMovingAvgSpeed,
+        Self::TripMaxSpeed,
     ];
 
     pub const fn key(self) -> i32 {
@@ -888,32 +952,63 @@ impl BuiltInDerived {
             Self::TripFuelCostPerKm => "TripFuelCostPerKm",
             Self::FuelRemaining => "FuelRemaining",
             Self::DistanceToEmpty => "DistanceToEmpty",
+            Self::DistanceSavedTrips => "DistanceSavedTrips",
+            Self::FuelUsedSavedTrips => "FuelUsedSavedTrips",
+            Self::FuelCostSavedTrips => "FuelCostSavedTrips",
+            Self::FuelEconomySavedTrips => "FuelEconomySavedTrips",
+            Self::FuelCostFuelLog => "FuelCostFuelLog",
+            Self::VehicleLifetimeDistance => "VehicleLifetimeDistance",
+            Self::VehicleLifetimeFuel => "VehicleLifetimeFuel",
+            Self::VehicleLifetimeEconomy => "VehicleLifetimeEconomy",
+            Self::VehicleRecentEconomy => "VehicleRecentEconomy",
+            Self::TruckFuelEconomy => "TruckFuelEconomy",
+            Self::BatteryHealth => "BatteryHealth",
+            Self::BatteryPower => "BatteryPower",
+            Self::BatteryCellSpread => "BatteryCellSpread",
+            Self::BatteryCharge => "BatteryCharge",
+            Self::BatteryTemperature => "BatteryTemperature",
+            Self::TripIdleTime => "TripIdleTime",
+            Self::TripIdleFuel => "TripIdleFuel",
+            Self::TripIdleFuelRate => "TripIdleFuelRate",
+            Self::TripCO2 => "TripCO2",
+            Self::TripCO2PerKm => "TripCO2PerKm",
+            Self::TripAvgSpeed => "TripAvgSpeed",
+            Self::TripMovingAvgSpeed => "TripMovingAvgSpeed",
+            Self::TripMaxSpeed => "TripMaxSpeed",
         }
     }
 
     pub const fn unit(self) -> &'static str {
         match self {
-            Self::FuelRate => "l/h",
+            Self::FuelRate | Self::TripIdleFuelRate => "l/h",
             Self::DistanceTrip
             | Self::DistanceSinceReset
             | Self::DistanceAllTime
-            | Self::DistanceToEmpty => "km",
+            | Self::DistanceToEmpty
+            | Self::DistanceSavedTrips
+            | Self::VehicleLifetimeDistance => "km",
             Self::FuelUsedTrip
             | Self::FuelUsedSinceReset
             | Self::FuelUsedAllTime
-            | Self::FuelRemaining => "l",
+            | Self::FuelRemaining
+            | Self::FuelUsedSavedTrips
+            | Self::VehicleLifetimeFuel
+            | Self::TripIdleFuel => "l",
+            Self::BatteryHealth | Self::BatteryCharge => "%",
+            Self::BatteryPower => "kW",
+            Self::BatteryCellSpread => "V",
+            Self::BatteryTemperature => "°C",
+            Self::TripIdleTime => "s",
+            Self::TripCO2 => "kg",
+            Self::TripCO2PerKm => "g/km",
+            Self::TripAvgSpeed | Self::TripMovingAvgSpeed | Self::TripMaxSpeed => "km/h",
             Self::FuelPrice => "/l",
-            Self::TripFuelCost => "",
+            Self::TripFuelCost | Self::FuelCostSavedTrips | Self::FuelCostFuelLog => "",
             Self::FuelCostPerKmInstant | Self::TripFuelCostPerKm => "/km",
             _ => "km/l",
         }
     }
 
-    /// Whether this value comes from Garage records or car settings and must
-    /// therefore be withheld from the AI server.
-    ///
-    /// The built-in derived values stay withheld, as direct live reads already
-    /// marked them.
     /// What it is worked out from: speed, fuel rate and fuel level.
     pub const fn inputs(self) -> [bool; 3] {
         match self {
@@ -926,15 +1021,42 @@ impl BuiltInDerived {
             | Self::FuelUsedAllTime
             | Self::TripFuelCost => [false, true, false],
             Self::FuelEconomyFuelLog | Self::FuelPrice => [false; 3],
+            // Read elsewhere: the garage, a check, the battery page, the trip.
+            _ if self as i32 >= Self::DistanceSavedTrips as i32 => [false; 3],
             Self::FuelRemaining => [false, false, true],
             Self::DistanceToEmpty => [true; 3],
             _ => [true, true, false],
         }
     }
 
+    /// Whether this value comes from Garage records or car settings and must
+    /// therefore be withheld from the AI server.
+    ///
+    /// The values from #597 stay withheld, as they were there. Garage saved-trip
+    /// and fuel-log totals are Garage records, so they are withheld too.
+    /// Lifetime counters and the truck check economy are vehicle readings, so
+    /// they stay available to the AI server unless an override chain governs them.
+    /// Battery values are vehicle readings, so they stay available too.
+    /// Trip idle fuel, idle fuel rate, CO2 and CO2 per km depend on fuel settings,
+    /// so they are withheld. Trip idle time and the trip speeds are not.
     pub const fn from_garage(self) -> bool {
-        let _ = self;
-        true
+        !matches!(
+            self,
+            Self::VehicleLifetimeDistance
+                | Self::VehicleLifetimeFuel
+                | Self::VehicleLifetimeEconomy
+                | Self::VehicleRecentEconomy
+                | Self::TruckFuelEconomy
+                | Self::BatteryHealth
+                | Self::BatteryPower
+                | Self::BatteryCellSpread
+                | Self::BatteryCharge
+                | Self::BatteryTemperature
+                | Self::TripIdleTime
+                | Self::TripAvgSpeed
+                | Self::TripMovingAvgSpeed
+                | Self::TripMaxSpeed
+        )
     }
 
     pub fn all_pids() -> Vec<CustomPid> {
@@ -960,6 +1082,16 @@ impl BuiltInDerived {
             unit: self.unit().to_string(),
             key: self.key(),
             ..CustomPid::default()
+        }
+    }
+
+    pub fn live_value(self, value: f64) -> caruspex_protocols::LiveValue {
+        caruspex_protocols::LiveValue {
+            key: self.key(),
+            name: self.name().to_string(),
+            unit: self.unit().to_string(),
+            value,
+            ..caruspex_protocols::LiveValue::default()
         }
     }
 }
@@ -1022,5 +1154,94 @@ mod tests {
         assert!(ig.recent.capacity() <= 2 * MAX_RECENT_SEGMENTS);
         let all: f64 = ig.recent.iter().map(|s| s.distance_km).sum();
         assert!((all - ig.totals.paired_all_time.distance_km).abs() < 1e-6);
+    }
+}
+
+/// Health, power, cell spread, charge and temperature of the traction battery
+/// from the readings of its pack, by their English short names and with the
+/// cells in volts. The battery page, the used car check and formulas all take
+/// them from here.
+///
+/// A battery computer that has not measured yet says 0: no battery that lets
+/// itself be asked has no capacity left or a cell without voltage.
+pub fn battery_values(get: impl Fn(&str) -> Option<f64>) -> [Option<f64>; 5] {
+    let first = |names: &[&str]| names.iter().find_map(|name| get(name));
+    let measured = |name: &str| get(name).filter(|v| *v > 0.0);
+    let health = measured("SOH").or_else(|| measured("SOH LBC")).or_else(|| {
+        let full = measured("Full kWh")?;
+        let new = get("BOL kWh")?;
+        (new > 1.0).then_some(full / new * 100.0)
+    });
+    let power = get("Batt kW").or_else(|| Some(get("Batt V")? * get("Batt A")? / 1000.0));
+    let spread =
+        get("Cell V diff").or_else(|| Some(measured("Cell V max")? - measured("Cell V min")?));
+    let charge = first(&["SOC display", "SOC", "SOC BMS", "SOC LBC"]);
+    let temperature = first(&["Batt T max", "Batt T", "Batt T avg"]);
+    [health, power, spread, charge, temperature]
+}
+
+#[cfg(test)]
+mod battery_values_tests {
+    use super::*;
+
+    fn of<'a>(values: &'a [(&'a str, f64)]) -> impl Fn(&str) -> Option<f64> + 'a {
+        move |name| values.iter().find(|(n, _)| *n == name).map(|(_, v)| *v)
+    }
+
+    #[test]
+    fn battery_values_follow_the_order_of_the_battery_page() {
+        let v = battery_values(of(&[
+            ("SOH LBC", 88.0),
+            ("Full kWh", 30.0),
+            ("BOL kWh", 40.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V diff", 0.02),
+            ("SOC LBC", 64.0),
+            ("Batt T avg", 21.0),
+        ]));
+        assert_eq!(
+            v,
+            [Some(88.0), Some(-18.0), Some(0.02), Some(64.0), Some(21.0)]
+        );
+
+        let v = battery_values(of(&[
+            ("SOH", 91.0),
+            ("SOH LBC", 88.0),
+            ("Batt kW", 12.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V max", 4.0),
+            ("Cell V min", 3.5),
+            ("SOC display", 0.0),
+            ("SOC", 5.0),
+            ("Batt T max", 30.0),
+            ("Batt T", 25.0),
+        ]));
+        assert_eq!(
+            v,
+            [Some(91.0), Some(12.0), Some(0.5), Some(0.0), Some(30.0)]
+        );
+
+        let v = battery_values(of(&[
+            ("Full kWh", 30.0),
+            ("BOL kWh", 40.0),
+            ("Cell V max", 4.0),
+        ]));
+        assert_eq!(v, [Some(75.0), None, None, None, None]);
+        assert_eq!(
+            battery_values(of(&[("Full kWh", 30.0), ("BOL kWh", 0.5)])),
+            [None; 5]
+        );
+        assert_eq!(battery_values(of(&[])), [None; 5]);
+
+        // Not measured yet: neither worn out nor a cell without voltage.
+        let v = battery_values(of(&[
+            ("SOH", 0.0),
+            ("SOH LBC", 91.0),
+            ("Cell V max", 4.0),
+            ("Cell V min", 0.0),
+        ]));
+        assert_eq!(v, [Some(91.0), None, None, None, None]);
     }
 }

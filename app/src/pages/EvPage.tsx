@@ -18,7 +18,14 @@ import { navigate } from "../shell/nav";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { kkl, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
-import { batteryCharge, batteryHealth, cellSpread, inVolts } from "./ev/battery";
+import { inVolts } from "./ev/battery";
+import {
+  BATTERY_CELL_SPREAD_KEY,
+  BATTERY_CHARGE_KEY,
+  BATTERY_HEALTH_KEY,
+  BATTERY_POWER_KEY,
+  BATTERY_TEMPERATURE_KEY,
+} from "../state/derivedValues";
 import "./EvPage.css";
 
 const tr = translator("caruspex::EvPage");
@@ -54,6 +61,8 @@ export default function EvPage() {
   );
   // ShortName -> last value, and key -> what the table shows.
   const [values, setValues] = useState<Map<string, number>>(new Map());
+  // The battery values the backend works out from those readings, by key.
+  const [battery, setBattery] = useState<Map<number, number>>(new Map());
   const [cells, setCells] = useState<Map<number, string>>(new Map());
   const [refreshed, setRefreshed] = useState(false);
   const connectedRef = useRef(connected);
@@ -133,6 +142,7 @@ export default function EvPage() {
     setPackId(id);
     setValues(new Map());
     setCells(new Map());
+    setBattery(new Map());
     setRefreshed(true);
     if (liveRunning("ev")) {
       const next = packs.find((p) => p.id === id);
@@ -161,10 +171,24 @@ export default function EvPage() {
   useNewConnection(() => {
     setValues(new Map());
     setCells(new Map());
+    setBattery(new Map());
     setRefreshed(false);
   });
 
   useBackendEvent("live_values", ({ rows }) => {
+    const worked = rows.filter((row) =>
+      [BATTERY_HEALTH_KEY, BATTERY_POWER_KEY, BATTERY_CELL_SPREAD_KEY, BATTERY_CHARGE_KEY, BATTERY_TEMPERATURE_KEY].includes(row.pid),
+    );
+    if (worked.length > 0) {
+      setBattery((prev) => {
+        const next = new Map(prev);
+        for (const row of worked) {
+          if (!Number.isFinite(row.value) || row.text) next.delete(row.pid);
+          else next.set(row.pid, row.value);
+        }
+        return next;
+      });
+    }
     const mine = rows.flatMap((row) => {
       const spec = byKey.get(row.pid);
       return spec ? [{ row, key: shortKey(spec) }] : [];
@@ -197,13 +221,13 @@ export default function EvPage() {
     }
   });
 
-  // Values some cars do not send as such, worked out from what they do send.
-  const v = new Map(values);
-  if (!v.has("Batt kW") && v.has("Batt V") && v.has("Batt A")) v.set("Batt kW", (v.get("Batt V")! * v.get("Batt A")!) / 1000);
+  // Health, power, cell spread, charge and temperature come worked out from
+  // the backend (val{BatteryHealth} and the others).
+  const v = values;
   const has = (key: string) => v.has(key);
   const get = (key: string) => v.get(key) ?? 0;
 
-  const soh = batteryHealth(v);
+  const soh = battery.get(BATTERY_HEALTH_KEY);
   let ring = { score: -1, caption: tr("Akkugesundheit"), sub: refreshed ? tr("noch nicht gelesen") : tr("SOH") };
   if (soh !== undefined) {
     ring = {
@@ -212,18 +236,17 @@ export default function EvPage() {
       sub: tr("Akkugesundheit"),
     };
   }
-  const soc = batteryCharge(v);
+  const soc = battery.get(BATTERY_CHARGE_KEY);
   const charge = soc !== undefined ? `${num(soc, 0)} %` : "--";
   const chargeNote =
     has("SOC BMS") && has("SOC display") ? tr("Anzeige %1 %, Batteriesteuergerät intern %2 %", num(get("SOC display"), 1), num(get("SOC BMS"), 1)) : "";
 
   const cellsKnown = has("Cell V max") && has("Cell V min");
-  const spread = cellSpread(v);
+  const spread = battery.get(BATTERY_CELL_SPREAD_KEY);
   const spreadMv = (spread ?? 0) * 1000;
   // A healthy pack keeps its cells within a few hundredths of a volt.
   const spreadTone = spreadMv < 30 ? "var(--good)" : spreadMv < 80 ? "var(--warn)" : "var(--bad)";
-  const tKey = has("Batt T max") ? "Batt T max" : has("Batt T") ? "Batt T" : "Batt T avg";
-  const temp = has(tKey) ? get(tKey) : null;
+  const temp = battery.get(BATTERY_TEMPERATURE_KEY) ?? null;
 
   // One plain sentence on what the numbers mean.
   const advice: string[] = [];
@@ -314,7 +337,7 @@ export default function EvPage() {
           <div className="ev-tiles">
             <StatTile icon="zap" caption={tr("Spannung")} value={shown ? (has("Batt V") ? num(get("Batt V"), 1) : "--") : undefined} unit={shown ? "V" : undefined} />
             <StatTile icon="activity" caption={tr("Strom")} value={shown ? (has("Batt A") ? num(get("Batt A"), 1) : "--") : undefined} unit={shown ? "A" : undefined} />
-            <StatTile icon="bolt-circle" caption={tr("Leistung")} value={shown ? (has("Batt kW") ? num(get("Batt kW"), 1) : "--") : undefined} unit={shown ? "kW" : undefined} />
+            <StatTile icon="bolt-circle" caption={tr("Leistung")} value={shown ? (battery.has(BATTERY_POWER_KEY) ? num(battery.get(BATTERY_POWER_KEY)!, 1) : "--") : undefined} unit={shown ? "kW" : undefined} />
             <StatTile
               icon="battery"
               caption={tr("Zellen")}

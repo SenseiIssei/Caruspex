@@ -15,6 +15,7 @@ use serde_json::json;
 
 use super::Worker;
 use super::convert::to_row;
+use crate::rows::LiveRow;
 use crate::texts::args;
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -56,6 +57,9 @@ pub struct OwnValues {
     /// typed trip price; none when neither is set.
     #[serde(default)]
     pub fuel_price_per_litre: Option<f64>,
+    /// Built-in derived values calculated from Garage records (saved trips, fuel log).
+    #[serde(default)]
+    pub derived_values: BTreeMap<String, f64>,
 }
 
 fn yes() -> bool {
@@ -78,6 +82,7 @@ impl Default for OwnValues {
             collect_fuel_data: false,
             integrator_on: true,
             fuel_price_per_litre: None,
+            derived_values: BTreeMap::new(),
         }
     }
 }
@@ -107,6 +112,19 @@ fn read_car_data<'de, D: serde::Deserializer<'de>>(
 }
 
 impl OwnValues {
+    /// The totals of the saved trips and the fuel log, by key.
+    fn garage_derived_values(&self) -> BTreeMap<i32, f64> {
+        let mut values = BTreeMap::new();
+        for (name, &value) in &self.derived_values {
+            if value.is_finite()
+                && let Some(derived) = BuiltInDerived::from_name(name)
+            {
+                values.insert(derived.key(), value);
+            }
+        }
+        values
+    }
+
     /// The settings equations and tiles read, only for a car in the garage:
     /// without one, nothing is known about the car's settings.
     pub(super) fn car_settings(&self) -> caruspex_record::CarSettings {
@@ -299,6 +317,49 @@ impl Worker {
         }
     }
 
+    /// Keeps calculated values that something else read: a check, the battery
+    /// page. The rows say what the tiles show now, also that one is gone. A
+    /// value with a chain shows what comes out of the chain.
+    pub(super) fn keep_derived_values(
+        &mut self,
+        updates: impl IntoIterator<Item = (BuiltInDerived, Option<f64>)>,
+        list: &[CustomPid],
+        readings: &[caruspex_record::CustomReading],
+    ) -> Vec<LiveRow> {
+        let mut rows = Vec::new();
+        for (derived, value) in updates {
+            let key = derived.key();
+            let value = value.filter(|v| v.is_finite());
+            let had = match value {
+                Some(v) => self.runtime_derived_values.insert(key, v),
+                None => self.runtime_derived_values.remove(&key),
+            };
+            if value.is_none() && had.is_none() {
+                continue;
+            }
+            let shown = if self.governed_by_chain(&derived.pid()) {
+                if list.is_empty() {
+                    self.round_derived_values.remove(&key);
+                }
+                self.derived_with_chains(derived, list, readings)
+            } else {
+                value
+            };
+            let mut row = to_row(&derived.live_value(shown.unwrap_or_default()));
+            if shown.is_none() {
+                row.text = "\u{a0}".into();
+            }
+            rows.push(row);
+        }
+        rows
+    }
+
+    /// The same outside of a round of readings.
+    pub(super) fn publish_derived_values(&mut self, updates: &[(BuiltInDerived, Option<f64>)]) {
+        let rows = self.keep_derived_values(updates.iter().copied(), &[], &[]);
+        self.emit_live(&rows);
+    }
+
     /// One value of the active vehicle, the same as car{Name} in an equation.
     #[cfg(test)]
     pub(super) fn active_car_value(
@@ -381,6 +442,7 @@ impl Worker {
             self.lookup_tables = caruspex_record::LookupTables::from_raw(own.lookup_tables.clone());
         }
         self.car_settings = own.car_settings();
+        self.garage_derived_values = own.garage_derived_values();
         let was = std::mem::replace(&mut self.own, own);
         // The mixed-tank price of the connected car (PR #578), also while the
         // trip page is closed. What the trip burned so far keeps the price it
@@ -525,7 +587,6 @@ impl Worker {
             return round;
         };
         // Built-in calculated values can be read by formulas as val{Name}.
-        // A user value with the same name keeps precedence.
         // User own values keep precedence through key ordering in references.rs.
         pool.extend(caruspex_record::BuiltInDerived::all_pids());
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());

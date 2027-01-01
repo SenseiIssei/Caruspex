@@ -37,8 +37,8 @@ pub use drive_log::read_drive;
 pub use fuel_economy::{
     BUILTIN_DERIVED_KEY_BASE, BuiltInDerived, FuelEconomyIntegrator, FuelRateInputs,
     FuelRateReading, FuelRateSource, FuelTotalsSnapshot, MAX_GAP_SECS, PairedTotals,
-    RecentWindowConfig, compute_distance_to_empty, compute_fuel_rate, compute_fuel_remaining,
-    economy_km_per_l, instant_cost_per_km, trip_cost_per_km,
+    RecentWindowConfig, battery_values, compute_distance_to_empty, compute_fuel_rate,
+    compute_fuel_remaining, economy_km_per_l, instant_cost_per_km, trip_cost_per_km,
 };
 pub use fuel_source::{
     FuelHit, FuelSearch, car_known, decide_fuel_answers, exact_fuel_candidates,

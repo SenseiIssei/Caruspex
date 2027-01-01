@@ -1956,3 +1956,809 @@ fn a_shown_calculated_value_asks_for_what_it_is_worked_out_from() {
     w.stop_page_live();
     assert!(w.fuel_poll_pids.is_empty() && !w.poll_timer.active);
 }
+
+#[test]
+fn garage_derived_values_work_in_formulas_and_stay_out_of_ai() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, sink) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-garage",
+        "derivedValues": {
+            "DistanceSavedTrips": 100.0,
+            "FuelUsedSavedTrips": 8.0,
+            "FuelCostSavedTrips": 14.0,
+            "FuelEconomySavedTrips": 12.5,
+            "FuelCostFuelLog": 72.0
+        }
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    #[cfg(desktop)]
+    worker.along.on.store(true, Ordering::Relaxed);
+
+    let derived = TWICE + 500;
+    worker.user_pids.lock().unwrap().push(pid(
+        derived,
+        "Double saved distance",
+        "",
+        "val{DistanceSavedTrips} * 2",
+    ));
+    let keys = [
+        BuiltInDerived::DistanceSavedTrips.key(),
+        BuiltInDerived::FuelUsedSavedTrips.key(),
+        BuiltInDerived::FuelCostSavedTrips.key(),
+        BuiltInDerived::FuelEconomySavedTrips.key(),
+        BuiltInDerived::FuelCostFuelLog.key(),
+        derived,
+    ];
+    let (_, readings, _) = worker.ask_custom(&keys);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert_eq!(readings[0].value.value, 100.0);
+    assert_eq!(readings[1].value.value, 8.0);
+    assert_eq!(readings[2].value.value, 14.0);
+    assert_eq!(readings[3].value.value, 12.5);
+    assert_eq!(readings[4].value.value, 72.0);
+    assert_eq!(readings[5].value.value, 200.0);
+    assert!(readings.iter().all(|r| r.from_garage), "{readings:?}");
+
+    #[cfg(desktop)]
+    {
+        worker.custom_poll_keys = vec![OIL, BuiltInDerived::DistanceSavedTrips.key(), derived];
+        let shown = rows(&mut worker, &sink, 3);
+        assert!(of(&shown, BuiltInDerived::DistanceSavedTrips.key()).is_some());
+        assert_eq!(of(&shown, derived).map(|r| r.1), Some(200.0));
+        assert!(worker.measured.iter().any(|m| m.key == OIL));
+        assert!(
+            worker.measured.iter().all(|m| m.key == OIL),
+            "{:?}",
+            worker.measured
+        );
+    }
+    let _ = sink;
+}
+
+#[test]
+fn user_own_value_overrides_garage_derived_and_warns() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-override",
+        "derivedValues": {
+            "DistanceSavedTrips": 100.0
+        }
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+
+    let user_key = TWICE + 501;
+    let reader_key = TWICE + 502;
+    {
+        let mut list = worker.user_pids.lock().unwrap();
+        list.push(pid(user_key, "DistanceSavedTrips", "", "42"));
+        list.push(pid(
+            reader_key,
+            "Read distance",
+            "",
+            "val{DistanceSavedTrips}",
+        ));
+    }
+    let (_, readings, _) = worker.ask_custom(&[reader_key]);
+    assert!(readings[0].ok, "{readings:?}");
+    assert_eq!(readings[0].value.value, 42.0);
+
+    let mut pool = worker.user_pids.lock().unwrap().clone();
+    pool.extend(BuiltInDerived::all_pids());
+    let warns = caruspex_record::ambiguities("val{DistanceSavedTrips}", &pool);
+    assert_eq!(warns.len(), 1, "{warns:?}");
+}
+
+#[test]
+fn garage_totals_work_when_the_integrator_is_off() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-garage-off",
+        "integratorOn": false,
+        "derivedValues": {
+            "DistanceSavedTrips": 100.0,
+            "FuelUsedSavedTrips": 8.0,
+            "FuelCostSavedTrips": 14.0,
+            "FuelEconomySavedTrips": 12.5,
+            "FuelCostFuelLog": 72.0
+        }
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    assert!(!worker.own.integrator_on);
+    let formula = TWICE + 520;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Double saved distance",
+        "",
+        "val{DistanceSavedTrips} * 2",
+    ));
+    let (_, readings, _) = worker.ask_custom(&[BuiltInDerived::DistanceSavedTrips.key(), formula]);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert_eq!(readings[0].value.value, 100.0);
+    assert_eq!(readings[1].value.value, 200.0);
+}
+
+#[test]
+fn built_in_values_of_597_stay_withheld_from_ai() {
+    use caruspex_record::BuiltInDerived;
+    assert!(BuiltInDerived::FuelEconomy.from_garage());
+    assert!(BuiltInDerived::DistanceTrip.from_garage());
+    assert!(BuiltInDerived::FuelEconomyFuelLog.from_garage());
+    assert!(BuiltInDerived::DistanceSavedTrips.from_garage());
+}
+
+#[test]
+fn lifetime_and_truck_derived_values_have_no_data_until_read_and_work_in_formulas() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, sink) = worker();
+
+    let dist = BuiltInDerived::VehicleLifetimeDistance.key();
+    let fuel = BuiltInDerived::VehicleLifetimeFuel.key();
+    let econ = BuiltInDerived::VehicleLifetimeEconomy.key();
+    let recent = BuiltInDerived::VehicleRecentEconomy.key();
+    let truck = BuiltInDerived::TruckFuelEconomy.key();
+
+    let derived = TWICE + 420;
+    worker.user_pids.lock().unwrap().push(pid(
+        derived,
+        "Lifetime L per 100",
+        "",
+        "100 / val{VehicleLifetimeEconomy}",
+    ));
+
+    // Before the user presses read_lifetime or runs a truck check, none have data.
+    let (_, before, _) = worker.ask_custom(&[dist, fuel, econ, recent, truck, derived]);
+    assert!(before.iter().all(|r| !r.ok));
+
+    // Publishing a LifetimeRow exposes all four values and emits live rows.
+    sink.take();
+    let sample = crate::rows::LifetimeRow {
+        confirmed: false,
+        distance_km: 50_000.0,
+        fuel_litres: 4_000.0,
+        consumption: 8.0,
+        recent_distance_km: 200.0,
+        recent_consumption: 10.0,
+        engine_hours: 1_200.0,
+        average_speed: 41.7,
+    };
+    worker.publish_lifetime_values(Some(&sample));
+    worker.publish_derived_values(&[(BuiltInDerived::TruckFuelEconomy, Some(100.0 / 32.0))]);
+
+    let (_, after, _) = worker.ask_custom(&[dist, fuel, econ, recent, truck, derived]);
+    assert!(after.iter().all(|r| r.ok));
+    assert_eq!(after[0].value.value, 50_000.0);
+    assert_eq!(after[1].value.value, 4_000.0);
+    assert_eq!(after[2].value.value, 12.5);
+    assert_eq!(after[3].value.value, 10.0);
+    assert_eq!(after[4].value.value, 3.125);
+    assert_eq!(after[5].value.value, 8.0);
+}
+
+#[test]
+fn user_own_value_overrides_lifetime_derived_value_and_warns() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    worker.publish_derived_values(&[(BuiltInDerived::TruckFuelEconomy, Some(3.125))]);
+
+    let custom_override = TWICE + 430;
+    let reader_formula = TWICE + 431;
+    let user_list = vec![
+        pid(custom_override, "TruckFuelEconomy", "", "4.5"),
+        pid(
+            reader_formula,
+            "Reads truck econ",
+            "",
+            "val{TruckFuelEconomy}",
+        ),
+    ];
+    *worker.user_pids.lock().unwrap() = user_list.clone();
+
+    let (_, readings, _) = worker.ask_custom(&[reader_formula]);
+    assert_eq!(readings.len(), 1);
+    assert!(readings[0].ok);
+    assert_eq!(readings[0].value.value, 4.5);
+
+    let rows = crate::custom_pids::to_rows(&user_list, &user_list, None);
+    assert_eq!(rows[1].unclear.len(), 1);
+    assert_eq!(rows[1].unclear[0].used, "TruckFuelEconomy");
+    assert_eq!(
+        rows[1].unclear[0].others,
+        vec![BuiltInDerived::TruckFuelEconomy.pid().name]
+    );
+}
+
+#[test]
+fn lifetime_and_truck_values_stay_available_to_ai_unless_a_chain_governs_them() {
+    use caruspex_record::BuiltInDerived;
+    for derived in [
+        BuiltInDerived::VehicleLifetimeDistance,
+        BuiltInDerived::VehicleLifetimeFuel,
+        BuiltInDerived::VehicleLifetimeEconomy,
+        BuiltInDerived::VehicleRecentEconomy,
+        BuiltInDerived::TruckFuelEconomy,
+    ] {
+        assert!(!derived.from_garage(), "{derived:?}");
+    }
+    assert!(BuiltInDerived::FuelEconomy.from_garage());
+    assert!(BuiltInDerived::DistanceSavedTrips.from_garage());
+
+    let (mut worker, _) = worker();
+    let sample = crate::rows::LifetimeRow {
+        confirmed: false,
+        distance_km: 50_000.0,
+        fuel_litres: 4_000.0,
+        consumption: 8.0,
+        recent_distance_km: 200.0,
+        recent_consumption: 10.0,
+        engine_hours: 1_200.0,
+        average_speed: 41.7,
+    };
+    worker.publish_lifetime_values(Some(&sample));
+    worker.publish_derived_values(&[(BuiltInDerived::TruckFuelEconomy, Some(3.125))]);
+    let formula = TWICE + 530;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Reads lifetime economy",
+        "",
+        "val{VehicleLifetimeEconomy}",
+    ));
+    let econ = BuiltInDerived::VehicleLifetimeEconomy.key();
+    let (_, readings, _) =
+        worker.ask_custom(&[econ, formula, BuiltInDerived::TruckFuelEconomy.key()]);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert!(
+        readings.iter().all(|r| !r.from_garage),
+        "unchained lifetime readings are vehicle data: {readings:?}"
+    );
+
+    set_chain(&mut worker, "val:VehicleLifetimeEconomy", &["INPUT() * 2"]);
+    let (_, chained, _) = worker.ask_custom(&[econ, formula]);
+    assert!(chained.iter().all(|r| r.ok), "{chained:?}");
+    assert_eq!(chained[0].value.value, chained[1].value.value);
+    assert_eq!(chained[0].value.value, 25.0);
+    assert!(chained[0].from_garage, "{chained:?}");
+    assert!(
+        chained[1].from_garage,
+        "formula reading a chained lifetime value must be withheld: {chained:?}"
+    );
+}
+
+#[test]
+fn lifetime_and_truck_values_work_when_the_integrator_is_off() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-lifetime-off",
+        "integratorOn": false
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    assert!(!worker.own.integrator_on);
+    let sample = crate::rows::LifetimeRow {
+        confirmed: false,
+        distance_km: 50_000.0,
+        fuel_litres: 4_000.0,
+        consumption: 8.0,
+        recent_distance_km: 200.0,
+        recent_consumption: 10.0,
+        engine_hours: 1_200.0,
+        average_speed: 41.7,
+    };
+    worker.publish_lifetime_values(Some(&sample));
+    worker.publish_derived_values(&[(BuiltInDerived::TruckFuelEconomy, Some(3.125))]);
+    let formula = TWICE + 531;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Lifetime L per 100 off",
+        "",
+        "100 / val{VehicleLifetimeEconomy}",
+    ));
+    let (_, readings, _) = worker.ask_custom(&[
+        BuiltInDerived::VehicleLifetimeDistance.key(),
+        BuiltInDerived::VehicleLifetimeFuel.key(),
+        BuiltInDerived::VehicleLifetimeEconomy.key(),
+        BuiltInDerived::VehicleRecentEconomy.key(),
+        BuiltInDerived::TruckFuelEconomy.key(),
+        formula,
+    ]);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert_eq!(readings[0].value.value, 50_000.0);
+    assert_eq!(readings[2].value.value, 12.5);
+    assert_eq!(readings[4].value.value, 3.125);
+    assert_eq!(readings[5].value.value, 8.0);
+}
+
+fn battery_round(
+    pack: &str,
+    values: &[(&str, f64)],
+) -> (Vec<CustomPid>, Vec<caruspex_record::CustomReading>) {
+    let named = caruspex_record::pack_values_en(pack);
+    let mut list = Vec::new();
+    let mut readings = Vec::new();
+    for (name, value) in values {
+        let pid = named
+            .iter()
+            .find(|v| v.short_en == *name)
+            .unwrap_or_else(|| panic!("{pack} has no {name}"))
+            .pid
+            .clone();
+        let mut reading = caruspex_record::CustomReading {
+            ok: true,
+            answered: true,
+            ..Default::default()
+        };
+        reading.value.key = pid.key;
+        reading.value.value = *value;
+        list.push(pid);
+        readings.push(reading);
+    }
+    (list, readings)
+}
+
+#[test]
+fn battery_app_values_follow_the_pack_readings_and_work_in_formulas() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let keys: Vec<i32> = [
+        BuiltInDerived::BatteryHealth,
+        BuiltInDerived::BatteryPower,
+        BuiltInDerived::BatteryCellSpread,
+        BuiltInDerived::BatteryCharge,
+        BuiltInDerived::BatteryTemperature,
+    ]
+    .iter()
+    .map(|v| v.key())
+    .collect();
+    let derived = TWICE + 440;
+    worker.user_pids.lock().unwrap().push(pid(
+        derived,
+        "Spread in mV",
+        "",
+        "val{BatteryCellSpread} * 1000",
+    ));
+
+    // Nothing read from a battery pack yet.
+    let (_, before, _) = worker.ask_custom(&keys);
+    assert!(before.iter().all(|r| !r.ok));
+
+    let pack = "hyundai-kona-niro-ev";
+    let (list, readings) = battery_round(
+        pack,
+        &[
+            ("SOH", 88.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V max", 3.72),
+            ("Cell V min", 3.70),
+            ("SOC display", 64.0),
+            ("Batt T max", 25.0),
+        ],
+    );
+    let rows = worker.battery_rows_after(&list, &readings);
+    assert_eq!(rows.len(), 5);
+    let (_, after, _) = worker.ask_custom(&[keys[0], keys[1], keys[2], keys[3], keys[4], derived]);
+    assert!(after.iter().all(|r| r.ok), "{after:?}");
+    assert_eq!(after[0].value.value, 88.0);
+    assert_eq!(after[1].value.value, -18.0);
+    assert!((after[2].value.value - 0.02).abs() < 1e-9);
+    assert_eq!(after[3].value.value, 64.0);
+    assert_eq!(after[4].value.value, 25.0);
+    assert!((after[5].value.value - 20.0).abs() < 1e-6);
+
+    // A round of other values leaves them as they are.
+    let (oil, oil_readings, _) = worker.ask_custom(&[OIL]);
+    assert!(worker.battery_rows_after(&oil, &oil_readings).is_empty());
+    let (_, still, _) = worker.ask_custom(&keys);
+    assert!(still.iter().all(|r| r.ok));
+}
+
+#[test]
+fn battery_values_stay_available_to_ai_unless_a_chain_governs_them() {
+    use caruspex_record::BuiltInDerived;
+    for derived in [
+        BuiltInDerived::BatteryHealth,
+        BuiltInDerived::BatteryPower,
+        BuiltInDerived::BatteryCellSpread,
+        BuiltInDerived::BatteryCharge,
+        BuiltInDerived::BatteryTemperature,
+    ] {
+        assert!(!derived.from_garage(), "{derived:?}");
+    }
+    assert!(!BuiltInDerived::VehicleLifetimeEconomy.from_garage());
+    assert!(BuiltInDerived::FuelEconomy.from_garage());
+
+    let (mut worker, _) = worker();
+    let (list, readings) = battery_round(
+        "hyundai-kona-niro-ev",
+        &[
+            ("SOH", 88.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V max", 3.72),
+            ("Cell V min", 3.70),
+            ("SOC display", 64.0),
+            ("Batt T max", 25.0),
+        ],
+    );
+    worker.battery_rows_after(&list, &readings);
+    let formula = TWICE + 540;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Reads battery health",
+        "",
+        "val{BatteryHealth}",
+    ));
+    let health = BuiltInDerived::BatteryHealth.key();
+    let (_, plain, _) = worker.ask_custom(&[health, formula]);
+    assert!(plain.iter().all(|r| r.ok), "{plain:?}");
+    assert_eq!(plain[0].value.value, plain[1].value.value);
+    assert!(
+        plain.iter().all(|r| !r.from_garage),
+        "unchained battery readings are vehicle data: {plain:?}"
+    );
+
+    set_chain(&mut worker, "val:BatteryHealth", &["INPUT() * 2"]);
+    let (_, chained, _) = worker.ask_custom(&[health, formula]);
+    assert!(chained.iter().all(|r| r.ok), "{chained:?}");
+    assert_eq!(chained[0].value.value, chained[1].value.value);
+    assert_eq!(chained[0].value.value, 176.0);
+    assert!(chained[0].from_garage, "{chained:?}");
+    assert!(
+        chained[1].from_garage,
+        "formula reading a chained battery value must be withheld: {chained:?}"
+    );
+}
+
+#[test]
+fn battery_values_work_when_the_integrator_is_off() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-battery-off",
+        "integratorOn": false
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    assert!(!worker.own.integrator_on);
+    let (list, readings) = battery_round(
+        "hyundai-kona-niro-ev",
+        &[
+            ("SOH", 88.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V max", 3.72),
+            ("Cell V min", 3.70),
+            ("SOC display", 64.0),
+            ("Batt T max", 25.0),
+        ],
+    );
+    worker.battery_rows_after(&list, &readings);
+    let formula = TWICE + 541;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Spread in mV off",
+        "",
+        "val{BatteryCellSpread} * 1000",
+    ));
+    let (_, after, _) = worker.ask_custom(&[
+        BuiltInDerived::BatteryHealth.key(),
+        BuiltInDerived::BatteryPower.key(),
+        BuiltInDerived::BatteryCellSpread.key(),
+        BuiltInDerived::BatteryCharge.key(),
+        BuiltInDerived::BatteryTemperature.key(),
+        formula,
+    ]);
+    assert!(after.iter().all(|r| r.ok), "{after:?}");
+    assert_eq!(after[0].value.value, 88.0);
+    assert_eq!(after[1].value.value, -18.0);
+    assert!((after[2].value.value - 0.02).abs() < 1e-9);
+    assert_eq!(after[3].value.value, 64.0);
+    assert_eq!(after[4].value.value, 25.0);
+    assert!((after[5].value.value - 20.0).abs() < 1e-6);
+}
+
+#[test]
+fn trip_derived_values_follow_the_trip_computer_and_work_in_formulas() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, sink) = worker();
+    let keys: Vec<i32> = [
+        BuiltInDerived::TripIdleTime,
+        BuiltInDerived::TripIdleFuel,
+        BuiltInDerived::TripIdleFuelRate,
+        BuiltInDerived::TripCO2,
+        BuiltInDerived::TripCO2PerKm,
+        BuiltInDerived::TripAvgSpeed,
+        BuiltInDerived::TripMovingAvgSpeed,
+        BuiltInDerived::TripMaxSpeed,
+    ]
+    .iter()
+    .map(|v| v.key())
+    .collect();
+    let derived = TWICE + 440;
+    worker.user_pids.lock().unwrap().push(pid(
+        derived,
+        "Idle fuel in ml",
+        "",
+        "val{TripIdleFuel} * 1000",
+    ));
+
+    // No trip yet: the trip values have no data, not 0.
+    let (_, before, _) = worker.ask_custom(&keys);
+    assert!(before.iter().all(|r| !r.ok), "{before:?}");
+
+    let mut trip = crate::measure::Trip::default();
+    {
+        trip.start();
+        for t in 0..=600 {
+            let t = f64::from(t);
+            for (pid, value) in [(0x0D, 0.0), (0x0C, 800.0), (0x5E, 0.8)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: t,
+                    ..Default::default()
+                });
+            }
+        }
+        for t in 601..=1200 {
+            let t = f64::from(t);
+            for (pid, value) in [(0x0D, 100.0), (0x0C, 2200.0), (0x5E, 6.0)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: t,
+                    ..Default::default()
+                });
+            }
+        }
+    }
+    let expected = trip.metrics().map(|v| v.expect("the trip has it"));
+    *sink.1.lock().unwrap() = trip;
+
+    let mut asked = keys.clone();
+    asked.push(derived);
+    let (_, after, _) = worker.ask_custom(&asked);
+    assert!(after.iter().all(|r| r.ok), "{after:?}");
+    for (reading, value) in after.iter().zip(expected) {
+        assert!(
+            (reading.value.value - value).abs() < 1e-6,
+            "{reading:?} {value}"
+        );
+    }
+    assert!(expected[0] > 500.0, "{expected:?}");
+    assert!(expected[1] > 0.1, "{expected:?}");
+    assert!((expected[2] - 0.8).abs() < 0.05, "{expected:?}");
+    assert!(expected[7] >= 100.0, "{expected:?}");
+    assert!((after[8].value.value - expected[1] * 1000.0).abs() < 1e-3);
+}
+
+#[test]
+fn trip_values_follow_the_original_garage_classification() {
+    use caruspex_record::BuiltInDerived;
+    for derived in [
+        BuiltInDerived::TripIdleFuel,
+        BuiltInDerived::TripIdleFuelRate,
+        BuiltInDerived::TripCO2,
+        BuiltInDerived::TripCO2PerKm,
+    ] {
+        assert!(derived.from_garage(), "{derived:?}");
+    }
+    for derived in [
+        BuiltInDerived::TripIdleTime,
+        BuiltInDerived::TripAvgSpeed,
+        BuiltInDerived::TripMovingAvgSpeed,
+        BuiltInDerived::TripMaxSpeed,
+    ] {
+        assert!(!derived.from_garage(), "{derived:?}");
+    }
+    assert!(!BuiltInDerived::BatteryHealth.from_garage());
+    assert!(!BuiltInDerived::TruckFuelEconomy.from_garage());
+    assert!(BuiltInDerived::DistanceSavedTrips.from_garage());
+    assert!(BuiltInDerived::FuelEconomy.from_garage());
+
+    let (mut worker, sink) = worker();
+    let mut trip = crate::measure::Trip::default();
+    {
+        trip.start();
+        for t in 0..=600 {
+            let t = f64::from(t);
+            for (pid, value) in [(0x0D, 0.0), (0x0C, 800.0), (0x5E, 0.8)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: t,
+                    ..Default::default()
+                });
+            }
+        }
+        for t in 601..=1200 {
+            let t = f64::from(t);
+            for (pid, value) in [(0x0D, 100.0), (0x0C, 2200.0), (0x5E, 6.0)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: t,
+                    ..Default::default()
+                });
+            }
+        }
+    }
+    *sink.1.lock().unwrap() = trip;
+    let idle_formula = TWICE + 550;
+    let speed_formula = TWICE + 551;
+    worker.user_pids.lock().unwrap().extend([
+        pid(idle_formula, "Reads idle fuel", "", "val{TripIdleFuel}"),
+        pid(
+            speed_formula,
+            "Reads average speed",
+            "",
+            "val{TripAvgSpeed}",
+        ),
+    ]);
+    let idle = BuiltInDerived::TripIdleFuel.key();
+    let speed = BuiltInDerived::TripAvgSpeed.key();
+    let (_, readings, _) = worker.ask_custom(&[
+        idle,
+        idle_formula,
+        speed,
+        speed_formula,
+        BuiltInDerived::TripIdleTime.key(),
+    ]);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert_eq!(readings[0].value.value, readings[1].value.value);
+    assert_eq!(readings[2].value.value, readings[3].value.value);
+    assert!(readings[0].from_garage, "{readings:?}");
+    assert!(
+        readings[1].from_garage,
+        "formula reading withheld trip fuel must be withheld: {readings:?}"
+    );
+    assert!(!readings[2].from_garage, "{readings:?}");
+    assert!(!readings[3].from_garage, "{readings:?}");
+    assert!(!readings[4].from_garage, "{readings:?}");
+
+    set_chain(&mut worker, "val:TripAvgSpeed", &["INPUT() * 2"]);
+    let (_, chained, _) = worker.ask_custom(&[speed, speed_formula]);
+    assert!(chained.iter().all(|r| r.ok), "{chained:?}");
+    assert_eq!(chained[0].value.value, chained[1].value.value);
+    assert!(chained[0].from_garage, "{chained:?}");
+    assert!(
+        chained[1].from_garage,
+        "formula reading a chained trip speed must be withheld: {chained:?}"
+    );
+}
+
+#[test]
+fn trip_values_work_when_the_integrator_is_off() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, sink) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-trip-off",
+        "integratorOn": false
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    assert!(!worker.own.integrator_on);
+    let mut trip = crate::measure::Trip::default();
+    {
+        trip.start();
+        for t in 0..=1200 {
+            let moving = t > 600;
+            let speed = if moving { 50.0 } else { 0.0 };
+            for (pid, value) in [(0x0D, speed), (0x0C, 1200.0), (0x5E, 1.8)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: f64::from(t),
+                    ..Default::default()
+                });
+            }
+        }
+    }
+    let expected = trip.metrics().map(|v| v.expect("the trip has it"));
+    *sink.1.lock().unwrap() = trip;
+    let formula = TWICE + 552;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Idle fuel in ml off",
+        "",
+        "val{TripIdleFuel} * 1000",
+    ));
+    let keys: Vec<i32> = [
+        BuiltInDerived::TripIdleTime,
+        BuiltInDerived::TripIdleFuel,
+        BuiltInDerived::TripIdleFuelRate,
+        BuiltInDerived::TripCO2,
+        BuiltInDerived::TripCO2PerKm,
+        BuiltInDerived::TripAvgSpeed,
+        BuiltInDerived::TripMovingAvgSpeed,
+        BuiltInDerived::TripMaxSpeed,
+    ]
+    .iter()
+    .map(|v| v.key())
+    .collect();
+    let mut asked = keys.clone();
+    asked.push(formula);
+    let (_, after, _) = worker.ask_custom(&asked);
+    assert!(after.iter().all(|r| r.ok), "{after:?}");
+    for (reading, value) in after.iter().zip(expected) {
+        assert!(
+            (reading.value.value - value).abs() < 1e-6,
+            "{reading:?} {value}"
+        );
+    }
+    assert!((after[8].value.value - expected[1] * 1000.0).abs() < 1e-3);
+}
+
+/// The interface has its own list of the calculated values. Keys, names and
+/// units must be the same, or a distance is shown as an economy.
+#[test]
+fn the_list_of_the_interface_has_the_same_names_and_units() {
+    use caruspex_record::BuiltInDerived;
+    let source = include_str!("../../../src/state/derivedCatalog.ts");
+    let seen: Vec<(&str, &str)> = source
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("[\""))
+        .filter_map(|l| {
+            let (name, rest) = l.split_once('"')?;
+            let unit = rest.split("\"), \"").nth(1)?;
+            Some((name, unit.split('"').next()?))
+        })
+        .collect();
+    let ours: Vec<(&str, &str)> = BuiltInDerived::ALL
+        .iter()
+        .map(|v| (v.name(), v.unit()))
+        .collect();
+    assert_eq!(seen, ours);
+}
+
+/// What the battery page sends goes through the chain as well. Otherwise the
+/// tile jumps between the two values.
+#[test]
+fn a_battery_value_with_a_chain_is_sent_once_and_from_the_chain() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let health = BuiltInDerived::BatteryHealth.key();
+    set_chain(&mut worker, "val:BatteryHealth", &["INPUT() - 8"]);
+    let pack = "hyundai-kona-niro-ev";
+    let (list, readings) = battery_round(pack, &[("SOH", 88.0), ("SOC display", 64.0)]);
+    let rows = worker.battery_rows_after(&list, &readings);
+    let seen: Vec<_> = rows.iter().map(|r| (r.pid, r.value, &*r.unit)).collect();
+    let charge = BuiltInDerived::BatteryCharge.key();
+    assert_eq!(seen, [(health, 80.0, "%"), (charge, 64.0, "%")]);
+
+    // Not measured any more: the tile is empty, it does not keep the 88.
+    let (list, mut readings) = battery_round(pack, &[("SOH", 0.0)]);
+    readings[0].value.value = 0.0;
+    set_chain(&mut worker, "val:BatteryHealth", &[]);
+    let rows = worker.battery_rows_after(&list, &readings);
+    assert_eq!((rows[0].pid, &*rows[0].text), (health, "\u{a0}"));
+}
+
+/// Other packs use the same short name for the 12 V battery.
+#[test]
+fn only_a_pack_of_a_traction_battery_gives_battery_values() {
+    use caruspex_data::pids::PidCategory;
+    let (mut worker, _) = worker();
+    let other: Vec<CustomPid> = caruspex_record::pack_names()
+        .into_iter()
+        .filter(|p| caruspex_record::pack_category(p) != PidCategory::HybridEv)
+        .flat_map(caruspex_record::pack_values_en)
+        .filter(|v| v.short_en == "Batt V" || v.short_en == "SOC")
+        .map(|v| v.pid)
+        .collect();
+    assert!(!other.is_empty());
+    let mut reading = caruspex_record::CustomReading {
+        ok: true,
+        answered: true,
+        ..Default::default()
+    };
+    reading.value.value = 12.6;
+    let readings = vec![reading; other.len()];
+    assert!(worker.battery_rows_after(&other, &readings).is_empty());
+}

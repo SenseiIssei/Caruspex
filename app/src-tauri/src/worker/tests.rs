@@ -11,11 +11,18 @@ use super::*;
 use crate::texts::{args, w};
 
 #[derive(Default)]
-pub(crate) struct Collect(pub Mutex<Vec<(String, Value)>>);
+pub(crate) struct Collect(
+    pub Mutex<Vec<(String, Value)>>,
+    /// The trip computer, for the tests that need one.
+    pub Mutex<crate::measure::Trip>,
+);
 
 impl Sink for Collect {
     fn emit(&self, event: &str, payload: Value) {
         self.0.lock().unwrap().push((event.to_string(), payload));
+    }
+    fn trip_metrics(&self) -> [Option<f64>; 8] {
+        self.1.lock().unwrap().metrics()
     }
 }
 

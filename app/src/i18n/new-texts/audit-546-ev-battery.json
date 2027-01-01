@@ -1,0 +1,74 @@
+[
+  {
+    "context": "caruspex::LivePage",
+    "de": "Berechnete Werte",
+    "en": "Calculated values",
+    "tr": {
+      "es": "Valores calculados",
+      "fr": "Valeurs calculées",
+      "pt": "Valores calculados",
+      "it": "Valori calcolati",
+      "nl": "Berekende waarden",
+      "pl": "Wartości obliczone",
+      "cs": "Vypočtené hodnoty",
+      "ru": "Вычисленные значения",
+      "uk": "Обчислені значення",
+      "tr": "Hesaplanan değerler",
+      "ar": "القيم المحسوبة",
+      "zh": "计算值",
+      "ja": "計算値",
+      "ko": "계산된 값",
+      "hi": "गणना किए गए मान",
+      "id": "Nilai terhitung",
+      "he": "ערכים מחושבים"
+    }
+  },
+  {
+    "context": "caruspex::LivePage",
+    "de": "Akkuleistung",
+    "en": "Battery power",
+    "tr": {
+      "es": "Potencia de la batería",
+      "fr": "Puissance de la batterie",
+      "pt": "Potência da bateria",
+      "it": "Potenza della batteria",
+      "nl": "Accuvermogen",
+      "pl": "Moc akumulatora",
+      "cs": "Výkon baterie",
+      "ru": "Мощность батареи",
+      "uk": "Потужність батареї",
+      "tr": "Akü gücü",
+      "ar": "قدرة البطارية",
+      "zh": "电池功率",
+      "ja": "バッテリー出力",
+      "ko": "배터리 출력",
+      "hi": "बैटरी की शक्ति",
+      "id": "Daya baterai",
+      "he": "הספק הסוללה"
+    }
+  },
+  {
+    "context": "caruspex::LivePage",
+    "de": "Ladestand des Akkus",
+    "en": "Battery charge",
+    "tr": {
+      "es": "Carga de la batería",
+      "fr": "Charge de la batterie",
+      "pt": "Carga da bateria",
+      "it": "Carica della batteria",
+      "nl": "Acculading",
+      "pl": "Poziom naładowania akumulatora",
+      "cs": "Nabití baterie",
+      "ru": "Заряд батареи",
+      "uk": "Заряд батареї",
+      "tr": "Akü şarjı",
+      "ar": "شحن البطارية",
+      "zh": "电池电量",
+      "ja": "バッテリー充電量",
+      "ko": "배터리 충전량",
+      "hi": "बैटरी चार्ज",
+      "id": "Daya isi baterai",
+      "he": "טעינת הסוללה"
+    }
+  }
+]

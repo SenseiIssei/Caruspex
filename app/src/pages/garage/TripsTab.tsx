@@ -1,5 +1,6 @@
 // The trips tab: what the trip computer kept of every drive.
 import { carValue } from "../../state/carAccess";
+import { savedTripTotals } from "../../state/garageTotals";
 import type { ReactNode } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow, StatTile } from "../../components/Tiles";
@@ -11,15 +12,10 @@ const tr = translator("caruspex::GaragePage");
 
 export function TripsTab({ car }: { car: GarageCar }) {
   useUnits();
-  let distance = 0;
-  let fuel = 0;
-  let cost = 0;
+  const totals = savedTripTotals(car);
   const rows: ReactNode[] = [];
   for (let i = carValue("Trips", car).length - 1; i >= 0; i--) {
     const trip = carValue("Trips", car)[i]!;
-    distance += trip.distanceKm;
-    fuel += trip.fuelLitres;
-    cost += trip.cost;
     let text = tr("%1, %2", distanceText(trip.distanceKm, 1), consumptionText(trip.averageL100));
     if (trip.cost > 0) text += tr(", %1", money(trip.cost));
     if (trip.maxSpeedKmh > 0) text += tr(", höchstens %1", quantity(trip.maxSpeedKmh, "km/h"));
@@ -37,9 +33,9 @@ export function TripsTab({ car }: { car: GarageCar }) {
   return (
     <div className="garage-tab">
       <div className="garage-tiles">
-        <StatTile icon="route" caption={tr("Strecke gesamt")} value={amount(distance, "km")} unit={shownUnit("km")} />
-        <StatTile icon="fuel" caption={tr("Verbrauch im Schnitt")} value={distance > 1 ? consumptionNumber((fuel / distance) * 100) : "--"} unit={consumptionUnit()} />
-        <StatTile icon="file" caption={tr("Kosten gesamt")} value={cost > 0 ? moneyNumber(cost) : "--"} unit={currencySign()} />
+        <StatTile icon="route" caption={tr("Strecke gesamt")} value={amount(totals.distanceKm, "km")} unit={shownUnit("km")} />
+        <StatTile icon="fuel" caption={tr("Verbrauch im Schnitt")} value={totals.economyKmPerL !== undefined ? consumptionNumber(100 / totals.economyKmPerL) : "--"} unit={consumptionUnit()} />
+        <StatTile icon="file" caption={tr("Kosten gesamt")} value={totals.cost > 0 ? moneyNumber(totals.cost) : "--"} unit={currencySign()} />
       </div>
       <div className="garage-rows">
         {rows}

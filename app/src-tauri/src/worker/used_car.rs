@@ -624,10 +624,30 @@ impl Worker {
         }
 
         let report = evaluate_used_car(&input);
-        let row = used_car_row(&input, &report, LifetimeRow::of(&lifetime));
+        self.publish_checked_battery(input.battery.as_ref());
+        let lifetime_row = LifetimeRow::of(&lifetime);
+        self.publish_lifetime_values(lifetime_row.as_ref());
+        let row = used_car_row(&input, &report, lifetime_row);
         progress(self, w("Fertig", "Done"), 100);
         self.emit("used_car_result", json!({ "row": row }));
         self.busy(false);
+    }
+
+    /// Publishes lifetime counter values already read from the car without
+    /// initiating any new OBD request.
+    pub(super) fn publish_lifetime_values(&mut self, row: Option<&LifetimeRow>) {
+        use caruspex_record::BuiltInDerived;
+        let dist = row.and_then(|r| (r.distance_km >= 0.0).then_some(r.distance_km));
+        let fuel = row.and_then(|r| (r.fuel_litres >= 0.0).then_some(r.fuel_litres));
+        let econ = row.and_then(|r| (r.consumption > 0.0).then_some(100.0 / r.consumption));
+        let recent =
+            row.and_then(|r| (r.recent_consumption > 0.0).then_some(100.0 / r.recent_consumption));
+        self.publish_derived_values(&[
+            (BuiltInDerived::VehicleLifetimeDistance, dist),
+            (BuiltInDerived::VehicleLifetimeFuel, fuel),
+            (BuiltInDerived::VehicleLifetimeEconomy, econ),
+            (BuiltInDerived::VehicleRecentEconomy, recent),
+        ]);
     }
 
     /// Distance, fuel and run time since the car was new; `row` is null for a
@@ -640,6 +660,7 @@ impl Worker {
             row = LifetimeRow::of(&self.with_obd(|o| o.read_lifetime(&supported, false)));
             self.busy(false);
         }
+        self.publish_lifetime_values(row.as_ref());
         self.emit("lifetime", json!({ "row": row }));
     }
 
@@ -680,32 +701,22 @@ impl Worker {
             }
         }
         facts.read = !got.is_empty();
+        // The check knows these values by its own names, also in OBDb packs
+        // whose short names differ.
+        let battery_rows = self.battery_rows_named(&facts.pack, &got);
+        self.emit_live(&battery_rows);
         judge_battery(&mut facts, &got);
         facts
     }
 }
 
-/// Health, charge and cell spread out of the values that came. A battery
-/// computer that has not measured yet says 0: no battery that lets itself be
-/// asked has no capacity left or a cell without voltage.
+/// Health, charge and cell spread out of the values that came.
 fn judge_battery(facts: &mut BatteryFacts, got: &HashMap<&str, f64>) {
-    let get = |key: &str| got.get(key).copied();
-    let measured = |key: &str| get(key).filter(|v| *v > 0.0);
-    facts.soh = measured("SOH").or_else(|| measured("SOH LBC")).or_else(|| {
-        match (measured("Full kWh"), get("BOL kWh")) {
-            (Some(full), Some(new)) if new > 1.0 => Some(100.0 * full / new),
-            _ => None,
-        }
-    });
-    facts.soc = get("SOC display")
-        .or_else(|| get("SOC"))
-        .or_else(|| get("SOC BMS"))
-        .or_else(|| get("SOC LBC"));
-    facts.cell_spread_v =
-        get("Cell V diff").or_else(|| match (measured("Cell V max"), measured("Cell V min")) {
-            (Some(max), Some(min)) => Some(max - min),
-            _ => None,
-        });
+    let [health, _, spread, charge, _] =
+        caruspex_record::battery_values(|name| got.get(name).copied());
+    facts.soh = health;
+    facts.soc = charge;
+    facts.cell_spread_v = spread;
 }
 
 #[cfg(test)]

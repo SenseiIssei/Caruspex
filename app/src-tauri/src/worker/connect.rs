@@ -247,6 +247,10 @@ impl Worker {
         self.left_out.clear();
         self.silence.forget();
         self.found_units.clear();
+        if !self.coming_back {
+            self.runtime_derived_values.clear();
+            self.battery = Default::default();
+        }
         self.other_bus_units.clear();
         self.older_units.clear();
         self.unit_faults = None;

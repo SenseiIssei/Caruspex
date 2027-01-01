@@ -162,6 +162,10 @@ impl Sink for TauriSink {
         }
     }
 
+    fn trip_metrics(&self) -> [Option<f64>; 8] {
+        self.trip.lock().map_or([None; 8], |trip| trip.metrics())
+    }
+
     // Tauri serializes the payload to JSON anyway; going through a Value
     // first cost about 15 allocations per live value. Nothing in
     // on_worker_event looks at live values.

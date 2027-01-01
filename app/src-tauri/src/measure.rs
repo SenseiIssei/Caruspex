@@ -83,6 +83,25 @@ impl Trip {
     pub fn summary(&self) -> Value {
         summary_json(&self.computer.summary())
     }
+
+    /// Idle time, idle fuel, idle fuel rate, CO2, CO2 per km, average speed,
+    /// moving average speed and maximum speed, as the trip summary has them.
+    /// What the trip has nothing for yet is missing, not 0.
+    pub fn metrics(&self) -> [Option<f64>; 8] {
+        let s = self.computer.summary();
+        let driven = s.driving_seconds > 0.0;
+        let burned = driven && s.fuel_source != FuelSource::None;
+        [
+            driven.then_some(s.idle_seconds),
+            burned.then_some(s.idle_litres),
+            (burned && s.idle_litres_per_hour > 0.0).then_some(s.idle_litres_per_hour),
+            burned.then_some(s.co2_kg),
+            (burned && s.co2_grams_per_km > 0.0).then_some(s.co2_grams_per_km),
+            driven.then_some(s.average_speed_kmh),
+            (s.moving_seconds > 0.0).then_some(s.average_moving_speed_kmh),
+            driven.then_some(s.max_speed_kmh),
+        ]
+    }
     pub fn feed(&mut self, row: &LiveRow) {
         if self.running {
             self.computer.add_sample(row.pid, row.value, row.time);

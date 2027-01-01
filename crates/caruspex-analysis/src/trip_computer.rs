@@ -97,6 +97,8 @@ pub struct TripSummary {
     pub live_litres_per_hour: f64,
     /// Average while idling.
     pub idle_litres_per_hour: f64,
+    /// Fuel used while idling.
+    pub idle_litres: f64,
     pub co2_grams_per_km: f64,
     pub co2_kg: f64,
     pub cost: f64,
@@ -561,6 +563,7 @@ impl TripComputer {
             driving_seconds: self.driving_seconds,
             moving_seconds: self.moving_seconds,
             idle_seconds: self.idle_seconds,
+            idle_litres: self.idle_fuel,
             gap_seconds: self.gap_seconds,
             max_speed_kmh: self.max_speed,
             ..Default::default()

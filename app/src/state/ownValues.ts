@@ -264,6 +264,7 @@ async function tellBackend(): Promise<void> {
   // integrator, and the mixed-tank price (or the typed trip price).
   const logged = (await import("./fuelPrice")).tankPrice(car);
   const typed = (await import("./tripSetup")).loadPrice();
+  const derivedValues = car ? (await import("./garageTotals")).carDerivedValues(car) : {};
   const fuelPrice = logged?.perLitre ?? (typed > 0 ? typed : null);
   if (mine !== turn) return;
   const payload = {
@@ -275,8 +276,9 @@ async function tellBackend(): Promise<void> {
     lookupTables,
     ...settings,
     carData: car ? carFormulaData(car) : {},
-    collectFuelData: values.collectFuelData === true,
-    integratorOn: values.integratorOff !== true,
+    derivedValues,
+    collectFuelData: !!values.collectFuelData,
+    integratorOn: !values.integratorOff,
     fuelPricePerLitre: fuelPrice,
   };
   const text = JSON.stringify(payload);

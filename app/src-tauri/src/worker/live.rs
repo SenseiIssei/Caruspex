@@ -509,6 +509,7 @@ impl Worker {
             let cal_rows = Self::reading_rows(&cal_list, cal_readings).0;
             self.collect_calibration(&cal_rows);
         }
+        let battery = self.battery_rows_after(&list, &readings);
         let (list, readings): (Vec<_>, Vec<_>) = list
             .into_iter()
             .zip(readings)
@@ -517,6 +518,7 @@ impl Worker {
         #[cfg(desktop)]
         self.keep_custom_for_ai(&readings);
         rows.append(&mut Self::reading_rows(&list, readings).0);
+        rows.extend(battery);
         self.send_polled(rows);
         // A round of calculated values alone says nothing about the car.
         self.note_car_answers(answered, self.round_asks_car);
@@ -571,7 +573,10 @@ impl Worker {
     /// Reads custom values and emits them; returns (ok, failed, first error).
     fn read_custom_now(&mut self, keys: &[i32]) -> (usize, usize, String) {
         let (list, readings, _) = self.ask_custom(keys);
-        self.emit_readings(&list, readings)
+        let battery = self.battery_rows_after(&list, &readings);
+        let result = self.emit_readings(&list, readings);
+        self.emit_live(&battery);
+        result
     }
 
     /// Asks these values, without the ones that are switched off, and in the

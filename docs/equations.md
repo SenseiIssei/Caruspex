@@ -415,3 +415,21 @@ per car and excluded from the AI assistant.
   without clamping, and for at most 5 minutes after the last reading) and
   `val{DistanceToEmpty}` (`val{FuelRemaining} * val{FuelEconomy}`, reporting 0 km when fuel is 0 and
   unavailable when fuel > 0 with infinite economy).
+- Saved trips and fuel log of the garage: `val{DistanceSavedTrips}`,
+  `val{FuelUsedSavedTrips}`, `val{FuelCostSavedTrips}`,
+  `val{FuelEconomySavedTrips}`, `val{FuelCostFuelLog}`. They stay away from the
+  AI assistant.
+- Counters since the car was new: `val{VehicleLifetimeDistance}`,
+  `val{VehicleLifetimeFuel}`, `val{VehicleLifetimeEconomy}`,
+  `val{VehicleRecentEconomy}`, and `val{TruckFuelEconomy}` of the truck check.
+  They have a value once the app has read the counters or done the check, until
+  another car is connected. Showing them asks the car for nothing.
+- Traction battery: `val{BatteryHealth}` (%), `val{BatteryPower}` (kW, as the
+  pack counts it), `val{BatteryCellSpread}` (V), `val{BatteryCharge}` (%),
+  `val{BatteryTemperature}` (°C), from the readings of the battery page, of a
+  board with values of the pack, or of the used car check. A health or a cell
+  voltage of 0 counts as not measured yet.
+- Current trip: `val{TripIdleTime}` (s), `val{TripIdleFuel}` (l),
+  `val{TripIdleFuelRate}` (l/h), `val{TripCO2}` (kg), `val{TripCO2PerKm}`
+  (g/km), `val{TripAvgSpeed}`, `val{TripMovingAvgSpeed}`, `val{TripMaxSpeed}`
+  (km/h), as the trip computer has them. Without a trip they have no value.
