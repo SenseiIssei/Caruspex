@@ -292,6 +292,8 @@ pub struct WorkerHandle {
     done: Arc<Mutex<Option<Receiver<()>>>>,
     #[cfg(desktop)]
     along: Arc<ai::Along>,
+    /// Wakes a replay read that is sleeping while the demo clock is paused.
+    demo_clock: Option<caruspex_demo::DemoRunClock>,
     calibration: Arc<crate::calibration::collector::SharedCalibration>,
 }
 
@@ -328,6 +330,9 @@ impl WorkerHandle {
     pub fn close(&self) {
         self.cancel.store(true, Ordering::SeqCst);
         self.interrupt.store(true, Ordering::SeqCst);
+        if let Some(clock) = &self.demo_clock {
+            clock.wake_waiters();
+        }
         self.send(Job::Close);
     }
     /// Ends the worker like `close` ends a job, and waits up to `wait` for
@@ -335,6 +340,9 @@ impl WorkerHandle {
     pub fn shutdown(&self, wait: Duration) -> bool {
         self.cancel.store(true, Ordering::SeqCst);
         self.interrupt.store(true, Ordering::SeqCst);
+        if let Some(clock) = &self.demo_clock {
+            clock.wake_waiters();
+        }
         self.send(Job::Shutdown);
         let done = self.done.lock().ok().and_then(|mut d| d.take());
         match done {
@@ -414,6 +422,7 @@ fn start(worker: Worker) -> WorkerHandle {
     #[cfg(desktop)]
     let along = worker.along.clone();
     let calibration = worker.calibration.borrow().shared();
+    let demo_clock = worker.demo_clock.clone();
     std::thread::Builder::new()
         .name("caruspex-worker".into())
         .spawn(move || {
@@ -431,6 +440,7 @@ fn start(worker: Worker) -> WorkerHandle {
         done: Arc::new(Mutex::new(Some(done_rx))),
         #[cfg(desktop)]
         along,
+        demo_clock,
         calibration,
     }
 }
@@ -456,7 +466,8 @@ impl caruspex_record::ReplayClock for DemoReplayClock {
             }
             match self.0.wall_wait_for_scheduled(target_ns) {
                 None => {
-                    std::thread::sleep(Duration::from_millis(5));
+                    // Paused: sleep until the clock changes or the read is cancelled.
+                    self.0.wait_while_paused(&cancel);
                 }
                 Some(Duration::ZERO) => {
                     let _ = self.0.reach_scheduled_ns(target_ns);
@@ -982,12 +993,35 @@ impl Worker {
         self.demo_scheduler.attach_log(clock.schedule_log());
         self.demo_clock = Some(clock);
         self.demo_config = Some(config);
+        self.publish_demo_clock_view();
         self.start_demo_harness();
     }
 
     #[allow(dead_code)]
     pub(crate) fn demo_replay_pass(&self) -> Option<u64> {
         self.demo_replay.as_ref().map(|r| r.pass())
+    }
+
+
+    fn publish_demo_clock_view(&self) {
+        let Some(vc) = &self.demo_clock else {
+            return;
+        };
+        let vehicle = self
+            .demo_config
+            .as_ref()
+            .map(|c| c.vehicle.display_name())
+            .unwrap_or_default();
+        let recording = self
+            .demo_config
+            .as_ref()
+            .is_some_and(|c| c.vehicle.is_replay());
+        vc.publish_view(
+            self.demo_connected(),
+            self.demo_replay_pass(),
+            &vehicle,
+            recording,
+        );
     }
 
     pub(crate) fn demo_clock_active(&self) -> bool {
@@ -1327,8 +1361,8 @@ impl Worker {
                                         None
                                     }
                                     Some(wait) => {
-                                        let slice = wait.min(Duration::from_millis(50));
-                                        match rx.recv_timeout(slice) {
+                                        // Sleep until the deadline or a job. A job wakes this wait.
+                                        match rx.recv_timeout(wait) {
                                             Ok(job) => Some(job),
                                             Err(RecvTimeoutError::Disconnected) => break,
                                             Err(RecvTimeoutError::Timeout) => {
@@ -1390,6 +1424,7 @@ impl Worker {
                 }
             }
             self.finish_real_processing();
+            self.publish_demo_clock_view();
             self.notify_demo_clock_if_changed();
             #[cfg(mobile)]
             self.keep_screen_on(self.measuring());

@@ -5,7 +5,8 @@
 //! without accumulating floating-point error. Any forward movement that would
 //! overflow `u64::MAX` is rejected with an error and leaves run time unchanged.
 
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -576,7 +577,21 @@ impl ClockInner {
 
 /// Shared controllable virtual clock. All clones refer to the same clock.
 #[derive(Clone)]
-pub struct DemoRunClock(Arc<Mutex<ClockInner>>);
+struct ClockShared {
+    inner: Mutex<ClockInner>,
+    /// Held by a thread that is about to sleep until the clock changes.
+    wake: Mutex<()>,
+    changed: Condvar,
+    /// Last connection and recording pass published by the worker, so the
+    /// interface can read the clock state without sending the worker a job.
+    published_connected: AtomicBool,
+    published_pass: Mutex<Option<u64>>,
+    published_vehicle: Mutex<String>,
+    published_recording: AtomicBool,
+}
+
+#[derive(Clone)]
+pub struct DemoRunClock(Arc<ClockShared>);
 
 impl std::fmt::Debug for DemoRunClock {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -596,7 +611,8 @@ impl DemoRunClock {
         start_date_unix_secs: i64,
     ) -> Result<Self, String> {
         timing.validate()?;
-        Ok(Self(Arc::new(Mutex::new(ClockInner {
+        Ok(Self(Arc::new(ClockShared {
+            inner: Mutex::new(ClockInner {
             anchor_run_ns: 0,
             anchor_wall: Instant::now(),
             base_app_secs,
@@ -613,20 +629,27 @@ impl DemoRunClock {
             fast_forward_saved: None,
             app_busy_depth: 0,
             schedule_log: ScheduleLog::new(),
-        }))))
+            }),
+            wake: Mutex::new(()),
+            changed: Condvar::new(),
+            published_connected: AtomicBool::new(false),
+            published_pass: Mutex::new(None),
+            published_vehicle: Mutex::new(String::new()),
+            published_recording: AtomicBool::new(false),
+        })))
     }
 
     /// Current run time in nanoseconds, returning an error if normal
     /// progression would overflow `u64::MAX`.
     pub fn now_ns_checked(&self) -> Result<u64, String> {
-        let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         inner.current_ns_at(Instant::now())
     }
 
     /// Current run time in nanoseconds (clamps only if an unchecked caller
     /// reads after an overflow was already rejected).
     pub fn now_ns(&self) -> u64 {
-        let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         inner
             .current_ns_at(Instant::now())
             .unwrap_or(inner.anchor_run_ns)
@@ -640,6 +663,7 @@ impl DemoRunClock {
     /// The app-wide stamp at process start, the base of every stamp.
     pub fn base_app_secs(&self) -> f64 {
         self.0
+            .inner
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .base_app_secs
@@ -647,7 +671,7 @@ impl DemoRunClock {
 
     /// Stamp for a reading or adapter voltage: `base_app_secs + run_time`.
     pub fn sample_seconds(&self) -> f64 {
-        let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let ns = inner
             .current_ns_at(Instant::now())
             .unwrap_or(inner.anchor_run_ns);
@@ -656,7 +680,7 @@ impl DemoRunClock {
 
     /// Calendar Unix timestamp in seconds: `start_date_unix_secs + run_time`.
     pub fn calendar_unix_secs(&self) -> i64 {
-        let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let ns = inner
             .current_ns_at(Instant::now())
             .unwrap_or(inner.anchor_run_ns);
@@ -673,6 +697,7 @@ impl DemoRunClock {
 
     pub fn timing(&self) -> DemoTiming {
         self.0
+            .inner
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .timing
@@ -680,15 +705,15 @@ impl DemoRunClock {
     }
 
     pub fn is_paused(&self) -> bool {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).is_paused()
+        self.0.inner.lock().unwrap_or_else(|e| e.into_inner()).is_paused()
     }
 
     pub fn is_panel_open(&self) -> bool {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).panel_open
+        self.0.inner.lock().unwrap_or_else(|e| e.into_inner()).panel_open
     }
 
     pub fn snapshot(&self) -> DemoClockSnapshot {
-        let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let ns = inner
             .current_ns_at(Instant::now())
             .unwrap_or(inner.anchor_run_ns);
@@ -709,6 +734,7 @@ impl DemoRunClock {
     /// Returns the shared scheduling debug log handle.
     pub fn schedule_log(&self) -> ScheduleLog {
         self.0
+            .inner
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .schedule_log
@@ -797,7 +823,8 @@ impl DemoRunClock {
     /// Normal progression check for a given elapsed wall time (primarily for
     /// unit tests verifying anchor math and `u64::MAX` boundaries).
     pub fn advance_normal_wall(&self, elapsed_wall_ns: u128) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.is_paused() || inner.processing_hold.is_some() {
             return Ok(inner.anchor_run_ns);
         }
@@ -823,7 +850,8 @@ impl DemoRunClock {
     /// Holds run time at the current moment while a computation runs whose
     /// allocated cost will only be known once it finishes.
     pub fn hold_for_computation(&self) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let start_run_ns = inner.reanchor(wall_now)?;
         inner.processing_hold = Some(ProcessingHold {
@@ -837,8 +865,9 @@ impl DemoRunClock {
     /// Finishes a computation started with `hold_for_computation`, supplying
     /// the allocated run-time cost in nanoseconds.
     pub fn finish_computation(&self, allocated_ns: u64) -> Result<ComputationOutcome, String> {
+        let _wake = WakeOnDrop(self);
         {
-            let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+            let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
             if let Some(hold) = &mut inner.processing_hold {
                 hold.scheduled_ns = hold
                     .start_run_ns
@@ -853,6 +882,7 @@ impl DemoRunClock {
     /// timestamps).
     pub fn in_poll_round(&self) -> bool {
         self.0
+            .inner
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .in_poll_round
@@ -861,7 +891,8 @@ impl DemoRunClock {
     /// Begins a computation with an allocated run-time cost. Run time stands
     /// still until `end_computation` is called.
     pub fn begin_computation(&self, allocated_ns: u64) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let start_run_ns = inner.reanchor(wall_now)?;
         let scheduled_ns = start_run_ns
@@ -879,7 +910,8 @@ impl DemoRunClock {
     /// progression, catch-up on overrun, or rate `max`, and draining any
     /// changes requested during processing.
     pub fn end_computation(&self) -> Result<ComputationOutcome, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let Some(hold) = inner.processing_hold.take() else {
             let cur = inner.reanchor(wall_now)?;
@@ -954,7 +986,8 @@ impl DemoRunClock {
     /// Marks the start of a poll round so simulator latency changes wait until
     /// the round finishes.
     pub fn begin_poll_round(&self) {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if let Some((lat, group_ms)) = inner.pending_sim_latency.take() {
             inner.timing.sim_latency = lat;
             inner.timing.group_latency_ms = group_ms;
@@ -965,7 +998,8 @@ impl DemoRunClock {
     /// Marks the end of a poll round and applies any pending simulator latency
     /// change.
     pub fn end_poll_round(&self) {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         inner.in_poll_round = false;
         if let Some((lat, group_ms)) = inner.pending_sim_latency.take() {
             inner.timing.sim_latency = lat;
@@ -978,7 +1012,8 @@ impl DemoRunClock {
     /// leak into run time. Under `real` app processing, wall time still
     /// advances normally.
     pub fn enter_app_work(&self) -> AppWorkGuard {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let _ = inner.reanchor(wall_now);
         inner.app_busy_depth = inner.app_busy_depth.saturating_add(1);
@@ -990,7 +1025,8 @@ impl DemoRunClock {
     /// elapsed between harness calls when app processing is `encoded` or
     /// `zero`.
     pub fn enter_harness_step(&self) -> AppWorkGuard {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         if inner.timing.app_processing == AppProcessing::Real {
             let _ = inner.reanchor(wall_now);
@@ -1008,7 +1044,8 @@ impl DemoRunClock {
     /// woke slightly late, while still rejecting any target earlier than
     /// the last committed anchor.
     pub fn arrive_at_scheduled_ns(&self, target_ns: u64) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let prev = inner.anchor_run_ns;
         if target_ns < prev {
@@ -1031,7 +1068,8 @@ impl DemoRunClock {
     /// Advances run time to `target_ns` on catch-up or scheduled point
     /// arrival, setting a new anchor.
     pub fn reach_scheduled_ns(&self, target_ns: u64) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let prev = inner.anchor_run_ns;
         let cur = inner.current_ns_at(wall_now)?;
@@ -1055,7 +1093,8 @@ impl DemoRunClock {
     /// Advances run time by `delta_ns` at rate `max` (or catch-up), rejecting
     /// overflow.
     pub fn advance_by_ns(&self, delta_ns: u64) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let cur = inner.reanchor(wall_now)?;
         let target = cur
@@ -1078,7 +1117,8 @@ impl DemoRunClock {
     /// Idle skip: moves run time straight to `target_ns`, rejecting backward
     /// movement or overflow.
     pub fn skip_to_ns(&self, target_ns: u64) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.is_paused() {
             return Ok(inner.anchor_run_ns);
         }
@@ -1101,7 +1141,8 @@ impl DemoRunClock {
 
     /// Jump forward by `delta_ns` nanoseconds. Rejects overflow.
     pub fn jump_ns(&self, delta_ns: u64) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let cur = inner.reanchor(wall_now)?;
         let target = cur
@@ -1125,7 +1166,8 @@ impl DemoRunClock {
     /// and switches to rate `max` and idle `skip`, saving the previous
     /// settings to restore on `end_fast_forward`.
     pub fn begin_fast_forward(&self, target_ns: u64) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let cur = inner.reanchor(wall_now)?;
         if target_ns < cur {
@@ -1153,7 +1195,8 @@ impl DemoRunClock {
 
     /// Ends a fast forward and restores the previous pacing and idle settings.
     pub fn end_fast_forward(&self) -> Result<u64, String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let cur = inner.reanchor(wall_now)?;
         if let Some(saved) = inner.fast_forward_saved.take() {
@@ -1165,7 +1208,8 @@ impl DemoRunClock {
     }
 
     pub fn pause(&self) -> Result<(), String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.processing_hold.is_some() {
             inner.pending_changes.push(PendingChange::Pause);
             return Ok(());
@@ -1174,7 +1218,8 @@ impl DemoRunClock {
     }
 
     pub fn resume(&self) -> Result<(), String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.processing_hold.is_some() {
             inner.pending_changes.push(PendingChange::Resume);
             return Ok(());
@@ -1183,8 +1228,9 @@ impl DemoRunClock {
     }
 
     pub fn set_rate(&self, pacing: Pacing) -> Result<(), String> {
+        let _wake = WakeOnDrop(self);
         pacing.validate()?;
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if matches!(pacing, Pacing::Max) && inner.timing.idle == IdleMode::Paced {
             return Err("demo rate 'max' cannot be combined with idle mode 'paced'".to_string());
         }
@@ -1196,8 +1242,9 @@ impl DemoRunClock {
     }
 
     pub fn set_timing(&self, timing: DemoTiming) -> Result<(), String> {
+        let _wake = WakeOnDrop(self);
         timing.validate()?;
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.processing_hold.is_some() {
             inner.pending_changes.push(PendingChange::SetTiming(timing));
             return Ok(());
@@ -1206,6 +1253,7 @@ impl DemoRunClock {
     }
 
     pub fn set_preset(&self, preset: Preset) -> Result<(), String> {
+        let _wake = WakeOnDrop(self);
         let mut next = DemoTiming::preset(preset);
         let existing_profile = self
             .0
@@ -1222,7 +1270,8 @@ impl DemoRunClock {
 
     /// Opens the manual time control panel, pausing the clock automatically.
     pub fn open_panel(&self) -> Result<(), String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let _ = inner.reanchor(wall_now)?;
         inner.panel_open = true;
@@ -1233,14 +1282,16 @@ impl DemoRunClock {
 
     /// Records a Pause or Resume button press inside the open panel.
     pub fn panel_set_pause(&self, paused: bool) {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         inner.panel_pause_override = Some(paused);
     }
 
     /// Records a rate choice inside the open panel (applied on close).
     pub fn panel_set_rate(&self, pacing: Pacing) -> Result<(), String> {
+        let _wake = WakeOnDrop(self);
         pacing.validate()?;
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         inner.panel_rate_override = Some(pacing);
         Ok(())
     }
@@ -1248,7 +1299,8 @@ impl DemoRunClock {
     /// Closes the manual time control panel, applying any rate or pause choice
     /// made in the panel and resuming if appropriate.
     pub fn close_panel(&self) -> Result<(), String> {
-        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         if let Some(pacing) = inner.panel_rate_override.take() {
             inner.timing.pacing = pacing;
@@ -1265,10 +1317,71 @@ impl DemoRunClock {
         Ok(())
     }
 
+    /// Wakes threads that are sleeping until the clock changes.
+    pub fn wake_waiters(&self) {
+        let _wake = self.0.wake.lock().unwrap_or_else(|e| e.into_inner());
+        self.0.changed.notify_all();
+    }
+
+    /// Sleeps until the clock changes or `cancel` is set. Does nothing when
+    /// the clock is not paused. The caller re-checks afterwards.
+    pub fn wait_while_paused(&self, cancel: &AtomicBool) {
+        self.sleep_while_paused(Some(cancel));
+    }
+
+    fn sleep_while_paused(&self, cancel: Option<&AtomicBool>) {
+        if cancel.is_some_and(|c| c.load(Ordering::SeqCst)) {
+            return;
+        }
+        let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
+        if !inner.is_paused() {
+            return;
+        }
+        let wake = self.0.wake.lock().unwrap_or_else(|e| e.into_inner());
+        if !inner.is_paused() || cancel.is_some_and(|c| c.load(Ordering::SeqCst)) {
+            return;
+        }
+        drop(inner);
+        let _wake = self
+            .0
+            .changed
+            .wait(wake)
+            .unwrap_or_else(|e| e.into_inner());
+    }
+
+    /// Records the connection and recording pass the interface shows, so a
+    /// state read does not have to ask the worker.
+    pub fn publish_view(&self, connected: bool, pass: Option<u64>, vehicle: &str, recording: bool) {
+        self.0.published_connected.store(connected, Ordering::SeqCst);
+        *self.0.published_pass.lock().unwrap_or_else(|e| e.into_inner()) = pass;
+        *self.0.published_vehicle.lock().unwrap_or_else(|e| e.into_inner()) = vehicle.to_string();
+        self.0.published_recording.store(recording, Ordering::SeqCst);
+    }
+
+    pub fn published_connected(&self) -> bool {
+        self.0.published_connected.load(Ordering::SeqCst)
+    }
+
+    pub fn published_pass(&self) -> Option<u64> {
+        *self.0.published_pass.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    pub fn published_vehicle(&self) -> String {
+        self.0
+            .published_vehicle
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+
+    pub fn published_recording(&self) -> bool {
+        self.0.published_recording.load(Ordering::SeqCst)
+    }
+
     /// Wall-clock duration to wait for a scheduled point (e.g. simulated
     /// latency or encoded app processing). Returns `None` when paused.
     pub fn wall_wait_for_scheduled(&self, target_ns: u64) -> Option<Duration> {
-        let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.is_paused() {
             return None;
         }
@@ -1295,7 +1408,7 @@ impl DemoRunClock {
     /// `target_ns`. Returns `None` when paused, `Some(Duration::ZERO)` when
     /// idle mode is `Skip` or pacing is `Max`.
     pub fn wall_wait_for_idle(&self, target_ns: u64) -> Option<Duration> {
-        let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.is_paused() {
             return None;
         }
@@ -1324,7 +1437,7 @@ impl DemoRunClock {
     /// Wall-clock duration remaining until `target_ns` from the current
     /// anchor (ignoring `app_busy_depth`, used by `wait_until_scheduled`).
     fn wall_wait_for_delivery(&self, target_ns: u64) -> Option<Duration> {
-        let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.is_paused() {
             return None;
         }
@@ -1363,8 +1476,8 @@ impl DemoRunClock {
         loop {
             match self.wall_wait_for_delivery(target_ns) {
                 None => {
-                    // Paused: wait briefly and re-check so resume wakes up.
-                    std::thread::sleep(Duration::from_millis(5));
+                    // Paused: sleep until resume, a jump, or another clock change.
+                    self.sleep_while_paused(None);
                 }
                 Some(Duration::ZERO) => {
                     return self.arrive_at_scheduled_ns(target_ns);
@@ -1383,12 +1496,21 @@ impl DemoRunClock {
     }
 }
 
+struct WakeOnDrop<'a>(&'a DemoRunClock);
+
+impl Drop for WakeOnDrop<'_> {
+    fn drop(&mut self) {
+        self.0.wake_waiters();
+    }
+}
+
 /// RAII guard returned by `DemoRunClock::enter_app_work`.
 pub struct AppWorkGuard(DemoRunClock);
 
 impl Drop for AppWorkGuard {
     fn drop(&mut self) {
-        let mut inner = self.0.0.lock().unwrap_or_else(|e| e.into_inner());
+        let _wake = WakeOnDrop(&self.0);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let _ = inner.reanchor(wall_now);
         inner.app_busy_depth = inner.app_busy_depth.saturating_sub(1);
@@ -1676,5 +1798,61 @@ mod tests {
                 "missing {expected:?} in {kinds:?}"
             );
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    fn voluntary_switches(name: &str) -> u64 {
+        let tasks = std::fs::read_dir("/proc/self/task").expect("task dir");
+        for task in tasks {
+            let task = task.expect("task").path();
+            let comm = std::fs::read_to_string(task.join("comm")).unwrap_or_default();
+            if comm.trim() == name {
+                let status = std::fs::read_to_string(task.join("status")).expect("status");
+                for line in status.lines() {
+                    if let Some(value) = line.strip_prefix("voluntary_ctxt_switches:") {
+                        return value.trim().parse().expect("switch count");
+                    }
+                }
+            }
+        }
+        panic!("thread {name} not found");
+    }
+
+    #[test]
+    fn paused_scheduled_wait_sleeps_until_the_clock_changes() {
+        let clock = DemoRunClock::new(DemoTiming::preset(Preset::Realistic), 0.0, 0).unwrap();
+        clock.pause().unwrap();
+        let target = clock.now_ns() + 5_000_000_000;
+        let waiter = clock.clone();
+        let (done_tx, done_rx) = std::sync::mpsc::channel();
+        let thread = std::thread::Builder::new()
+            .name("paused-clock-wait".into())
+            .spawn(move || {
+                let result = waiter.wait_until_scheduled(target);
+                done_tx.send(result).unwrap();
+            })
+            .unwrap();
+        std::thread::sleep(Duration::from_millis(80));
+        assert!(done_rx.try_recv().is_err(), "paused wait returned early");
+        #[cfg(target_os = "linux")]
+        let before = voluntary_switches("paused-clock-wait");
+        std::thread::sleep(Duration::from_millis(400));
+        #[cfg(target_os = "linux")]
+        {
+            let after = voluntary_switches("paused-clock-wait");
+            // A 5 ms poll would wake about 80 times in 400 ms.
+            assert!(
+                after.saturating_sub(before) < 10,
+                "paused wait kept waking: {} -> {after}",
+                before
+            );
+        }
+        assert!(done_rx.try_recv().is_err(), "paused wait returned while paused");
+        clock.resume().unwrap();
+        let result = done_rx
+            .recv_timeout(Duration::from_secs(8))
+            .expect("resume wakes the paused wait");
+        assert!(result.is_ok(), "{result:?}");
+        thread.join().unwrap();
     }
 }

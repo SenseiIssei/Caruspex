@@ -2777,7 +2777,42 @@ pub(crate) fn demo_clock_enabled(state: State<'_, AppState>) -> bool {
 /// The state of the demo clock, as the \`demo_clock\` event carries it.
 #[tauri::command(async)]
 pub(crate) fn demo_clock_state(state: State<'_, AppState>) -> Result<Value> {
-    demo_clock_request(&state, crate::worker::demo_harness::DemoClockRequest::State)
+    let Some(clock) = state.demo_clock.as_ref() else {
+        return Err("the app was not started with --demo-clock".to_string());
+    };
+    Ok(demo_clock_state_payload(clock))
+}
+
+/// Builds the clock state from the shared clock and the view the worker published.
+/// This does not send the worker a job, so polling the state does not wake it.
+fn demo_clock_state_payload(clock: &caruspex_demo::DemoRunClock) -> Value {
+    let snap = clock.snapshot();
+    let timing = &snap.timing;
+    let mut payload = serde_json::json!({
+        "preset": timing.preset.map(|p| p.as_str()),
+        "sim_latency": timing.sim_latency.as_str(),
+        "group_latency_ms": timing.group_latency_ms,
+        "app_processing": timing.app_processing.as_str(),
+        "idle": timing.idle.as_str(),
+        "rate": match timing.pacing {
+            caruspex_demo::Pacing::Rate(r) => serde_json::json!(r),
+            caruspex_demo::Pacing::Max => serde_json::json!("max"),
+        },
+        "paused": snap.paused,
+        "panel_open": snap.panel_open,
+        "run_time": snap.run_time_s,
+        "run_time_ns": snap.run_time_ns,
+        "sample_seconds": snap.sample_seconds,
+        "calendar_unix_secs": snap.calendar_unix_secs,
+        "vehicle": clock.published_vehicle(),
+        "connected": clock.published_connected(),
+        "recording": clock.published_recording(),
+        "has_cost_profile": timing.cost_profile.is_some(),
+    });
+    if let Some(pass) = clock.published_pass() {
+        payload["pass"] = serde_json::json!(pass);
+    }
+    payload
 }
 
 /// Sets the preset and optional overrides; answers with the effective settings.
