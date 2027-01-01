@@ -10,7 +10,7 @@ zaman en yenisini indirir. Caruspex'i yalnızca oradan indirin: başka yerlerdek
 | macOS 13 ve üzeri, Apple Silicon | [Disk görüntüsü](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | Intel sürümü yok |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | neredeyse her dağıtımda çalışır |
 | Debian, Ubuntu | [.deb paketi](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 ve üzeri | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 bit ARM, yani neredeyse her telefon |
+| Android 8 ve üzeri | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 bit ARM, yani neredeyse her telefon |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | TestFlight üzerinden test aşamasında, App Store'da değil |
 
 Windows ve macOS paketleri **ücretli bir sertifikayla imzalanmamıştır**, bu yüzden sistem ilk açılıştan önce bir kez

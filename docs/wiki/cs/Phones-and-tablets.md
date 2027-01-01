@@ -7,7 +7,7 @@ přes Bluetooth LE. Proto každá zpráva pomůže.
 
 ## Android
 
-Potřebuje Android 7 nebo novější na 64bitovém zařízení ARM. Nainstalujte ji podle stránky [Instalace](Installation.md#android).
+Potřebuje Android 8 nebo novější na 64bitovém zařízení ARM. Nainstalujte ji podle stránky [Instalace](Installation.md#android).
 
 | Funguje | Nefunguje |
 |---|---|

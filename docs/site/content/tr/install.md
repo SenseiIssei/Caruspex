@@ -32,7 +32,7 @@ Seri adaptörleri `sudo` olmadan kullanmak için kendinizi bir kez `dialout` gru
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 ve sonrası
+## Android 8 ve sonrası
 
 `Caruspex-<version>-android-arm64.apk`: 64 bit ARM işlemcili telefon ve tabletler için, yani neredeyse hepsi. Dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar.
 

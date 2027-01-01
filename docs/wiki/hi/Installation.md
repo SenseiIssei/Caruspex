@@ -10,7 +10,7 @@
 | macOS 13 और नया, Apple Silicon | [डिस्क इमेज](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | Intel वर्शन नहीं है |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | लगभग हर डिस्ट्रीब्यूशन पर चलता है |
 | Debian, Ubuntu | [.deb पैकेज](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 और नया | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bit ARM, यानी लगभग हर फ़ोन |
+| Android 8 और नया | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bit ARM, यानी लगभग हर फ़ोन |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | TestFlight से टेस्ट में है, App Store में नहीं |
 
 Windows और macOS के पैकेज **किसी पेड सर्टिफ़िकेट से साइन नहीं हैं**, इसलिए पहली बार चलाने से पहले सिस्टम एक बार पूछता है।

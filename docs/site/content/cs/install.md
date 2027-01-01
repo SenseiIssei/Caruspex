@@ -32,7 +32,7 @@ Abyste mohli používat sériové adaptéry bez `sudo`, přidejte se jednou do s
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 a novější
+## Android 8 a novější
 
 `Caruspex-<version>-android-arm64.apk`: Pro telefony a tablety s 64bitovým procesorem ARM, tedy téměř všechny. Otevřete soubor a jednou povolte prohlížeči instalovat neznámé aplikace. Android se ptá, protože aplikace nepochází z Obchodu Play.
 

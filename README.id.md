@@ -350,7 +350,7 @@ Paket siap pakai ada di [halaman rilis](https://github.com/SenseiIssei/Caruspex/
 | macOS 13 ke atas, Apple Silicon | `Caruspex-<version>-macos.dmg` | Seret aplikasi ke Applications |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` lalu jalankan |
 | Debian dan Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Pasang dengan `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
-| Android 7 dan yang lebih baru (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Buka berkas dan izinkan peramban sekali untuk memasang aplikasi tidak dikenal. Android bertanya karena aplikasi ini tidak berasal dari Play Store. |
+| Android 8 dan yang lebih baru (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Buka berkas dan izinkan peramban sekali untuk memasang aplikasi tidak dikenal. Android bertanya karena aplikasi ini tidak berasal dari Play Store. |
 | Hanya alat baris perintah | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Untuk skrip dan server, tanpa antarmuka |
 
 Paket belum ditandatangani, jadi sistem bertanya sekali. Windows: "Info selengkapnya", lalu "Tetap jalankan". macOS: setelah percobaan pertama, Pengaturan Sistem, Privasi & Keamanan, "Tetap Buka".

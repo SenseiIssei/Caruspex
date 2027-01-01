@@ -10,7 +10,7 @@ pobierają najnowszą. Pobieraj Caruspex tylko stamtąd: kopie z innych miejsc m
 | macOS 13 i nowszy, Apple Silicon | [Obraz dysku](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | brak wersji dla Intela |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | działa na prawie każdej dystrybucji |
 | Debian, Ubuntu | [Pakiet .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 i nowszy | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bitowy ARM, czyli prawie każdy telefon |
+| Android 8 i nowszy | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bitowy ARM, czyli prawie każdy telefon |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | w testach przez TestFlight, nie ma go w App Store |
 
 Pakiety dla Windows i macOS **nie są podpisane płatnym certyfikatem**, więc system pyta raz przed pierwszym

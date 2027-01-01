@@ -9,7 +9,7 @@
 | macOS 13 以降、Apple Silicon | [ディスクイメージ](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | Intel 版はありません |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | ほぼすべてのディストリビューションで動作 |
 | Debian、Ubuntu | [.deb パッケージ](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 以降 | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 ビット ARM (ほぼすべてのスマートフォン) |
+| Android 8 以降 | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 ビット ARM (ほぼすべてのスマートフォン) |
 | iPhone、iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | TestFlight でテスト中で、App Store にはありません |
 
 Windows と macOS のパッケージは **有料の証明書で署名していない** ため、初回起動の前に一度だけシステムの確認が表示されます。ファイルが本物かを確かめる方法は[アップデートとダウンロードの確認](Updates-and-verifying-downloads.md)にあります。

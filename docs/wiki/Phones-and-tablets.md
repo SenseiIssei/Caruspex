@@ -6,7 +6,7 @@ every report helps.
 
 ## Android
 
-Needs Android 7 or newer on a 64-bit ARM device. Install it as described on [Installation](Installation.md#android).
+Needs Android 8 or newer on a 64-bit ARM device. Install it as described on [Installation](Installation.md#android).
 
 | Works | Does not work |
 |---|---|

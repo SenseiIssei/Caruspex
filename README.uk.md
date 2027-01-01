@@ -350,7 +350,7 @@ Caruspex створюється як хобі-проєкт: я працюю на
 | macOS 13 і новіші, Apple Silicon | `Caruspex-<version>-macos.dmg` | Перетягніть застосунок у «Програми» |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` і запустити |
 | Debian і Ubuntu, 64-біт | `Caruspex-<version>-linux-amd64.deb` | Встановлення: `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
-| Android 7 і новіші (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Відкрийте файл і один раз дозвольте браузеру встановлювати невідомі застосунки. Android запитує, бо застосунок не з Google Play. |
+| Android 8 і новіші (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Відкрийте файл і один раз дозвольте браузеру встановлювати невідомі застосунки. Android запитує, бо застосунок не з Google Play. |
 | Лише консольна утиліта | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Для скриптів і серверів, без інтерфейсу |
 
 Пакети ще не підписано, тому система один раз запитає. Windows: "Докладніше", потім "Усе одно запустити". macOS: після першої спроби Системні параметри, Приватність і безпека, "Усе одно відкрити".

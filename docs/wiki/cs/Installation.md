@@ -10,7 +10,7 @@ stáhnou tu nejnovější. Caruspex stahujte jen odtud: kopie odjinud mohou být
 | macOS 13 a novější, Apple Silicon | [Obraz disku](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | verze pro Intel není |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | běží téměř na každé distribuci |
 | Debian, Ubuntu | [balíček .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 a novější | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64bitový ARM, tedy téměř každý telefon |
+| Android 8 a novější | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64bitový ARM, tedy téměř každý telefon |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | testuje se přes TestFlight, v App Storu není |
 
 Balíčky pro Windows a macOS **nejsou podepsané placeným certifikátem**, takže se systém před prvním spuštěním jednou

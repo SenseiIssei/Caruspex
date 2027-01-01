@@ -291,7 +291,7 @@ Fertige Pakete liegen auf der [Release-Seite](https://github.com/SenseiIssei/Car
 | macOS ab 13, Apple Silicon | `Caruspex-<version>-macos.dmg` | App in den Programme-Ordner ziehen |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` und starten |
 | Debian und Ubuntu, 64 Bit | `Caruspex-<version>-linux-amd64.deb` | Installieren mit `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
-| Android 7 und neuer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Die Datei öffnen und dem Browser einmal erlauben, unbekannte Apps zu installieren. Android fragt, weil die App nicht aus dem Play Store kommt. |
+| Android 8 und neuer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Die Datei öffnen und dem Browser einmal erlauben, unbekannte Apps zu installieren. Android fragt, weil die App nicht aus dem Play Store kommt. |
 | Nur das Konsolenwerkzeug | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Für Skripte und Server, ohne Oberfläche |
 
 Die Pakete sind noch nicht signiert, darum fragt das System einmal nach. Windows: "Weitere Informationen", dann "Trotzdem ausführen". macOS: nach dem ersten Versuch Systemeinstellungen, Datenschutz & Sicherheit, "Dennoch öffnen".

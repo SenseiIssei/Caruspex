@@ -9,7 +9,7 @@
 | macOS 13 及更新版本，Apple Silicon | [磁盘映像](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | 没有 Intel 版 |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | 几乎能在任何发行版上运行 |
 | Debian、Ubuntu | [.deb 软件包](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 及更新版本 | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 位 ARM，几乎所有手机都是 |
+| Android 8 及更新版本 | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 位 ARM，几乎所有手机都是 |
 | iPhone、iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | 通过 TestFlight 测试中，未上架 App Store |
 
 Windows 和 macOS 安装包**没有用付费证书签名**，所以系统在第一次启动前会询问一次。如何确认文件确实是官方原版，见[更新与验证下载](Updates-and-verifying-downloads.md)。

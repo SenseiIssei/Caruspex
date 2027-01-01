@@ -7,7 +7,7 @@ todo relatório ajuda.
 
 ## Android
 
-Precisa de Android 7 ou mais novo em um aparelho ARM de 64 bits. Instale como descrito em [Instalação](Installation.md#android).
+Precisa de Android 8 ou mais novo em um aparelho ARM de 64 bits. Instale como descrito em [Instalação](Installation.md#android).
 
 | Funciona | Não funciona |
 |---|---|

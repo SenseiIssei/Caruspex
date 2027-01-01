@@ -32,7 +32,7 @@ Para usar adaptadores seriais sem `sudo`, adicione seu usuário ao grupo `dialou
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 e mais novo
+## Android 8 e mais novo
 
 `Caruspex-<version>-android-arm64.apk`: Para celulares e tablets com processador ARM de 64 bits, ou seja, quase todos. Abra o arquivo e permita uma vez que o navegador instale apps desconhecidos. O Android pergunta porque o aplicativo não vem da Play Store.
 

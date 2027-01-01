@@ -5,7 +5,7 @@
 
 ## Android
 
-需要 64 位 ARM 设备上的 Android 7 或更新版本。安装方法见[安装](Installation.md#android)。
+需要 64 位 ARM 设备上的 Android 8 或更新版本。安装方法见[安装](Installation.md#android)。
 
 | 能用 | 不能用 |
 |---|---|

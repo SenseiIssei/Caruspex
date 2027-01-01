@@ -9,7 +9,7 @@ Toutes les versions sont sur la [page des versions](https://github.com/SenseiIss
 | macOS 13 et plus récent, Apple Silicon | [Image disque](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | pas de version Intel |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | fonctionne sur presque toutes les distributions |
 | Debian, Ubuntu | [Paquet .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 et plus récent | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM 64 bits, soit presque tous les téléphones |
+| Android 8 et plus récent | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM 64 bits, soit presque tous les téléphones |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | en test via TestFlight, pas sur l'App Store |
 
 Les paquets Windows et macOS **ne sont pas signés avec un certificat payant**, le système demande donc confirmation une fois avant le premier démarrage. Pour vous assurer qu'un fichier est bien le bon, voir [Mises à jour et vérification](Updates-and-verifying-downloads.md).

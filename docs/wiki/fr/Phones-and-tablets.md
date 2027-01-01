@@ -7,7 +7,7 @@ Bluetooth LE. Chaque rapport aide donc.
 
 ## Android
 
-Il faut Android 7 ou plus récent sur un appareil ARM 64 bits. Installez-la comme décrit dans [Installation](Installation.md#android).
+Il faut Android 8 ou plus récent sur un appareil ARM 64 bits. Installez-la comme décrit dans [Installation](Installation.md#android).
 
 | Ce qui marche | Ce qui ne marche pas |
 |---|---|

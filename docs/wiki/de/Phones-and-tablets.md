@@ -7,7 +7,7 @@ Auto** verbunden, über Bluetooth LE. Deshalb hilft jeder Bericht.
 
 ## Android
 
-Braucht Android 7 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wie unter
+Braucht Android 8 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wie unter
 [Installation](Installation.md#android) beschrieben.
 
 | Geht | Geht nicht |

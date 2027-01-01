@@ -10,7 +10,7 @@
 | macOS 13 і новіші, Apple Silicon | [Образ диска](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | версії для Intel немає |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | працює майже в кожному дистрибутиві |
 | Debian, Ubuntu | [Пакет .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 і новіші | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-бітний ARM, тобто майже кожен телефон |
+| Android 8 і новіші | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-бітний ARM, тобто майже кожен телефон |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | тестується через TestFlight, в App Store ще немає |
 
 Пакети для Windows і macOS **не підписані платним сертифікатом**, тому система один раз запитає перед першим запуском. Як

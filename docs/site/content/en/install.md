@@ -32,7 +32,7 @@ To use serial adapters without `sudo`, add yourself to the `dialout` group once,
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 and newer
+## Android 8 and newer
 
 `Caruspex-<version>-android-arm64.apk`: For phones and tablets with a 64-bit ARM processor, which is almost all of them. Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store.
 

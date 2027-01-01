@@ -8,18 +8,22 @@
 #   tools/android_release.sh              with the Tauri CLI from npm
 #   tools/android_release.sh --build-cli  builds the Tauri CLI from source
 #
+# CARUSPEX_ANDROID_TARGET=x86_64 builds for an emulator instead
+# (.github/workflows/android-start.yml).
+#
 # Needs rustup, Node 20.19 or newer, JDK 21 and ANDROID_HOME. The NDK is taken
 # from NDK_HOME, or installed with the sdkmanager.
 set -euo pipefail
 
 RUST=1.101.0
 NDK=30.0.16248370 # the same number as `ndk:` in packaging/fdroid
+target=${CARUSPEX_ANDROID_TARGET:-aarch64}
 
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 android="$root/app/src-tauri/gen/android"
 cd "$root"
 
-rustup toolchain install "$RUST" --profile minimal --target aarch64-linux-android
+rustup toolchain install "$RUST" --profile minimal --target "$target-linux-android"
 export RUSTUP_TOOLCHAIN=$RUST
 
 if ! grep -qs "^Pkg.Revision *= *$NDK$" "${NDK_HOME:-}/source.properties"; then
@@ -58,10 +62,10 @@ printf '#!/bin/sh\nexec "$@" "--remap-path-prefix=%s=/cargo" "--remap-path-prefi
   "$cargo_home" "$root" > "$wrapper"
 chmod +x "$wrapper"
 export RUSTC_WRAPPER=$wrapper
-export CFLAGS_aarch64_linux_android="-ffile-prefix-map=$cargo_home=/cargo -ffile-prefix-map=$root=/caruspex"
+export "CFLAGS_${target}_linux_android=-ffile-prefix-map=$cargo_home=/cargo -ffile-prefix-map=$root=/caruspex"
 
 # This build looks for updates, unless a store installed it (update.rs).
 export CARUSPEX_OFFICIAL_BUILD=1
 
 cd app
-npm run tauri -- android build --apk --target aarch64
+npm run tauri -- android build --apk --target "$target"

@@ -32,7 +32,7 @@ USB アダプターには、その USB チップ用のドライバーが必要�
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 以降
+## Android 8 以降
 
 `Caruspex-<version>-android-arm64.apk` は、64 ビット ARM プロセッサーのスマートフォンとタブレット用です。ほとんどの機種が当てはまります。ファイルを開き、ブラウザーに不明なアプリのインストールを一度だけ許可します。Play ストアのアプリではないため、Android が確認を求めます。
 

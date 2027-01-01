@@ -356,7 +356,7 @@ Caruspex 是我利用业余时间开发的个人爱好项目。有些事情我�
 | macOS 13 及更新，Apple Silicon | `Caruspex-<version>-macos.dmg` | 把应用拖到“应用程序” |
 | Linux，x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` 后启动 |
 | Debian 和 Ubuntu，64 位 | `Caruspex-<version>-linux-amd64.deb` | 用 `sudo apt install ./Caruspex-<version>-linux-amd64.deb` 安装 |
-| Android 7 及更新版本（ARM，64 位） | `Caruspex-<version>-android-arm64.apk` | 打开文件，并允许浏览器安装未知应用（只需一次）。Android 会询问，因为该应用不是来自 Play 商店。 |
+| Android 8 及更新版本（ARM，64 位） | `Caruspex-<version>-android-arm64.apk` | 打开文件，并允许浏览器安装未知应用（只需一次）。Android 会询问，因为该应用不是来自 Play 商店。 |
 | 仅命令行工具 | `caruspex_cli-<version>-windows-x64.zip`、`caruspex_cli-<version>-linux-x86_64.tar.gz`、`caruspex_cli-<version>-macos.tar.gz` | 用于脚本和服务器，没有界面 |
 
 安装包还没有签名，所以系统会询问一次。Windows：“更多信息”，然后“仍要运行”。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点“仍要打开”。
