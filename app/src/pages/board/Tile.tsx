@@ -10,7 +10,9 @@ import { outside, type Limit } from "../../lib/limits";
 import { NO_NUMBER, notANumber } from "../../lib/ownText";
 import { shownRange, shownText, shownUnit, tooMuch, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
-import { isDerivedKey } from "../../state/derivedValues";
+import { useActiveCar } from "../../state/carAccess";
+import { FUEL_BELOW_EMPTY_PERCENT_KEY, isDerivedKey } from "../../state/derivedValues";
+import { COMBINED_FUEL_REF, FUEL_LEVEL_PID, evalCombinedFuelState } from "./fuelTile";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
 import { live, liveFrames } from "../../state/session";
@@ -95,7 +97,9 @@ function Line({ liveKey, range, histories }: { liveKey: number; range?: readonly
   );
 }
 
-export const Tile = memo(function Tile({ tile, value, missing, histories, waiting }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories; waiting?: string }) {
+type TileProps = { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories; waiting?: string };
+
+function ValueTile({ tile, value, missing, histories, waiting }: TileProps) {
   useUnits();
   const limit = useLimits()[value?.key ?? -1];
   const range = value?.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
@@ -161,4 +165,36 @@ export const Tile = memo(function Tile({ tile, value, missing, histories, waitin
       {form === "history" && text === null ? <Line liveKey={value.key} range={value.range} histories={histories} /> : null}
     </>
   );
+}
+
+const wholeFuelRow = (row: LiveRow | undefined): LiveRow | undefined => row;
+
+// The optional fuel tile reads the limits of the active car straight from the
+// Garage. Other tiles keep drawing only when their picture changes.
+function FuelTile(props: TileProps) {
+  useUnits();
+  const { value, missing } = props;
+  const car = useActiveCar();
+  const rows = useLive([FUEL_LEVEL_PID, FUEL_BELOW_EMPTY_PERCENT_KEY], wholeFuelRow);
+  const state = evalCombinedFuelState(rows[0], rows[1], car);
+  if (!value || missing || state.kind === "normal") return <ValueTile {...props} />;
+
+  const range = value.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
+  const shown = toShown(state.kind === "above-stops" ? state.top : state.row.value, "%", value.name);
+  const text = localeNumber(shown, placesOf(shown, range, "%"));
+  const display = state.kind === "above-stops" ? "> " + text : state.kind === "below-reliable" ? text + " ?" : text;
+  const css = state.kind === "below-empty" ? " below-empty" : state.kind === "below-reliable" ? " below-trusted" : "";
+  return (
+    <>
+      <div className="board-name">{value.name}</div>
+      <div className={"board-number num" + css}>
+        <span>{display}</span>
+        <small className="ltr">{shownUnit("%", value.name)}</small>
+      </div>
+    </>
+  );
+}
+
+export const Tile = memo(function Tile(props: TileProps) {
+  return props.tile.value === COMBINED_FUEL_REF ? <FuelTile {...props} /> : <ValueTile {...props} />;
 });

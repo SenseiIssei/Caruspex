@@ -46,6 +46,10 @@
 .board-tile.wide { grid-column: span 2; }
 .board-tile.large { grid-column: span 2; grid-row: span 2; }
 .board-tile:has(.warn) { border-color: var(--warn); }
+.board-tile:has(.below-trusted) { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 22%, var(--surface)); }
+.board-tile:has(.below-empty) { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 22%, var(--surface)); }
+.board-number.below-empty { color: var(--bad); }
+.board-number.below-trusted { color: var(--warn); }
 button.board-tile { cursor: pointer; }
 button.board-tile:hover { border-color: var(--hover-line); }
 button.board-tile.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
