@@ -130,6 +130,7 @@ enum Op {
     Has,
     Str,
     Num,
+    Label,
     Concat,
     Contains,
     Len,
@@ -350,6 +351,7 @@ const FUNCTIONS: &[FunctionSpec] = &[
     FunctionSpec::fixed("HAS", Op::Has, 1),
     FunctionSpec::fixed("STR", Op::Str, 1),
     FunctionSpec::fixed("NUM", Op::Num, 1),
+    FunctionSpec::fixed("LABEL", Op::Label, 2),
     FunctionSpec::range("CONCAT", Op::Concat, 2, usize::MAX),
     FunctionSpec::fixed("CONTAINS", Op::Contains, 2),
     FunctionSpec::fixed("LEN", Op::Len, 1),
@@ -2500,6 +2502,18 @@ fn compare(
     use EquationValue::{Number, Text};
     match (a, b) {
         (Number(a), Number(b)) => Ok(a.partial_cmp(b)),
+        (
+            Number(a),
+            Text {
+                number: Some(b), ..
+            },
+        ) => Ok(a.partial_cmp(b)),
+        (
+            Text {
+                number: Some(a), ..
+            },
+            Number(b),
+        ) => Ok(a.partial_cmp(b)),
         (Text { text: a, .. }, Text { text: b, .. }) => Ok(Some(a.cmp(b))),
         _ => Err(fail(
             "Zahl und Text lassen sich nicht vergleichen. STR oder NUM wandelt um.",
@@ -2707,7 +2721,10 @@ impl Evaluator<'_> {
             },
             Op::Str => bounded(written(self.eval(node.args[0])?)),
             Op::Num => match self.eval(node.args[0])? {
-                EquationValue::Text { text, .. } => parse_number(&text)
+                EquationValue::Text {
+                    number: Some(n), ..
+                } => Ok(EquationValue::Number(n)),
+                EquationValue::Text { text, number: None } => parse_number(&text)
                     .map(EquationValue::Number)
                     .ok_or_else(|| {
                         EquationFault::Invalid(format!(
@@ -2717,6 +2734,20 @@ impl Evaluator<'_> {
                     }),
                 number => Ok(number),
             },
+            Op::Label => {
+                let n = self.number(node.args[0])?;
+                if !n.is_finite() {
+                    return Err(not_finite());
+                }
+                let text = as_text(self.eval(node.args[1])?)?;
+                if text.len() > MAX_TEXT {
+                    return Err(fail("Text ist zu lang.", "Text is too long."));
+                }
+                Ok(EquationValue::Text {
+                    text,
+                    number: Some(n),
+                })
+            }
             Op::Concat => {
                 let mut text = String::new();
                 for &part in &node.args {
@@ -4914,6 +4945,73 @@ mod math_and_curve_tests {
 
         let sn = TorqueEquation::new_for_pack("SMOOTHNOISE(CLAMP(COS(RANDOM()):0:1):10)");
         assert!(sn.ok(), "{}", sn.error());
+    }
+
+    #[test]
+    fn label_carries_number_and_text_in_arithmetic_comparisons_num_str_and_lookup() {
+        let eq = TorqueEquation::new("LABEL(2:'OK')");
+        assert!(eq.ok(), "{}", eq.error());
+        let v = eq.value(&[], &NoValues, None, 0, 0.0).unwrap();
+        assert_eq!(
+            v,
+            EquationValue::Text {
+                text: "OK".to_string(),
+                number: Some(2.0),
+            }
+        );
+
+        // Arithmetic and number comparisons use the carried number.
+        assert!((eval_num("LABEL(2:'OK') + 3").unwrap() - 5.0).abs() < 1e-12);
+        assert_eq!(eval_num("LABEL(2:'OK') gt 1").unwrap(), 1.0);
+        assert_eq!(eval_num("1 lt LABEL(2:'OK')").unwrap(), 1.0);
+        assert_eq!(eval_num("LABEL(2:'OK') eq 2").unwrap(), 1.0);
+        assert_eq!(eval_num("LABEL(2:'OK') eq 'OK'").unwrap(), 1.0);
+
+        // NUM returns the carried number; STR returns the text.
+        assert_eq!(eval_num("NUM(LABEL(2.5:'OK'))").unwrap(), 2.5);
+        assert_eq!(eval_num("NUM('42.5')").unwrap(), 42.5);
+        let s = TorqueEquation::new("STR(LABEL(2.5:'OK'))")
+            .value(&[], &NoValues, None, 0, 0.0)
+            .unwrap();
+        assert_eq!(s, EquationValue::text("OK".to_string()));
+
+        // Plain text still cannot be compared with a number.
+        assert!(matches!(
+            eval_num("'OK' gt 1"),
+            Err(EquationFault::Invalid(_))
+        ));
+
+        // Inside LOOKUP: LABEL sets its own number, while plain text keeps input.
+        let lk = TorqueEquation::new("LOOKUP(A:'OTHER':1=LABEL(10:'ONE'):2='TWO')");
+        assert!(lk.ok(), "{}", lk.error());
+        assert_eq!(
+            lk.value(&[1], &NoValues, None, 0, 0.0).unwrap(),
+            EquationValue::Text {
+                text: "ONE".to_string(),
+                number: Some(10.0),
+            }
+        );
+        assert_eq!(
+            lk.value(&[2], &NoValues, None, 0, 0.0).unwrap(),
+            EquationValue::Text {
+                text: "TWO".to_string(),
+                number: Some(2.0),
+            }
+        );
+        assert_eq!(
+            lk.value(&[9], &NoValues, None, 0, 0.0).unwrap(),
+            EquationValue::Text {
+                text: "OTHER".to_string(),
+                number: Some(9.0),
+            }
+        );
+
+        // Missing input gives Missing.
+        let eq_miss = TorqueEquation::new("LABEL(val{x}:'OK')");
+        assert!(matches!(
+            eq_miss.value(&[], &NoValues, None, 0, 0.0),
+            Err(EquationFault::Missing(_))
+        ));
     }
 
     #[test]

@@ -112,14 +112,15 @@ A text stands in single quotes: `if val{Oil pressure} lt 0.5 and [0C] gt 500 the
 
 | Written | Result |
 | --- | --- |
-| `STR(x)`, `NUM(s)` | a number as text, a text as number |
+| `STR(x)`, `NUM(s)` | a number as text, a text as number (returns the carried number when `s` has one) |
+| `LABEL(n:s)` | a value that displays as the text `s` and carries the number `n` for arithmetic, number comparisons and `NUM` |
 | `CONCAT(a:b:...)` | all of them as one text |
 | `CONTAINS(s:part)` | 1 if the text s contains the text part, else 0 |
 | `LEN(s)`, `LOWER(s)`, `UPPER(s)` | length, lower case, upper case |
 
 - Texts are compared character by character, and `'a'` is not `'A'`.
 - A number and a text cannot be compared. Convert one of them.
-- A quoted result of `LOOKUP` is a text. Where a number is needed, the looked-up input counts, as in Torque.
+- A quoted result of `LOOKUP` is a text. Where a number is needed, the looked-up input counts, as in Torque. Use `LABEL(n:'text')` when the entry should carry a different number `n`.
 
 ## No data and no result
 
