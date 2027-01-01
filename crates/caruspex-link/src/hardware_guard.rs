@@ -15,9 +15,18 @@ pub fn demo_clock_hardware_block_started() {
 
 /// Called when a worker with the demo clock is dropped.
 pub fn demo_clock_hardware_block_ended() {
-    let _ = DEMO_CLOCK_WORKERS.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
-        Some(n.saturating_sub(1))
-    });
+    let mut current = DEMO_CLOCK_WORKERS.load(Ordering::SeqCst);
+    while current > 0 {
+        match DEMO_CLOCK_WORKERS.compare_exchange(
+            current,
+            current - 1,
+            Ordering::SeqCst,
+            Ordering::SeqCst,
+        ) {
+            Ok(_) => break,
+            Err(seen) => current = seen,
+        }
+    }
 }
 
 /// Refuses to open real hardware while any demo clock is active.
