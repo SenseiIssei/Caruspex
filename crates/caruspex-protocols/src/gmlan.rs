@@ -1,5 +1,5 @@
-//! The fault list of GM cars and the Saab 9-3 from 2003 on, over GM's older
-//! service A9.
+//! The fault list of GM cars, the Saab 9-3 from 2003 on and the Opel Astra H
+//! and Zafira B, over GM's older service A9.
 //!
 //! These cars refuse the UDS service 19. Their control units list the faults
 //! on `A9 81 <mask>` instead, in a way of their own: every fault is one CAN

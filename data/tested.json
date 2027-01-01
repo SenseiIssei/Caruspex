@@ -99,6 +99,18 @@
   "note": "Android app, own build between 0.33.0 and 0.34.0. J1850 PWM. Three own values over Mode 22 read as well. Clearing a code worked too (reported in #414)."
  },
  {
+  "car": "Opel Combo E, 2020",
+  "interface": "adapter",
+  "adapter": "ELM327 v2.3, Bluetooth LE",
+  "version": "0.41.0",
+  "date": "2027-01-01",
+  "works": [["obd"], ["faults", "engine"]],
+  "open": [["single"]],
+  "issues": [690],
+  "log": false,
+  "note": "Android app. Vauxhall Combo Life on the PSA platform K9. Engine (6A8) and front camera (74A) read over UDS, the brakes (6AD) answered but did not let their faults be read."
+ },
+ {
   "car": "Opel Zafira B, 2012",
   "interface": "adapter",
   "adapter": "ELM327 v2.3, Bluetooth LE",
@@ -106,7 +118,7 @@
   "date": "2027-01-01",
   "works": [["obd"]],
   "open": [["single"]],
-  "issues": [687],
+  "issues": [687, 689],
   "log": false,
   "note": "Android app. The car was recognised. Besides the engine, units at 243, 244 and 245 answered (answers 400 higher, the electrics of GM), but none of the four let its faults be read over UDS."
  },
