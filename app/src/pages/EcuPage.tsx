@@ -14,7 +14,7 @@ import { toast } from "../components/Toast";
 import { TermStrip } from "../components/Term";
 import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
 import { t, translator } from "../i18n";
-import { codeForHelp, faultHelp, type FaultHelp } from "../lib/faultHelp";
+import { codeForHelp, faultHelp, faultText, type FaultHelp } from "../lib/faultHelp";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { kklOnlyReads, noKklCable } from "../lib/platform";
 import { isActive, isOlderVag, scanBus, unitName, unitOf, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
@@ -550,14 +550,15 @@ export default function EcuPage() {
                 {current.dtcs.map((d) => {
                   const help = infos[helpKey(brand, current, codeForHelp(d))];
                   const info = help?.info;
-                  const text = info?.known ? info.text : d.text;
+                  const text = faultText(info, { code: d.code, text: d.text, unit: unitOf(current) });
                   const state: string[] = [];
                   if (d.testFailed) state.push(tr("gerade aktiv"));
                   if (d.confirmed) state.push(tr("gespeichert"));
                   else if (d.pending) state.push(tr("vorläufig"));
                   if (d.warningLamp) state.push(tr("Warnlampe an"));
                   let detail = state.join(" · ");
-                  if (d.failureText) detail = `${d.failureText} · ${detail}`;
+                  // The text of a code without a meaning has it already.
+                  if (d.failureText && info?.known !== false) detail = `${d.failureText} · ${detail}`;
                   if (info?.known && info.sourceNote) detail += ` · ${info.sourceNote}`;
                   if (info?.advice) detail += `\n${info.advice}`;
                   return (

@@ -55,9 +55,10 @@ handling, signed updates, user information), so that a company integrating Carus
    - no paid support, no paid edition, no platform through which other services are sold (guidance points 54
      to 57, examples 14, 15, 17);
    - no processing of personal data as a condition for use: there is no account, no telemetry, and the only
-     automatic network request is the update check, which sends nothing about the user or the car and can be
-     switched off ([privacy page](../site/content/en/privacy.md), `app/src-tauri/src/update.rs`,
-     guidance point 54, example 16);
+     automatic network requests are the update check and, for whoever picks a country for the fuel price (after
+     0.41), one file with the average prices of all countries. Both send nothing about the user or the car and can
+     be switched off ([privacy page](../site/content/en/privacy.md), `app/src-tauri/src/update.rs`,
+     `app/src-tauri/src/fuel_prices.rs`, guidance point 54, example 16);
    - donations are voluntary. The app, the README, the website and GitHub link to PayPal, GitHub Sponsors and a Ko-fi page, without
      tiers that give anything in return; the website thanks public sponsors by name. A link to a donation platform is not
      an intention to make a profit, even when more comes in than the costs (guidance point 61); an individual

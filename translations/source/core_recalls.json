@@ -11,12 +11,12 @@
  },
  {
   "id": "c-recalls-3",
-  "de": "Kraftstoffanlage",
+  "de": "Kraftstoffsystem",
   "en": "Fuel system"
  },
  {
   "id": "c-recalls-4",
-  "de": "Elektrik",
+  "de": "Bordnetz",
   "en": "Electrical system"
  },
  {
@@ -71,7 +71,7 @@
  },
  {
   "id": "c-recalls-15",
-  "de": "Assistenzsysteme",
+  "de": "Fahrassistenz",
   "en": "Driver assistance"
  },
  {

@@ -11,7 +11,7 @@
  },
  {
   "id": "c-data15-3",
-  "de": "Gaspedal",
+  "de": "Fahrpedal",
   "en": "Accelerator pedal"
  },
  {
@@ -196,7 +196,7 @@
  },
  {
   "id": "c-data15-40",
-  "de": "E-Motor",
+  "de": "E-Motor U/min",
   "en": "Motor rpm"
  },
  {

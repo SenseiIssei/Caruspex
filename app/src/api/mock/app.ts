@@ -132,6 +132,11 @@ export const appHandlers: PartialHandlers = {
   stop_speaking: () => undefined,
   // ?store in the address: like an app from F-Droid, without a word on updates.
   from_store: () => new URLSearchParams(location.search).has("store"),
+  // Made-up prices; the demo on the website asks nobody either.
+  fuel_price: ({ country }) => {
+    const [currency, petrol, diesel] = ({ US: ["USD", 1.043, 1.652], PL: ["PLN", 5.808, 6.79], GB: ["GBP", 1.48, 1.82], CA: ["CAD", 1.55, null] } as Record<string, [string, number, number | null]>)[country] ?? ["EUR", 1.919, 2.086];
+    return { currency, petrol, diesel, date: new Date().toISOString().slice(0, 10), source: "European Commission, Weekly Oil Bulletin", rates: { EUR: 1, USD: 1.06, GBP: 0.83, CAD: 1.53, PLN: 4.45 } };
+  },
   // ?update=1 in the address shows the update button and dialog.
   check_for_update: () =>
     new URLSearchParams(location.search).has("update")
@@ -215,7 +220,7 @@ export const appHandlers: PartialHandlers = {
       "Addresses asked, with the setting of the protocol before",
       "  ATSP5 8217F1: asked 2, silent 2, given up after 208 / 212 / 212 ms",
     ].join("\n");
-    return { name: "caruspex-check-2026-12-30.zip", bytes: 48_231, report, lines: 450 };
+    return { name: "caruspex-check-2026-12-30.zip", bytes: 48_231, report, lines: 450, early: "" };
   },
   check_lines: ({ from }) => Array.from({ length: Math.max(0, Math.min(200, 450 - from)) }, (_, i) => `${((from + i) * 0.016).toFixed(3).padStart(9)} ${i % 2 ? "< 41 00 BE 3E B8 11" : "> 01 00"}`),
   check_save: () => "caruspex-check-2026-12-30.zip",

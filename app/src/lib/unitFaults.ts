@@ -26,6 +26,14 @@ export function unitOf(unit: Pick<UdsEcuRow, "kind" | "response" | "bus">): Faul
   return isOlderVag(unit) ? { kind: unit.kind, vagAddress: unit.response - VAG_ANSWERS } : { kind: unit.kind };
 }
 
+// The five digit numbers of Volkswagen ("01276", "00955-008"). Each unit
+// counts its own faults with them, so the same number in the engine and in
+// the brakes is two faults. Every other code means the same everywhere.
+export const isVagNumber = (code: string): boolean => /^\d{5}(-|$)/.test(code);
+
+// What tells one fault of the car from another.
+export const faultKey = (code: string, unit?: FaultUnit): string => (isVagNumber(code) ? `${unit?.vagAddress ?? 1}|${code}` : code);
+
 // They belong to the search over the usual bus.
 export const scanBus = (unit: Pick<UdsEcuRow, "bus">): string => (isOlderVag(unit) ? "hs" : (unit.bus ?? "hs"));
 
@@ -64,19 +72,20 @@ export function unitName(unit: UdsEcuRow): string {
 // The active codes of the units that the OBD fault memory does not have.
 // A code several units report is one entry that names them all.
 export function unitFaults(obd: FaultRow[], units: UdsEcuRow[]): FaultRow[] {
-  const known = new Set(obd.map((f) => f.code));
+  const known = new Set(obd.map((f) => faultKey(f.code, f.unit)));
   const out = new Map<string, FaultRow>();
   for (const unit of units) {
     for (const d of unit.dtcs) {
-      if (known.has(d.code) || !isActive(d)) continue;
+      const key = faultKey(d.code, unitOf(unit));
+      if (known.has(key) || !isActive(d)) continue;
       const stored = d.confirmed || d.testFailed;
-      const before = out.get(d.code);
+      const before = out.get(key);
       const kind = d.confirmed
         ? t("caruspex::Worker", "gespeichert")
         : d.testFailed
           ? t("caruspex::EcuPage", "gerade aktiv")
           : t("caruspex::Worker", "sporadisch");
-      out.set(d.code, {
+      out.set(key, {
         code: d.code,
         kind: before?.stored || !stored ? (before?.kind ?? kind) : kind,
         text: d.text,

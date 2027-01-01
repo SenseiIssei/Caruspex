@@ -116,6 +116,8 @@ pub enum FaultKind {
     Leak,
     /// The battery in a remote key.
     KeyBattery,
+    /// The wrong part, or the right one fitted or adjusted the wrong way.
+    Fitting,
 }
 
 /// Words of an English description and what they say. The first that fits
@@ -257,6 +259,7 @@ static WORDS: &[(FaultKind, &[&str])] = &[
             "signal invalid",
             "erratic",
             "intermittent",
+            "drops out",
             "correlation",
             "does not match",
             "range/performance",
@@ -274,6 +277,7 @@ static WORDS: &[(FaultKind, &[&str])] = &[
             "voltage low",
             "signal too low",
             "signal - low",
+            "signal - too low",
             "voltage too low",
             "circuit voltage below",
         ],
@@ -286,6 +290,7 @@ static WORDS: &[(FaultKind, &[&str])] = &[
             "voltage high",
             "signal too high",
             "signal - high",
+            "signal - too high",
             "voltage too high",
         ],
     ),
@@ -311,6 +316,7 @@ static WORDS: &[(FaultKind, &[&str])] = &[
         FaultKind::Performance,
         &[
             "performance",
+            "not working as intended",
             "deviation",
             "too low",
             "too high",
@@ -350,17 +356,22 @@ pub fn kind_of_failure_type(byte: u8) -> Option<FaultKind> {
         0x11 | 0x14 | 0x16 | 0x1A => FaultKind::ShortToGround,
         0x12 | 0x15 | 0x17 => FaultKind::ShortToBattery,
         0x13 | 0x18 | 0x1B => FaultKind::Open,
-        0x19 => FaultKind::Overload,
-        0x01 | 0x10..=0x1F => FaultKind::Circuit,
+        0x19 | 0x63 => FaultKind::Overload,
+        // No operation at all: a part without power looks the same.
+        0x01 | 0x10..=0x1F | 0x93 => FaultKind::Circuit,
         0x31 => FaultKind::NoSignal,
-        0x02 | 0x03 | 0x06 | 0x20..=0x3F | 0x60..=0x6F => FaultKind::Implausible,
-        0x51..=0x57 => FaultKind::NotLearned,
+        0x4A | 0x76 | 0x78 | 0x95 => FaultKind::Fitting,
+        0x7A | 0x7B => FaultKind::Leak,
+        // An event is no fault of a signal.
+        0x68 => return None,
+        0x02 | 0x03 | 0x06 | 0x20..=0x3F | 0x60..=0x6F | 0x91 => FaultKind::Implausible,
+        0x05 | 0x50..=0x5F => FaultKind::NotLearned,
         0x4B | 0x98 => FaultKind::TooHot,
-        0x04 | 0x05 | 0x40..=0x4F => FaultKind::Internal,
+        0x04 | 0x40..=0x4F | 0x96 => FaultKind::Internal,
         0x81..=0x86 => FaultKind::BadData,
         0x08 | 0x87 | 0x88 => FaultKind::NoCommunication,
-        0x07 | 0x70..=0x7F => FaultKind::Stuck,
-        0x92 | 0x93 => FaultKind::Performance,
+        0x07 | 0x70..=0x7F | 0x97 => FaultKind::Stuck,
+        0x92 | 0x94 => FaultKind::Performance,
         _ => return None,
     })
 }
@@ -528,6 +539,15 @@ const HANDS_OFF: Text = Text::new(
     "Do not work on it yourself: airbags and high voltage are dangerous. Have it checked by a workshop",
 );
 
+const WRONG_PART: Text = Text::new(
+    "Ein Ersatzteil eingebaut, das nicht zu diesem Auto passt",
+    "A replacement part that does not belong to this car",
+);
+const LOOK_UP: Text = Text::new(
+    "In der Werkstatt nachschlagen lassen: Die Software des Herstellers kennt die genaue Bedeutung dieses Codes",
+    "Have a workshop look it up: the maker's software knows the exact meaning of this code",
+);
+
 type Lines = &'static [Text];
 
 fn lines(kind: FaultKind) -> (Lines, Lines) {
@@ -552,6 +572,7 @@ fn lines(kind: FaultKind) -> (Lines, Lines) {
         FaultKind::Blinded => (&[DIRT, FITTED], &[CLEAN, LATELY]),
         FaultKind::Leak => (&[HOSE, WORN, SENSOR], &[WET, FLUID]),
         FaultKind::KeyBattery => (&[KEY], &[NEW_KEY_BATTERY]),
+        FaultKind::Fitting => (&[FITTED, WRONG_PART, NOT_TAUGHT], &[LATELY]),
     }
 }
 
@@ -578,6 +599,24 @@ pub fn help_for(kind: FaultKind, system: DtcSystem) -> (Vec<String>, Vec<String>
         return (causes, vec![HANDS_OFF.get().to_string()]);
     }
     (causes, texts(checks))
+}
+
+/// The same for a code without a published meaning. Nobody can look at the
+/// connector or the live value of a part that the code does not name, so what
+/// is left is whether the fault comes back.
+pub(super) fn help_without_part(kind: FaultKind, system: DtcSystem) -> (Vec<String>, Vec<String>) {
+    let (causes, mut checks) = help_for(kind, system);
+    checks.retain(|c| c != LOOK.get() && c != VALUE.get());
+    let dangerous = checks.iter().any(|c| c == HANDS_OFF.get());
+    if !dangerous && !checks.iter().any(|c| c == AGAIN.get()) {
+        checks.insert(0, AGAIN.get().to_string());
+    }
+    (causes, checks)
+}
+
+/// The honest next step for a code without a published meaning.
+pub fn look_up() -> String {
+    LOOK_UP.get().to_string()
 }
 
 #[cfg(test)]

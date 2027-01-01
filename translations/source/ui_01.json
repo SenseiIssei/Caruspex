@@ -87,13 +87,6 @@
   "plural": false
  },
  {
-  "id": "u262",
-  "context": "caruspex::FaultsPage",
-  "de": "genaue Bedeutung unbekannt, das ist die Gruppe",
-  "en": "exact meaning unknown, this is the group",
-  "plural": false
- },
- {
   "id": "u263",
   "context": "caruspex::FaultsPage",
   "de": "Darf ich weiterfahren?",

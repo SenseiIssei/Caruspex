@@ -71,6 +71,7 @@ import type {
   SharedRecording,
   StatusRow,
   UdsEcuRow,
+  FuelPrice,
   UpdateInfo,
   UpdateOutcome,
   LifetimeRow,
@@ -116,6 +117,9 @@ export interface Commands {
   // Asks GitHub for latest.json of the newest release once; null when up
   // to date or offline.
   check_for_update: Cmd<None, UpdateInfo | null>;
+  // The average of a country from the website of Caruspex (fuel_prices.rs).
+  // null without internet or without a price.
+  fuel_price: Cmd<{ country: string }, FuelPrice | null>;
   // Downloads the release check_for_update found, checks its signature and
   // installs it; progress comes as update_progress. Rejects with a message.
   install_update: Cmd<None, UpdateOutcome>;

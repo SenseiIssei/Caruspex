@@ -1,0 +1,12 @@
+{
+ "c-clear-1": "Le calculateur %1 signale un défaut",
+ "c-clear-2": "Le calculateur %1 signale : %2",
+ "c-clear-3": "Batterie 48 volts",
+ "c-clear-4": "Une pièce de rechange qui ne correspond pas à cette voiture",
+ "c-clear-5": "Numéro de défaut BMW, signification exacte non publiée librement",
+ "c-clear-6": "Moteur, boîte de vitesses ou motorisation électrique",
+ "c-clear-7": "Fais rechercher ce code en atelier : le logiciel du constructeur en connaît la signification exacte",
+ "c-clear-8": "Probablement la motorisation hybride et électrique",
+ "c-clear-9": "Probablement la boîte de vitesses",
+ "c-clear-10": "se coupe par moments"
+}
