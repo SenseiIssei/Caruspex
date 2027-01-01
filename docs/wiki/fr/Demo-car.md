@@ -61,9 +61,12 @@ tant qu'il est ouvert. Le panneau affiche le préréglage et les réglages de te
 | `--demo-idle paced\|skip` | attendre le temps d'inactivité, ou passer directement à l'événement suivant |
 | `--demo-start-date <date>` | la date du temps d'exécution 0 |
 | `--demo-script <file>` | exécuter des commandes du banc de test à des temps d'exécution donnés |
+| `--demo-record-costs <file>` | écrire les temps de traitement mesurés dans un fichier, avec le traitement réel |
 | `--demo-log-scheduling` | écrire le journal de planification du simulateur |
 | `--demo-debug-clock-events` | uniquement pour déboguer l'horloge de l'application : envoyer chaque événement de l'horloge. Très verbeux et génère beaucoup de données ; désactivé par défaut |
 | `--replay-pacing realtime\|fast` | la lecture de départ d'un enregistrement |
+
+L'outil en ligne de commande exécute les mêmes scripts du banc de test avec `caruspex_cli log --demo-clock --demo-script <file>` et enregistre les coûts avec `--demo-record-costs <file>`. Il n'a pas de fenêtre et refuse les commandes de script qui contrôlent le panneau de commande du temps. Si une commande de script échoue, l'outil en ligne de commande s'arrête avec une erreur.
 
 Normalement, l'application n'envoie aucun événement `demo_clock`. L'interface lit l'état actuel de l'horloge cinq
 fois par seconde. Utilisez `--demo-debug-clock-events`, ou `"debug_clock_events": true` dans le fichier de

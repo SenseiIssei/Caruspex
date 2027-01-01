@@ -64,9 +64,12 @@ toont de voorinstelling en de tijdinstellingen en biedt:
 | `--demo-idle paced\|skip` | inactieve tijd afwachten, of direct naar de volgende gebeurtenis gaan |
 | `--demo-start-date <date>` | de kalenderdatum van looptijd 0 |
 | `--demo-script <file>` | opdrachten van de testomgeving op gegeven looptijden uitvoeren |
+| `--demo-record-costs <file>` | de gemeten verwerkingstijden naar een bestand schrijven, bij echte verwerking |
 | `--demo-log-scheduling` | het planningslogboek van de simulator schrijven |
 | `--demo-debug-clock-events` | alleen voor foutopsporing van de klok van de app: stuur elke klokgebeurtenis. Zeer uitgebreid en genereert veel gegevens; standaard uit |
 | `--replay-pacing realtime\|fast` | de aanvankelijke weergave van een opname |
+
+Het opdrachtregelprogramma voert dezelfde scripts van de testomgeving uit met `caruspex_cli log --demo-clock --demo-script <file>` en legt kosten vast met `--demo-record-costs <file>`. Het heeft geen venster en weigert scriptopdrachten die het tijdbedieningspaneel bedienen. Als een scriptopdracht mislukt, stopt het opdrachtregelprogramma met een fout.
 
 Normaal stuurt de app geen `demo_clock`-gebeurtenissen. De interface leest vijf keer per seconde de huidige
 toestand van de klok. Gebruik `--demo-debug-clock-events`, of `"debug_clock_events": true` in het

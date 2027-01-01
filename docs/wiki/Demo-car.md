@@ -60,9 +60,12 @@ shows the preset and the timing settings and offers:
 | `--demo-idle paced\|skip` | wait out idle time, or move straight to the next event |
 | `--demo-start-date <date>` | the calendar date of run time 0 |
 | `--demo-script <file>` | run harness commands at given run times |
+| `--demo-record-costs <file>` | write the measured processing times to a file, with real processing |
 | `--demo-log-scheduling` | write the scheduling log of the simulator |
 | `--demo-debug-clock-events` | only for debugging the app's clock: send every clock event. Very noisy and generates a lot of data; off by default |
 | `--replay-pacing realtime\|fast` | the starting playback of a recording |
+
+The command line tool runs the same harness scripts with `caruspex_cli log --demo-clock --demo-script <file>` and records costs with `--demo-record-costs <file>`. It has no window and rejects script commands that control the time control panel. If a script command fails, the command line tool stops with an error.
 
 Normally the app sends no `demo_clock` events. The interface reads the current state of the clock five times a
 second. Use `--demo-debug-clock-events`, or `"debug_clock_events": true` in the startup configuration file of

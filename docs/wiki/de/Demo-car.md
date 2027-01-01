@@ -65,9 +65,12 @@ Das Fenster zeigt die Voreinstellung und die Zeiteinstellungen und bietet:
 | `--demo-idle paced\|skip` | Leerlaufzeit abwarten oder direkt zum nächsten Ereignis gehen |
 | `--demo-start-date <date>` | das Kalenderdatum der Laufzeit 0 |
 | `--demo-script <file>` | Befehle des Testrahmens zu bestimmten Laufzeiten ausführen |
+| `--demo-record-costs <file>` | die gemessenen Verarbeitungszeiten bei echter Verarbeitung in eine Datei schreiben |
 | `--demo-log-scheduling` | das Planungsprotokoll des Simulators schreiben |
 | `--demo-debug-clock-events` | nur zur Fehlersuche an der Uhr der App: jedes Uhrereignis senden. Sehr ausführlich und erzeugt viele Daten; standardmäßig aus |
 | `--replay-pacing realtime\|fast` | die anfängliche Wiedergabe eines Mitschnitts |
+
+Das Kommandozeilenwerkzeug führt dieselben Skripte des Testrahmens mit `caruspex_cli log --demo-clock --demo-script <file>` aus und zeichnet Kosten mit `--demo-record-costs <file>` auf. Es hat kein Fenster und lehnt Skriptbefehle ab, die das Bedienfeld für die Zeit steuern. Schlägt ein Skriptbefehl fehl, bricht das Kommandozeilenwerkzeug mit einem Fehler ab.
 
 Normalerweise sendet die App keine `demo_clock`-Ereignisse. Die Oberfläche liest den aktuellen Zustand der Uhr
 fünfmal pro Sekunde. Verwende `--demo-debug-clock-events` oder `"debug_clock_events": true` in der

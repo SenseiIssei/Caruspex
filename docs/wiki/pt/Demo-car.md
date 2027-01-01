@@ -62,9 +62,12 @@ aberto. O painel mostra a predefinição e as definições de tempo e oferece:
 | `--demo-idle paced\|skip` | esperar o tempo de inatividade, ou passar diretamente ao evento seguinte |
 | `--demo-start-date <date>` | a data do tempo de execução 0 |
 | `--demo-script <file>` | executar comandos do ambiente de teste em tempos de execução dados |
+| `--demo-record-costs <file>` | escrever num ficheiro os tempos de processamento medidos, com processamento real |
 | `--demo-log-scheduling` | escrever o registo de agendamento do simulador |
 | `--demo-debug-clock-events` | apenas para depurar o relógio da aplicação: enviar todos os eventos do relógio. Muito ruidoso e gera muitos dados; desativado por predefinição |
 | `--replay-pacing realtime\|fast` | a reprodução inicial de uma gravação |
+
+A ferramenta de linha de comandos executa os mesmos scripts do ambiente de testes com `caruspex_cli log --demo-clock --demo-script <file>` e regista os custos com `--demo-record-costs <file>`. Não tem janela e rejeita comandos de script que controlam o painel de controlo do tempo. Se um comando do script falhar, a ferramenta de linha de comandos termina com um erro.
 
 Normalmente, a aplicação não envia eventos `demo_clock`. A interface lê o estado atual do relógio cinco vezes por
 segundo. Use `--demo-debug-clock-events`, ou `"debug_clock_events": true` no ficheiro de configuração de arranque

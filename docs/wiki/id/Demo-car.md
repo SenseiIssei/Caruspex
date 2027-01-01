@@ -57,9 +57,12 @@ Bilah judul menampilkan waktu berjalan. Bilah itu membuka panel kendali waktu, y
 | `--demo-idle paced\|skip` | menunggu waktu menganggur, atau langsung ke peristiwa berikutnya |
 | `--demo-start-date <date>` | tanggal kalender untuk waktu berjalan 0 |
 | `--demo-script <file>` | menjalankan perintah harness uji pada waktu berjalan tertentu |
+| `--demo-record-costs <file>` | menulis waktu pemrosesan yang diukur ke file, dengan pemrosesan nyata |
 | `--demo-log-scheduling` | menulis log penjadwalan simulator |
 | `--demo-debug-clock-events` | hanya untuk men-debug jam aplikasi: kirim setiap peristiwa jam. Sangat banyak pesan dan menghasilkan banyak data; nonaktif secara default |
 | `--replay-pacing realtime\|fast` | pemutaran awal sebuah rekaman |
+
+Alat baris perintah menjalankan skrip harness uji yang sama dengan `caruspex_cli log --demo-clock --demo-script <file>` dan merekam biaya dengan `--demo-record-costs <file>`. Alat ini tidak memiliki jendela dan menolak perintah skrip yang mengendalikan panel kontrol waktu. Jika perintah skrip gagal, alat baris perintah berhenti dengan kesalahan.
 
 Biasanya aplikasi tidak mengirim peristiwa `demo_clock`. Antarmuka membaca keadaan jam saat ini lima kali per detik. Gunakan `--demo-debug-clock-events`, atau `"debug_clock_events": true` dalam file konfigurasi awal `--demo-config`, hanya untuk mencari tahu mengapa jam tidak berfungsi dengan benar. Mode debug ini menghasilkan sangat banyak pesan dan banyak data. Mode ini nonaktif secara default. Alat baris perintah menerima kolom konfigurasi yang sama, tetapi tidak menulis peristiwa jam.
 

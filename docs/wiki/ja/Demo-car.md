@@ -56,9 +56,12 @@ caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
 | `--demo-idle paced\|skip` | アイドル時間を待つか、次のイベントへ直接進むか |
 | `--demo-start-date <date>` | 実行時間 0 の暦日 |
 | `--demo-script <file>` | 指定した実行時間にテストハーネスのコマンドを実行する |
+| `--demo-record-costs <file>` | 実際の処理時間で、測定した処理時間をファイルに書き込む |
 | `--demo-log-scheduling` | シミュレーターのスケジューリングログを書き出す |
 | `--demo-debug-clock-events` | アプリの時計のデバッグ専用: すべての時計イベントを送信する。非常に頻繁に出力され、大量のデータを生成します。既定ではオフ |
 | `--replay-pacing realtime\|fast` | 記録の開始時の再生方法 |
+
+コマンドラインツールは `caruspex_cli log --demo-clock --demo-script <file>` で同じテスト用スクリプトを実行し、`--demo-record-costs <file>` でコストを記録します。ウィンドウがないため、時刻制御パネルを操作するスクリプトコマンドは拒否します。スクリプトコマンドが失敗すると、コマンドラインツールはエラーで停止します。
 
 通常、アプリは `demo_clock` イベントを送信しません。画面は時計の現在の状態を1秒間に5回読み取ります。`--demo-debug-clock-events`、または `--demo-config` の起動設定ファイルの `"debug_clock_events": true` は、時計が正しく動作しない原因を調べる場合にのみ使用してください。このデバッグモードは非常に頻繁に出力され、大量のデータを生成します。既定ではオフです。コマンドラインツールも同じ設定フィールドを受け付けますが、時計イベントは書き出しません。
 

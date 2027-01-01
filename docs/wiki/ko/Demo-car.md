@@ -56,9 +56,12 @@ caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
 | `--demo-idle paced\|skip` | 유휴 시간을 기다리거나 다음 이벤트로 바로 이동 |
 | `--demo-start-date <date>` | 실행 시간 0의 달력 날짜 |
 | `--demo-script <file>` | 지정한 실행 시간에 테스트 하네스 명령 실행 |
+| `--demo-record-costs <file>` | 실제 처리 모드에서 측정한 처리 시간을 파일에 쓰기 |
 | `--demo-log-scheduling` | 시뮬레이터의 스케줄링 로그 기록 |
 | `--demo-debug-clock-events` | 앱 시계 디버깅 전용: 모든 시계 이벤트 전송. 출력이 매우 많고 대량의 데이터를 생성합니다. 기본적으로 꺼져 있음 |
 | `--replay-pacing realtime\|fast` | 기록의 시작 재생 방식 |
+
+명령줄 도구는 `caruspex_cli log --demo-clock --demo-script <file>`로 같은 테스트 하네스 스크립트를 실행하고 `--demo-record-costs <file>`로 비용을 기록합니다. 창이 없으므로 시간 제어 패널을 조작하는 스크립트 명령을 거부합니다. 스크립트 명령이 실패하면 명령줄 도구는 오류와 함께 중지됩니다.
 
 앱은 일반적으로 `demo_clock` 이벤트를 보내지 않습니다. 화면은 시계의 현재 상태를 초당 5회 읽습니다. `--demo-debug-clock-events` 또는 `--demo-config` 시작
 설정 파일의 `"debug_clock_events": true`는 시계가 잘못 동작하는 원인을 찾을 때만 사용하세요. 이 디버깅 모드는 출력이 매우 많고 대량의 데이터를 생성합니다. 기본적으로 꺼져

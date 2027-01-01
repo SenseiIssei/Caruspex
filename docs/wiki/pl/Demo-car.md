@@ -62,9 +62,12 @@ Panel pokazuje ustawienie wstępne i ustawienia czasu oraz oferuje:
 | `--demo-idle paced\|skip` | odczekać czas bezczynności lub przejść od razu do następnego zdarzenia |
 | `--demo-start-date <date>` | data kalendarzowa czasu przebiegu 0 |
 | `--demo-script <file>` | wykonać polecenia środowiska testowego w podanych czasach przebiegu |
+| `--demo-record-costs <file>` | zapisz zmierzone czasy przetwarzania do pliku, przy rzeczywistym przetwarzaniu |
 | `--demo-log-scheduling` | zapisać dziennik planowania symulatora |
 | `--demo-debug-clock-events` | tylko do diagnostyki zegara aplikacji: wysyłaj każde zdarzenie zegara. Bardzo dużo komunikatów i generuje dużo danych; domyślnie wyłączone |
 | `--replay-pacing realtime\|fast` | początkowe odtwarzanie nagrania |
+
+Narzędzie wiersza poleceń uruchamia te same skrypty środowiska testowego za pomocą `caruspex_cli log --demo-clock --demo-script <file>` i zapisuje koszty za pomocą `--demo-record-costs <file>`. Nie ma okna i odrzuca polecenia skryptu, które sterują panelem sterowania czasem. Jeśli polecenie skryptu się nie powiedzie, narzędzie wiersza poleceń kończy działanie z błędem.
 
 Zwykle aplikacja nie wysyła zdarzeń `demo_clock`. Interfejs odczytuje bieżący stan zegara pięć razy na sekundę.
 Używaj `--demo-debug-clock-events` lub `"debug_clock_events": true` w pliku konfiguracji startowej `--demo-config`

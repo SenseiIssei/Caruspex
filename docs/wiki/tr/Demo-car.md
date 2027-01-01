@@ -64,9 +64,12 @@ ve zaman ayarlarını gösterir ve şunları sunar:
 | `--demo-idle paced\|skip` | boşta geçen süreyi beklemek veya doğrudan sonraki olaya geçmek |
 | `--demo-start-date <date>` | çalışma süresi 0'ın takvim tarihi |
 | `--demo-script <file>` | test ortamı komutlarını verilen çalışma sürelerinde çalıştırmak |
+| `--demo-record-costs <file>` | gerçek işlemeyle ölçülen işleme sürelerini bir dosyaya yazma |
 | `--demo-log-scheduling` | simülatörün zamanlama günlüğünü yazmak |
 | `--demo-debug-clock-events` | yalnızca uygulama saatinde hata ayıklamak için: her saat olayını gönder. Çok fazla ileti ve çok fazla veri üretir; varsayılan olarak kapalı |
 | `--replay-pacing realtime\|fast` | bir kaydın başlangıç oynatması |
+
+Komut satırı aracı aynı test ortamı betiklerini `caruspex_cli log --demo-clock --demo-script <file>` ile çalıştırır ve `--demo-record-costs <file>` ile maliyetleri kaydeder. Penceresi yoktur ve zaman kontrol panelini yöneten betik komutlarını reddeder. Bir betik komutu başarısız olursa komut satırı aracı hatayla durur.
 
 Uygulama normalde `demo_clock` olayı göndermez. Arayüz, saatin geçerli durumunu saniyede beş kez okur.
 `--demo-debug-clock-events` seçeneğini veya `--demo-config` başlangıç yapılandırma dosyasındaki

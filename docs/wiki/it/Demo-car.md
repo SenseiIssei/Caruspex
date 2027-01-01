@@ -61,9 +61,12 @@ finché è aperto. Il pannello mostra la preimpostazione e le impostazioni del t
 | `--demo-idle paced\|skip` | attendere il tempo di inattività, o passare subito all'evento successivo |
 | `--demo-start-date <date>` | la data del tempo di esecuzione 0 |
 | `--demo-script <file>` | eseguire comandi del banco di prova a tempi di esecuzione dati |
+| `--demo-record-costs <file>` | scrivere in un file i tempi di elaborazione misurati, con elaborazione reale |
 | `--demo-log-scheduling` | scrivere il registro di pianificazione del simulatore |
 | `--demo-debug-clock-events` | solo per il debug dell'orologio dell'app: invia ogni evento dell'orologio. Molto prolisso e genera molti dati; disattivato per impostazione predefinita |
 | `--replay-pacing realtime\|fast` | la riproduzione iniziale di una registrazione |
+
+Lo strumento da riga di comando esegue gli stessi script del banco di prova con `caruspex_cli log --demo-clock --demo-script <file>` e registra i costi con `--demo-record-costs <file>`. Non ha una finestra e rifiuta i comandi di script che controllano il pannello di controllo del tempo. Se un comando dello script non riesce, lo strumento da riga di comando si interrompe con un errore.
 
 Normalmente l'app non invia eventi `demo_clock`. L'interfaccia legge lo stato attuale dell'orologio cinque volte al
 secondo. Usa `--demo-debug-clock-events`, oppure `"debug_clock_events": true` nel file di configurazione iniziale

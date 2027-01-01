@@ -56,9 +56,12 @@ caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
 | `--demo-idle paced\|skip` | 等待空闲时间，或直接移到下一个事件 |
 | `--demo-start-date <date>` | 运行时间 0 对应的日历日期 |
 | `--demo-script <file>` | 在给定的运行时间执行测试框架命令 |
+| `--demo-record-costs <file>` | 在实际处理模式下，将测得的处理时间写入文件 |
 | `--demo-log-scheduling` | 写入模拟器的调度日志 |
 | `--demo-debug-clock-events` | 仅用于调试应用的时钟：发送每个时钟事件。输出非常频繁并会生成大量数据；默认关闭 |
 | `--replay-pacing realtime\|fast` | 记录的起始播放方式 |
+
+命令行工具使用 `caruspex_cli log --demo-clock --demo-script <file>` 运行相同的测试框架脚本，并使用 `--demo-record-costs <file>` 记录成本。它没有窗口，因此会拒绝控制时间控制面板的脚本命令。如果脚本命令失败，命令行工具会报错并停止。
 
 默认情况下，应用不发送 `demo_clock` 事件。界面每秒读取五次时钟的当前状态。仅在查明时钟行为异常的原因时，才使用 `--demo-debug-clock-events`，或在 `--demo-config` 的启动配置文件中设置 `"debug_clock_events": true`。此调试模式输出非常频繁并会生成大量数据。它默认关闭。命令行工具接受同一配置字段，但不写入时钟事件。
 

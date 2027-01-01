@@ -62,9 +62,12 @@ předvolbu a nastavení času a nabízí:
 | `--demo-idle paced\|skip` | vyčkat dobu nečinnosti, nebo přejít rovnou k další události |
 | `--demo-start-date <date>` | kalendářní datum času běhu 0 |
 | `--demo-script <file>` | provést příkazy testovacího rámce v daných časech běhu |
+| `--demo-record-costs <file>` | zapsat naměřené časy zpracování do souboru, při skutečném zpracování |
 | `--demo-log-scheduling` | zapsat protokol plánování simulátoru |
 | `--demo-debug-clock-events` | pouze pro ladění hodin aplikace: odesílat každou událost hodin. Velmi mnoho zpráv a vytváří mnoho dat; ve výchozím stavu vypnuto |
 | `--replay-pacing realtime\|fast` | počáteční přehrávání záznamu |
+
+Nástroj příkazové řádky spouští stejné skripty testovacího rámce pomocí `caruspex_cli log --demo-clock --demo-script <file>` a zaznamenává náklady pomocí `--demo-record-costs <file>`. Nemá okno a odmítá příkazy skriptu, které ovládají panel řízení času. Pokud příkaz skriptu selže, nástroj příkazové řádky skončí s chybou.
 
 Normálně aplikace neodesílá žádné události `demo_clock`. Rozhraní čte aktuální stav hodin pětkrát za sekundu.
 Použijte `--demo-debug-clock-events` nebo `"debug_clock_events": true` v souboru počáteční konfigurace pro
