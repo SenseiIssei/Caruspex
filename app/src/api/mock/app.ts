@@ -215,7 +215,7 @@ export const appHandlers: PartialHandlers = {
       "Addresses asked, with the setting of the protocol before",
       "  ATSP5 8217F1: asked 2, silent 2, given up after 208 / 212 / 212 ms",
     ].join("\n");
-    return { name: "caruspex-check-2026-12-30.zip", bytes: 48_231, report, lines: 450 };
+    return { name: "caruspex-check-2026-12-30.zip", bytes: 48_231, report, lines: 450, early: "" };
   },
   check_lines: ({ from }) => Array.from({ length: Math.max(0, Math.min(200, 450 - from)) }, (_, i) => `${((from + i) * 0.016).toFixed(3).padStart(9)} ${i % 2 ? "< 41 00 BE 3E B8 11" : "> 01 00"}`),
   check_save: () => "caruspex-check-2026-12-30.zip",
