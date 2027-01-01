@@ -467,7 +467,7 @@ impl caruspex_record::ReplayClock for DemoReplayClock {
             match self.0.wall_wait_for_scheduled(target_ns) {
                 None => {
                     // Paused: sleep until the clock changes or the read is cancelled.
-                    self.0.wait_while_paused(&cancel);
+                    self.0.wait_while_paused(cancel);
                 }
                 Some(Duration::ZERO) => {
                     let _ = self.0.reach_scheduled_ns(target_ns);
