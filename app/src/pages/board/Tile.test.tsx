@@ -14,6 +14,11 @@ vi.mock("../../lib/store", async (original) => ({
   ...(await original<typeof import("../../lib/store")>()),
   useStore: (store: { get(): object }, select: (state: object) => unknown) => select(store.get()),
 }));
+// The same reads as the app, without the subscription that a static rendering cannot make.
+vi.mock("../../state/carAccess", async (original) => {
+  const actual = await original<typeof import("../../state/carAccess")>();
+  return { ...actual, useActiveCar: actual.activeCar };
+});
 vi.mock("../../state/liveView", () => ({
   useLive: <T,>(keys: readonly number[], pick: (row: LiveRow | undefined) => T): readonly T[] =>
     keys.map((k) => pick(live.get(k))),
