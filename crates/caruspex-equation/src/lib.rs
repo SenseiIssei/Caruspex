@@ -159,6 +159,19 @@ impl Op {
                 | Self::Latch
         )
     }
+
+    fn has_slot_state(self) -> bool {
+        self.is_stateful()
+            || matches!(
+                self,
+                Self::Keep
+                    | Self::Feedback
+                    | Self::State
+                    | Self::StateTime
+                    | Self::StatePrev
+                    | Self::StateEntered
+            )
+    }
 }
 
 /// What an equation gives: a number or a text.
@@ -747,6 +760,7 @@ struct Program {
     nodes: Vec<Node>,
     root: usize,
     ambiguous_power: bool,
+    has_stateful: bool,
 }
 
 /// Recursive descent over the grammar
@@ -830,6 +844,10 @@ impl<'a> Parser<'a> {
         match root {
             Some(root) if self.error.is_empty() => Ok((
                 Program {
+                    has_stateful: self
+                        .nodes
+                        .iter()
+                        .any(|n| n.op.has_slot_state() || n.op == Op::Reset),
                     nodes: self.nodes,
                     root,
                     ambiguous_power: self.ambiguous_power,
@@ -2340,6 +2358,7 @@ struct Evaluator<'a> {
     tables: &'a BTreeMap<String, PreparedTable>,
     pack: PackEvalContext,
     in_feedback: bool,
+    memo: Vec<Option<Evaluated>>,
 }
 
 /// A named table checked and sorted once when stored.
@@ -2582,7 +2601,89 @@ impl Evaluator<'_> {
         }
     }
 
+    fn advance_stateful(&mut self, index: usize) {
+        if self.memo[index].is_some() {
+            return;
+        }
+        let op = self.program.nodes[index].op;
+        match op {
+            Op::Reset => {
+                let cond = self.program.nodes[index].args[1];
+                let expr = self.program.nodes[index].args[0];
+                let range_start = self.program.nodes[index].index;
+                self.advance_stateful(cond);
+                match self.is_known_true(cond) {
+                    Ok(again) => {
+                        if again && let Some(state) = self.state.as_deref_mut() {
+                            state.reset_nodes(self.pid_key, range_start..=expr);
+                        }
+                        self.advance_stateful(expr);
+                        let res = self.eval(expr);
+                        self.memo[index] = Some(res);
+                    }
+                    Err(e) => {
+                        self.advance_stateful(expr);
+                        self.memo[index] = Some(Err(e));
+                    }
+                }
+            }
+            Op::Feedback => {
+                let start_arg = self.program.nodes[index].args[1];
+                self.advance_stateful(start_arg);
+                let res = self.eval_node(index);
+                self.memo[index] = Some(res);
+            }
+            Op::Keep => {
+                let n_args = self.program.nodes[index].args.len();
+                for i in 0..n_args {
+                    let child = self.program.nodes[index].args[i];
+                    self.advance_stateful(child);
+                }
+                if let Some(PackCallSpec::Keep(mode)) =
+                    self.program.nodes[index].pack_call.as_deref()
+                {
+                    match *mode {
+                        KeepMode::Interval(p) => self.advance_stateful(p),
+                        KeepMode::Until(c) => self.advance_stateful(c),
+                        KeepMode::Run => {}
+                    }
+                }
+                let res = self.eval_node(index);
+                self.memo[index] = Some(res);
+            }
+            _ if op.has_slot_state() => {
+                let n_args = self.program.nodes[index].args.len();
+                for i in 0..n_args {
+                    let child = self.program.nodes[index].args[i];
+                    self.advance_stateful(child);
+                }
+                let res = self.eval_node(index);
+                self.memo[index] = Some(res);
+            }
+            _ => {
+                let n_args = self.program.nodes[index].args.len();
+                for i in 0..n_args {
+                    let child = self.program.nodes[index].args[i];
+                    self.advance_stateful(child);
+                }
+                let n_interp = self.program.nodes[index].interp.len();
+                for i in 0..n_interp {
+                    let (x, y) = self.program.nodes[index].interp[i];
+                    self.advance_stateful(x);
+                    self.advance_stateful(y);
+                }
+            }
+        }
+    }
+
     fn eval(&mut self, index: usize) -> Evaluated {
+        if let Some(cached) = self.memo.get(index).and_then(|m| m.as_ref()) {
+            return cached.clone();
+        }
+        self.eval_node(index)
+    }
+
+    fn eval_node(&mut self, index: usize) -> Evaluated {
         let node = &self.program.nodes[index];
         let truth = |yes: bool| Ok(EquationValue::Number(f64::from(u8::from(yes))));
         match node.op {
@@ -4052,6 +4153,61 @@ impl TorqueEquation {
 
     /// Whether the equation contains vehicle-only references (`[...]`, `A`..`ZZ`,
     /// `BARO()`, `car{...}`) that have no meaning in a demo pack.
+    /// Names of stateful functions in this equation that have no start value
+    /// on the first step and are not wrapped in `COALESCE(...:start)` or `HAS(...)`.
+    /// (`FEEDBACK` and `STATE` already require a start value at parse time.)
+    pub fn missing_start_value_functions(&self) -> Vec<&'static str> {
+        let Some(program) = &self.program else {
+            return Vec::new();
+        };
+        fn walk(nodes: &[Node], idx: usize, guarded: bool, out: &mut Vec<&'static str>) {
+            let n = &nodes[idx];
+            if !guarded {
+                let name = match n.op {
+                    Op::Hold => Some("HOLD"),
+                    Op::Latch => Some("LATCH"),
+                    Op::StatePrev => Some("STATEPREV"),
+                    Op::Rdly => Some("RDLY"),
+                    Op::Tdly => Some("TDLY"),
+                    _ => None,
+                };
+                if let Some(name) = name
+                    && !out.contains(&name)
+                {
+                    out.push(name);
+                }
+            }
+            match n.op {
+                Op::Has => {
+                    for &a in &n.args {
+                        walk(nodes, a, true, out);
+                    }
+                }
+                Op::Coalesce => {
+                    let last = n.args.len().saturating_sub(1);
+                    for (i, &a) in n.args.iter().enumerate() {
+                        walk(nodes, a, guarded || i < last, out);
+                    }
+                }
+                _ => {
+                    for &a in &n.args {
+                        walk(nodes, a, guarded, out);
+                    }
+                    for &(x, y) in &n.interp {
+                        walk(nodes, x, guarded, out);
+                        walk(nodes, y, guarded, out);
+                    }
+                    if let Some(PackCallSpec::Keep(KeepMode::Until(c))) = n.pack_call.as_deref() {
+                        walk(nodes, *c, guarded, out);
+                    }
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(&program.nodes, program.root, false, &mut out);
+        out
+    }
+
     /// True when `^` sits directly next to `+`, `-`, `*` or `/` without
     /// parentheses making the grouping explicit. Torque evaluates `^` loosest
     /// of all (`1 - x^2` means `(1 - x)^2`, `2 * 3^2` means `(2 * 3)^2`).
@@ -4301,6 +4457,17 @@ impl TorqueEquation {
         })
     }
 
+    fn subtree_has_stateful(nodes: &[Node], idx: usize) -> bool {
+        let n = &nodes[idx];
+        if n.op.has_slot_state() || n.op == Op::Reset {
+            return true;
+        }
+        n.args.iter().any(|&a| Self::subtree_has_stateful(nodes, a))
+            || n.interp.iter().any(|&(x, y)| {
+                Self::subtree_has_stateful(nodes, x) || Self::subtree_has_stateful(nodes, y)
+            })
+    }
+
     /// True when the root is `KEEP(x:'run')` (constant after the first valid step).
     pub fn is_top_level_keep_run(&self) -> bool {
         let Some(program) = &self.program else {
@@ -4312,6 +4479,10 @@ impl TorqueEquation {
                 root.pack_call.as_deref(),
                 Some(PackCallSpec::Keep(KeepMode::Run))
             )
+            && root
+                .args
+                .first()
+                .is_none_or(|&x| !Self::subtree_has_stateful(&program.nodes, x))
     }
 
     /// When the root is `KEEP(x:until=c)` and `c` is a `val{name}` or an `or`
@@ -4319,7 +4490,12 @@ impl TorqueEquation {
     pub fn top_level_keep_until_signals(&self) -> Option<Vec<String>> {
         let program = self.program.as_ref()?;
         let root = &program.nodes[program.root];
-        if root.op != Op::Keep {
+        if root.op != Op::Keep
+            || root
+                .args
+                .first()
+                .is_some_and(|&x| Self::subtree_has_stateful(&program.nodes, x))
+        {
             return None;
         }
         let Some(PackCallSpec::Keep(KeepMode::Until(cond_idx))) = root.pack_call.as_deref() else {
@@ -4414,6 +4590,9 @@ impl TorqueEquation {
         )?;
         Some(TorqueEquation {
             program: Some(Arc::new(Program {
+                has_stateful: nodes
+                    .iter()
+                    .any(|n| n.op.has_slot_state() || n.op == Op::Reset),
                 nodes,
                 root,
                 ambiguous_power: src.ambiguous_power || repl.ambiguous_power,
@@ -4611,7 +4790,15 @@ impl TorqueEquation {
             tables,
             pack,
             in_feedback: false,
+            memo: if program.has_stateful {
+                vec![None; program.nodes.len()]
+            } else {
+                Vec::new()
+            },
         };
+        if program.has_stateful {
+            ev.advance_stateful(program.root);
+        }
         let result = ev.eval(program.root)?;
         if result.number().is_some_and(|n| !n.is_finite()) {
             return Err(not_finite());
@@ -5270,108 +5457,127 @@ mod pack_function_tests {
     }
 
     #[test]
-    fn keep_until_misses_an_edge_when_if_and_or_skip_it() {
-        // Direct KEEP sees the condition fall, so the next rise is a new edge.
-        let direct = TorqueEquation::new_for_pack("KEEP(val{x}:until=val{c})");
-        assert!(direct.ok(), "{}", direct.error());
-        let mut state = EquationState::new();
-        let a = eval_pack(&direct, &mut state, &vals(&[("x", 10.0), ("c", 1.0)]), 0.0);
-        let b = eval_pack(&direct, &mut state, &vals(&[("x", 20.0), ("c", 0.0)]), 0.1);
-        let c = eval_pack(&direct, &mut state, &vals(&[("x", 30.0), ("c", 1.0)]), 0.2);
-        assert_eq!((a, b, c), (10.0, 10.0, 30.0));
+    fn stateful_functions_advance_once_per_step_even_in_untaken_branches() {
+        // KEEP inside an untaken if/and/or branch still sees the fall and rise.
+        for (expr, take_off, take_on) in [
+            (
+                "if val{take} then KEEP(val{x}:until=val{c}) else 0",
+                0.0,
+                1.0,
+            ),
+            ("val{take} and KEEP(val{x}:until=val{c})", 0.0, 1.0),
+            ("val{take} or KEEP(val{x}:until=val{c})", 1.0, 0.0),
+        ] {
+            let eq = TorqueEquation::new_for_pack(expr);
+            assert!(eq.ok(), "{expr}: {}", eq.error());
+            let mut state = EquationState::new();
+            let _ = eval_pack(
+                &eq,
+                &mut state,
+                &vals(&[("take", take_on), ("x", 10.0), ("c", 1.0)]),
+                0.0,
+            );
+            // Untaken branch: c falls to 0, KEEP still advances and sees the fall.
+            let _ = eval_pack(
+                &eq,
+                &mut state,
+                &vals(&[("take", take_off), ("x", 20.0), ("c", 0.0)]),
+                0.1,
+            );
+            // Taken branch: c rises to 1, KEEP sees the rising edge and captures 30.
+            let got = eval_pack(
+                &eq,
+                &mut state,
+                &vals(&[("take", take_on), ("x", 30.0), ("c", 1.0)]),
+                0.2,
+            );
+            if expr.starts_with("if") {
+                assert_eq!(got, 30.0, "{expr} should see edge while branch was untaken");
+            } else {
+                assert_eq!(got, 1.0, "{expr} should evaluate cleanly");
+            }
+        }
 
-        // The same KEEP inside a branch that if skips does not see the fall.
-        let skipped_if =
-            TorqueEquation::new_for_pack("if val{take} then KEEP(val{x}:until=val{c}) else 0");
-        assert!(skipped_if.ok(), "{}", skipped_if.error());
-        let mut state = EquationState::new();
-        let a = eval_pack(
-            &skipped_if,
-            &mut state,
-            &vals(&[("x", 10.0), ("c", 1.0), ("take", 1.0)]),
-            0.0,
-        );
-        let b = eval_pack(
-            &skipped_if,
-            &mut state,
-            &vals(&[("x", 20.0), ("c", 0.0), ("take", 0.0)]),
-            0.1,
-        );
-        let c = eval_pack(
-            &skipped_if,
-            &mut state,
-            &vals(&[("x", 30.0), ("c", 1.0), ("take", 1.0)]),
-            0.2,
-        );
-        assert_eq!(a, 10.0);
-        assert_eq!(b, 0.0);
-        assert_eq!(c, 10.0, "skipped fall leaves the held value unchanged");
-
-        let skipped_and = TorqueEquation::new_for_pack("val{take} and KEEP(val{x}:until=val{c})");
-        assert!(skipped_and.ok(), "{}", skipped_and.error());
-        let mut state = EquationState::new();
-        let a = eval_pack(
-            &skipped_and,
-            &mut state,
-            &vals(&[("x", 10.0), ("c", 1.0), ("take", 1.0)]),
-            0.0,
-        );
-        let _ = eval_pack(
-            &skipped_and,
-            &mut state,
-            &vals(&[("x", 20.0), ("c", 0.0), ("take", 0.0)]),
-            0.1,
-        );
-        let c = eval_pack(
-            &skipped_and,
-            &mut state,
-            &vals(&[("x", 30.0), ("c", 1.0), ("take", 1.0)]),
-            0.2,
-        );
-        assert_eq!(a, 1.0);
-        let held = state.slots.values().find_map(|slot| match slot {
-            SlotState::PackKeep { value, .. } => value.number(),
-            _ => None,
-        });
+        // STATE and TOT inside untaken branches still advance once per step.
+        let eq_tot = TorqueEquation::new_for_pack("if val{show} then TOT(0:1) else 0");
+        let mut st_tot = EquationState::new();
         assert_eq!(
-            held,
-            Some(10.0),
-            "and skips the right side when the left is false"
+            eval_pack(&eq_tot, &mut st_tot, &vals(&[("show", 0.0)]), 0.0),
+            0.0
         );
-        let _ = c;
-
-        let skipped_or = TorqueEquation::new_for_pack("val{take} or KEEP(val{x}:until=val{c})");
-        assert!(skipped_or.ok(), "{}", skipped_or.error());
-        let mut state = EquationState::new();
-        let a = eval_pack(
-            &skipped_or,
-            &mut state,
-            &vals(&[("x", 10.0), ("c", 1.0), ("take", 0.0)]),
-            0.0,
-        );
-        let _ = eval_pack(
-            &skipped_or,
-            &mut state,
-            &vals(&[("x", 20.0), ("c", 0.0), ("take", 1.0)]),
-            0.1,
-        );
-        let c = eval_pack(
-            &skipped_or,
-            &mut state,
-            &vals(&[("x", 30.0), ("c", 1.0), ("take", 0.0)]),
-            0.2,
-        );
-        assert_eq!(a, 1.0);
-        let held = state.slots.values().find_map(|slot| match slot {
-            SlotState::PackKeep { value, .. } => value.number(),
-            _ => None,
-        });
         assert_eq!(
-            held,
-            Some(10.0),
-            "or skips the right side when the left is true"
+            eval_pack(&eq_tot, &mut st_tot, &vals(&[("show", 0.0)]), 1.0),
+            0.0
         );
-        let _ = c;
+        assert_eq!(
+            eval_pack(&eq_tot, &mut st_tot, &vals(&[("show", 1.0)]), 2.0),
+            2.0
+        );
+
+        // Error in an untaken branch (even inside a stateful node) is ignored.
+        let eq_err =
+            TorqueEquation::new_for_pack("if val{show} then KEEP(1 / 0:until=val{c}) else 42");
+        let mut st_err = EquationState::new();
+        assert_eq!(
+            eval_pack(
+                &eq_err,
+                &mut st_err,
+                &vals(&[("show", 0.0), ("c", 0.0)]),
+                0.0
+            ),
+            42.0
+        );
+        assert!(matches!(
+            eval_pack_res(
+                &eq_err,
+                &vals(&[("show", 1.0), ("c", 0.0)]),
+                &mut st_err,
+                0.1,
+                1
+            ),
+            Err(EquationFault::Invalid(_))
+        ));
+
+        // RESET inside an untaken branch still resets on its condition.
+        let eq_rst =
+            TorqueEquation::new_for_pack("if val{show} then RESET(TOT(0:1):val{rst}) else 0");
+        let mut st_rst = EquationState::new();
+        assert_eq!(
+            eval_pack(
+                &eq_rst,
+                &mut st_rst,
+                &vals(&[("show", 1.0), ("rst", 0.0)]),
+                0.0
+            ),
+            0.0
+        );
+        assert_eq!(
+            eval_pack(
+                &eq_rst,
+                &mut st_rst,
+                &vals(&[("show", 1.0), ("rst", 0.0)]),
+                1.0
+            ),
+            1.0
+        );
+        assert_eq!(
+            eval_pack(
+                &eq_rst,
+                &mut st_rst,
+                &vals(&[("show", 0.0), ("rst", 1.0)]),
+                2.0
+            ),
+            0.0
+        );
+        assert_eq!(
+            eval_pack(
+                &eq_rst,
+                &mut st_rst,
+                &vals(&[("show", 1.0), ("rst", 0.0)]),
+                3.0
+            ),
+            1.0
+        );
     }
 
     #[test]

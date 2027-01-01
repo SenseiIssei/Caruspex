@@ -5328,6 +5328,91 @@ fn power_precedence_warnings(
     out
 }
 
+fn check_signal_start_value_warning(sig: &Signal, path: &str, out: &mut Vec<PackProblem>) {
+    match sig {
+        Signal::Formula(eq) => {
+            for fn_name in eq.missing_start_value_functions() {
+                out.push(PackProblem {
+                    path: path.to_string(),
+                    message: format!(
+                        "{fn_name} has no start value on the first step; wrap it in COALESCE(...:start) to provide one"
+                    ),
+                    repair: None,
+                });
+            }
+        }
+        Signal::Chain { base, .. } => check_signal_start_value_warning(base, path, out),
+        Signal::Math { args, .. } => {
+            for arg in args {
+                if let SignalOrName::Signal(inner) = arg {
+                    check_signal_start_value_warning(inner, path, out);
+                }
+            }
+        }
+        Signal::If {
+            then, otherwise, ..
+        } => {
+            if let SignalOrName::Signal(inner) = then.as_ref() {
+                check_signal_start_value_warning(inner, path, out);
+            }
+            if let SignalOrName::Signal(inner) = otherwise.as_ref() {
+                check_signal_start_value_warning(inner, path, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn start_value_warnings(
+    signals: &BTreeMap<String, Signal>,
+    events: &[Event],
+    variants: &BTreeMap<String, PackVariant>,
+) -> Vec<PackProblem> {
+    let mut out = Vec::new();
+    for (name, sig) in signals {
+        check_signal_start_value_warning(sig, &format!("signals.{name}"), &mut out);
+    }
+    for (i, event) in events.iter().enumerate() {
+        let mut push_eq = |field: &str, eq: &caruspex_equation::TorqueEquation| {
+            for fn_name in eq.missing_start_value_functions() {
+                out.push(PackProblem {
+                    path: format!("events[{i}].{field}"),
+                    message: format!(
+                        "{fn_name} has no start value on the first step; wrap it in COALESCE(...:start) to provide one"
+                    ),
+                    repair: None,
+                });
+            }
+        };
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+            push_eq("at_s", eq);
+        }
+        if let Some(eq) = &event.when {
+            push_eq("when", eq);
+        }
+        let action_eq = match &event.action {
+            Action::Disconnect { seconds } => Some(("disconnect.seconds", seconds)),
+            Action::Silence { seconds, .. } => Some(("silence.seconds", seconds)),
+            Action::Delay { ms, .. } => Some(("delay.ms", ms)),
+            Action::SetSignal { value, .. } => Some(("set_signal.value", value)),
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some((field, ValueOrFormula::Formula(eq))) = action_eq {
+            push_eq(field, eq);
+        }
+    }
+    for (vname, variant) in variants {
+        for (name, sig) in &variant.signals {
+            check_signal_start_value_warning(
+                sig,
+                &format!("variants.{vname}.signals.{name}"),
+                &mut out,
+            );
+        }
+    }
+    out
+}
+
 /// Loads a pack from JSON text. Problems are collected; the pack is
 /// returned only when there are none, or when accept_problems is set and
 /// every problem has a repair.
@@ -5962,6 +6047,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
     }
     let mut warnings = tmp_warnings(&signals, &units, &events, &battery_volts, &j1939, &variants);
     warnings.extend(power_precedence_warnings(&signals, &events, &variants));
+    warnings.extend(start_value_warnings(&signals, &events, &variants));
     Ok(LoadedPack {
         warnings,
         pack: VehiclePack {
@@ -6736,6 +6822,24 @@ mod tmp_warning_tests {
 
         let good = format!(
             r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 3}}, "y": {{"formula": "1 - (val{{x}}^2)"}}}}}}"#
+        );
+        assert!(warnings(&good).is_empty(), "{:?}", warnings(&good));
+    }
+
+    #[test]
+    fn missing_start_value_warns_unless_wrapped_in_coalesce() {
+        let bad = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 1}}, "y": {{"formula": "STATEPREV(val{{x}})"}}}}}}"#
+        );
+        let w = warnings(&bad);
+        assert_eq!(w.len(), 1, "{w:?}");
+        assert!(
+            w[0].starts_with("signals.y:") && w[0].contains("STATEPREV"),
+            "{w:?}"
+        );
+
+        let good = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 1}}, "y": {{"formula": "COALESCE(STATEPREV(val{{x}}):0)"}}}}}}"#
         );
         assert!(warnings(&good).is_empty(), "{:?}", warnings(&good));
     }

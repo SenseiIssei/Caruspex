@@ -460,7 +460,9 @@ The following functions are available only in vehicle pack formulas (they are re
 | `STATEENTERED(x)`, `STATEENTERED(x:s)` | 1 on the step `x` changes to a new value (or to `s`), 0 otherwise (0 on the initial step) |
 
 
-`if`, `and` and `or` work out only the branch that is taken, the same as for `HOLD`, `LATCH` and `TOT`. `KEEP` and `FEEDBACK` update their stored state only when they are worked out. A `KEEP(x:until=c)` that sits in a skipped branch does not see `c` fall, so the next rise of `c` is not a rising edge and the held value stays. A `FEEDBACK` that is skipped does not store the value of that step, so a later `FEEDBACK` gives the value from the last step on which it was worked out. Put `KEEP`, `FEEDBACK`, `STATE`, `STATETIME`, `STATEPREV` and `STATEENTERED` where every step evaluates them, and choose with `if` afterwards.
+Stateful functions (`KEEP`, `FEEDBACK`, `STATE`, `STATETIME`, `STATEPREV`, `STATEENTERED`, `HOLD`, `LATCH`, `TOT`, `SLEW`, `TMED`, `INTEGRAL`, `AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`, `RATE`, `RMIN`, `RMAX`) advance **exactly once every step**, wherever they are written in an equation. `if`, `and`, `or`, `COALESCE` and `LOOKUP` only choose which result is used; an error in a branch that is not taken is ignored and does not fail the result. Reading `val{Name}` only reads that signal's current-step value and never advances anything.
+
+**`RESET` and loops:** a `RESET(expr:cond)` condition reads the current step and clears `expr`'s stored state before `expr` advances on that step. Because signals within a step run in dependency order, a cycle between signals is rejected unless it goes through an explicit one-step delay (`FEEDBACK(val{...}:start)`), the standard algebraic-loop rule.
 
 State machine rules:
 
