@@ -216,7 +216,7 @@ pub(crate) fn parse<I: IntoIterator<Item = String>>(arguments: I) -> Result<Cli,
 
 /// The help text, in the active language.
 pub(crate) fn help_text() -> String {
-    let lines: [(&str, String); 15] = [
+    let lines: [(&str, String); 16] = [
         (
             "--tcp <host:port>",
             main_text(
