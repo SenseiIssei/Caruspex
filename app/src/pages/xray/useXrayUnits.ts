@@ -2,10 +2,11 @@
 // J1939 network and plain OBD) and the zones of the stored faults.
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { call } from "../../api";
-import type { EcuScanRow } from "../../api";
+import type { EcuScanRow, FaultUnit } from "../../api";
 import { CarZone } from "../../api";
+import { codeForHelp } from "../../lib/faultHelp";
 import { useBackendEvent } from "../../lib/hooks";
-import { hasFaults, scanState, unitName, unitState } from "../../lib/unitFaults";
+import { hasFaults, scanState, unitName, unitOf, unitState } from "../../lib/unitFaults";
 import { useSession, type SessionState } from "../../state/session";
 import { EcuKind, type EcuInput } from "../../xray/layout";
 import { J1939_KINDS, KKL_KINDS, unitKey } from "./names";
@@ -55,9 +56,9 @@ export function useXrayUnits({
     setAsking(next.asking);
     pendingPacket.current = next.asking.key;
   };
-  useBackendEvent("uds_scan_progress", ({ name, index, total, request, kind }) => {
-    const key = unitKey({ request, bus: scanBus.current });
-    nextAsk.current = { scanning: { index, total, name }, asking: { key, kind, name, source: "uds", bus: scanBus.current } };
+  useBackendEvent("uds_scan_progress", ({ name, index, total, request, kind, bus = scanBus.current }) => {
+    const key = unitKey({ request, bus });
+    nextAsk.current = { scanning: { index, total, name }, asking: { key, kind, name, source: "uds", bus } };
     askTimer.current ??= window.setTimeout(flushAsk, 150);
   });
   useBackendEvent("uds_scan_finished", () => {
@@ -132,29 +133,37 @@ export function useXrayUnits({
   const [zoneFindings, setZoneFindings] = useState<ZoneFinding[]>([]);
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const codes = useMemo(() => {
-    const set = new Set<string>(faults.map((f) => f.code));
-    for (const r of udsEcus) for (const d of r.dtcs) set.add(d.code);
-    for (const r of kklRows) for (const f of r.faults) set.add(f.code);
-    return [...set];
+    // The unit goes along: the same number means something else in another.
+    const found = new Map<string, { code: string; ask: string; unit?: FaultUnit }>();
+    const add = (code: string, ask: string, unit?: FaultUnit) => {
+      const seen = found.get(code);
+      if (!seen || (!seen.unit && unit)) found.set(code, { code, ask, unit });
+    };
+    for (const f of faults) add(f.code, f.code);
+    for (const r of udsEcus) for (const d of r.dtcs) add(d.code, codeForHelp(d), unitOf(r));
+    for (const r of kklRows) for (const f of r.faults) add(f.code, f.code, { kind: KKL_KINDS[r.address] ?? EcuKind.Other, vagAddress: r.address });
+    return [...found.values()];
   }, [faults, udsEcus, kklRows]);
   useEffect(() => {
     let stale = false;
-    void Promise.all(codes.map((code) => call("locate_dtc", { code, brand }).catch(() => null))).then((found) => {
+    void Promise.all(codes.map(({ ask, unit }) => call("locate_dtc", { code: ask, brand, unit }).catch(() => null))).then((found) => {
       if (stale) return;
-      const byZone = new Map<CarZone, ZoneFinding>();
+      const byPart = new Map<string, ZoneFinding>();
       found.forEach((info, i) => {
         if (!info || info.zone === CarZone.Unknown) return;
-        const entry = byZone.get(info.zone) ?? { zone: info.zone, info, codes: [] };
-        entry.codes.push(codes[i]!);
-        byZone.set(info.zone, entry);
+        const p = info.part;
+        const key = p ? [p.id, p.cylinder, p.bank, p.sensor, p.corner].join("-") : `zone-${info.zone}`;
+        const entry = byPart.get(key) ?? { key, zone: info.zone, info, codes: [] };
+        entry.codes.push(codes[i]!.code);
+        byPart.set(key, entry);
       });
-      setZoneFindings([...byZone.values()]);
+      setZoneFindings([...byPart.values()]);
     });
     return () => {
       stale = true;
     };
   }, [codes, brand]);
-  const zones = useMemo(() => zoneFindings.map((z) => z.zone), [zoneFindings]);
+  const zones = useMemo(() => [...new Set(zoneFindings.map((z) => z.zone))], [zoneFindings]);
 
   return { scanning, kline, scanQueue, ecuInputs, unread, zoneFindings, zones };
 }

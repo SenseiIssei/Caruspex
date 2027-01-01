@@ -2,7 +2,7 @@
 
 ## Où se trouve la prise ?
 
-Toute voiture vendue en Europe depuis 2001 (essence) ou 2004 (diesel), et aux États-Unis depuis 1996, a une prise OBD à 16 broches à portée de main du conducteur. Emplacements habituels :
+Toute voiture vendue en Europe depuis 2001 (essence) ou 2004 (diesel), aux États-Unis depuis 1996 et au Japon depuis 2008 (nouveaux modèles), a une prise OBD à 16 broches à portée de main du conducteur. Emplacements habituels :
 
 - sous la planche de bord, à gauche ou à droite de la colonne de direction,
 - au-dessus des pédales,
@@ -11,6 +11,8 @@ Toute voiture vendue en Europe depuis 2001 (essence) ou 2004 (diesel), et aux É
 - dans la console centrale, parfois derrière un petit cache.
 
 Pour plus de 200 générations de voitures et 35 motos, Caruspex connaît l'emplacement exact. L'assistant de connexion le montre sur un plan vu de dessus et sur une vue rapprochée du côté conducteur ; pour les motos, il affiche une vue de côté avec la prise de diagnostic et le câble adaptateur nécessaire.
+
+Le plan montre toujours une voiture avec le volant à gauche. Si le vôtre est à droite, regardez de ce côté.
 
 > La liste des emplacements de prise est notre propre collecte et n'a pas été vérifiée sur toutes les voitures. Si l'emplacement est faux pour la vôtre, dites-le-nous avec un [rapport de test](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 

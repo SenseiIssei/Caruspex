@@ -22,8 +22,8 @@
 
 يسأل iOS مرة عن Bluetooth ومرة عن الشبكة المحلية. يحتاج Caruspex إلى أحدهما حسب المحوّل.
 
-لا تقرن المحوّل في إعدادات iOS، فـ Caruspex يجده بنفسه. وحده OBDLink CX يطلب الاقتران.
+لا تقرن المحوّل في إعدادات iOS، فـ Caruspex يجده بنفسه. وحدهما OBDLink CX و WiCAN يطلبان الاقتران.
 
 الاستثناء هو **OBDLink MX+**: اقرنه أولًا في إعدادات iPhone ضمن Bluetooth، ثم ابحث عنه في Caruspex. تستطيع نسخة TestFlight استخدامه، لكن لم يجرّبه أحد بعد مع جهاز MX+ حقيقي. لا تستطيع النسخ المشتقة ولا النسخ التي تبنيها بنفسك استخدامه، ولذلك عليك أن تسأل OBDLink بنفسك.
 
-لم يُجرَّب التطبيق بعد مع iPhone في سيارة. [تقرير اختبار](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) يفيد الجميع، حتى عندما لا يعمل شيء ما.
+حتى الآن اتصل التطبيق بسيارة حقيقية واحدة من iPhone، عبر Bluetooth LE. [تقرير اختبار](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) يفيد الجميع، حتى عندما لا يعمل شيء ما.

@@ -25,13 +25,13 @@ Você pode apagar qualquer um desses arquivos a qualquer momento. No telemóvel,
 
 ## O que é enviado
 
-Em cada instalação, também depois de atualizar a partir de uma versão mais antiga, o Caruspex pergunta uma vez se deve procurar atualizações. Só depois de um sim pergunta ao GitHub se existe uma versão mais nova, ao iniciar e a cada seis horas enquanto está em execução. Nada sobre você ou o carro vai junto. Sem um sim, nenhum pedido vai para o GitHub. Você pode mudar isso a qualquer momento nas configurações, em **Janela e idioma**. Fora isso, o Caruspex não se conecta à internet. A conversa com um adaptador Wi-Fi, um cabo ENET ou um carro DoIP fica na sua rede local.
+Em cada instalação, também depois de atualizar a partir de uma versão mais antiga, o Caruspex pergunta uma vez se deve procurar atualizações. Só depois de um sim pergunta ao GitHub se existe uma versão mais nova, ao iniciar e a cada seis horas enquanto está em execução. Nada sobre você ou o carro vai junto. Sem um sim, nenhum pedido vai para o GitHub. Você pode mudar isso a qualquer momento nas configurações, em **Janela e idioma**. Fora isso, o Caruspex só se conecta à internet quando você envia um relatório de problema ou o arquivo de uma verificação completa (veja abaixo). A conversa com um adaptador Wi-Fi, um cabo ENET ou um carro DoIP fica na sua rede local.
 
 Só as versões publicadas no GitHub procuram atualizações; uma cópia que compile sozinho nunca o faz. Quando o Caruspex procura ou transfere uma atualização, o GitHub vê, como em qualquer transferência, o endereço IP do computador e a versão do Caruspex; o próprio Caruspex não envia nem guarda mais nada, e ninguém mais, nem o projeto, vê isso. Aplica-se a declaração de privacidade do GitHub. As atualizações são transferidas apenas das versões do repositório do Caruspex. Botões como **Relatar no GitHub** apenas abrem o seu navegador; o que publica lá é decisão sua. Instalado pelo F-Droid, o Caruspex não pergunta e nunca procura atualizações: quem as traz é o F-Droid.
 
 ## iPhone e iPad
 
-O Caruspex pede o Bluetooth para chegar a um adaptador Bluetooth LE e a rede local para chegar a um adaptador Wi-Fi. Nunca pede a sua localização. A aplicação não procura atualizações nem se liga à internet; as novas versões chegam através da Apple. Se instalar uma versão de teste pelo TestFlight, a Apple transmite ao projeto os relatórios de falhas, os números de utilização e os comentários que enviar. Aplica-se a política de privacidade da Apple.
+O Caruspex pede o Bluetooth para chegar a um adaptador Bluetooth LE e a rede local para chegar a um adaptador Wi-Fi. Nunca pede a sua localização. A partir da versão 0.42, a versão do TestFlight pergunta uma vez se pode procurar versões novas no GitHub, como descrito acima. De resto, a aplicação só se liga à internet quando envia um relatório de problema ou o ficheiro de uma verificação completa; as novas versões chegam através da Apple. Se instalar uma versão de teste pelo TestFlight, a Apple transmite ao projeto os relatórios de falhas, os números de utilização e os comentários que enviar. Aplica-se a política de privacidade da Apple.
 
 ## Android
 
@@ -41,9 +41,29 @@ Até ao Android 11, o sistema só deixa uma aplicação encontrar adaptadores Bl
 
 Se algo não funcionar ou o Caruspex travar, **Comunicar um problema** cria um relatório no seu computador: versão, sistema, idioma, a página aberta, o erro, o tipo de adaptador e se está ligado, quantas centralinas e códigos foram encontrados, o protocolo, a marca, o modelo e o ano do carro, e os últimos pedidos ao carro com as respostas. Também diz que páginas você abriu, que botões pressionou e o que o programa estava a fazer, com tempos, mas nunca o que você digitou. São cortados os últimos sete caracteres do VIN, os números de série, o número do imobilizador, os endereços, o nome do adaptador, as suas notas da garagem e a sua pasta pessoal. **O que é enviado?** mostra o texto exato. Você pode copiá-lo, salvá-lo ou relatá-lo no GitHub, onde é público. No Android, no iPhone e no Mac, também indica se o Caruspex pode usar o Bluetooth. De um aparelho Bluetooth LE, constam também os números técnicos dos seus serviços, sem o nome nem o endereço. Você também pode enviá-lo por e-mail; o projeto vê então o seu endereço de e-mail. No GitHub, o nome da sua conta aparece ao lado.
 
-O Caruspex ainda não consegue enviar relatórios sozinho, porque ainda não há um servidor para eles. Quando houver, a janela mostrará também **Enviar de forma anónima**. Antes disso, esta página dirá quem opera o servidor, onde ele fica e por quanto tempo os relatórios são guardados.
+**Verificar o carro todo** lê tudo uma vez e regista cada pedido ao adaptador e ao carro com a resposta e o tempo, mesmo com o registo desligado. Com isso o Caruspex cria um ficheiro: esse registo e um relatório como o anterior, com os códigos de avaria. São retirados os mesmos dados. A janela mostra o que contém, e não vai para lado nenhum se não carregares em **Enviar o ficheiro** ou o guardares e passares tu. O registo por limpar é apagado assim que o ficheiro está pronto, e o ficheiro quando fechas a janela. No teu dispositivo só fica o que guardaste.
 
-Depois de um conserto, o Caruspex pergunta o que era. A resposta fica no seu dispositivo. Se você tocar em **Compartilhar**, a janela mostra o texto antes que algo saia: o código de falha, o tipo de carro, a peça e a frase que você escreveu. Compartilhar abre o GitHub no navegador ou um e-mail; nada é enviado sozinho.
+**Enviar de forma anónima** e **Enviar o ficheiro** enviam o relatório ou o arquivo ao servidor do projeto, e só quando você toca neles. O servidor é operado pelo desenvolvedor do Caruspex (SenseiIssei, dev@senseiissei.dev) e fica na IONOS SE, na Alemanha. Relatórios e arquivos ficam lá no máximo 30 dias e depois são apagados. Para corrigir um erro, uma cópia pode ir para o computador do projeto; ela também é apagada no máximo após 180 dias. A transmissão é criptografada. Durante ela o servidor vê o seu endereço IP, mantém-no alguns minutos na memória como proteção contra uma enxurrada de pedidos e não o anota em lugar nenhum. Se o envio não funcionar no momento, um relatório espera no seu dispositivo no máximo 30 dias e sai assim que for possível; até lá você pode apagá-lo nas configurações, em **Os meus relatórios**. Um arquivo não espera. O seu endereço de e-mail só está no relatório se você mesmo o escrever porque quer uma resposta; o relatório então deixa de ser anónimo.
+
+Depois de um conserto, o Caruspex pergunta o que era. A resposta fica no seu dispositivo. Se você tocar em **Compartilhar**, a janela mostra o texto antes que algo saia: o código de falha, o tipo de carro, a peça e a frase que você escreveu. Você pode enviá-lo de forma anónima ao servidor indicado acima, ou abrir o GitHub no navegador ou um e-mail; nada é enviado sozinho.
+
+## Responsável e os seus direitos
+
+O responsável pelos dados que chegam ao projeto é:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+O Caruspex é um projeto de passatempo de uma pessoa singular, não uma empresa.
+
+**Base legal:** Trato os relatórios e arquivos com o seu consentimento (art. 6.º, n.º 1, alínea a do RGPD), que você dá ao tocar no botão. O facto de o servidor manter o endereço IP por pouco tempo na memória baseia-se no interesse legítimo de o proteger contra uma enxurrada de pedidos (art. 6.º, n.º 1, alínea f do RGPD). Você não tem de enviar nada; o Caruspex também funciona sem isso.
+
+**Os seus direitos:** Você pode pedir acesso aos seus dados, fazer com que sejam corrigidos, apagados ou que o seu tratamento seja limitado, recebê-los num formato comum e opor-se ao tratamento. Pode retirar o seu consentimento a qualquer momento para o futuro. Para isso, escreva para o endereço acima e indique o número do seu relatório. Sem o número, um relatório anónimo não pode ser associado a ninguém.
+
+**Reclamação:** Você pode apresentar uma reclamação a uma autoridade de proteção de dados, por exemplo à do lugar onde mora.
 
 ## Programas de IA (servidor MCP)
 

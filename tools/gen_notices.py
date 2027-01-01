@@ -87,8 +87,10 @@ License 1.1 at https://openfontlicense.org.
 | Values of the e-CMP electric cars and the Audi e-tron GT | Esco EV OBD Scanner car files by Esa Pelttari, https://github.com/EsaHub/EscoEvObdScanner, and Audi e-tron GT OBD reference by Andreas Öhman, https://github.com/anohman77-hub/etron-gt-obd-reference; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/stellantis-ecmp.csv, audi-e-tron-gt.csv (LICENSE-CC-BY-4.0) |
 | Values of the Alfa Romeo Giulia and Stelvio | GiuliaAndStelvioDPFMonitor by dixtone, https://github.com/dixtone/GiuliaAndStelvioDPFMonitor; written as Torque equations | MIT, Copyright (c) 2024 dixtone | data/pids/LICENSE-GiuliaAndStelvioDPFMonitor |
 | Values of the Mercedes Sprinter W906, Subaru XV 2016 and Ram ProMaster 2022 | sprinter-obd-gauge, https://github.com/ttarlov/sprinter-obd-gauge, subaru-obd2-gauge, https://github.com/netanelork1-cmd/subaru-obd2-gauge, and obd-things, https://github.com/JakeIwen/obd-things; written as Torque equations | MIT, copyright lines in the licence files | data/pids/LICENSE-sprinter-obd-gauge, LICENSE-subaru-obd2-gauge, LICENSE-obd-things |
+| Values of the Suzuki Jimny with automatic gearbox | esp32-jimny, https://github.com/mcdzim/esp32-jimny; written as Torque equations | MIT, Copyright (c) 2026 mcdzim | data/pids/LICENSE-esp32-jimny |
 | Values of the Subaru Forester 2012 (listening) | ssm-logger, https://github.com/kieranwood/ssm-logger; a selection of one signal file | MIT, Copyright (c) 2026 Kieran Wood | data/pids/LICENSE-ssm-logger |
 | Values of the Nissan Rogue 2026 and Hyundai Santa Fe 2012, and the odometer of the Nissan Leaf 2017 | Rogue-t33-obd-decode, https://github.com/Bronzorg/Rogue-t33-obd-decode, Santa-Fe-OBD-Monitor, https://github.com/dmt-north-dev/Santa-Fe-OBD-Monitor, and LeafDash, https://github.com/chamnit/LeafDash; written as Torque equations | MIT, copyright lines in the licence files | data/pids/LICENSE-Rogue-t33-obd-decode, LICENSE-Santa-Fe-OBD-Monitor, LICENSE-LeafDash |
+| Battery values of the Tesla Model S and X up to 2020 (listening) | TeslaCanBusInspector, https://github.com/hanswolff/TeslaCanBusInspector, PiCanScanMyTesla, https://github.com/jetpax/PiCanScanMyTesla, and Open Vehicle Monitoring System; a selection, written as signals | MIT, copyright lines in the licence files | data/pids/LICENSE-TeslaCanBusInspector, LICENSE-PiCanScanMyTesla, LICENSE-OVMS |
 | Values of the Hyundai Elantra CN7 and part of the Subaru Solterra | HyundaiElantraCN7-OBD2-PIDs by gdincu, https://github.com/gdincu/HyundaiElantraCN7-OBD2-PIDs, and etnga-obd by Jerry Kezar, https://github.com/kezarjg/etnga-obd; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/hyundai-elantra-cn7.csv, subaru-solterra-more.csv (LICENSE-CC-BY-4.0) |
 | CAN signal definitions | opendbc by comma.ai, https://github.com/commaai/opendbc; converted by tools/gen_opendbc.py | MIT, Copyright (c) 2020, Comma.ai, Inc. | data/opendbc/ (LICENSE) |
 | Tesla Model 3 and Y signal definitions | model3dbc, https://github.com/joshwardell/model3dbc | MIT, Copyright (c) 2019 Josh Wardell | data/tesla/LICENSE-model3dbc, data/pids/tesla-model3-y.csv |
@@ -99,13 +101,16 @@ License 1.1 at https://openfontlicense.org.
 | Models behind the positions of the VIN | NHTSA complaints and vPIC (US government work), RDW open data, Motor Vehicle Register by NZTA Waka Kotahi, https://opendata-nzta.opendata.arcgis.com, and Ajoneuvojen avoin data by Traficom, https://tieto.traficom.fi, the vehicle register of the Ministry of Internal Affairs of Ukraine, https://data.gov.ua, and that of Spain (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es, and the "permisos de circulación" of the Municipalidad de Pudahuel, Chile, https://datos.gob.cl/dataset/permisos-de-circulacion-2020-2026 (counts only) | public domain, CC0 1.0, CC BY 4.0 (Ukraine and Pudahuel: CC BY without a version) | data/vin/models.csv |
 | Frame numbers of cars built for Japan (code to series) | Motor Vehicle Register by NZTA Waka Kotahi, https://opendata-nzta.opendata.arcgis.com (codes and counts, no single cars); 70 codes of Honda and some of Subaru and Mazda: fuel economy lists of the Ministry of Land, Infrastructure, Transport and Tourism of Japan, https://www.mlit.go.jp/jidosha/, edited; the series is own work | CC BY 4.0; Public Data License 1.0 (Japan) | data/vin/frames.csv |
 | Control unit addresses per brand | own compilation; the addresses, as facts, from opendbc, OVMS, evDash (MIT) and OBDb, https://github.com/OBDb (CC BY-SA 4.0); named per row | MIT | data/ecus/ |
-| Manufacturer fault codes and generic fault codes | own compilation and wording; generic numbering after SAE J2012 / ISO 15031-6; meanings checked against obdex, https://github.com/foerbsnavi/OBDex (data CC0 1.0), GM's OBD descriptions and NHTSA documents; the manufacturer codes in brand_codes.csv from the manufacturer communications in NHTSA's TSB data set, https://static.nhtsa.gov/odi/ffdd/tsbs/ (US government data), the bulletins it lists and GM's OBD documents, see docs/code-sources.md; facts only, no wording taken | MIT (the facts from CC0 and public domain sources) | tools/dtc/ |
+| Manufacturer fault codes and generic fault codes | own compilation and wording; generic numbering after SAE J2012 / ISO 15031-6; meanings checked against obdex, https://github.com/foerbsnavi/OBDex (data CC0 1.0), GM's OBD descriptions and NHTSA documents; the manufacturer codes in brand_codes.csv from the manufacturer communications in NHTSA's TSB data set, https://static.nhtsa.gov/odi/ffdd/tsbs/TSBS_RECEIVED_2025-2026.zip (US government data), the bulletins it lists and GM's OBD documents, see docs/code-sources.md; facts only, no wording taken | MIT (the facts from CC0 and public domain sources) | tools/dtc/ |
 | Exact spot of the OBD socket per model generation | own compilation; the rows marked in the file after Ford service messages in NHTSA's TSB data set (US government data) | MIT | data/obd_sockets.csv |
 | VIN codes of six model generations of the Volkswagen group (Octavia III, Superb III, Felicia, Polo II, Transporter VII, Amarok II) | the open vehicle data of Finland (Traficom, "Ajoneuvojen avoin data", 14 October 2026), https://tieto.traficom.fi/fi/tietotraficom/avoin-data, and the motor vehicle register of New Zealand (NZ Transport Agency Waka Kotahi, March 2026); compared with the Spanish register (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es; only the code per model was taken | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/vehicles/de_vag.csv |
 | Outer dimensions per model generation | Wikidata, https://www.wikidata.org, and the open data of the Dutch vehicle register (RDW, "Gekentekende voertuigen"), https://opendata.rdw.nl | CC0 1.0 | data/wikidata/, data/rdw/ |
+| Chinese, Japanese and Korean names of brands and models | Wikidata, https://www.wikidata.org | CC0 1.0 | data/names/zh.csv, ja.csv, ko.csv |
+| Traditional and simplified characters of the Chinese names | Unihan database of Unicode 17.0.0, https://www.unicode.org/reports/tr38/ | Unicode License V3 | data/names/zh_characters.csv |
 | Recalls per model generation | the open data of the Dutch vehicle authority RDW, https://opendata.rdw.nl, and the recall files of NHTSA, https://static.nhtsa.gov/odi/ffdd/rcl/ (US government work); matched, shortened and compressed by tools/gen_recalls.py | CC0 1.0, public domain | data/recalls/ (README.md) |
 | Defects per model generation at the British roadworthiness test (MOT) | "Anonymised MOT tests and results" of the Driver and Vehicle Standards Agency (DVSA), tests of 2024, https://www.data.gov.uk/dataset/c63fca52-ae4c-4b75-bab5-8b4735e1a4c9/anonymised-mot-tests-and-results; only sums, by tools/gen_defects.py. Contains public sector information licensed under the Open Government Licence v3.0. | OGL-UK-3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ | data/defects/ (README.md) |
 | First registrations and model years of new model generations | RDW open data (CC0 1.0) and the fuel economy data of the US EPA, https://www.fueleconomy.gov (US government work); named per row | CC0 1.0, public domain | data/vehicles/ |
+| Names of versions in the car search | RDW open data, https://opendata.rdw.nl | CC0 1.0 | data/search_names.csv |
 | Model generations sold outside Europe and North America, older and rarer ones | Wikipedia articles, the article and revision are named in every row; single rows after open vehicle registers, listed in ATTRIBUTION.md | CC BY-SA 4.0 | data/vehicles/world_*.csv (LICENSE-CC-BY-SA-4.0, ATTRIBUTION.md) |
 | VIN codes of eight model series of Mercedes-Benz (E-Class coupe and convertible, GLE Coupe, CLE, S-Class coupe, GLC Electric, CLA and the Arocs) | the open vehicle data of Finland (Traficom, "Ajoneuvojen avoin data", 14 October 2026), https://tieto.traficom.fi/fi/tietotraficom/avoin-data, and the motor vehicle register of New Zealand (NZ Transport Agency Waka Kotahi, March 2026); compared with the Spanish register (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es; only the code per model was taken | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/vehicles/de_other.csv, trucks.csv |
 | Rated figures of the BMW N55 engine and the ZF 8HP45 gearbox (tuning simulator) | Wikipedia "BMW N55" and "ZF 8HP transmission", taken as facts with the source named at each value; everything else there is my own assumption | MIT | crates/caruspex-tune/src/spec.rs |
@@ -394,7 +399,8 @@ def npm(notices: Notices) -> None:
 
 def data(notices: Notices) -> None:
     """The MIT texts of the data compiled in (the table in DATA lists them;
-    their copyright lines differ from the other MIT texts)."""
+    their copyright lines differ from the other MIT texts), and the one of
+    Unicode, which asks for its notice too."""
     for label, rel in [("opendbc (data)", "data/opendbc/LICENSE"), ("model3dbc (data)", "data/tesla/LICENSE-model3dbc"),
                        ("Open Vehicle Monitoring System (data)", "data/pids/LICENSE-OVMS"),
                        ("evDash (data)", "data/pids/LICENSE-evDash"),
@@ -402,12 +408,18 @@ def data(notices: Notices) -> None:
                        ("sprinter-obd-gauge (data)", "data/pids/LICENSE-sprinter-obd-gauge"),
                        ("subaru-obd2-gauge (data)", "data/pids/LICENSE-subaru-obd2-gauge"),
                        ("ssm-logger (data)", "data/pids/LICENSE-ssm-logger"),
+                       ("esp32-jimny (data)", "data/pids/LICENSE-esp32-jimny"),
                        ("obd-things (data)", "data/pids/LICENSE-obd-things"),
                        ("Rogue-t33-obd-decode (data)", "data/pids/LICENSE-Rogue-t33-obd-decode"),
                        ("Santa-Fe-OBD-Monitor (data)", "data/pids/LICENSE-Santa-Fe-OBD-Monitor"),
-                       ("LeafDash (data)", "data/pids/LICENSE-LeafDash")]:
+                       ("LeafDash (data)", "data/pids/LICENSE-LeafDash"),
+                       ("TeslaCanBusInspector (data)", "data/pids/LICENSE-TeslaCanBusInspector"),
+                       ("PiCanScanMyTesla (data)", "data/pids/LICENSE-PiCanScanMyTesla")]:
         text = norm(open(os.path.join(ROOT, rel), encoding="utf-8").read())
         notices.add("data", label, "", "MIT", rel, [(rel, text)])
+    rel = "data/names/LICENSE-Unicode-3.0"
+    text = norm(open(os.path.join(ROOT, rel), encoding="utf-8").read())
+    notices.add("data", "Unihan database (data)", "", "Unicode-3.0", rel, [(rel, text)])
 
 
 def android_libraries() -> list[tuple[str, str, str, str]]:

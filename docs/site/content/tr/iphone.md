@@ -22,8 +22,8 @@ Yeni sürümler TestFlight üzerinden gelir. Her test sürümü 90 gün çalış
 
 iOS bir kez Bluetooth, bir kez de yerel ağ için izin ister. Adaptöre göre Caruspex bunlardan birine ihtiyaç duyar.
 
-Adaptörü iOS ayarlarında eşleştirmeyin, Caruspex onu kendisi bulur. Yalnızca OBDLink CX eşleştirme ister.
+Adaptörü iOS ayarlarında eşleştirmeyin, Caruspex onu kendisi bulur. Yalnızca OBDLink CX ve WiCAN eşleştirme ister.
 
 İstisna **OBDLink MX+**: önce iPhone ayarlarında Bluetooth altında eşleştirin, sonra Caruspex'te arayın. TestFlight sürümü onu kullanabilir, ama gerçek bir MX+ ile henüz kimse denemedi. Fork'lar ve kendi derlediğiniz sürümler onu kullanamaz, bunun için OBDLink'e kendiniz sormanız gerekir.
 
-Uygulama henüz araçta bir iPhone ile denenmedi. Bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) herkese yardımcı olur, bir şey çalışmadığında da.
+Uygulama şimdiye kadar bir iPhone ile gerçek bir araca Bluetooth LE üzerinden bağlandı. Bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) herkese yardımcı olur, bir şey çalışmadığında da.

@@ -1,6 +1,7 @@
 // Loading a Garage backup: asks before replacing single values or items of a car
 // that is already in the Garage, and tells which values the backup did not give.
 import { createElement, type ReactNode } from "react";
+import { call } from "../../api";
 import { confirm } from "../../components/Modal";
 import { toast } from "../../components/Toast";
 import { locale, t, tn } from "../../i18n";
@@ -113,6 +114,8 @@ export async function loadGarageBackup(text: string): Promise<void> {
   if (garageStore.get().locked) throw new Error(t(G, "Die gespeicherte Garage lässt sich gerade nicht öffnen"));
   let preview = previewGarageImport(text);
   for (;;) {
+    // One value of a wrong kind, and the garage could not be saved any more.
+    await call("garage_check", { cars: preview.cars ?? [] });
     let approved: GarageRecordChange[] = [];
     if (preview.changes.length > 0) {
       const ok = await confirm({

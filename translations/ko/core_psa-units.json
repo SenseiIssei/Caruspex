@@ -1,0 +1,17 @@
+{
+ "c-psa-units-1": "제어 장치 AVM / AVE",
+ "c-psa-units-2": "제어 장치 BAAST",
+ "c-psa-units-3": "제어 장치 BDMAR / DCU",
+ "c-psa-units-4": "제어 장치 BMF",
+ "c-psa-units-5": "제어 장치 BSP",
+ "c-psa-units-6": "제어 장치 CONV_PUIS",
+ "c-psa-units-7": "제어 장치 CORPRO",
+ "c-psa-units-8": "제어 장치 CPL / MOTED / SUSPVAR",
+ "c-psa-units-9": "제어 장치 CTPA",
+ "c-psa-units-10": "제어 장치 HDC",
+ "c-psa-units-11": "제어 장치 IDB",
+ "c-psa-units-12": "제어 장치 PDSP / DCU",
+ "c-psa-units-13": "제어 장치 RETRO_INT",
+ "c-psa-units-14": "제어 장치 RHF",
+ "c-psa-units-15": "제어 장치 TRANSMISSION"
+}

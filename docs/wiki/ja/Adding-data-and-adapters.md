@@ -1,7 +1,7 @@
 <!-- en: dc3e4280 -->
 # データとアダプターの追加
 
-よくある変更の簡単な手順です。詳しい版は [CONTRIBUTING.md](../../CONTRIBUTING.md#common-changes-step-by-step) にあります。まだコードがなくても、情報源を添えた[報告](Reporting-a-problem.md)だけで助かります。
+よくある変更の手順を短くまとめています。詳しい説明は [CONTRIBUTING.md](../../CONTRIBUTING.md#common-changes-step-by-step) にあります。コードが書けなくても、情報源を添えた[報告](Reporting-a-problem.md)だけで助かります。
 
 ## 車両
 
@@ -28,7 +28,7 @@ cargo test -p caruspex-vehicles
 
 ## メーカー固有値
 
-`data/pids/` の CSV で、Torque アプリの形式に列をいくつか追加したものです。すべての値に情報源を書きます。`python tools/gen_pids.py` を実行し、記録でパックを試します。
+`data/pids/` に置く CSV で、Torque アプリの形式に列をいくつか追加したものです。すべての値に情報源を書きます。`python tools/gen_pids.py` を実行してから、記録を使ってパックを試します。
 
 ```bash
 cargo run -p caruspex-cli -- custom --replay session.jsonl --pack <id>
@@ -38,8 +38,8 @@ cargo run -p caruspex-cli -- custom --replay session.jsonl --pack <id>
 
 ## アダプター
 
-1. ELM327 への新しい接続方法は `caruspex-link` で `Transport` を実装します。K-line ケーブルは `ByteStream` を実装します。ネットワークや CAN のインターフェースは `caruspex-net` に入れ、ELM327 のように応答するもので終わらせます。
-2. 装置の模擬を使ってテストします。
+1. ELM327 への新しい接続方法は `caruspex-link` で `Transport` を実装します。K-line ケーブルは `ByteStream` を実装します。ネットワークや CAN のインターフェースは `caruspex-net` に入れ、最終的に ELM327 と同じように応答する形にします。
+2. 機器の動作をまねた模擬デバイスを使ってテストします。
 3. ワーカーのジョブ、コマンド、接続ページの選択肢を追加します。
 4. ウェブサイトとこの wiki に説明を書き、テストレポートのフォームに追加します。
 

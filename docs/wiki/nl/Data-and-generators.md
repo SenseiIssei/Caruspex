@@ -1,4 +1,4 @@
-<!-- en: 01a969fb -->
+<!-- en: bbd42c89 -->
 # Gegevens en generatoren
 
 De kennis van Caruspex staat in tekstbestanden. Python-scripts maken er Rust-tabellen van, die in het programma worden
@@ -14,6 +14,7 @@ ingebouwd. **Bewerk nooit een bestand in een map `generated`**: wijzig de bron e
 | Motorcodes | `data/engines/` | `tools/gen_engines.py` |
 | Fabrikantcodes in het VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | Afmetingen | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
+| Chinese, Japanse en Koreaanse namen van de auto's | `data/names/` | `tools/gen_names.py` |
 | Carrosserievormen voor de 3D-weergave | `data/shapes/` | `tools/gen_shapes.py` |
 | Terugroepacties | de overheidsinstanties | `tools/gen_recalls.py` |
 | Geteste auto's | `data/tested.json` | `tools/readme_languages.py` |

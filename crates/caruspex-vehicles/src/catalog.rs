@@ -20,6 +20,7 @@ use crate::rebadged::BUILT_BY_OTHERS;
 use crate::vehicles::BusKind;
 use crate::vin::VinInfo;
 use caruspex_i18n::{Text, l};
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
@@ -343,50 +344,119 @@ pub(crate) fn covers(g: &VehicleGeneration, year: i32) -> bool {
 }
 
 /// Lower case without accents, so "Škoda", "skoda" and "SKODA" are equal and
-/// "Citroen" finds "Citroën". Only the letters that occur in car names are
-/// mapped; everything else passes through. Works on the UTF-8 bytes, like the
-/// text is stored.
+/// "Tofas" finds "Tofaş". Cyrillic is written in Latin letters ("Нива" is
+/// "niva"), wide letters and other digits become plain ones. Everything else
+/// passes through and separates words.
 fn fold(text: &str) -> Vec<u8> {
-    let b = text.as_bytes();
-    let mut out = Vec::with_capacity(b.len());
-    let mut i = 0;
-    while i < b.len() {
-        let c = b[i];
-        if c < 0x80 {
-            out.push(c.to_ascii_lowercase());
-            i += 1;
+    let mut out = Vec::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    let mut before = ' ';
+    while let Some(c) = chars.next() {
+        if c.is_ascii() {
+            out.push(c.to_ascii_lowercase() as u8);
+            before = c;
             continue;
         }
-        if i + 1 >= b.len() {
-            break;
-        }
-        let d = b[i + 1];
-        let mapped: Option<&[u8]> = match (c, d) {
-            (0xC3, 0x80 | 0x81 | 0x82 | 0x84 | 0x85 | 0xA0 | 0xA1 | 0xA2 | 0xA4 | 0xA5) => {
-                Some(b"a")
+        let alone = !is_cyrillic(before) && !chars.peek().copied().is_some_and(is_cyrillic);
+        // The end of "Таврия" is written "ia".
+        let after_i = matches!(before, 'и' | 'И');
+        before = c;
+        for c in c.to_lowercase() {
+            let look = match c {
+                'я' if after_i => Some("a"),
+                _ if alone => look_alike(c),
+                _ => None,
+            };
+            match look.or_else(|| latin(c)) {
+                Some(letters) => out.extend_from_slice(letters.as_bytes()),
+                None => match plain_character(c) {
+                    Some(plain) => out.push(plain),
+                    None => out.extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes()),
+                },
             }
-            (0xC3, 0x87 | 0xA7) => Some(b"c"),
-            (0xC3, 0x88 | 0x89 | 0x8A | 0x8B | 0xA8 | 0xA9 | 0xAA | 0xAB) => Some(b"e"),
-            (0xC3, 0x8D | 0xAD) => Some(b"i"),
-            (0xC3, 0x91 | 0xB1) => Some(b"n"),
-            (0xC3, 0x93 | 0x94 | 0x96 | 0x98 | 0xB3 | 0xB4 | 0xB6 | 0xB8) => Some(b"o"),
-            (0xC3, 0x9A | 0x9C | 0xBA | 0xBC) => Some(b"u"),
-            (0xC3, 0x9F) => Some(b"ss"),
-            (0xC4, 0x8C | 0x8D) => Some(b"c"),
-            (0xC5, 0xA0 | 0xA1) => Some(b"s"),
-            (0xC5, 0xBD | 0xBE) => Some(b"z"),
-            _ => None,
-        };
-        match mapped {
-            Some(m) => {
-                out.extend_from_slice(m);
-                i += 1;
-            }
-            None => out.push(c),
         }
-        i += 1;
     }
     out
+}
+
+fn is_cyrillic(c: char) -> bool {
+    ('\u{400}'..='\u{52f}').contains(&c)
+}
+
+/// A single Cyrillic letter in the name of a model is typed for the Latin one
+/// that looks like it: "Х5", "С4".
+fn look_alike(c: char) -> Option<&'static str> {
+    Some(match c {
+        'в' => "b",
+        'н' => "h",
+        'р' => "p",
+        'с' => "c",
+        'у' => "y",
+        'х' => "x",
+        _ => return None,
+    })
+}
+
+/// The plain letters for one lower case letter.
+fn latin(c: char) -> Option<&'static str> {
+    Some(match c {
+        // Accents stored as characters of their own.
+        '\u{300}'..='\u{36f}' => "",
+        'à'..='å' | 'ā' | 'ă' | 'ą' | 'ǎ' | 'а' => "a",
+        'æ' => "ae",
+        'б' => "b",
+        'ç' | 'ć' | 'ĉ' | 'ċ' | 'č' => "c",
+        'ð' | 'ď' | 'đ' | 'д' => "d",
+        'è'..='ë' | 'ē' | 'ĕ' | 'ė' | 'ę' | 'ě' | 'е' | 'ё' | 'э' => "e",
+        'ф' => "f",
+        'ĝ' | 'ğ' | 'ġ' | 'ģ' | 'г' | 'ґ' => "g",
+        'ĥ' | 'ħ' => "h",
+        'ì'..='ï' | 'ĩ' | 'ī' | 'ĭ' | 'į' | 'ı' | 'и' | 'й' | 'і' => "i",
+        'ĵ' => "j",
+        'ķ' | 'к' => "k",
+        'ĺ' | 'ļ' | 'ľ' | 'ŀ' | 'ł' | 'л' => "l",
+        'м' => "m",
+        'ñ' | 'ń' | 'ņ' | 'ň' | 'н' => "n",
+        'ò'..='ö' | 'ø' | 'ō' | 'ŏ' | 'ő' | 'о' => "o",
+        'œ' => "oe",
+        'п' => "p",
+        'π' => "pi",
+        'ŕ' | 'ŗ' | 'ř' | 'р' => "r",
+        'ś' | 'ŝ' | 'ş' | 'š' | 'ș' | 'с' => "s",
+        'ß' => "ss",
+        'ţ' | 'ť' | 'ŧ' | 'ț' | 'т' => "t",
+        'þ' => "th",
+        'ù'..='ü' | 'ũ' | 'ū' | 'ŭ' | 'ů' | 'ű' | 'ų' | 'у' => "u",
+        'в' => "v",
+        'ŵ' => "w",
+        'ý' | 'ÿ' | 'ŷ' | 'ы' => "y",
+        'ź' | 'ż' | 'ž' | 'з' => "z",
+        'є' => "ye",
+        'ж' => "zh",
+        'ї' => "yi",
+        'х' => "kh",
+        'ц' => "ts",
+        'ч' => "ch",
+        'ш' => "sh",
+        'щ' => "shch",
+        'ъ' | 'ь' => "",
+        'ю' => "yu",
+        'я' => "ya",
+        _ => return None,
+    })
+}
+
+/// Wide letters and digits of Japanese and Chinese keyboards, and the digits
+/// of Arabic, Persian and Hindi.
+pub(crate) fn plain_character(c: char) -> Option<u8> {
+    let digit = |zero: char| b'0' + (c as u32 - zero as u32) as u8;
+    Some(match c {
+        '！'..='～' => (c as u32 - '！' as u32) as u8 + b'!',
+        '٠'..='٩' => digit('٠'),
+        '۰'..='۹' => digit('۰'),
+        '०'..='९' => digit('०'),
+        _ => return None,
+    })
 }
 
 fn same(a: &str, b: &str) -> bool {
@@ -553,7 +623,97 @@ fn add_unique(v: &mut Vec<String>, s: String) {
 
 /// Other names a brand is sold under, only for the search: the catalog keeps
 /// one brand per car. Folded like the search words.
-const BRAND_NAMES: &[(&str, &str)] = &[("Opel", "vauxhall")];
+const BRAND_NAMES: &[(&str, &str)] = &[
+    ("Opel", "vauxhall"),
+    ("Volkswagen", "vw"),
+    ("Chevrolet", "chevy"),
+];
+
+/// Brands as they are written in other scripts, in lower case. Most spellings
+/// are labels of Wikidata (CC0). Looked up in the query only, so the search
+/// words of the catalog do not grow.
+#[rustfmt::skip]
+const BRANDS_IN_OTHER_SCRIPTS: &[(&str, &str)] = &[
+    ("acura", "讴歌|acura:謳歌|アキュラ|아큐라|أكيورا"),
+    ("alfa romeo", "阿尔法·罗密欧|alfa romeo:阿尔法罗密欧|愛快羅密歐|アルファロメオ|アルファ・ロメオ|alfa romeo:알파로메오|ألفا|الفا|अल्फा"),
+    ("aston martin", "阿斯顿·马丁|aston martin:阿斯顿马丁|アストンマーティン|アストンマーチン|أستون|एस्टन|애스턴"),
+    ("audi", "奥迪|audi:奧迪|アウディ|아우디|أودي|اودي|آودي|ऑडी"),
+    ("bentley", "bentley:宾利|賓利|ベントレー|벤틀리|بنتلي"),
+    ("bmw", "бмв|宝马|寶馬|ビー・エム・ダブリュー|비엠더블유|베엠베|بي إم دبليو|بي ام دبليو|बीएमडब्लू|बी.एम.डब्ल्यू"),
+    ("buick", "别克|別克|ビュイック|뷰익|بويك|buick:бьюик"),
+    ("byd", "比亚迪|比亞迪|比亜迪|비야디|बीवाईडी"),
+    ("cadillac", "凯迪拉克|凱迪拉克|キャデラック|캐딜락|كاديلاك|कैडिलैक|кадиллак|кадилак"),
+    ("changan", "长安|長安|창안"),
+    ("chery", "chery:чери|奇瑞|체리|شيري"),
+    ("chevrolet", "шевроле|雪佛兰|雪佛蘭|シボレー|쉐보레|시보레|شيفروليه|شيفرولية|شيفرليه|शेवरोलेट|शेव्रोले"),
+    ("chrysler", "chrysler:крайслер|克莱斯勒|クライスラー|크라이슬러|كرايسلر"),
+    ("citroen", "ситроен|雪铁龙|雪鐵龍|シトロエン|시트로엥|سيتروين|ستروين|सिट्रोएन"),
+    ("dacia", "дачия|达契亚|達契亞|ダチア|다치아|داسيا"),
+    ("daewoo", "дэу|daewoo:деу|大宇|대우"),
+    ("daihatsu", "大发|大發|ダイハツ|다이하쓰|دايهاتسو"),
+    ("dodge", "додж|道奇|ダッジ|닷지|دودج"),
+    ("ferrari", "ferrari:феррари|法拉利|フェラーリ|페라리|فيراري|फेरारी"),
+    ("fiat", "菲亚特|飛雅特|フィアット|피아트|فيات|फिएट"),
+    ("ford", "福特|フォード|포드|فورد|फोर्ड"),
+    ("geely", "geely:джили|吉利|지리|جيلي"),
+    ("genesis", "捷恩斯|ジェネシス|제네시스"),
+    ("great wall", "长城|長城"),
+    ("haval", "haval:хавал|哈弗|هافال"),
+    ("honda", "хонда|本田|ホンダ|혼다|هوندا|होंडा"),
+    ("hongqi", "红旗|紅旗|훙치"),
+    ("hyundai", "хёндай|хендай|хундай|хёндэ|hyundai:хендэ|hyundai:хюндай|现代|現代|ヒョンデ|ヒュンダイ|현대|هيونداي|ह्युंडई"),
+    ("infiniti", "英菲尼迪|インフィニティ|인피니티|infiniti:إنفينيتي|انفينيتي"),
+    ("isuzu", "isuzu:五十铃|五十鈴|いすゞ|이스즈|إيسوزو"),
+    ("iveco", "依维柯|依維柯|イヴェコ|이베코|إيفيكو"),
+    ("jaguar", "ягуар|捷豹|ジャガー|재규어|جاغوار|جاكوار|जैगुआर"),
+    ("jeep", "jeep:джип|吉普|ジープ|지프|جيب|जीप"),
+    ("kia", "起亚|起亞|起亜|기아|كيا|किआ"),
+    ("lada", "автоваз|ваз|lada:拉达|拉達|ラーダ|라다|لادا|लाडा"),
+    ("lamborghini", "兰博基尼|蘭博基尼|ランボルギーニ|람보르기니|لامبورغيني|लेम्बोर्गिनी"),
+    ("land rover", "land rover:ленд ровер|路虎|ランドローバー|랜드로버|لاند|लैंड"),
+    ("lexus", "лексус|雷克萨斯|凌志|レクサス|렉서스|لكزس"),
+    ("lincoln", "линкольн|林肯|リンカーン|링컨|لينكون"),
+    ("maserati", "maserati:玛莎拉蒂|瑪莎拉蒂|マセラティ|마세라티|مازيراتي|मसेराटी"),
+    ("mazda", "马自达|馬自達|マツダ|마쓰다|마쯔다|مازدا|مزدا"),
+    ("mercedes", "мерседес-бенц|мерседес|мерцедес|奔驰|奔馳|賓士|平治|ベンツ|메르세데스|مرسيدس|मर्सिडीज़"),
+    ("mini", "迷你|ミニ|미니|ميني"),
+    ("mitsubishi", "mitsubishi:мицубиси|мицубиши|三菱|미쓰비시|متسوبيشي|ميتسوبيشي"),
+    ("nio", "蔚来|nio:蔚來|니오"),
+    ("nissan", "日产|日產|日産|尼桑|닛산|نيسان|निसान"),
+    ("opel", "欧宝|opel:歐寶|オペル|오펠|أوبل|اوبل"),
+    ("peugeot", "пежо|标致|peugeot:標緻|寶獅|プジョー|푸조|بيجو|peugeot:प्यूज़ो"),
+    ("porsche", "порше|保时捷|保時捷|ポルシェ|포르쉐|بورش|पोर्शे"),
+    ("renault", "рено|雷诺|雷諾|ルノー|르노|رينو|रेनॉल्ट|रेनो"),
+    ("rolls royce", "劳斯莱斯|勞斯萊斯|ロールス・ロイス|ロールスロイス|롤스로이스"),
+    ("seat", "сеат|seat:西雅特|西亚特|セアト|세아트|سيات"),
+    ("skoda", "шкода|斯柯达|斯柯達|シュコダ|스코다|سكودا|स्कोडा|स्कॉडा"),
+    ("smart", "スマート|스마트|سمارت"),
+    ("ssangyong", "ssangyong:ссангйонг|ssangyong:双龙|ssangyong:雙龍|ssangyong:쌍용"),
+    ("subaru", "斯巴鲁|速霸陸|スバル|스바루|سوبارو"),
+    ("suzuki", "铃木|鈴木|スズキ|스즈키|سوزوكي|सुज़ुकी"),
+    ("tata", "塔塔|タタ|타타|تاتا|टाटा"),
+    ("tesla", "特斯拉|テスラ|테슬라|تسلا|تيسلا|टेस्ला"),
+    ("toyota", "тойота|тоёта|丰田|豐田|トヨタ|도요타|토요타|تويوتا|टोयोटा"),
+    ("volkswagen", "фольксваген|фолксваген|大众|大眾|福斯|フォルクスワーゲン|폭스바겐|폴크스바겐|فولكس|वॉक्सवैगन"),
+    ("volvo", "沃尔沃|富豪|ボルボ|볼보|فولفو|वोल्वो"),
+    ("xpeng", "小鹏|小鵬|샤오펑"),
+];
+
+/// The query with these brands in Latin letters: "宝马X5" is " bmw x5".
+fn with_latin_brands(query: &str) -> Cow<'_, str> {
+    if query.is_ascii() {
+        return Cow::Borrowed(query);
+    }
+    let mut text = query.to_lowercase();
+    for (brand, names) in BRANDS_IN_OTHER_SCRIPTS {
+        for name in names.split('|') {
+            if text.contains(name) {
+                text = text.replace(name, &format!(" {brand} "));
+            }
+        }
+    }
+    Cow::Owned(text)
+}
 
 fn build_keys(g: &VehicleGeneration) -> SearchKeys {
     let mut k = SearchKeys::default();
@@ -778,8 +938,41 @@ pub fn find_generation(brand: &str, model: &str, year: i32) -> Option<&'static V
 /// between 1950 and 2049 counts as a year. Best hits first. The usual
 /// `limit` is 20.
 pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
-    let folded = fold(query);
-    let tokens = words(&folded);
+    for readings in crate::names::readings(query) {
+        let found = search_each(&readings, limit);
+        if !found.is_empty() {
+            return found;
+        }
+    }
+    let query = with_latin_brands(query);
+    let found = search_folded(&fold(&query), limit);
+    // Russian writes the c of "Corolla" and "Octavia" with its k.
+    if found.is_empty() && query.contains('к') {
+        return search_folded(&fold(&query.replace('к', "c")), limit);
+    }
+    found
+}
+
+/// One name can stand for several cars ("野马" is the Mustang and a brand):
+/// the best hits of each in turn, so that none hides the others.
+fn search_each(queries: &[String], limit: usize) -> Vec<&'static VehicleGeneration> {
+    let each: Vec<_> = queries
+        .iter()
+        .map(|query| search_folded(&fold(query), limit))
+        .collect();
+    let mut out: Vec<&VehicleGeneration> = Vec::new();
+    for rank in 0..each.iter().map(Vec::len).max().unwrap_or(0) {
+        for g in each.iter().filter_map(|found| found.get(rank)) {
+            if out.len() < limit && !out.iter().any(|known| std::ptr::eq(*known, *g)) {
+                out.push(g);
+            }
+        }
+    }
+    out
+}
+
+fn search_folded(folded: &[u8], limit: usize) -> Vec<&'static VehicleGeneration> {
+    let tokens = words(folded);
     // The parts as typed: "corsa-e" is one name, not a Corsa of generation E.
     let names: Vec<String> = folded
         .split(|&c| c == b' ')
@@ -909,6 +1102,15 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
             // The name of a car that was never sold here is less likely than
             // another name of one that was: "Samurai" is the Suzuki.
             score -= 4;
+            // Another spelling of its own model stays above a car whose name
+            // only starts like that: "Gazel" is the GAZ, not the Singer
+            // Gazelle.
+            if let [w] = &tokens[..]
+                && has_word(k.alias, w.word)
+                && prefix_of(k.model, w.word)
+            {
+                score = score.max(3);
+            }
         } else if whole
             .as_deref()
             .is_some_and(|n| is_name(&k, n) || (!covered && has_word(k.alias, n)))
@@ -945,6 +1147,36 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         out.push(&t[h.index]);
     }
     out
+}
+
+/// The other name of the car that the query asks for, "" when it asks for the
+/// name the catalog shows: "tourneo" finds the Ford Transit, so the list has to
+/// say why.
+pub fn asked_name(g: &VehicleGeneration, query: &str) -> &'static str {
+    let folded = fold(&with_latin_brands(query));
+    let own = fold(&format!("{} {} {}", g.brand, g.model, g.generation));
+    let own = words(&own);
+    let asked: Vec<String> = words(&folded)
+        .into_iter()
+        .filter(|w| !own.contains(w) && !is_digits(w))
+        .collect();
+    let mut best = ("", 0);
+    for name in g.aliases.split('|') {
+        let folded = fold(name);
+        let name_words = words(&folded);
+        let hits = asked
+            .iter()
+            .filter(|w| {
+                name_words
+                    .iter()
+                    .any(|n| n == *w || (w.len() >= 3 && n.starts_with(w.as_str())))
+            })
+            .count();
+        if hits > best.1 {
+            best = (name, hits);
+        }
+    }
+    best.0
 }
 
 /// Searches the catalog; the same as [`search`].
@@ -1551,8 +1783,8 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
             }
             if kkl {
                 out.push_str(l(
-                    " Die übrigen Steuergeräte erreicht Caruspex mit einem KKL-Kabel.",
-                    " Caruspex reaches the other control units with a KKL cable.",
+                    " Die übrigen Steuergeräte erreicht Caruspex mit einem OBDLink oder einem KKL-Kabel.",
+                    " Caruspex reaches the other control units with an OBDLink or a KKL cable.",
                 ));
             }
             if bmw_kline {

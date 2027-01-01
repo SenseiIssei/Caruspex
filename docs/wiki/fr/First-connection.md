@@ -1,11 +1,13 @@
-<!-- en: a5958fdc -->
+<!-- en: 3b5147e8 -->
 # Première connexion
 
 Il vous faut la voiture, un [adaptateur](Choosing-an-adapter.md) et environ cinq minutes. Pas de voiture sous la main ? Prenez la [voiture de démo](Demo-car.md).
 
 ## Pas à pas
 
-1. **Trouvez la prise.** Elle est à portée du conducteur, en général sous le tableau de bord près de la colonne de direction. L'assistant de configuration montre un dessin ; pour {{sockets}} générations de modèles, il connaît l'emplacement exact.
+1. **Trouvez la prise.** Elle est à portée du conducteur, en général sous le tableau de bord près de la colonne de direction. L'assistant de
+   configuration montre un dessin ; pour {{sockets}} générations de modèles, il connaît l'emplacement exact. Le dessin montre toujours une voiture
+   avec le volant à gauche. Si le vôtre est à droite, regardez de ce côté.
 2. **Branchez l'adaptateur.**
 3. **Mettez le contact.** Le moteur peut tourner, mais ce n'est pas obligatoire.
 4. Dans Caruspex, ouvrez **Connecter** et appuyez sur **Chercher les adaptateurs**. Caruspex liste ce qu'il a trouvé en USB et en Bluetooth.

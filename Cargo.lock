@@ -444,7 +444,7 @@ dependencies = [
 
 [[package]]
 name = "caruspex-advice"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-analysis",
  "caruspex-data",
@@ -453,14 +453,14 @@ dependencies = [
 
 [[package]]
 name = "caruspex-analysis"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-i18n",
 ]
 
 [[package]]
 name = "caruspex-app"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "base64 0.23.1",
  "block2",
@@ -511,7 +511,7 @@ dependencies = [
 
 [[package]]
 name = "caruspex-cli"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-analysis",
  "caruspex-data",
@@ -530,14 +530,14 @@ dependencies = [
 
 [[package]]
 name = "caruspex-data"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-i18n",
 ]
 
 [[package]]
 name = "caruspex-demo"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-i18n",
  "caruspex-link",
@@ -547,7 +547,7 @@ dependencies = [
 
 [[package]]
 name = "caruspex-dtc"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-data",
  "caruspex-i18n",
@@ -555,7 +555,7 @@ dependencies = [
 
 [[package]]
 name = "caruspex-i18n"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "miniz_oxide 0.9.1",
  "serde_json",
@@ -563,14 +563,14 @@ dependencies = [
 
 [[package]]
 name = "caruspex-j2534"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "libloading",
 ]
 
 [[package]]
 name = "caruspex-link"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "btleplug",
  "caruspex-i18n",
@@ -592,7 +592,7 @@ dependencies = [
 
 [[package]]
 name = "caruspex-local"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-j2534",
  "libc",
@@ -600,7 +600,7 @@ dependencies = [
 
 [[package]]
 name = "caruspex-mcp"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-advice",
  "caruspex-analysis",
@@ -618,7 +618,7 @@ dependencies = [
 
 [[package]]
 name = "caruspex-net"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-data",
  "caruspex-demo",
@@ -635,11 +635,11 @@ dependencies = [
 
 [[package]]
 name = "caruspex-pdf"
-version = "0.39.0"
+version = "0.41.0"
 
 [[package]]
 name = "caruspex-protocols"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-data",
  "caruspex-demo",
@@ -651,7 +651,7 @@ dependencies = [
 
 [[package]]
 name = "caruspex-record"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-data",
  "caruspex-demo",
@@ -667,14 +667,14 @@ dependencies = [
 
 [[package]]
 name = "caruspex-tune"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-i18n",
 ]
 
 [[package]]
 name = "caruspex-vehicles"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-i18n",
  "miniz_oxide 0.9.1",
@@ -682,7 +682,7 @@ dependencies = [
 
 [[package]]
 name = "caruspex-web"
-version = "0.39.0"
+version = "0.41.0"
 dependencies = [
  "caruspex-data",
  "caruspex-demo",
@@ -1204,7 +1204,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -1244,12 +1244,11 @@ dependencies = [
 
 [[package]]
 name = "field-offset"
-version = "0.3.6"
+version = "0.3.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38e2275cc4e4fc009b0669731a1e5ab7ebf11f469eaede2bab9309a5b4d6057f"
+checksum = "ad8997c5852f91b33ca373ba3682ce7bb3f17e42f92b801a138cd9ecec0b596c"
 dependencies = [
  "memoffset",
- "rustc_version",
 ]
 
 [[package]]
@@ -1579,7 +1578,7 @@ dependencies = [
  "gobject-sys",
  "libc",
  "system-deps 9.0.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -3271,7 +3270,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4158,10 +4157,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4876,7 +4875,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5309,9 +5308,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "5.19.2"
+version = "5.19.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ab2f4ff70bd33dde7eeb4f4cc8d227d919fdbb45227c26ea72e4e343fb9ffd7b"
+checksum = "02fe17943936ef422f1e867126531aff27e0380c0d7e4485deb083601536085b"
 dependencies = [
  "async-broadcast",
  "async-executor",
@@ -5344,9 +5343,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "5.19.2"
+version = "5.19.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7c03dd632319a517712c52b4839b3ea69b4fe702dc4d695886db808dc5307bd"
+checksum = "3d49a8f2c32a21402df58d0ac294716baf057c957baddef07664074211a2c7cf"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",

@@ -9,7 +9,9 @@
 use std::collections::VecDeque;
 use std::time::Instant;
 
-use caruspex_data::ecu_addresses::EcuDefinition;
+use caruspex_data::ecu_addresses::{
+    EcuDefinition, generic_ecu_sweep, psa_address_sweep, renault_address_sweep,
+};
 use caruspex_link::timing::{now_ms, sleep_ms};
 use caruspex_link::{Elm327, IsoTpBatch, IsoTpRequest, Transport};
 use caruspex_net::can_bus::{CanElm, CanFrame, CanLink};
@@ -46,10 +48,15 @@ struct Bus {
 /// with a scheme of their own.
 fn answer_id(request: u32) -> u32 {
     match request {
-        0x740 => 0x4C0,             // Chrysler
-        0x688 => 0x511,             // Mitsubishi
-        0x1DD0_1630 => 0x1EC6_0E80, // Volvo
-        0x18DA_28F1 => 0x18DA_F128, // normal fixed addressing
+        0x740 => 0x4C0,                  // Chrysler
+        0x688 => 0x511,                  // Mitsubishi
+        0x1DD0_1630 => 0x1EC6_0E80,      // Volvo
+        0x18DA_28F1 => 0x18DA_F128,      // normal fixed addressing
+        0x784 | 0x792 => request + 1,    // Mercedes
+        0x702 | 0x743 => request + 0x20, // Renault
+        0x6A7 | 0x753 => request - 0x20, // PSA
+        0x744 => request - 0x100,        // PSA
+        0x713 => request + 0x6A,         // Porsche, Volkswagen
         _ => request + 8,
     }
 }
@@ -300,7 +307,7 @@ fn a_lost_frame_does_not_make_a_unit_missing() {
         let replies = bus().exchange_all(&[request], 200);
         assert_eq!(replies[0], [&part[..arrives]], "{lost:?} {twice:?}");
 
-        let found = find_present_ecus(&mut connect(bus()), &units(), None);
+        let found = find_present_ecus(&mut connect(bus()), &mut units(), None);
         assert_eq!(found, Some(vec![true; 4]), "{lost:?} {twice:?}");
     }
 }
@@ -322,14 +329,14 @@ fn both_address_widths_and_any_answer_id_in_one_scan() {
         name: format!("{request:X}"),
         ..EcuDefinition::default()
     };
-    let list: Vec<EcuDefinition> = [0x740, 0x1DD0_1630, 0x710, 0x688, 0x18DA_28F1, 0x18DA_30F1]
+    let mut list: Vec<EcuDefinition> = [0x740, 0x1DD0_1630, 0x710, 0x688, 0x18DA_28F1, 0x18DA_30F1]
         .map(unit)
         .to_vec();
     let expected = [true, true, false, true, true, false];
 
     let mut elm = connect(bus());
     assert_eq!(
-        find_present_ecus(&mut elm, &list, None).expect("raw CAN"),
+        find_present_ecus(&mut elm, &mut list, None).expect("raw CAN"),
         expected
     );
     let parallel = scan_ecus(&mut elm, &list, None, None);
@@ -356,7 +363,7 @@ fn the_parallel_scan_finds_what_the_scan_one_by_one_finds() {
     list.extend((0..12).map(|n| ecu(0x740 + n, "nobody")));
 
     let mut elm = connect(Box::new(CanElm::new(Box::new(Bus::new()), "bus", 500000)));
-    let found = find_present_ecus(&mut elm, &list, None).expect("parallel over raw CAN");
+    let found = find_present_ecus(&mut elm, &mut list, None).expect("parallel over raw CAN");
     assert_eq!(&found[..5], [true, true, true, true, false]);
     assert!(found[4..].iter().all(|p| !p));
 
@@ -384,7 +391,7 @@ fn the_parallel_scan_finds_what_the_scan_one_by_one_finds() {
         "bus",
         500000,
     ))));
-    assert!(find_present_ecus(&mut elm, &list, None).is_none());
+    assert!(find_present_ecus(&mut elm, &mut list, None).is_none());
     let short = &list[..5];
     let started = Instant::now();
     let one_by_one = scan_ecus(&mut elm, short, None, None);
@@ -395,4 +402,63 @@ fn the_parallel_scan_finds_what_the_scan_one_by_one_finds() {
         list.len(),
         short.len()
     );
+}
+
+/// The sweep over a Mercedes, a Renault and a Porsche at once: nobody told it
+/// where the units answer. 784 answers on 785, which is where 77D would.
+#[test]
+fn the_sweep_finds_units_that_do_not_answer_at_plus_eight() {
+    let expected = [0x7E0, 0x713, 0x743, 0x760, 0x784, 0x792];
+    let mut bus = Bus::new();
+    bus.units = expected.iter().map(|&id| (id, Unit::Plain)).collect();
+    let mut elm = connect(Box::new(CanElm::new(Box::new(bus), "bus", 500000)));
+    let started = Instant::now();
+    let found = scan_ecus(&mut elm, &generic_ecu_sweep(), None, None);
+    let took = started.elapsed().as_millis();
+    let units: Vec<(u32, u32)> = found
+        .iter()
+        .filter(|e| e.present)
+        .map(|e| (e.definition.request, e.definition.response))
+        .collect();
+    assert_eq!(units, expected.map(|id| (id, answer_id(id))));
+    assert!(found.iter().all(|e| !e.definition.any_answer));
+    eprintln!("sweep of {} addresses: {took} ms", found.len());
+}
+
+/// The sweep of Peugeot, Citroën and DS guesses below the request, at 6A7 by
+/// 20, at 744 by 100. 753 answers at - 20 and 701 at + 8 against the guess,
+/// and both are found all the same.
+#[test]
+fn the_psa_sweep_finds_units_that_answer_below_the_request() {
+    let expected = [0x7E0, 0x744, 0x701, 0x753, 0x6A7];
+    let mut bus = Bus::new();
+    bus.units = expected.iter().map(|&id| (id, Unit::Plain)).collect();
+    let mut elm = connect(Box::new(CanElm::new(Box::new(bus), "bus", 500000)));
+    let found = scan_ecus(&mut elm, &psa_address_sweep(), None, None);
+    let mut units: Vec<(u32, u32)> = found
+        .iter()
+        .filter(|e| e.present)
+        .map(|e| (e.definition.request, e.definition.response))
+        .collect();
+    units.sort_unstable();
+    let mut expected = expected.map(|id| (id, answer_id(id)));
+    expected.sort_unstable();
+    assert_eq!(units, expected);
+}
+
+/// The sweep of Renault guesses request + 0x20, which 702 fits. 701 answers
+/// at + 8 all the same and is found there.
+#[test]
+fn the_renault_sweep_also_finds_a_unit_at_plus_eight() {
+    let expected = [0x7E0, 0x743, 0x701, 0x702];
+    let mut bus = Bus::new();
+    bus.units = expected.iter().map(|&id| (id, Unit::Plain)).collect();
+    let mut elm = connect(Box::new(CanElm::new(Box::new(bus), "bus", 500000)));
+    let found = scan_ecus(&mut elm, &renault_address_sweep(), None, None);
+    let units: Vec<(u32, u32)> = found
+        .iter()
+        .filter(|e| e.present)
+        .map(|e| (e.definition.request, e.definition.response))
+        .collect();
+    assert_eq!(units, expected.map(|id| (id, answer_id(id))));
 }

@@ -1,0 +1,12 @@
+# Names Wikidata has that must not lead to a car, for tools/gen_names.py.
+# stands_for: only this one is wrong, empty for all. Every line says why.
+name,stands_for,why
+운송,,"the word for transport, translated from the Ford Transit"
+과학5호기,,"a joke, not a name"
+카피바라,,"an animal, a joke on the Kia Carnival"
+솜보루빵,,"a kind of bread, a joke"
+큐,,"the letter Q"
+자동차소나타,,"the word for a car in front of the name"
+미니,Morris Mini-Minor,"alone it is the brand of today"
+미니,Riley Elf,"alone it is the brand of today"
+미니,Wolseley Hornet,"alone it is the brand of today"

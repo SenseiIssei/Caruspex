@@ -1,0 +1,12 @@
+.kkl-source {
+  flex: none;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-tiny);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* That it is not the OBD value must not be cut off. */
+.kkl-source.whole { white-space: normal; }
+.dash-gauge .kkl-source { max-width: 100%; white-space: normal; text-align: center; }

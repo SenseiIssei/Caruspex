@@ -18,6 +18,7 @@
 | Chiavette candleLight (CANable, CANtact) | sì, senza driver | come SocketCAN | sì, senza driver | no | no |
 | SocketCAN | no | sì | no | no | no |
 | J2534 PassThru | sì | no | no | no | no |
+| Adattatore OpenDIAG (USB o Bluetooth LE) | sì | sì | sì | sì, con cavo OTG | solo Bluetooth LE |
 | PEAK PCAN, Kvaser con il driver del produttore | sì | come SocketCAN | no | no | no |
 
 "Sì" significa che Caruspex lo supporta. Cosa è stato davvero provato con un'auto è in [Auto testate](Tested-cars.md).

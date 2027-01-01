@@ -1,0 +1,107 @@
+[
+ {
+  "id": "c-adapter-test-1",
+  "de": "AT@1 meldet: %1",
+  "en": "AT@1 reports: %1"
+ },
+ {
+  "id": "c-adapter-test-2",
+  "de": "ATI meldet: %1",
+  "en": "ATI reports: %1"
+ },
+ {
+  "id": "c-adapter-test-3",
+  "de": "Die Zahl der erwarteten Antworten an die Anfrage hängen (etwa 0100 1). Dann wartet der Adapter nicht auf weitere Steuergeräte: hier %1 statt %2 ms.",
+  "en": "Append the number of expected answers to a request (such as 0100 1). The adapter then stops waiting for further control units: %1 instead of %2 ms here."
+ },
+ {
+  "id": "c-adapter-test-4",
+  "de": "Befehlssatz wie %1. Nicht wie beim Original beantwortet: %2.",
+  "en": "Command set like %1. Not answered like the original: %2."
+ },
+ {
+  "id": "c-adapter-test-5",
+  "de": "Die Version v1.5 hat ELM Electronics nie veröffentlicht. Sie steht fast nur auf Nachbauten.",
+  "en": "ELM Electronics never released a v1.5. It appears almost only on clones."
+ },
+ {
+  "id": "c-adapter-test-6",
+  "de": "Alle geprüften Befehle bis v2.0 werden wie beim Original beantwortet.",
+  "en": "Every tested command up to v2.0 is answered like the original."
+ },
+ {
+  "id": "c-adapter-test-7",
+  "de": "Wahrscheinlich ein Nachbau, der sich als %1 ausgibt, sich aber wie %2 verhält: Befehle ab %3 fehlen oder werden anders beantwortet.",
+  "en": "Probably a clone that claims %1 but behaves like %2: commands from %3 on are missing or answered differently."
+ },
+ {
+  "id": "c-adapter-test-8",
+  "de": "Wahrscheinlich ein Nachbau: Er meldet v1.5, eine Version, die es vom Original nie gab, und verhält sich wie ein ELM327 %1.",
+  "en": "Probably a clone: it reports v1.5, a version the original never had, and behaves like an ELM327 %1."
+ },
+ {
+  "id": "c-adapter-test-9",
+  "de": "Antwortzeit auf 0100: im Schnitt %1 ms (%2 Versuche)",
+  "en": "Round trip of 0100: %1 ms on average (%2 tries)"
+ },
+ {
+  "id": "c-adapter-test-10",
+  "de": "STDI meldet: %1",
+  "en": "STDI reports: %1"
+ },
+ {
+  "id": "c-adapter-test-11",
+  "de": "STI meldet: %1",
+  "en": "STI reports: %1"
+ },
+ {
+  "id": "c-adapter-test-12",
+  "de": "STN-Chip (%1): kein ELM327 und auch kein Nachbau, sondern ein eigener, kompatibler Chip von ScanTool.net. Er beantwortet die ELM327-Befehle wie %2.",
+  "en": "STN chip (%1): not an ELM327 and not a clone either, but an independent compatible chip by ScanTool.net. It answers the ELM327 commands like %2."
+ },
+ {
+  "id": "c-adapter-test-13",
+  "de": "Auf den erfundenen Befehl ATQX antwortet der Adapter mit OK statt mit ?.",
+  "en": "The adapter answers the made-up command ATQX with OK instead of ?."
+ },
+ {
+  "id": "c-adapter-test-14",
+  "de": "Der Adapter nennt sich %1, bestätigt aber auch Befehle, die es nicht gibt. Welche Funktionen er wirklich beherrscht, lässt sich deshalb nicht verlässlich prüfen. Das ist typisch für einfache Nachbauten.",
+  "en": "The adapter calls itself %1 but also confirms commands that do not exist. Which functions it really has therefore cannot be tested reliably. This is typical of simple clones."
+ },
+ {
+  "id": "c-adapter-test-15",
+  "de": "Der Adapter beherrscht mehr, als seine Angabe %1 erwarten lässt (wie %2). Beim Original wäre das nicht so; vermutlich eine abweichende Firmware.",
+  "en": "The adapter can do more than its stated %1 suggests (like %2). The original would not; most likely a different firmware."
+ },
+ {
+  "id": "c-adapter-test-16",
+  "de": "Der Adapter nennt keine erkennbare ELM327-Version. Er beantwortet die Befehle wie ein ELM327 %1.",
+  "en": "The adapter reports no recognizable ELM327 version. It answers the commands like an ELM327 %1."
+ },
+ {
+  "id": "c-adapter-test-17",
+  "de": "Das Verhalten passt zu einem echten ELM327 %1 (geprüft wurden Befehle bis v2.0). Ein gut gemachter Nachbau lässt sich von außen allerdings nicht sicher davon unterscheiden.",
+  "en": "The behaviour matches a genuine ELM327 %1 (commands up to v2.0 were tested). A well-made clone cannot be told apart from the outside with certainty, though."
+ },
+ {
+  "id": "c-adapter-test-18",
+  "de": "Das Verhalten passt zu einem echten ELM327 %1. Ein gut gemachter Nachbau lässt sich von außen allerdings nicht sicher davon unterscheiden.",
+  "en": "The behaviour matches a genuine ELM327 %1. A well-made clone cannot be told apart from the outside with certainty, though."
+ },
+ {
+  "id": "c-adapter-test-19",
+  "de": "Die gemeldete Version %1 ist unter den Caruspex bekannten Versionen des Originals nicht dabei.",
+  "en": "The reported version %1 is not among the original versions known to Caruspex."
+ },
+ {
+  "id": "c-adapter-test-20",
+  "de": "Spannung an der OBD-Buchse: %1 V",
+  "en": "Voltage at the OBD socket: %1 V"
+ },
+ {
+  "id": "c-adapter-test-21",
+  "de": "Mit Antwortzahl (0100 1): im Schnitt %1 ms",
+  "en": "With an answer count (0100 1): %1 ms on average"
+ }
+]

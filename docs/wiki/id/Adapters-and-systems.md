@@ -18,6 +18,7 @@
 | Stik candleLight (CANable, CANtact) | ya, tanpa driver | sebagai SocketCAN | ya, tanpa driver | tidak | tidak |
 | SocketCAN | tidak | ya | tidak | tidak | tidak |
 | J2534 PassThru | ya | tidak | tidak | tidak | tidak |
+| Adaptor OpenDIAG (USB atau Bluetooth LE) | ya | ya | ya | ya, dengan kabel OTG | hanya Bluetooth LE |
 | PEAK PCAN, Kvaser dengan driver dari pembuatnya | ya | sebagai SocketCAN | tidak | tidak | tidak |
 
 "Ya" berarti Caruspex mendukungnya. Apa yang benar-benar sudah dicoba dengan mobil ada di [Mobil yang sudah diuji](Tested-cars.md).

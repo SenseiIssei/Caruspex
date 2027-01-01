@@ -116,6 +116,25 @@ pub enum UnitAnswer {
     NotAsked,
 }
 
+impl CustomReading {
+    /// Puts what a calculation or a chain gave in place of what was read.
+    /// The car did not answer with it, so `answered` stays as it is.
+    pub fn put(&mut self, value: Option<f64>) {
+        let value = value.filter(|v| !v.is_nan());
+        self.ok = value.is_some();
+        self.missing = value.is_none();
+        self.no_value = false;
+        self.invalid = false;
+        self.error.clear();
+        self.value.value = value.unwrap_or_default();
+        self.value.text = match value {
+            Some(v) if v.is_infinite() => "∞".to_string(),
+            None => BLANK.to_string(),
+            Some(_) => String::new(),
+        };
+    }
+}
+
 /// What the answer of the control unit gave for a value.
 enum Decoded {
     Value,
@@ -363,12 +382,10 @@ pub struct CustomPidReader<'a> {
     /// Final outputs of active override chains for standard PIDs, keyed by PID.
     /// Presence in this map means an enabled chain owns the PID, even if None.
     chain_overrides: HashMap<u8, Option<f64>>,
-    /// Delivered J1939 SPN values (after any override chains).
-    spn_values: HashMap<u32, f64>,
-    /// Raw J1939 SPN values (before override chains), for RAW(spn{N}).
-    raw_spn_values: HashMap<u32, f64>,
-    /// Raw named values (before override chains), for RAW(val{Name}).
-    raw_named_values: HashMap<String, f64>,
+    /// See [`Self::set_raw_derived`].
+    raw_derived: HashMap<i32, Option<f64>>,
+    /// See [`Self::set_stage_inputs`].
+    stage_inputs: HashMap<i32, (u8, Option<f64>)>,
     /// Called once after the answers of the round are in and before formulas
     /// are evaluated, so built-in derived values can include override chains.
     before_formulas: Option<BeforeFormulas<'a>>,
@@ -448,9 +465,8 @@ impl<'a> CustomPidReader<'a> {
             car_settings: CarSettings::default(),
             supported_pids: BTreeSet::new(),
             chain_overrides: HashMap::new(),
-            spn_values: HashMap::new(),
-            raw_spn_values: HashMap::new(),
-            raw_named_values: HashMap::new(),
+            raw_derived: HashMap::new(),
+            stage_inputs: HashMap::new(),
             before_formulas: None,
             unit: None,
             direct: Vec::new(),
@@ -503,31 +519,7 @@ impl<'a> CustomPidReader<'a> {
                 continue;
             }
             reading.value = Self::base_value(pid);
-            match values.get(&pid.key).copied().flatten() {
-                Some(v) if v.is_finite() => {
-                    reading.value.value = v;
-                    reading.ok = true;
-                    reading.answered = true;
-                    reading.missing = false;
-                    reading.no_value = false;
-                    reading.error.clear();
-                }
-                Some(v) if v.is_infinite() => {
-                    reading.value.value = v;
-                    reading.value.text = "∞".to_string();
-                    reading.ok = true;
-                    reading.answered = true;
-                    reading.missing = false;
-                    reading.no_value = false;
-                    reading.error.clear();
-                }
-                _ => {
-                    reading.ok = false;
-                    reading.missing = true;
-                    reading.no_value = false;
-                    reading.value.value = 0.0;
-                }
-            }
+            reading.put(values.get(&pid.key).copied().flatten());
         }
     }
 
@@ -542,15 +534,16 @@ impl<'a> CustomPidReader<'a> {
         self.chain_overrides = overrides;
     }
 
-    /// Current J1939 SPN values (final and raw) for `spn{N}` and `RAW(spn{N})`.
-    pub fn set_spn_values(&mut self, final_spns: HashMap<u32, f64>, raw_spns: HashMap<u32, f64>) {
-        self.spn_values = final_spns;
-        self.raw_spn_values = raw_spns;
+    /// Values that only one stage of a chain uses, by key: inside them the PID
+    /// the chain delivers means what goes into that stage.
+    pub fn set_stage_inputs(&mut self, inputs: HashMap<i32, (u8, Option<f64>)>) {
+        self.stage_inputs = inputs;
     }
 
-    /// Raw decoded named values for `RAW(val{Name})`.
-    pub fn set_raw_named_values(&mut self, raw_named: HashMap<String, f64>) {
-        self.raw_named_values = raw_named;
+    /// Calculated values without their chains, by key, for RAW(val{Name})
+    /// in the next round.
+    pub fn set_raw_derived(&mut self, values: HashMap<i32, Option<f64>>) {
+        self.raw_derived = values;
     }
 
     /// Tells the reader the brand family of the car, empty when it is not
@@ -1269,11 +1262,10 @@ struct RoundValues<'a> {
     standard: &'a HashMap<u8, Option<f64>>,
     /// Raw decoded standard Mode 01 PID values from the vehicle, for RAW(pid).
     raw_standard: &'a HashMap<u8, Option<f64>>,
-    /// Final and raw J1939 SPN values.
-    spn_values: &'a HashMap<u32, f64>,
-    raw_spn_values: &'a HashMap<u32, f64>,
-    /// Raw named values before override stages.
-    raw_named_values: &'a HashMap<String, f64>,
+    /// Calculated values without their chains.
+    raw_derived: &'a HashMap<i32, Option<f64>>,
+    /// What one PID means in this equation alone, a helper of a stage.
+    stage_input: Option<(u8, Option<f64>)>,
     /// The settings of the connected car, for car{Name}.
     car: &'a CarSettings,
 }
@@ -1288,6 +1280,11 @@ impl EquationValues for RoundValues<'_> {
     }
 
     fn by_pid(&self, pid: &str) -> Option<EquationValue> {
+        if let Some((number, input)) = self.stage_input
+            && standard_pid(pid) == Some(number)
+        {
+            return input.map(EquationValue::Number);
+        }
         if let Some(number) = standard_pid(pid)
             && let Some(val) = self.standard.get(&number)
         {
@@ -1301,13 +1298,6 @@ impl EquationValues for RoundValues<'_> {
         value.map(EquationValue::Number)
     }
 
-    fn spn(&self, spn: u32) -> Option<EquationValue> {
-        self.spn_values
-            .get(&spn)
-            .copied()
-            .map(EquationValue::Number)
-    }
-
     fn raw_pid(&self, pid: &str) -> Option<EquationValue> {
         let number = standard_pid(pid)?;
         self.raw_standard
@@ -1317,19 +1307,12 @@ impl EquationValues for RoundValues<'_> {
             .map(EquationValue::Number)
     }
 
-    fn raw_spn(&self, spn: u32) -> Option<EquationValue> {
-        self.raw_spn_values
-            .get(&spn)
-            .copied()
-            .map(EquationValue::Number)
-    }
-
     fn raw_named(&self, name: &str) -> Option<EquationValue> {
-        let key = name.trim().to_ascii_lowercase();
-        if let Some(&v) = self.raw_named_values.get(&key) {
-            return Some(EquationValue::Number(v));
+        let i = self.round.by_name(name)?;
+        match self.raw_derived.get(&self.round.pids[i].key) {
+            Some(value) => value.map(EquationValue::Number),
+            None => value_of(i, self.out),
         }
-        self.round.by_name(name).and_then(|i| value_of(i, self.out))
     }
 
     fn knows(&self, reference: &str) -> bool {
@@ -1476,9 +1459,7 @@ impl CustomPidReader<'_> {
         // computed later in the list. Each pass computes at least one value,
         // otherwise the rest refer to each other or to missing values.
         let car_settings = self.car_settings.clone();
-        let spn_values = self.spn_values.clone();
-        let raw_spn_values = self.raw_spn_values.clone();
-        let raw_named_values = self.raw_named_values.clone();
+        let raw_derived = std::mem::take(&mut self.raw_derived);
         let mut progress = true;
         while progress {
             progress = false;
@@ -1499,9 +1480,8 @@ impl CustomPidReader<'_> {
                     baro,
                     standard: &standard,
                     raw_standard: &raw_standard,
-                    spn_values: &spn_values,
-                    raw_spn_values: &raw_spn_values,
-                    raw_named_values: &raw_named_values,
+                    raw_derived: &raw_derived,
+                    stage_input: self.stage_inputs.get(&pids[i].key).copied(),
                     car: &car_settings,
                 };
                 // Decode into a value of its own: `values` reads `out`.
@@ -1510,8 +1490,10 @@ impl CustomPidReader<'_> {
                 // The sources in the list say themselves whether they answered.
                 let mut answered = references(&pids[i].equation).pids.iter().any(|r| {
                     round.by_request(r).is_none()
-                        && standard_pid(r)
-                            .is_some_and(|n| standard.get(&n).copied().flatten().is_some())
+                        && standard_pid(r).is_some_and(|n| {
+                            !self.chain_overrides.contains_key(&n)
+                                && standard.get(&n).copied().flatten().is_some()
+                        })
                 });
                 let mut uncal = None;
                 let result = match kind {

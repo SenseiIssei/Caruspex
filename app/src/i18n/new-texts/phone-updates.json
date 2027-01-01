@@ -1,0 +1,74 @@
+[
+ {
+  "context": "caruspex::UpdateConsent",
+  "de": "Caruspex kann beim Start und alle sechs Stunden bei GitHub nachsehen, ob es eine neue Version gibt. GitHub sieht dabei die IP-Adresse dieses Geräts und die Version von Caruspex, sonst nichts. In den Einstellungen lässt sich das jederzeit ändern.",
+  "en": "Caruspex can ask GitHub at start and every six hours whether there is a new version. GitHub then sees the IP address of this device and the version of Caruspex, nothing else. You can change this in the settings at any time.",
+  "tr": {
+   "es": "Caruspex puede preguntar a GitHub al iniciar y cada seis horas si hay una versión nueva. GitHub ve entonces la dirección IP de este dispositivo y la versión de Caruspex, nada más. Puede cambiarlo en la configuración en cualquier momento.",
+   "fr": "Caruspex peut demander à GitHub au démarrage et toutes les six heures s'il existe une nouvelle version. GitHub voit alors l'adresse IP de cet appareil et la version de Caruspex, rien d'autre. Vous pouvez modifier ce choix à tout moment dans les paramètres.",
+   "pt": "O Caruspex pode perguntar ao GitHub ao iniciar e a cada seis horas se há uma versão nova. O GitHub vê então o endereço IP deste dispositivo e a versão do Caruspex, mais nada. Você pode mudar isso nas configurações a qualquer momento.",
+   "it": "Caruspex può chiedere a GitHub all'avvio e ogni sei ore se c'è una nuova versione. GitHub vede allora l'indirizzo IP di questo dispositivo e la versione di Caruspex, nient'altro. Puoi cambiarlo nelle impostazioni in qualsiasi momento.",
+   "nl": "Caruspex kan bij het starten en elke zes uur bij GitHub navragen of er een nieuwe versie is. GitHub ziet dan het IP-adres van dit apparaat en de versie van Caruspex, verder niets. Je kunt dit altijd wijzigen in de instellingen.",
+   "pl": "Caruspex może przy starcie i co sześć godzin sprawdzać w GitHubie, czy jest nowa wersja. GitHub widzi wtedy adres IP tego urządzenia i wersję Caruspex, nic więcej. Można to w każdej chwili zmienić w ustawieniach.",
+   "cs": "Caruspex se může při spuštění a každých šest hodin zeptat GitHubu, zda existuje nová verze. GitHub přitom vidí IP adresu tohoto zařízení a verzi Caruspex, nic dalšího. V nastavení to lze kdykoli změnit.",
+   "ru": "Caruspex может при запуске и каждые шесть часов спрашивать у GitHub, есть ли новая версия. GitHub при этом видит IP-адрес этого устройства и версию Caruspex, больше ничего. Это можно изменить в настройках в любой момент.",
+   "uk": "Caruspex може під час запуску та кожні шість годин питати GitHub, чи є нова версія. GitHub при цьому бачить IP-адресу цього пристрою та версію Caruspex, більше нічого. Це можна змінити в налаштуваннях будь-коли.",
+   "tr": "Caruspex, başlangıçta ve her altı saatte bir GitHub'a yeni bir sürüm olup olmadığını sorabilir. GitHub bu sırada yalnızca bu cihazın IP adresini ve Caruspex sürümünü görür. Bunu ayarlardan istediğiniz zaman değiştirebilirsiniz.",
+   "ar": "يمكن لـ Caruspex أن يسأل GitHub عند البدء وكل ست ساعات عما إذا كان هناك إصدار جديد. يرى GitHub عندئذٍ عنوان IP لهذا الجهاز وإصدار Caruspex فقط. يمكنك تغيير ذلك في الإعدادات في أي وقت.",
+   "zh": "Caruspex 可以在启动时以及每六小时向 GitHub 查询是否有新版本。GitHub 只会看到这台设备的 IP 地址和 Caruspex 的版本。你可以随时在设置中更改。",
+   "ja": "Caruspex は起動時と 6 時間ごとに、新しいバージョンがあるかを GitHub に確認できます。このとき GitHub に見えるのは、この端末の IP アドレスと Caruspex のバージョンだけです。設定でいつでも変更できます。",
+   "ko": "Caruspex는 시작할 때와 6시간마다 GitHub에 새 버전이 있는지 확인할 수 있습니다. 이때 GitHub는 이 기기의 IP 주소와 Caruspex 버전만 봅니다. 설정에서 언제든지 바꿀 수 있습니다.",
+   "hi": "Caruspex शुरू होने पर और हर छह घंटे में GitHub से पूछ सकता है कि कोई नया संस्करण है या नहीं। तब GitHub केवल इस डिवाइस का IP पता और Caruspex का संस्करण देखता है। इसे सेटिंग्स में कभी भी बदला जा सकता है।",
+   "id": "Caruspex dapat menanyakan ke GitHub saat mulai dan setiap enam jam apakah ada versi baru. GitHub hanya melihat alamat IP perangkat ini dan versi Caruspex. Anda dapat mengubahnya kapan saja di pengaturan.",
+   "he": "Caruspex יכולה לשאול את GitHub בהפעלה ובכל שש שעות אם יש גרסה חדשה. GitHub רואה אז רק את כתובת ה-IP של המכשיר הזה ואת הגרסה של Caruspex. אפשר לשנות זאת בהגדרות בכל עת."
+  }
+ },
+ {
+  "context": "caruspex::UpdateDialog",
+  "de": "Der Knopf öffnet Caruspex in TestFlight. Dort lässt sich die neue Version installieren.",
+  "en": "The button opens Caruspex in TestFlight. Install the new version there.",
+  "tr": {
+   "es": "El botón abre Caruspex en TestFlight. Allí puede instalar la versión nueva.",
+   "fr": "Le bouton ouvre Caruspex dans TestFlight. Vous pouvez y installer la nouvelle version.",
+   "pt": "O botão abre o Caruspex no TestFlight. Ali você pode instalar a versão nova.",
+   "it": "Il pulsante apre Caruspex in TestFlight. Lì puoi installare la nuova versione.",
+   "nl": "De knop opent Caruspex in TestFlight. Daar kun je de nieuwe versie installeren.",
+   "pl": "Przycisk otwiera Caruspex w TestFlight. Tam można zainstalować nową wersję.",
+   "cs": "Tlačítko otevře Caruspex v TestFlight. Tam lze novou verzi nainstalovat.",
+   "ru": "Кнопка открывает Caruspex в TestFlight. Там можно установить новую версию.",
+   "uk": "Кнопка відкриває Caruspex у TestFlight. Там можна встановити нову версію.",
+   "tr": "Düğme, Caruspex'i TestFlight'ta açar. Yeni sürümü oradan yükleyebilirsiniz.",
+   "ar": "يفتح الزر Caruspex في TestFlight، ومن هناك يمكنك تثبيت الإصدار الجديد.",
+   "zh": "点击按钮会在 TestFlight 中打开 Caruspex，你可以在那里安装新版本。",
+   "ja": "ボタンを押すと TestFlight で Caruspex が開きます。そこで新しいバージョンをインストールできます。",
+   "ko": "버튼을 누르면 TestFlight에서 Caruspex가 열립니다. 거기서 새 버전을 설치할 수 있습니다.",
+   "hi": "बटन TestFlight में Caruspex खोलता है। वहाँ नया संस्करण इंस्टॉल किया जा सकता है।",
+   "id": "Tombol ini membuka Caruspex di TestFlight. Di sana versi baru dapat dipasang.",
+   "he": "הכפתור פותח את Caruspex ב-TestFlight. שם אפשר להתקין את הגרסה החדשה."
+  }
+ },
+ {
+  "context": "caruspex::UpdateDialog",
+  "de": "Der Browser lädt die neue Version. Danach die geladene Datei öffnen und die Installation bestätigen. Garage und Einstellungen bleiben erhalten.",
+  "en": "The browser downloads the new version. Then open the downloaded file and confirm the installation. Your garage and settings are kept.",
+  "tr": {
+   "es": "El navegador descarga la versión nueva. Después, abra el archivo descargado y confirme la instalación. El garaje y la configuración se conservan.",
+   "fr": "Le navigateur télécharge la nouvelle version. Ouvrez ensuite le fichier téléchargé et confirmez l'installation. Le garage et les paramètres sont conservés.",
+   "pt": "O navegador baixa a versão nova. Depois, abra o arquivo baixado e confirme a instalação. A garagem e as configurações são mantidas.",
+   "it": "Il browser scarica la nuova versione. Poi apri il file scaricato e conferma l'installazione. Garage e impostazioni restano.",
+   "nl": "De browser downloadt de nieuwe versie. Open daarna het gedownloade bestand en bevestig de installatie. Je garage en instellingen blijven behouden.",
+   "pl": "Przeglądarka pobiera nową wersję. Potem otwórz pobrany plik i potwierdź instalację. Garaż i ustawienia zostają zachowane.",
+   "cs": "Prohlížeč stáhne novou verzi. Potom otevřete stažený soubor a potvrďte instalaci. Garáž a nastavení zůstanou zachovány.",
+   "ru": "Браузер загрузит новую версию. Затем откройте загруженный файл и подтвердите установку. Гараж и настройки сохранятся.",
+   "uk": "Браузер завантажить нову версію. Потім відкрийте завантажений файл і підтвердьте встановлення. Гараж і налаштування збережуться.",
+   "tr": "Tarayıcı yeni sürümü indirir. Ardından indirilen dosyayı açın ve yüklemeyi onaylayın. Garajınız ve ayarlarınız korunur.",
+   "ar": "ينزّل المتصفح الإصدار الجديد. بعد ذلك افتح الملف الذي تم تنزيله وأكّد التثبيت. يبقى المرآب والإعدادات كما هي.",
+   "zh": "浏览器会下载新版本。下载后打开文件并确认安装。车库和设置都会保留。",
+   "ja": "ブラウザーが新しいバージョンをダウンロードします。その後、ダウンロードしたファイルを開いてインストールを確認してください。ガレージと設定はそのまま残ります。",
+   "ko": "브라우저가 새 버전을 다운로드합니다. 그런 다음 다운로드한 파일을 열고 설치를 확인하세요. 차고와 설정은 그대로 유지됩니다.",
+   "hi": "ब्राउज़र नया संस्करण डाउनलोड करता है। इसके बाद डाउनलोड की गई फ़ाइल खोलें और इंस्टॉलेशन की पुष्टि करें। गैराज और सेटिंग्स बने रहते हैं।",
+   "id": "Browser mengunduh versi baru. Setelah itu buka berkas yang diunduh dan konfirmasi pemasangan. Garasi dan pengaturan tetap tersimpan.",
+   "he": "הדפדפן מוריד את הגרסה החדשה. לאחר מכן פותחים את הקובץ שהורד ומאשרים את ההתקנה. המוסך וההגדרות נשמרים."
+  }
+ }
+]

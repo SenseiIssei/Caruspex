@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: c2b7611d -->
 # Zgłaszanie problemu
 
 ## Najprostszy sposób
@@ -10,8 +10,9 @@ Naciśnij **Zgłoś problem** na pasku tytułu lub w ustawieniach. Caruspex twor
 |---|---|
 | **Zgłoś na GitHubie** | raport jest publiczny, z nazwą twojego konta |
 | **Wyślij e-mailem** | dostaję go tylko ja, z twoim adresem e-mail |
+| **Wyślij anonimowo** | dostaję go tylko ja, bez twojego imienia; serwer widzi twój adres IP i go nie zapisuje |
 
-Możesz go też skopiować albo zapisać. Caruspex nie potrafi jeszcze wysłać raportu anonimowo, bo nie ma do tego serwera. Długi raport jest dołączany w postaci spakowanej, jako jedno długie słowo na końcu. Jeśli nawet wtedy jest za długi, Caruspex go kopiuje i mówi, gdzie go wkleić.
+Możesz go też skopiować albo zapisać. Jeśli serwer jest nieosiągalny, raport czeka na twoim urządzeniu i wychodzi później. Długi raport jest dołączany w postaci spakowanej, jako jedno długie słowo na końcu. Jeśli nawet wtedy jest za długi, Caruspex go kopiuje i mówi, gdzie go wkleić.
 
 | W raporcie | Nigdy w raporcie |
 |---|---|
@@ -21,6 +22,12 @@ Możesz go też skopiować albo zapisać. Caruspex nie potrafi jeszcze wysłać 
 | marka, model i rocznik auta | twoje notatki w garażu |
 | ostatnie zapytania do auta z odpowiedziami | twój folder domowy |
 | ostatnie strony i przyciski oraz to, co robił program | to, co wpisano gdziekolwiek indziej |
+
+## Brakuje sterowników albo nie można się połączyć
+
+Naciśnij **Sprawdź całe auto**. Przycisk jest obok błędu, gdy połączenie się nie uda, na stronie startowej, gdy nie znaleziono sterowników, w oknie zgłaszania problemu i w ustawieniach. Włącz zapłon, stój i poczekaj kilka minut. Caruspex tylko odczytuje: adapter, auto, każdą wartość jeden raz, usterki i każdy sterownik.
+
+Na końcu jest **jeden plik** ze wszystkim, co powiedziały adapter i auto, z czasami. Najpierw możesz wszystko obejrzeć; czego nigdy nie ma w zgłoszeniu, tego nie ma i tam. **Wyślij plik** wysyła go na mój serwer i pokazuje numer, który możesz podać na GitHubie. Jeśli to się nie uda: **Zapisz i otwórz pocztę** zapisuje plik, pokazuje go w folderze i otwiera wiadomość do mnie: przeciągnij do niej plik. Nie wstawiaj go na GitHub, tam każdy może go przeczytać.
 
 ## Którą drogą
 

@@ -4,8 +4,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { insideTauri, type UpdateInfo } from "../api";
 import { Icon } from "../components/Icon";
+import { KklAbilities } from "../components/KklInfo";
 import { Spinner } from "../components/ui";
 import { t } from "../i18n";
+import { kkl, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
 import { AiSign } from "./AiAlong";
 import { navigate } from "./nav";
@@ -46,6 +48,9 @@ export function TitleBar({
 }) {
   const link = useSession((s) => s.link);
   const linkText = useSession((s) => s.linkText);
+  const overKkl = useOverKkl();
+  const kklUnit = useSession((s) => s.kklUnit);
+  const [abilities, setAbilities] = useState(false);
   const [maximised, setMaximised] = useState(false);
 
   useEffect(() => {
@@ -65,7 +70,14 @@ export function TitleBar({
   const tone =
     link === "online" ? "var(--good)" : link === "connecting" ? "var(--warn)" : link === "error" ? "var(--bad)" : "var(--text-faint)";
   // At phone width only the state fits, not the protocol behind it.
-  const text = !onToggleSidebar && link === "online" ? t("caruspex::ConnectPage", "Verbunden") : linkText || t(TB, "Nicht verbunden");
+  const online = t("caruspex::ConnectPage", "Verbunden");
+  const text =
+    !onToggleSidebar && link === "online"
+      ? online
+      : overKkl && link === "online"
+        ? // The cable reaches one unit at a time, so the capsule says which.
+          [online, t("caruspex::Usability", "KKL-Kabel"), kklUnit].filter(Boolean).join(" · ")
+        : linkText || t(TB, "Nicht verbunden");
 
   return (
     <header className="titlebar" data-tauri-drag-region>
@@ -93,8 +105,8 @@ export function TitleBar({
         <button
           className={`capsule capsule-${link}`}
           style={{ "--tone": tone } as CSSProperties}
-          title={t(TB, "Verbindung öffnen")}
-          onClick={() => navigate("connect")}
+          title={overKkl ? kkl("Was diese Verbindung kann") : t(TB, "Verbindung öffnen")}
+          onClick={() => (overKkl ? setAbilities(true) : navigate("connect"))}
         >
           {link === "connecting" ? (
             <Spinner size={14} />
@@ -104,14 +116,24 @@ export function TitleBar({
           <span className="capsule-text ltr-safe">{text}</span>
         </button>
       </div>
+      {abilities ? <KklAbilities onClose={() => setAbilities(false)} /> : null}
       <AiSign />
       {update ? (
         <button
           className="btn primary update-button"
           title={t(TB, "Zeigt, was neu ist, und aktualisiert Caruspex")}
+          aria-label={t(TB, "Version %1 ist da", update.version)}
           onClick={onOpenUpdate}
         >
-          {t(TB, "Version %1 ist da", update.version)}
+          {/* At phone width the sentence would take the room of the state. */}
+          {onToggleSidebar ? (
+            t(TB, "Version %1 ist da", update.version)
+          ) : (
+            <>
+              <Icon name="download" size={15} />
+              {update.version}
+            </>
+          )}
         </button>
       ) : null}
       {onSearch ? (

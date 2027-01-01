@@ -1,5 +1,6 @@
 // Operations of the Garage chain editor. Only the editor loads this module.
-import type { ChainStage, OwnValues } from "./ownValues";
+import type { CustomRow } from "../api";
+import { refOf, type ChainStage, type OwnValues, type StandIn } from "./ownValues";
 
 /** Inserts or updates a stage in `target`'s chain. Updating an existing stage
  *  (matched by id) preserves the user-chosen position in the list. */
@@ -18,6 +19,29 @@ export function upsertChainStage(
         ? [stage, ...existing]
         : [...existing, stage];
   return { ...values, chains: { ...values.chains, [target]: next } };
+}
+
+/** The values a stage can take, each once. A chain asks on its own, so never
+ *  one of a unit that can set off the alarm. */
+export const chainSources = (rows: CustomRow[]): CustomRow[] =>
+  [...new Map(rows.filter((r) => !r.alarm).map((r) => [refOf(r), r])).values()];
+
+/** The own value that stands in for the PID of `target` so far. It has no
+ *  place in the list of stages yet, but runs before the first one. */
+export function standInOf(values: OwnValues, target: string): StandIn | undefined {
+  const pid = target.startsWith("pid:01") ? Number.parseInt(target.slice(6), 16) : Number.NaN;
+  const found = values.standIns.find((s) => s.pid === pid);
+  return found && !values.chains[target]?.some((s) => s.source === found.value) ? found : undefined;
+}
+
+/** Makes the stand-in of `target` the first stage of its chain, so that a new
+ *  stage goes on from it and its place can be changed. `has`: the car is known
+ *  to have the PID, where only a stand-in for every case counted. */
+export function adoptStandIn(values: OwnValues, target: string, has: boolean): OwnValues {
+  const found = standInOf(values, target);
+  if (!found) return values;
+  const stage: ChainStage = { id: "stand-in", owner: "user", source: found.value, factor: 1, offset: 0, enabled: found.always || !has };
+  return upsertChainStage({ ...values, standIns: values.standIns.filter((s) => s !== found) }, target, stage, "start");
 }
 
 /** Moves stage `id` up (-1) or down (+1) in `target`'s chain. */

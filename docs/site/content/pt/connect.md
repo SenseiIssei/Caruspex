@@ -2,7 +2,7 @@
 
 ## Onde fica a tomada?
 
-Todo carro vendido na Europa desde 2001 (gasolina) ou 2004 (diesel), e nos EUA desde 1996, tem uma tomada OBD de 16 pinos ao alcance do motorista. Lugares comuns:
+Todo carro vendido na Europa desde 2001 (gasolina) ou 2004 (diesel), nos EUA desde 1996 e no Japão desde 2008 (modelos novos), tem uma tomada OBD de 16 pinos ao alcance do motorista. Lugares comuns:
 
 - embaixo do painel, à esquerda ou à direita da coluna de direção,
 - acima dos pedais,
@@ -11,6 +11,8 @@ Todo carro vendido na Europa desde 2001 (gasolina) ou 2004 (diesel), e nos EUA d
 - no console central, às vezes atrás de uma pequena tampa.
 
 Para mais de 200 gerações de carros e 35 motos, o Caruspex sabe o lugar exato. O assistente de conexão marca esse lugar numa planta do carro e num close do lado do motorista; para motos, ele mostra uma vista lateral com o conector de diagnóstico e o cabo adaptador necessário.
+
+A planta mostra sempre um carro com o volante do lado esquerdo. Se o seu for do lado direito, procure desse lado.
 
 > A lista de posições da tomada é uma coleção nossa e não foi conferida em todos os carros. Se o lugar estiver errado no seu, avise a gente com um [relatório de teste](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 

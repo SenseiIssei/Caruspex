@@ -2,8 +2,9 @@
 // search by code or keyword, filter by brand family. A click on a row shows
 // what the fault page shows for a code: advice, where to look, causes,
 // checks and the rough cost.
-import { memo, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
+import { kindNote } from "../components/FaultCauses";
 import type { BrandFamily, DtcInfo, DtcLexiconEntry, ZoneInfo } from "../api";
 import { CarZone } from "../api";
 import { Icon } from "../components/Icon";
@@ -43,11 +44,15 @@ export function severityTone(severity: number): string {
   return "var(--text-muted)";
 }
 
+// So many rows are built at once; the next ones come while scrolling. All
+// 3000 were 38000 elements for the twenty that fit on the screen.
+export const ROWS_AT_ONCE = 200;
+
 type Entry = DtcLexiconEntry & { systemName: string; severityLabel: string };
 
 // Up to 3000 rows: memoised, so showing or hiding the page (the page renders
 // again when it becomes active) and typing elsewhere do not build them anew.
-const LexiconRows = memo(function LexiconRows({
+export const LexiconRows = memo(function LexiconRows({
   hits,
   shown,
   selected,
@@ -58,9 +63,29 @@ const LexiconRows = memo(function LexiconRows({
   selected: Entry | null;
   onSelect: (e: Entry) => void;
 }) {
+  const body = useRef<HTMLTableSectionElement>(null);
+  const [grown, setGrown] = useState({ hits, rows: ROWS_AT_ONCE });
+  // Another search starts at the top again.
+  const rows = Math.min(shown, grown.hits === hits ? grown.rows : ROWS_AT_ONCE);
+  useLayoutEffect(() => {
+    body.current?.closest(".lexicon-table")?.scrollTo({ top: 0 });
+  }, [hits]);
+  // Half a batch before the end, so nobody scrolls into nothing, and the end
+  // itself for a jump past that row.
+  useEffect(() => {
+    if (rows >= shown) return;
+    const seen = new IntersectionObserver((all) => {
+      if (all.some((e) => e.isIntersecting)) setGrown({ hits, rows: rows + ROWS_AT_ONCE });
+    });
+    for (const at of [rows - ROWS_AT_ONCE / 2, rows - 1]) {
+      const row = body.current?.rows[at];
+      if (row) seen.observe(row);
+    }
+    return () => seen.disconnect();
+  }, [hits, rows, shown]);
   return (
-    <tbody>
-      {hits.slice(0, shown).map((e) => (
+    <tbody ref={body}>
+      {hits.slice(0, rows).map((e) => (
         <tr
           key={`${e.family}|${e.code}`}
           className={cx(selected?.code === e.code && selected.family === e.family && "selected")}
@@ -246,7 +271,7 @@ export default function LexiconPage() {
             <div className="subtle">
               {[selected.systemName, selected.familyLabel, selected.sourceNote].filter(Boolean).join("  ·  ")}
             </div>
-            {info && !ownText ? (
+            {info ? (
               <div className="lexicon-advice" style={{ ["--tone" as string]: tone }}>
                 <div className="strong">{t(FP, "Darf ich weiterfahren?")}</div>
                 <div>{info.advice}</div>
@@ -255,18 +280,20 @@ export default function LexiconPage() {
             {zone && zone.zone !== CarZone.Unknown ? (
               <>
                 <VehicleDiagram className="lexicon-diagram" body={BodyStyles.Hatchback} anatomy focus={zone.zone} affected={[zone.zone]} />
+                {zone.part ? <div className="strong">{t("caruspex::FaultCauses", "Betroffenes Teil")}: {zone.part.name}</div> : null}
                 <div className="subtle">{t(FP, "Wo nachsehen: %1. %2", zone.name, zone.hint)}</div>
               </>
             ) : null}
-            {info && info.causes.length > 0 && !ownText ? (
+            {info && info.causes.length > 0 ? (
               <div className="col lexicon-block">
                 <div className="strong">{t(FP, "Häufige Ursachen")}</div>
                 {info.causes.map((c, i) => (
                   <div key={c}>{`${i + 1}.  ${c}`}</div>
                 ))}
+                {info.fromKind ? <div className="hint">{kindNote()}</div> : null}
               </div>
             ) : null}
-            {info && info.checks.length > 0 && !ownText ? (
+            {info && info.checks.length > 0 ? (
               <div className="col lexicon-block">
                 <div className="strong">{t(FP, "Selbst nachsehen")}</div>
                 {info.checks.map((c) => (
@@ -277,7 +304,7 @@ export default function LexiconPage() {
                 ))}
               </div>
             ) : null}
-            {info && info.costClass !== 0 && !ownText ? (
+            {info && info.costClass !== 0 ? (
               <div className="hint">{t(FP, "Kosten in der Werkstatt: %1. %2", info.costLabel, info.costHint)}</div>
             ) : null}
           </Card>

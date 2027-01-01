@@ -10,12 +10,13 @@ import { t, translator } from "../i18n";
 import { noKklCable, usePhoneLayout } from "../lib/platform";
 import { emitApp } from "../lib/store";
 import { ReportButton } from "../shell/ProblemHost";
+import { WholeCheckButton } from "../shell/WholeCheckHost";
 import { useProMode } from "../state/session";
 import { openSetup } from "../state/setup";
 import { AdapterOptions } from "./connect/AdapterOptions";
 import { FindAdapters } from "./connect/FindAdapters";
 import { NoSocketNote } from "./connect/NoSocketNote";
-import { ConnectChecklist, adapterAnswered } from "./connect/parts";
+import { ConnectChecklist, KklConnectButton, adapterAnswered, foundKklCable } from "./connect/parts";
 import { SILENT_BUS_RATE, silentStickChoice, type ConnectLatest } from "./connect/shared";
 import { StepsCard } from "./connect/StepsCard";
 import { useAdapterChoice } from "./connect/useAdapterChoice";
@@ -47,6 +48,13 @@ export default function ConnectPage() {
   // of the truck option, and asks nothing. That way stays in the options.
   const silentStick = truck ? "" : foundStick;
   latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canAddress, canRate, canFd, truck, truckRate, generation, year, connected, connecting };
+
+  // There is no adapter to search for; the cable is a connection itself.
+  const kklCable = foundKklCable(help);
+  const connectKkl = () => {
+    setMode("kkl");
+    startConnect({ mode: "kkl" });
+  };
 
   // The hand-overs from other pages and the command line (connect:demo of
   // ?demo among them): registered when the page mounts.
@@ -142,7 +150,7 @@ export default function ConnectPage() {
         </StepsCard>
 
         <Card className="connect-adapter" title={tr("Adapter")}>
-          <AdapterOptions adapter={adapter} bt={bt} startConnect={startConnect} pro={pro} />
+          <AdapterOptions adapter={adapter} bt={bt} startConnect={startConnect} connectKkl={connectKkl} pro={pro} />
 
           <hr className="divider" />
 
@@ -184,15 +192,17 @@ export default function ConnectPage() {
               </Button>
             </div>
           ) : null}
+          {error !== null && !connecting && kklCable ? <KklConnectButton primary onConnect={connectKkl} /> : null}
           {/* The adapter itself did not answer: the way on is to look for all
               of them, not to press the same button again. */}
-          {error !== null && !lost && !connecting && !phone && mode !== "replay" && !silentStick && !adapterAnswered(help) ? (
+          {error !== null && !lost && !connecting && !phone && mode !== "replay" && !silentStick && !kklCable && !adapterAnswered(help) ? (
             <Button icon="search" className="connect-all" onClick={() => emitApp("connect:search")}>
               {tf("Alle Adapter suchen")}
             </Button>
           ) : null}
           {error !== null && help && !silentStick ? <ConnectChecklist help={help} /> : null}
           {error !== null ? <ReportButton kind={lost ? "lost" : "connect"} error={error} failed /> : null}
+          {error !== null && !connecting ? <WholeCheckButton small /> : null}
           {phone && anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
         </Card>
       </div>

@@ -1,0 +1,10 @@
+{
+ "c-tesla-sx-1": "Tesla Model S ve Model X (2020'ye kadar), batarya değerleri (CAN veri yolunu dinleyerek)",
+ "c-tesla-sx-2": "En düşük şarj durumu",
+ "c-tesla-sx-3": "SOC min",
+ "c-tesla-sx-4": "Toplam şarj edilen enerji",
+ "c-tesla-sx-5": "Şarj kWh",
+ "c-tesla-sx-6": "Toplam boşaltılan enerji",
+ "c-tesla-sx-7": "Deşarj kWh",
+ "c-tesla-sx-8": "Araç bu değerleri kendiliğinden gönderir, Caruspex yalnızca dinler. Değerler tahrik sisteminin CAN veri yolundadır, bunun için uygun bir adaptör kablosu gerekir. Boş kalırlarsa bu veri yolu bağlantı noktasında duyulmuyor demektir."
+}

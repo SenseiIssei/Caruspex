@@ -67,7 +67,7 @@ Esta es la salida de `caruspex_cli help`:
 
 ## Conviene saber
 
-- `clear`, y `j1939 --clear`, borran la memoria de averías **sin preguntar**, porque el propio comando es la decisión. Lee antes
+- `clear`, y `j1939 --clear`, borran la memoria de averías solo después de que respondas `y`. `--yes` omite la pregunta, para scripts. Lee antes
   [qué hace el borrado](Faults-and-what-to-do.md#clearing-faults). Todos los demás comandos solo leen; con
   `mcp` hay que permitir antes el borrado.
 - `caruspex_cli mcp` está pensado para [programas de IA](AI-programs.md). En un terminal solo se queda esperando.

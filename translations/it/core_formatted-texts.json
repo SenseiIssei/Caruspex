@@ -1,0 +1,23 @@
+{
+ "c-formatted-texts-1": "Una batteria al piombo mostra {} solo mentre viene caricata: il motore è acceso oppure è collegato un caricabatterie.",
+ "c-formatted-texts-2": "Consumo calcolato dal debimetro (aria divisa per 14,7). Di solito preciso al 5-10 % circa; in rilascio con taglio dell'iniezione il valore è un po' troppo alto.",
+ "c-formatted-texts-3": "Consumo stimato da pressione del collettore, temperatura dell'aria aspirata e giri, con un rendimento volumetrico ipotizzato del {} %. È una stima approssimativa; si può correggere con un pieno.",
+ "c-formatted-texts-4": "Consumo stimato dal debimetro. Un diesel lavora con molta aria in eccesso, quindi è solo una stima approssimativa che può essere molto più alta del reale.",
+ "c-formatted-texts-5": "Consumo dalla portata di carburante comunicata dalla centralina stessa. È la fonte più precisa.",
+ "c-formatted-texts-6": "Consumo non misurabile: mancano la portata di carburante (PID 5E), la massa d'aria (PID 10) o la pressione del collettore con la cilindrata.",
+ "c-formatted-texts-7": "Non è una tensione a riposo",
+ "c-formatted-texts-8": "Ancora troppa poca guida per valutare lo stile di guida.",
+ "c-formatted-texts-9": "Su un diesel è inoltre molto più alta del reale.",
+ "c-formatted-texts-10": "Finora è tutto a posto.",
+ "c-formatted-texts-11": "Spegni il motore e tutti i carichi e misura di nuovo dopo almeno 30 minuti.",
+ "c-formatted-texts-12": "Consiglio: guidare in modo previdente, rilasciare presto il gas e accelerare dolcemente fa risparmiare di più.",
+ "c-formatted-texts-13": "Consiglio: passa prima alla marcia superiore. La maggior parte dei motori rende al meglio tra 1500 e 2500 giri/min.",
+ "c-formatted-texts-14": "Consiglio: spegni il motore durante le attese più lunghe. Al minimo l'auto consuma carburante senza muoversi.",
+ "c-formatted-texts-15": "Per tempi utilizzabili servono almeno 5 letture al secondo. Per questo durante la misura interroga solo la velocità.",
+ "c-formatted-texts-16": "Stile di guida molto tranquillo ed economico.",
+ "c-formatted-texts-17": "{} V a {} giri/min",
+ "c-formatted-texts-18": "{} V misurati",
+ "c-formatted-texts-19": "{} forti accelerazioni e {} frenate brusche, {} % del tempo da fermo con il motore acceso.",
+ "c-formatted-texts-20": "{} letture al secondo, quindi i tempi sono precisi a circa più/meno {} s. La velocità via OBD proviene dai sensori di velocità delle ruote ed è in km/h interi; ruote che slittano o si bloccano la falsano. Misura solo dove è consentito e sicuro, ad esempio su una pista chiusa.",
+ "c-formatted-texts-21": "{} % del tempo di guida oltre {} giri/min."
+}

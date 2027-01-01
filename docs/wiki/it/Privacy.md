@@ -1,4 +1,4 @@
-<!-- en: 6e005ab5 -->
+<!-- en: 9db27e02 -->
 # Privacy
 
 Caruspex lavora sul tuo dispositivo. Non c'è nessun account, nessun cloud e nessun tracciamento.
@@ -20,13 +20,13 @@ Caruspex lavora sul tuo dispositivo. Non c'è nessun account, nessun cloud e nes
 
 - **Il controllo degli aggiornamenti**, solo dopo il tuo sì. Chiede a GitHub la versione più recente. Come ogni sito web,
   GitHub vede il tuo indirizzo IP. Non viene inviato nulla su di te o sull'auto.
+- **Un rapporto su un problema o il file di un controllo completo**, solo quando premi **Invia in forma anonima** o **Invia il file**. Va al mio server in Germania e lì viene cancellato al più tardi dopo 30 giorni, una copia per correggere l'errore al più tardi dopo 180 giorni. Il server vede il tuo indirizzo IP e non lo salva.
 - **Nient'altro di propria iniziativa.** Pulsanti come *Segnala su GitHub* aprono soltanto il tuo browser.
-- **Che cos'era alla fine?** resta sul tuo dispositivo. Se premi **Condividi**, vedi prima il testo, poi si apre GitHub o il tuo
-  programma di posta. Non contiene il VIN, ma non è anonimo.
+- **Che cos'era alla fine?** resta sul tuo dispositivo. Se premi **Condividi**, vedi prima il testo. Poi lo invii in forma anonima al mio server, oppure apri GitHub o il tuo programma di posta; queste due vie non sono anonime. Non contiene il VIN.
 - **[Programmi di IA](AI-programs.md)**, solo se ne configuri uno: Caruspex consegna le sue risposte a quel programma, e la
   maggior parte dei programmi le invia al produttore dell'IA. Il VIN che contengono è accorciato.
 - Gli adattatori con Wi-Fi e i cavi di rete restano nella tua rete locale.
-- La versione per iPhone non cerca aggiornamenti. Con una versione di prova da TestFlight valgono le regole di Apple.
+- Dalla versione 0.42, anche la versione per iPhone da TestFlight chiede prima di cercare aggiornamenti. Per TestFlight valgono le regole di Apple.
 
 ## Prima di passare qualcosa ad altri
 

@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Escolhendo um adaptador
 
 O adaptador é o plugue que fica entre a tomada de diagnóstico do carro e o seu computador ou celular. Qual serve depende do
@@ -8,7 +8,7 @@ O adaptador é o plugue que fica entre a tomada de diagnóstico do carro e o seu
 
 | Seu carro | O que serve |
 |---|---|
-| Quase qualquer carro: gasolina a partir de 2001 e diesel a partir de 2004 na Europa, a partir de 1996 nos EUA | um adaptador **ELM327** por USB, Bluetooth ou Wi-Fi, ou um **OBDLink** |
+| Quase qualquer carro: gasolina a partir de 2001 e diesel a partir de 2004 na Europa, a partir de 1996 nos EUA, [Japão, China e Coreia](Vehicles-and-coverage.md#japan-china-and-korea) alguns anos depois | um adaptador **ELM327** por USB, Bluetooth ou Wi-Fi, ou um **OBDLink** |
 | VW, Audi, Seat e Skoda de cerca de 1990 a 2004 | um **cabo KKL** (VAG 409.1), de preferência com chip FTDI: ele alcança todas as centrais |
 | BMW e Mini a partir da série F (cerca de 2008) | um adaptador ELM327, ou um **cabo ENET** para todas as centrais |
 | BMW série E, para as centrais pela K-Line | um **cabo K+DCAN** na posição K-Line, veja [Carros VW e BMW antigos](Older-VW-and-BMW-cars.md) |

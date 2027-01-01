@@ -1,0 +1,23 @@
+{
+ "c-adapter-test-1": "AT@1 hlásí: %1",
+ "c-adapter-test-2": "ATI hlásí: %1",
+ "c-adapter-test-3": "Připojte k dotazu počet očekávaných odpovědí (například 0100 1). Adaptér pak nečeká na další řídicí jednotky: zde %1 místo %2 ms.",
+ "c-adapter-test-4": "Sada příkazů jako %1. Jiná odpověď než u originálu: %2.",
+ "c-adapter-test-5": "ELM Electronics verzi v1.5 nikdy nevydala. Vyskytuje se téměř jen u klonů.",
+ "c-adapter-test-6": "Na všechny vyzkoušené příkazy do v2.0 odpovídá adaptér jako originál.",
+ "c-adapter-test-7": "Pravděpodobně klon, který se vydává za %1, ale chová se jako %2: příkazy od %3 chybí nebo na ně odpovídá jinak.",
+ "c-adapter-test-8": "Pravděpodobně klon: hlásí v1.5, verzi, kterou originál nikdy neměl, a chová se jako ELM327 %1.",
+ "c-adapter-test-9": "Doba odpovědi na 0100: průměrně %1 ms (počet pokusů: %2)",
+ "c-adapter-test-10": "STDI hlásí: %1",
+ "c-adapter-test-11": "STI hlásí: %1",
+ "c-adapter-test-12": "Čip STN (%1): není to ELM327 ani klon, ale samostatný kompatibilní čip od ScanTool.net. Na příkazy ELM327 odpovídá jako %2.",
+ "c-adapter-test-13": "Na vymyšlený příkaz ATQX odpovídá adaptér OK místo ?.",
+ "c-adapter-test-14": "Adaptér se představuje jako %1, ale potvrzuje i příkazy, které neexistují. Které funkce opravdu má, proto nelze spolehlivě ověřit. To je typické pro jednoduché klony.",
+ "c-adapter-test-15": "Adaptér umí víc, než naznačuje uvedená verze %1 (jako %2). Originál by to neuměl; nejspíš jde o jiný firmware.",
+ "c-adapter-test-16": "Adaptér neuvádí rozpoznatelnou verzi ELM327. Na příkazy odpovídá jako ELM327 %1.",
+ "c-adapter-test-17": "Chování odpovídá pravému ELM327 %1 (vyzkoušeny příkazy do v2.0). Dobře udělaný klon ale zvenčí nelze s jistotou odlišit.",
+ "c-adapter-test-18": "Chování odpovídá pravému ELM327 %1. Dobře udělaný klon ale zvenčí nelze s jistotou odlišit.",
+ "c-adapter-test-19": "Hlášená verze %1 není mezi verzemi originálu, které Caruspex zná.",
+ "c-adapter-test-20": "Napětí v zásuvce OBD: %1 V",
+ "c-adapter-test-21": "S počtem odpovědí (0100 1): průměrně %1 ms"
+}

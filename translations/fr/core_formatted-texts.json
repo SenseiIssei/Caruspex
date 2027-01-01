@@ -1,0 +1,23 @@
+{
+ "c-formatted-texts-1": "Une batterie au plomb n'affiche {} que pendant sa charge : le moteur tourne ou un chargeur est branché.",
+ "c-formatted-texts-2": "Consommation calculée à partir du débitmètre d'air (air divisé par 14,7). En général précise à 5 à 10 % près ; en décélération avec coupure d'injection, la valeur est un peu trop élevée.",
+ "c-formatted-texts-3": "Consommation estimée à partir de la pression du collecteur, de la température d'admission et du régime, avec un rendement volumétrique supposé de {} %. C'est une estimation grossière ; elle peut être ajustée avec un plein.",
+ "c-formatted-texts-4": "Consommation estimée à partir du débitmètre d'air. Un diesel fonctionne avec un grand excès d'air, ce n'est donc qu'une estimation grossière qui peut être nettement trop élevée.",
+ "c-formatted-texts-5": "Consommation d'après le débit de carburant indiqué par le calculateur lui-même. C'est la source la plus précise.",
+ "c-formatted-texts-6": "Consommation non mesurable : il manque le débit de carburant (PID 5E), la masse d'air (PID 10) ou la pression du collecteur avec la cylindrée.",
+ "c-formatted-texts-7": "Pas une tension au repos",
+ "c-formatted-texts-8": "Pas encore assez de conduite pour évaluer le style de conduite.",
+ "c-formatted-texts-9": "Sur un diesel, elle est en plus nettement trop élevée.",
+ "c-formatted-texts-10": "Jusqu'ici, tout va bien.",
+ "c-formatted-texts-11": "Coupez le moteur et tous les consommateurs, puis mesurez à nouveau après au moins 30 minutes.",
+ "c-formatted-texts-12": "Conseil : anticiper, lever le pied tôt et accélérer en douceur, c'est ce qui économise le plus.",
+ "c-formatted-texts-13": "Conseil : passez le rapport supérieur plus tôt. La plupart des moteurs sont les plus sobres entre 1500 et 2500 tr/min.",
+ "c-formatted-texts-14": "Conseil : coupez le moteur lors des attentes prolongées. Au ralenti, la voiture consomme du carburant sans avancer.",
+ "c-formatted-texts-15": "Pour des temps exploitables, il faut au moins 5 mesures par seconde. Pour cela, n'interrogez que la vitesse pendant la mesure.",
+ "c-formatted-texts-16": "Conduite très calme et économique.",
+ "c-formatted-texts-17": "{} V à {} tr/min",
+ "c-formatted-texts-18": "{} V mesurés",
+ "c-formatted-texts-19": "{} fortes accélérations et {} freinages brusques, {} % du temps à l'arrêt moteur tournant.",
+ "c-formatted-texts-20": "{} mesures par seconde, les temps sont donc précis à environ plus/moins {} s. La vitesse par OBD vient des capteurs de vitesse de roue et varie par km/h entiers ; des roues qui patinent ou se bloquent la faussent. Mesurez uniquement là où c'est autorisé et sûr, par exemple sur une piste fermée.",
+ "c-formatted-texts-21": "{} % du temps de conduite au-dessus de {} tr/min."
+}

@@ -13,40 +13,117 @@
 #           fact.
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
 # Left out, because the source does not say clearly which unit it is:
-# 1DD01601 (wheel speeds), 1DD01801 (service data), 1DD01A01 (12 V battery), 791, 793, 794 and 797 (voltage or odometer only) and
-# 7C0 (one value of the additive pump).
+# 791, 793, 794 and 797 (voltage or odometer only) and 7C0 (one value of the
+# additive pump).
 # Where the note says plus 8 by the scheme, OBDb gives neither an answer address
 # nor a recording for the unit.
 # Caruspex has not tried any of these on a car.
 # Added 2026-12-23: 1DD01638. OBDb records its answers on six models and calls it DEM; Volvo's
 #   bulletins at the NHTSA spell that out as differential electronic module.
-family,kind,request,response,bits,name_de,name_en,note
-VOLVO,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2007 to 2023
-VOLVO,engine,1DD01630,1EC60E80,29,Motorsteuerung,Engine control,newer platforms; OBDb 2016 to 2026
-VOLVO,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,first XC90; OBDb
-VOLVO,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2015
-VOLVO,gearbox,1DD01632,1EC64E80,29,Getriebesteuerung,Transmission control,newer platforms; OBDb 2016 to 2026
-VOLVO,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,first XC90; OBDb
-VOLVO,gearbox,795,79D,11,Allradantrieb,All-wheel drive,V40 and XC60; OBDb; plus 8 by the scheme but a V40 of 2015 answered on 768
-VOLVO,brakes,760,768,11,Bremsen und ABS,Brakes and ABS,OBDb 2015
-VOLVO,brakes,1DD01631,1EC62E80,29,Bremsen und ABS,Brakes and ABS,newer platforms; OBDb 2017 to 2020
-VOLVO,brakes,756,75E,11,Feststellbremse,Parking brake,OBDb 2015
-VOLVO,airbag,737,73F,11,Airbag,Airbag,OBDb 2015
-VOLVO,steering,730,738,11,Lenkhilfe (EPS),Power steering (EPS),OBDb 2015
-VOLVO,instruments,720,728,11,Kombiinstrument,Instrument cluster,OBDb 2015
-VOLVO,body,726,72E,11,Zentralelektronik,Central electronics,CEM; OBDb 2015
-VOLVO,climate,733,73B,11,Klimaanlage,Climate control,V40 and XC60; OBDb; plus 8 by the scheme
-VOLVO,climate,1DD01A11,1F422E80,29,Klimaanlage,Climate control,newer platforms; OBDb 2016 to 2026
-VOLVO,climate,1DD01602,1EC04E80,29,Klimakompressor,A/C compressor,Polestar 2; OBDb 2022 to 2024
-VOLVO,climate,7E3,7EB,11,Standheizung,Parking heater,XC60; OBDb; plus 8 by the scheme
-VOLVO,parking,736,73E,11,Einparkhilfe,Parking aid,OBDb 2015
-VOLVO,doors,740,748,11,Fahrertür,Driver door,V40 and XC60; OBDb; plus 8 by the scheme
-VOLVO,doors,741,749,11,Beifahrertür,Passenger door,V40 and XC60; OBDb; plus 8 by the scheme
-VOLVO,doors,775,77D,11,Heckklappe,Tailgate,V40 and XC60; OBDb; plus 8 by the scheme
-VOLVO,infotainment,784,78C,11,Infotainment,Infotainment,V40 and XC60; OBDb; plus 8 by the scheme
-VOLVO,battery,1DD01635,1EC6AE80,29,Hochvoltbatterie,High voltage battery,plug-in and electric; OBDb 2017 to 2026
-VOLVO,charger,1DD01634,1EC68E80,29,Ladegerät,Charger,plug-in and electric; OBDb 2017 to 2026
-VOLVO,hybrid,1DD01637,1EC6EE80,29,Antriebsmotor hinten,Rear drive motor,plug-in and electric; OBDb 2017 to 2024
-VOLVO,hybrid,1DD01692,1ED24E80,29,Antriebsmotor vorn,Front drive motor,Polestar 2; OBDb 2022 to 2024
-VOLVO,other,764,76C,11,Frontkamera,Front camera,V40 and XC60; OBDb; plus 8 by the scheme
-VOLVO,gearbox,1DD01638,1EC70E80,29,Allradsteuerung,All-wheel drive control,DEM; newer platforms with all-wheel drive; OBDb 2018 to 2024
+# Added 2026-12-31: the other units of the newer platforms. Request and answer hold
+#   the network address of the unit: 1DD0 and the address, and 1C000E80 plus the
+#   address shifted by 13 bits. ex-30-driver-display (MIT) found the same rule on an
+#   EX30 over CAN. The addresses and tasks are from
+#   - polestar-diag (MPL-2.0, facts only), read over the network cable on a
+#     Polestar 2 of 2022, 43 units,
+#   - polestar4-doip (MIT), read the same way on a Polestar 4, 45 units.
+#   Whether the gateway lets a request on CAN through to each of them is not known.
+#   Only 1801 and 1A01 have recorded answers over CAN on many models (OBDb), every
+#   car is asked there. The others are only named (scan no), so that no older Volvo
+#   waits for them. Once a car answers at one 1DD0 address, the scan asks all of them
+#   (more_volvo_units()).
+#   Left out: 1202 and 1691 of the Polestar 4 (second addresses of 1201 and 1601,
+#   the same faults twice) and 1301 (its camera computer for driver assistance: two
+#   reads made it drop off the network, and the source asks it only slowly).
+family,kind,request,response,bits,name_de,name_en,note,scan
+VOLVO,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2007 to 2023,
+VOLVO,engine,1DD01630,1EC60E80,29,Motorsteuerung,Engine control,newer platforms; OBDb 2016 to 2026,
+VOLVO,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,first XC90; OBDb,
+VOLVO,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2015,
+VOLVO,gearbox,1DD01632,1EC64E80,29,Getriebesteuerung,Transmission control,newer platforms; OBDb 2016 to 2026,
+VOLVO,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,first XC90; OBDb,
+VOLVO,gearbox,795,79D,11,Allradantrieb,All-wheel drive,V40 and XC60; OBDb; plus 8 by the scheme but a V40 of 2015 answered on 768,
+VOLVO,brakes,760,768,11,Bremsen und ABS,Brakes and ABS,OBDb 2015,
+VOLVO,brakes,1DD01631,1EC62E80,29,Bremsen und ABS (Polestar 4: Antriebsmotor vorn),Brakes and ABS (Polestar 4: front drive motor),newer platforms; OBDb 2017 to 2020; Polestar 4: polestar4-doip 34bbb2d (MIT),
+VOLVO,brakes,756,75E,11,Feststellbremse,Parking brake,OBDb 2015,
+VOLVO,airbag,737,73F,11,Airbag,Airbag,OBDb 2015,
+VOLVO,steering,730,738,11,Lenkhilfe (EPS),Power steering (EPS),OBDb 2015,
+VOLVO,instruments,720,728,11,Kombiinstrument,Instrument cluster,OBDb 2015,
+VOLVO,body,726,72E,11,Zentralelektronik,Central electronics,CEM; OBDb 2015,
+VOLVO,climate,733,73B,11,Klimaanlage,Climate control,V40 and XC60; OBDb; plus 8 by the scheme,
+VOLVO,climate,1DD01A11,1F422E80,29,Klimaanlage,Climate control,newer platforms; OBDb 2016 to 2026,
+VOLVO,climate,1DD01602,1EC04E80,29,Klimakompressor,A/C compressor,Polestar 2 2021 to 2024; S60 2022; XC60 2022 to 2026; OBDb,
+VOLVO,climate,7E3,7EB,11,Standheizung,Parking heater,XC60; OBDb; plus 8 by the scheme,
+VOLVO,parking,736,73E,11,Einparkhilfe,Parking aid,OBDb 2015,
+VOLVO,doors,740,748,11,Fahrertür,Driver door,V40 and XC60; OBDb; plus 8 by the scheme,
+VOLVO,doors,741,749,11,Beifahrertür,Passenger door,V40 and XC60; OBDb; plus 8 by the scheme,
+VOLVO,doors,775,77D,11,Heckklappe,Tailgate,V40 and XC60; OBDb; plus 8 by the scheme,
+VOLVO,infotainment,784,78C,11,Infotainment,Infotainment,V40 and XC60; OBDb; plus 8 by the scheme,
+VOLVO,battery,1DD01635,1EC6AE80,29,Hochvoltbatterie,High voltage battery,plug-in and electric; OBDb 2017 to 2026,
+VOLVO,charger,1DD01634,1EC68E80,29,Ladegerät,Charger,plug-in and electric; OBDb 2017 to 2026,
+VOLVO,hybrid,1DD01637,1EC6EE80,29,Antriebsmotor hinten,Rear drive motor,plug-in and electric; OBDb 2017 to 2024,
+VOLVO,hybrid,1DD01692,1ED24E80,29,Antriebsmotor vorn,Front drive motor,Polestar 2; OBDb 2022 to 2024,
+VOLVO,other,764,76C,11,Frontkamera,Front camera,V40 and XC60; OBDb; plus 8 by the scheme,
+VOLVO,gearbox,1DD01638,1EC70E80,29,Allradsteuerung,All-wheel drive control,DEM; newer platforms with all-wheel drive; OBDb 2018 to 2024,
+VOLVO,gateway,1DD01002,1E004E80,29,Gateway,Gateway,VGM; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,gateway,1DD01001,1E002E80,29,Gateway,Gateway,VGM; polestar4-doip 34bbb2d (MIT),no
+VOLVO,brakes,1DD01601,1EC02E80,29,Fahrdynamik und Feststellbremse,Vehicle dynamics and parking brake,VDDM; EX30 and Polestar 4; ex-30-driver-display (MIT); polestar4-doip 34bbb2d (MIT),no
+VOLVO,brakes,1DD01701,1EE02E80,29,Bremsen und ABS,Brakes and ABS,BSCM; EX30 and Polestar 4; ex-30-driver-display (MIT); polestar4-doip 34bbb2d (MIT),no
+VOLVO,brakes,1DD016A1,1ED42E80,29,Bremsen und ABS,Brakes and ABS,BCM2; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,brakes,1DD01675,1ECEAE80,29,"Bremsen, zweite Hydraulikeinheit","Brakes, second hydraulic unit",polestar4-doip 34bbb2d (MIT),no
+VOLVO,airbag,1DD01C01,1F802E80,29,Airbag,Airbag,SRS; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT),no
+VOLVO,steering,1DD01612,1EC24E80,29,Lenkhilfe (EPS),Power steering (EPS),PSCM; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,steering,1DD01670,1ECE0E80,29,Lenkhilfe (EPS),Power steering (EPS),PSCM; polestar4-doip 34bbb2d (MIT),no
+VOLVO,steering,1DD01676,1ECECE80,29,"Lenkhilfe (EPS), zweiter Kanal","Power steering (EPS), second channel",polestar4-doip 34bbb2d (MIT),no
+VOLVO,steering,1DD01616,1EC2CE80,29,Lenkwinkelsensor,Steering angle sensor,SAS; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,steering,1DD01672,1ECE4E80,29,Lenkwinkelsensor,Steering angle sensor,SAS; polestar4-doip 34bbb2d (MIT),no
+VOLVO,steering,1DD01615,1EC2AE80,29,Lenksäulenverriegelung,Column lock module,SCL; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT),no
+VOLVO,instruments,1DD01801,1F002E80,29,Kombiinstrument,Instrument cluster,DIM; polestar-diag 3d8bfb0 (MPL-2.0); recorded answers of six Volvos and the Polestar 2 in OBDb,
+VOLVO,body,1DD01A01,1F402E80,29,Zentralelektronik,Central electronics,CEM; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT); recorded answers of six Volvos and the Polestar 2 in OBDb,
+VOLVO,body,1DD01023,1E046E80,29,Schlüsselloser Zugang,Keyless entry,BNCM; polestar4-doip 34bbb2d (MIT),no
+VOLVO,body,1DD01B31,1F662E80,29,Telefon als Schlüssel,Phone as key,PAKM; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,body,1DD01B22,1F644E80,29,Dachbedieneinheit,Overhead console,OHC; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,body,1DD01B91,1F722E80,29,Lenkradtasten,Steering wheel switches,SWM; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,parking,1DD01431,1E862E80,29,Rundumsichtkamera,Surround view camera,WAM; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,parking,1DD01015,1E02AE80,29,Einparkhilfe und Rundumkameras,Parking aid and surround view cameras,WAM; polestar4-doip 34bbb2d (MIT),no
+VOLVO,lighting,1DD01BB3,1F766E80,29,Scheinwerfermodul links,Headlight module left,HCML; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT),no
+VOLVO,lighting,1DD01BB4,1F768E80,29,Scheinwerfermodul rechts,Headlight module right,HCMR; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT),no
+VOLVO,lighting,1DD01BBC,1F778E80,29,Matrixlicht links,Matrix headlight left,PXML; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,lighting,1DD01BBA,1F774E80,29,Matrixlicht rechts,Matrix headlight right,PXMR; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,lighting,1DD01A30,1F460E80,29,Innenlicht,Interior lighting,ILCM; polestar4-doip 34bbb2d (MIT),no
+VOLVO,doors,1DD01A12,1F424E80,29,Fahrertür,Driver door,DDM; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT),no
+VOLVO,doors,1DD01A13,1F426E80,29,Beifahrertür,Passenger door,PDM; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT),no
+VOLVO,doors,1DD01A21,1F442E80,29,Tür hinten links,Rear left door,RLDM; polestar4-doip 34bbb2d (MIT),no
+VOLVO,doors,1DD01A22,1F444E80,29,Tür hinten rechts,Rear right door,RRDM; polestar4-doip 34bbb2d (MIT),no
+VOLVO,doors,1DD01A15,1F42AE80,29,Heckklappe,Tailgate,POT; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT),no
+VOLVO,seats,1DD01A27,1F44EE80,29,Fahrersitz,Driver seat,SMD; polestar4-doip 34bbb2d (MIT),no
+VOLVO,seats,1DD01A28,1F450E80,29,Beifahrersitz,Passenger seat,SMP; polestar4-doip 34bbb2d (MIT),no
+VOLVO,seats,1DD01A29,1F452E80,29,Rücksitze,Rear seats,SMB; polestar4-doip 34bbb2d (MIT),no
+VOLVO,infotainment,1DD01201,1E402E80,29,Infotainment,Infotainment,IHU; Polestar 2 and 4 and a Volvo of the SPA platform; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT); sanchoo1 volvo-sensus-lab d774f7f (MIT),no
+VOLVO,infotainment,1DD01212,1E424E80,29,Audioverstärker,Audio amplifier,AUD; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT),no
+VOLVO,infotainment,1DD01241,1E482E80,29,Bildschirm in der Mitte,Centre display,CSD; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,infotainment,1DD01021,1E042E80,29,Telematik,Telematics,TCAM; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,infotainment,1DD01011,1E022E80,29,Telematik,Telematics,TEM; polestar4-doip 34bbb2d (MIT),no
+VOLVO,infotainment,1DD01B41,1F682E80,29,Handy-Ladeschale,Wireless phone charger,WPC; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,battery,1DD01B61,1F6C2E80,29,12-Volt-Batterie,12 V battery,BMS; sensor of the 12 volt battery; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,charger,1DD01650,1ECA0E80,29,Ladegerät und Spannungswandler,Charger and DC-DC converter,CDD; EX30 and Polestar 4; ex-30-driver-display (MIT); polestar4-doip 34bbb2d (MIT),no
+VOLVO,charger,1DD01656,1ECACE80,29,Ladesteuerung,Charge control,EVCC; polestar4-doip 34bbb2d (MIT),no
+VOLVO,gearbox,1DD01633,1EC66E80,29,Elektronischer Wählhebel,Electronic shift module,EGSM; Polestar 2 and 4; polestar-diag 3d8bfb0 (MPL-2.0); polestar4-doip 34bbb2d (MIT),no
+VOLVO,other,1DD0163A,1EC74E80,29,Fußgängerwarnton,Pedestrian warning sound,ESM; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01614,1EC28E80,29,Fahrwerkssteuerung,Chassis control,SUM; polestar4-doip 34bbb2d (MIT),no
+VOLVO,other,1DD01401,1E802E80,29,Fahrassistenz,Driver assistance,ASDM; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01421,1E842E80,29,Frontkamera,Front camera,FLC2; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01432,1E864E80,29,Totwinkelradar links,Blind spot radar left,SODL; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01433,1E866E80,29,Totwinkelradar rechts,Blind spot radar right,SODR; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01451,1E8A2E80,29,Frontradar,Front radar,FLR; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01344,1E688E80,29,Frontradar,Front radar,FLR4; polestar4-doip 34bbb2d (MIT),no
+VOLVO,other,1DD01B51,1F6A2E80,29,Alarmsirene,Alarm siren,BBS; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01B52,1F6A4E80,29,Bewegungssensor,Motion sensor,IMS; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01416,1E82CE80,29,Steuergerät (Aufgabe unklar),Control unit (task not clear),RML; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01417,1E82EE80,29,Steuergerät (Aufgabe unklar),Control unit (task not clear),RMR; polestar-diag 3d8bfb0 (MPL-2.0),no
+VOLVO,other,1DD01012,1E024E80,29,Steuergerät (Aufgabe unklar),Control unit (task not clear),polestar4-doip 34bbb2d (MIT); the source only guesses what it is,no
+VOLVO,other,1DD01213,1E426E80,29,Steuergerät (Aufgabe unklar),Control unit (task not clear),polestar4-doip 34bbb2d (MIT); the source only guesses what it is,no
+VOLVO,other,1DD01251,1E4A2E80,29,Steuergerät (Aufgabe unklar),Control unit (task not clear),polestar4-doip 34bbb2d (MIT); the source only guesses what it is,no
+VOLVO,other,1DD01314,1E628E80,29,Steuergerät (Aufgabe unklar),Control unit (task not clear),polestar4-doip 34bbb2d (MIT); the source only guesses what it is,no
+VOLVO,other,1DD01316,1E62CE80,29,Steuergerät (Aufgabe unklar),Control unit (task not clear),polestar4-doip 34bbb2d (MIT); the source only guesses what it is,no
+VOLVO,other,1DD01317,1E62EE80,29,Steuergerät (Aufgabe unklar),Control unit (task not clear),polestar4-doip 34bbb2d (MIT); the source only guesses what it is,no

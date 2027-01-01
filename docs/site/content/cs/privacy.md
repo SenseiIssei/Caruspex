@@ -25,13 +25,13 @@ Kterýkoli z těchto souborů můžete kdykoli smazat. V telefonu může jejich 
 
 ## Co se odesílá
 
-Při každé instalaci, i po aktualizaci ze starší verze, se Caruspex jednou zeptá, zda má hledat aktualizace. Teprve po odpovědi "ano" se zeptá GitHubu, zda existuje novější verze, při spuštění a pak každých šest hodin, dokud běží. Nic o vás ani o autě se přitom neodesílá. Bez "ano" nejde na GitHub žádný požadavek. Lze to kdykoli změnit v nastavení v části **Okno a jazyk**. Jinak se Caruspex k internetu nepřipojuje. Komunikace s adaptérem Wi-Fi, kabelem ENET nebo autem s DoIP zůstává ve vaší místní síti.
+Při každé instalaci, i po aktualizaci ze starší verze, se Caruspex jednou zeptá, zda má hledat aktualizace. Teprve po odpovědi "ano" se zeptá GitHubu, zda existuje novější verze, při spuštění a pak každých šest hodin, dokud běží. Nic o vás ani o autě se přitom neodesílá. Bez "ano" nejde na GitHub žádný požadavek. Lze to kdykoli změnit v nastavení v části **Okno a jazyk**. Jinak se Caruspex připojuje k internetu jen tehdy, když odešlete hlášení o problému nebo soubor z celé kontroly (viz níže). Komunikace s adaptérem Wi-Fi, kabelem ENET nebo autem s DoIP zůstává ve vaší místní síti.
 
 Aktualizace hledají jen verze zveřejněné na GitHubu; kopie, kterou si sestavíte sami, to nedělá nikdy. Když Caruspex hledá aktualizaci nebo ji stahuje, vidí GitHub jako u každého stahování IP adresu počítače a verzi Caruspexu; Caruspex sám neodesílá ani neukládá nic dalšího a nikdo jiný, ani projekt, to nevidí. Platí pro to prohlášení o ochraně soukromí GitHubu. Aktualizace se stahují jen z vydání repozitáře Caruspex. Tlačítka jako **Nahlásit na GitHubu** jen otevřou prohlížeč; co tam odešlete, je na vás. Při instalaci z F-Droidu se Caruspex neptá a aktualizace nikdy nehledá: přináší je F-Droid.
 
 ## iPhone a iPad
 
-Caruspex žádá o Bluetooth, aby dosáhl na adaptér Bluetooth LE, a o místní síť, aby dosáhl na adaptér Wi-Fi. O polohu nikdy nežádá. Aplikace nehledá aktualizace a nepřipojuje se k internetu; nové verze přicházejí přes Apple. Pokud si nainstalujete testovací verzi přes TestFlight, Apple předává projektu hlášení o pádech, údaje o používání a zpětnou vazbu, kterou pošlete. Platí pro to zásady ochrany soukromí společnosti Apple.
+Caruspex žádá o Bluetooth, aby dosáhl na adaptér Bluetooth LE, a o místní síť, aby dosáhl na adaptér Wi-Fi. O polohu nikdy nežádá. Od verze 0.42 se verze z TestFlight jednou zeptá, zda smí hledat nové verze na GitHubu, jak je popsáno výše. Jinak se aplikace k internetu připojuje jen tehdy, když odešlete hlášení o problému nebo soubor z celé kontroly; nové verze přicházejí přes Apple. Pokud si nainstalujete testovací verzi přes TestFlight, Apple předává projektu hlášení o pádech, údaje o používání a zpětnou vazbu, kterou pošlete. Platí pro to zásady ochrany soukromí společnosti Apple.
 
 ## Android
 
@@ -41,9 +41,29 @@ Do Androidu 11 systém dovolí aplikaci najít adaptéry Bluetooth LE jen s opr�
 
 Když něco nefunguje nebo Caruspex spadne, **Nahlásit problém** vytvoří zprávu ve vašem počítači: verze, systém, jazyk, otevřená stránka, chyba, druh adaptéru a zda je připojený, kolik řídicích jednotek a kódů bylo nalezeno, protokol, značka, model a rok auta a poslední dotazy na auto s odpověďmi. Je v ní také s časem, které stránky jste otevřeli, která tlačítka stiskli a co program právě dělal, ale nikdy to, co jste napsali. Vystřihne se posledních sedm znaků VIN, sériová čísla, číslo imobilizéru, adresy, název adaptéru, vaše poznámky z garáže a domovská složka. **Co se odešle?** ukáže přesně tento text. Můžete ho zkopírovat, uložit nebo nahlásit na GitHubu, kde je veřejný. Na Androidu, iPhonu a Macu je v ní i to, zda Caruspex smí používat Bluetooth. U zařízení s Bluetooth LE obsahuje i technická čísla jeho služeb, bez názvu a adresy. Můžete ji poslat i e-mailem; projekt pak uvidí vaši e-mailovou adresu. Na GitHubu je u ní vidět název vašeho účtu.
 
-Sám Caruspex zprávy zatím odesílat neumí, protože pro ně ještě není server. Jakmile bude, objeví se v okně i **Odeslat anonymně**. Předtím tato stránka uvede, kdo server provozuje, kde stojí a jak dlouho se zprávy uchovávají.
+**Zkontrolovat celé auto** vše jednou načte a zapíše každý dotaz na adaptér a auto s odpovědí a časem, i když je záznam vypnutý. Caruspex z toho udělá jeden soubor: tento záznam a hlášení jako výše, s chybovými kódy. Odstraní se z něj stejné údaje. Okno ukáže, co v něm je, a nikam neodejde, pokud nestiskneš **Odeslat soubor** nebo ho neuložíš a sám nepředáš dál. Nevyčištěný záznam se smaže, jakmile je soubor hotový, a soubor při zavření okna. V tvém zařízení zůstane jen to, co sis uložil.
 
-Po opravě se Caruspex zeptá, co to bylo. Odpověď zůstává ve vašem zařízení. Když stisknete **Sdílet**, okno ukáže text dřív, než něco odejde: kód závady, typ auta, díl a větu, kterou jste napsali. Sdílení otevře GitHub v prohlížeči nebo e-mail; samo se nic neodesílá.
+**Odeslat anonymně** a **Odeslat soubor** pošlou hlášení nebo soubor na server projektu, a to jen když je stisknete. Server provozuje vývojář Caruspexu (SenseiIssei, dev@senseiissei.dev) a stojí u společnosti IONOS SE v Německu. Hlášení a soubory tam leží nejvýše 30 dní a pak se smažou. Kvůli opravě chyby se kopie může dostat na počítač projektu, i ta se smaže nejpozději po 180 dnech. Přenos je šifrovaný. Server při něm vidí vaši IP adresu, na ochranu před záplavou požadavků ji několik minut drží v paměti a nikam ji nezapisuje. Pokud odeslání zrovna nejde, hlášení čeká nejvýše 30 dní ve vašem zařízení a odejde, jakmile to půjde; do té doby ho můžete smazat v nastavení v části **Moje hlášení**. Soubor nečeká. Vaše e-mailová adresa je v hlášení jen tehdy, když ji sami zadáte, protože chcete odpověď; hlášení pak už není anonymní.
+
+Po opravě se Caruspex zeptá, co to bylo. Odpověď zůstává ve vašem zařízení. Když stisknete **Sdílet**, okno ukáže text dřív, než něco odejde: kód závady, typ auta, díl a větu, kterou jste napsali. Můžete ho anonymně odeslat na výše uvedený server nebo otevřít GitHub v prohlížeči či e-mail; samo se nic neodesílá.
+
+## Odpovědná osoba a vaše práva
+
+Za údaje, které dorazí do projektu, odpovídá:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex je koníček soukromé osoby, ne firma.
+
+**Právní základ:** Hlášení a soubory zpracovávám s vaším souhlasem (čl. 6 odst. 1 písm. a GDPR), který dáváte stisknutím tlačítka. To, že server krátce drží IP adresu v paměti, se opírá o oprávněný zájem chránit ho před záplavou požadavků (čl. 6 odst. 1 písm. f GDPR). Nemusíte nic odesílat, Caruspex funguje i bez toho.
+
+**Vaše práva:** Můžete požadovat přístup ke svým údajům, nechat je opravit, smazat nebo omezit jejich zpracování, dostat je v běžném formátu a vznést námitku proti zpracování. Souhlas můžete kdykoli do budoucna odvolat. Napište kvůli tomu na adresu výše a uveďte číslo svého hlášení. Bez čísla nelze anonymní hlášení nikomu přiřadit.
+
+**Stížnost:** Můžete podat stížnost u dozorového úřadu pro ochranu osobních údajů, například u toho v místě svého bydliště.
 
 ## Programy s umělou inteligencí (server MCP)
 

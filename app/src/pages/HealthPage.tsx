@@ -11,11 +11,14 @@ import { LimitDrift } from "../components/LimitDrift";
 import { ScoreRing } from "../components/ScoreRing";
 import { Term, TermStrip } from "../components/Term";
 import { FindingRow } from "../components/Tiles";
+import { UsualValues } from "../components/UsualValues";
+import { KklNote } from "../components/KklInfo";
 import { Button, Card, Page, PageHeader, Progress, Select } from "../components/ui";
 import { t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { navigate } from "../shell/nav";
+import { kkl, notOverKkl, useOverKkl } from "../state/kLine";
 import { useProMode, useSession } from "../state/session";
 import { levelColour, levelIcon, stepLabel } from "./dashboard/findings";
 import "./HealthPage.css";
@@ -60,6 +63,7 @@ function More({ row, open, children }: { row: ReactNode; open?: boolean; childre
 
 export default function HealthPage() {
   const connected = useSession((s) => s.connected);
+  const overKkl = useOverKkl();
   const truck = useSession((s) => s.j1939);
   const pro = useProMode();
   const [running, setRunningState] = useState(false);
@@ -128,7 +132,7 @@ export default function HealthPage() {
   const open = monitors.filter((m) => !m.complete).length;
   let monitorSummary = "";
   if (result) {
-    if (monitors.length === 0) monitorSummary = tr("Das Auto hat keine Bereitschaftstests gemeldet.");
+    if (monitors.length === 0) monitorSummary = overKkl ? notOverKkl() : tr("Das Auto hat keine Bereitschaftstests gemeldet.");
     else if (open === 0) monitorSummary = tr("Alle Tests abgeschlossen. Von dieser Seite steht der AU " + "nichts im Weg.");
     else
       monitorSummary = result.diesel
@@ -165,6 +169,8 @@ export default function HealthPage() {
               )
         }
       />
+
+      <KklNote>{kkl("Über das KKL-Kabel sendet der Motor nur einen Teil der Werte. Was sich damit nicht prüfen lässt, steht unter Nicht geprüft.")}</KklNote>
 
       <Card className="health-hero">
         <div className="health-hero-row">
@@ -222,6 +228,7 @@ export default function HealthPage() {
       </Card>
 
       {result && !truck ? <LimitDrift /> : null}
+      {result?.usual ? <UsualValues rows={result.usual} /> : null}
 
       {result || truck ? (
         <div className="health-columns">

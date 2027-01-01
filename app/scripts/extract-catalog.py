@@ -1,10 +1,10 @@
 # Extracts the vehicle catalog, the WMI table and the manufacturer fault code
 # tables from the Rust sources into JSON for the browser preview
-# (src/api/mock/data/catalog.json and dtc-brands.json). The real backend reads
+# (src/api/mock/data/catalog.json, dtc-brands.json and dtc-help.json). The real backend reads
 # the same tables; the preview only needs a faithful copy. Sources:
 # crates/caruspex-vehicles/src/generated/catalog.rs, crates/caruspex-vehicles/src/vin.rs
 # with generated/wmi_cc_by_sa.rs, generated/dimensions.rs, generated/shapes.rs
-# and crates/caruspex-data/src/generated/dtc_brands.rs.
+# crates/caruspex-data/src/generated/dtc_brands.rs and src/dtc/help.rs.
 #
 # Run from anywhere:  py -I app/scripts/extract-catalog.py
 # Re-run it whenever tools/gen_vehicles.py, tools/gen_shapes.py, tools/gen_dtc.py or vin.rs change.
@@ -18,6 +18,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 VEHICLES = ROOT / "crates" / "caruspex-vehicles" / "src"
+DTC_HELP = ROOT / "crates" / "caruspex-data" / "src" / "dtc" / "help.rs"
+DTC_PART = ROOT / "crates" / "caruspex-data" / "src" / "dtc" / "part.rs"
+DTC_LOCATION = ROOT / "crates" / "caruspex-data" / "src" / "dtc_location.rs"
 DTC_BRANDS = ROOT / "crates" / "caruspex-data" / "src" / "generated" / "dtc_brands.rs"
 OUT = HERE.parent / "src" / "api" / "mock" / "data"
 
@@ -252,6 +255,40 @@ def shapes(gens):
     return fields, rows
 
 
+def fault_help():
+    """What a fault can come from by its kind (dtc/help.rs): the words of a
+    description that give the kind, and the causes and checks of each."""
+    text = DTC_HELP.read_text(encoding="utf-8")
+    texts = {name: [unescape(de), unescape(en)] for name, de, en in re.findall(
+        r"const (\w+): Text = Text::new\(\s*" + STR + r",\s*" + STR + r",?\s*\);", text)}
+    words = text[text.index("static WORDS"):text.index("pub fn kind_of_text")]
+    words = [[kind, re.findall(STR, found)] for kind, found in re.findall(
+        r"\(\s*FaultKind::(\w+),\s*&\[(.*?)\],?\s*\)", words, re.S)]
+    body = text[text.index("fn lines("):text.index("pub fn help_for(")]
+    kinds = {}
+    for kind, causes, checks in re.findall(
+            r"FaultKind::(\w+) => \{?\s*\(\s*&\[([\w,\s]*)\],\s*&\[([\w,\s]*)\],?\s*\)", body):
+        kinds[kind] = [[texts[n] for n in re.findall(r"\w+", names)] for names in (causes, checks)]
+    declared = re.search(r"pub enum FaultKind \{(.*?)\n\}", text, re.S).group(1)
+    declared = re.findall(r"^    (\w+),", declared, re.M)
+    if sorted(kinds) != sorted(declared) or not words:
+        sys.exit(f"fault help parse mismatch: {sorted(set(declared) ^ set(kinds))}")
+    return {"words": words, "kinds": kinds, "seat": texts["SEAT"], "handsOff": texts["HANDS_OFF"], "parts": fault_parts()}
+
+
+def fault_parts():
+    """The parts a fault can speak of (dtc/part.rs): id, zone, names, words."""
+    zones = re.search(r"pub enum CarZone \{(.*?)\n\}", DTC_LOCATION.read_text(encoding="utf-8"), re.S).group(1)
+    zones = re.findall(r"^    (\w+)(?: = \d+)?,", zones, re.M)
+    text = DTC_PART.read_text(encoding="utf-8")
+    rows = [[id_, zones.index(zone), unescape(de), unescape(en), re.findall(STR, words), re.findall(STR, weak)]
+            for id_, zone, de, en, words, weak in re.findall(
+                r'part\("(\w+)", CarZone::(\w+), Text::new\(' + STR + ", " + STR + r"\), &\[(.*?)\], &\[(.*?)\]\),", text)]
+    if len(rows) != text.count("Text::new("):
+        sys.exit(f"fault part parse mismatch: {len(rows)}")
+    return rows
+
+
 def main():
     brands, gens = catalog()
     wmi, countries = vin_tables()
@@ -264,6 +301,8 @@ def main():
     families = brand_dtcs()
     with open(OUT / "dtc-brands.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump({"families": families}, f, ensure_ascii=False, separators=(",", ":"))
+    with open(OUT / "dtc-help.json", "w", encoding="utf-8", newline="\n") as f:
+        json.dump(fault_help(), f, ensure_ascii=False, separators=(",", ":"))
     print(f"{len(brands)} brands, {len(gens)} generations, {len(wmi)} WMI entries, {len(countries)} country ranges, "
           f"{sum(len(x[4]) for x in families)} brand codes in {len(families)} families")
 

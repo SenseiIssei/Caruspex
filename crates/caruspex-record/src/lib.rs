@@ -3,6 +3,7 @@
 //! small JSON writer of the console tool.
 #![forbid(unsafe_code)]
 
+mod car_check;
 pub mod custom_pids;
 #[rustfmt::skip]
 mod generated;
@@ -18,23 +19,26 @@ pub mod recording;
 pub mod report;
 pub mod session;
 pub mod share;
+mod single_bytes;
+mod stn;
 pub mod twins;
 
+pub use car_check::{traffic_facts, zip};
 pub use custom_pids::{
     AddressBytes, Ambiguity, CAR_KEY_BASE, CarSetting, CarSettings, CarValue, ChainStage,
     ChainTarget, CustomPid, CustomPidReader, CustomReading, CycleError, DirectAsk, EquationFault,
     EquationState, EquationValue, EquationValues, ExclusiveHelperMap, LegacySelfRef, LocalHelper,
     LookupTables, NoValue, OutsideConsumer, PACK_KEY_BASE, Sources, StageValues, TorqueEquation,
-    USER_KEY_BASE, UnitAnswer, ambiguities, check_cycles, convert_stage_unit,
+    USER_KEY_BASE, UnitAnswer, ambiguities, chains_in_cycles, check_cycles, convert_stage_unit,
     detect_legacy_self_refs, equation_sources, exclusive_helpers, is_custom_key, parse_request_hex,
     parse_torque_csv, read_custom, single_unit, standard_pid, values_by_unit, write_torque_csv,
 };
 pub use drive_log::read_drive;
 pub use fuel_economy::{
     BUILTIN_DERIVED_KEY_BASE, BuiltInDerived, FuelEconomyIntegrator, FuelRateInputs,
-    FuelRateReading, FuelRateSource, FuelTotalsSnapshot, RecentWindowConfig, battery_values,
-    compute_distance_to_empty, compute_fuel_rate, compute_fuel_remaining, economy_km_per_l,
-    instant_cost_per_km, normalize_distance_km, normalize_fuel_remaining_litres, trip_cost_per_km,
+    FuelRateReading, FuelRateSource, FuelTotalsSnapshot, MAX_GAP_SECS, PairedTotals,
+    RecentWindowConfig, battery_values, compute_distance_to_empty, compute_fuel_rate,
+    compute_fuel_remaining, economy_km_per_l, instant_cost_per_km, trip_cost_per_km,
 };
 pub use fuel_source::{
     FuelHit, FuelSearch, car_known, decide_fuel_answers, exact_fuel_candidates,
@@ -53,15 +57,17 @@ pub use pid_packs::{
     pack_pids, pack_title, pack_title_en, pack_values_en, packs_for_model,
 };
 pub use recording::{
-    RECORDING_VERSION, RecordedDirection, RecordedEvent, Recording, RecordingHandle, RecordingInfo,
-    RecordingMeta, RecordingTransport, ReplayPacing, ReplayTransport, active_recording,
-    describe_recording, load_recording, parse_recording, recording_summary, start_recording,
-    stop_recording, write_recording,
+    RECORDING_VERSION, RawLog, RecordedDirection, RecordedEvent, Recording, RecordingHandle,
+    RecordingInfo, RecordingMeta, RecordingTransport, ReplayPacing, ReplayTransport,
+    active_recording, describe_recording, load_recording, parse_recording, recording_summary,
+    start_recording, stop_recording, write_recording,
 };
 pub use report::{
     Known, LogView, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_shown, clean_text,
     holds_known, pack_report, unpack_report,
 };
 pub use session::ExtendedSessions;
-pub use share::{SharePreview, SharedRecording, VIN_HIDDEN, find_vins, share_recording};
+pub use share::{
+    SharePreview, SharedRecording, VIN_HIDDEN, find_vins, share_recording, share_recording_with,
+};
 pub use twins::twin_keys;

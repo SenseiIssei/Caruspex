@@ -17,6 +17,8 @@ use caruspex_i18n::l;
 use caruspex_link::ByteStream;
 use caruspex_link::timing::sleep_ms;
 
+use crate::functions::{UnitAt, UnitFunction, Way, does};
+
 /// Log callback of the K-line protocols, one finished line per call. Shared,
 /// because `VagKLine` hands the same one to whichever protocol it starts.
 pub type KLineLog = Arc<dyn Fn(&str) + Send + Sync>;
@@ -91,16 +93,37 @@ pub fn known_ecus() -> &'static [Ecu] {
     &LIST
 }
 
+/// The coding in the binary identification block: a zero, then the coding
+/// times two and the workshop number in two bytes each (kw1281test, MIT,
+/// CodingWscBlock.cs). The lowest bit of the coding belongs to workshop
+/// numbers above 65535. The Marelli 4MV engine unit of a VW Golf IV leaves
+/// the zero in front out: its last two bytes are the workshop number that
+/// other units of the same car give in the long form.
+fn coding_of(payload: &[u8]) -> Option<u16> {
+    match *payload {
+        [0x00, high, low, _, _] | [high @ 0x00, low, _, _] => {
+            Some(u16::from_be_bytes([high, low]) >> 1)
+        }
+        _ => None,
+    }
+}
+
 /// One identification block as text. The block with the coding and the
 /// workshop number is binary (`00 00 50 04 D4`): it is written as hex, so no
-/// control characters get into reports and logs (issue 69).
+/// control characters get into reports and logs (issue 69). The coding
+/// stands in front of it as workshop testers show it; the workshop number
+/// says who coded the unit and is not spelled out.
 fn identification_line(payload: &[u8]) -> String {
     let printable = |b: &u8| (0x20..0x7F).contains(&(b & 0x7F));
     if payload.iter().all(printable) {
         return payload.iter().map(|&b| char::from(b & 0x7F)).collect();
     }
     let hex: Vec<String> = payload.iter().map(|b| format!("{b:02X}")).collect();
-    format!("[{}]", hex.join(" "))
+    let hex = format!("[{}]", hex.join(" "));
+    match coding_of(payload) {
+        Some(coding) => format!("{} {coding:05} {hex}", l("Codierung", "Coding")),
+        None => hex,
+    }
 }
 
 /// Block titles of the protocol.
@@ -138,6 +161,10 @@ pub struct Kwp1281Fault {
     /// VAG's own five-digit number.
     pub code: i32,
     pub status: u8,
+    /// The part of the status that says how the part failed, the "008" that
+    /// workshop testers print behind the code. The numbers mean something
+    /// else in KWP1281 than in KWP2000, so there is no text for them here.
+    pub detail: u8,
     /// Plain text, if known.
     pub text: String,
     pub sporadic: bool,
@@ -150,6 +177,17 @@ pub struct MeasuringValue {
     pub value: f64,
     pub unit: String,
     pub valid: bool,
+}
+
+impl Kwp1281Fault {
+    /// "01542-008", or "01542" when the unit gives no detail.
+    pub fn full_code(&self) -> String {
+        if self.detail == 0 {
+            format!("{:05}", self.code)
+        } else {
+            format!("{:05}-{:03}", self.code, self.detail)
+        }
+    }
 }
 
 const BYTE_TIMEOUT_MS: u64 = 1200;
@@ -206,16 +244,13 @@ const GROUP_HEADERS_KEPT: usize = 8;
 /// port and direct injection.
 const THROTTLE_GROUPS: [u8; 2] = [60, 98];
 
-/// The units whose output test may run. It moves real parts, so this is a
-/// list of what is allowed: brakes, steering, airbag, immobiliser and every
-/// address nobody has looked at stay out. So do the instrument cluster (17),
-/// which holds the immobiliser in many of these cars, and the comfort system
-/// (46), which can move windows and locks.
-const OUTPUT_TEST_UNITS: [Ecu; 3] = [Ecu::Engine, Ecu::AirConditioning, Ecu::CentralElectrics];
-
-/// Whether the output test may run at this control unit.
+/// Whether the output test may run at this control unit, see
+/// [`crate::functions`].
 pub fn output_test_allowed(ecu: Ecu) -> bool {
-    OUTPUT_TEST_UNITS.contains(&ecu)
+    does(
+        UnitAt::vag(Way::Kwp1281, ecu.address()),
+        UnitFunction::OutputTest,
+    )
 }
 
 impl<S: ByteStream> Kwp1281<S> {
@@ -465,10 +500,14 @@ impl<S: ByteStream> Kwp1281<S> {
             ));
         }
         self.log(&format!(
-            "   <- Block {}, {}{}",
+            "   <- Block {}, {}{}{}",
             hex(title),
             data_bytes,
-            l(" Bytes", " bytes")
+            l(" Bytes", " bytes"),
+            match title {
+                block::GROUP_READING => shown_reading(&payload),
+                _ => String::new(),
+            }
         ));
         Ok((title, payload))
     }
@@ -612,6 +651,7 @@ impl<S: ByteStream> Kwp1281<S> {
                     out.push(Kwp1281Fault {
                         code,
                         status: entry[2],
+                        detail: entry[2] & 0x7F,
                         sporadic: (entry[2] & 0x80) != 0,
                         text: describe_vag_fault(code, i32::from(self.ecu.address())),
                     });
@@ -739,7 +779,8 @@ impl<S: ByteStream> Kwp1281<S> {
         if !self.connected {
             return Err(not_connected());
         }
-        if self.ecu != Ecu::Engine || !THROTTLE_GROUPS.contains(&group) {
+        let unit = UnitAt::vag(Way::Kwp1281, self.ecu.address());
+        if !does(unit, UnitFunction::BasicSetting) || !THROTTLE_GROUPS.contains(&group) {
             return Err(l(
                 "Nicht gesendet: Die Grundeinstellung gibt es nur beim Motorsteuergerät und nur mit den Messwertblöcken 060 und 098.",
                 "Not sent: basic settings are only available for the engine control unit and only with the measuring blocks 060 and 098.",
@@ -999,6 +1040,52 @@ fn decode_table_measurement(formula: u8, nwb: u8, mwb: u8, table: &[u8]) -> Meas
     }
 }
 
+/// The bytes of a measuring block for the log, formula, A and B per field.
+///
+/// Without them nobody can tell from a log which value the unit gave and what
+/// Caruspex made of it (#647). Two bytes are only shown where the formula says
+/// that they are a plain number: a text can be a part of the VIN, 24 is the
+/// mileage, and of an unknown formula nobody knows what it holds.
+fn shown_reading(payload: &[u8]) -> String {
+    let fields: Vec<String> = payload
+        .chunks(3)
+        .map(|field| match field {
+            [formula, a, b] if is_plain_number(*formula) => {
+                format!("{} {} {}", hex(*formula), hex(*a), hex(*b))
+            }
+            [formula, _, _] => format!("{} .. ..", hex(*formula)),
+            _ => "..".to_string(),
+        })
+        .collect();
+    match fields.is_empty() {
+        true => String::new(),
+        false => format!(": {}", fields.join(" ")),
+    }
+}
+
+/// The formulas of [`decode_measurement`] that are a measured number and
+/// nothing about the car or its owner.
+const fn is_plain_number(formula: u8) -> bool {
+    matches!(
+        formula,
+        0x00..=0x10
+            | 0x12..=0x17
+            | 0x19..=0x1C
+            | 0x1E
+            | 0x1F
+            | 0x21..=0x23
+            | 0x25
+            | 0x27
+            | 0x2F
+            | 0x31
+            | 0x33
+            | 0x34
+            | 0x37
+            | 0x51..=0x53
+            | 0x55
+    )
+}
+
 /// Translate the raw bytes of a measuring block into a number and unit.
 ///
 /// VAG encodes every value with a formula number and two bytes. These are the
@@ -1008,6 +1095,8 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
     let db = f64::from(b);
     // Only one free source has the formula, and no car has confirmed it.
     let unconfirmed = |label: &str| format!("{label} ({})", l("unbestätigt", "unconfirmed"));
+    // The ESP sensors swing around zero: one signed number, high byte first.
+    let signed = f64::from(i16::from_be_bytes([a, b]));
     let (value, unit, label): (f64, &str, String) = match formula {
         0x00 => {
             return MeasuringValue {
@@ -1082,10 +1171,12 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             "g/s",
             l("Luftmasse", "Air mass").into(),
         ),
+        // A temperature whose zero stands in the first byte. The Marelli 4MV
+        // of a VW Golf IV gives 25 and 11 degrees this way in winter.
         0x1A => (
             db - da,
             l("Grad C", "deg C"),
-            l("Temperaturdifferenz", "Temperature difference").into(),
+            l("Temperatur", "Temperature").into(),
         ),
         0x1B => (
             (db - 128.0) * 0.01 * da,
@@ -1126,6 +1217,9 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             "mg/H",
             l("Einspritzmenge", "Injection quantity").into(),
         ),
+        // kw1281test (MIT, SensorValue.cs at commit 8257aa9); group 002 of the
+        // same 4MV.
+        0x2F => ((db - 128.0) * da, "ms", unconfirmed(l("Zeit", "Time"))),
         0x31 => (db / 40.0 * da, "mg/h", l("Menge", "Quantity").into()),
         0x33 => (
             (db - 128.0) * da / 255.0,
@@ -1139,6 +1233,18 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         ),
         0x36 => (da * 256.0 + db, "", l("Zähler", "Counter").into()),
         0x37 => (da * db / 200.0, "s", l("Zeit", "Time").into()),
+        // Groups 004 and 005 of the MK60 ESP in a VW Golf IV (1C0907379E):
+        // signed raw numbers. No free source for the scales is known, so
+        // there is no factor and no unit. Turning the steering wheel moved
+        // 0x51, pressing the brake pedal 0x53; 0x52 and 0x55 stay without a
+        // name until a car shows what moves them.
+        0x51 => (signed, "", unconfirmed(l("Lenkung", "Steering"))),
+        0x53 => (signed, "", unconfirmed(l("Bremse", "Brake"))),
+        0x52 | 0x55 => (
+            signed,
+            "",
+            format!("{}{}", l("Formel ", "Formula "), hex(formula)),
+        ),
         _ => (
             da * 256.0 + db,
             "",

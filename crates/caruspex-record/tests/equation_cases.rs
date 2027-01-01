@@ -1411,7 +1411,7 @@ fn derived_fuel_car_settings_follow_fuel_type() {
 
     assert_eq!(CarSetting::AirFuelRatio.value(&petrol), Some(14.7));
     assert_eq!(CarSetting::FuelDensity.value(&petrol), Some(0.745));
-    assert_eq!(CarSetting::FuelCO2.value(&petrol), Some(2.31));
+    assert_eq!(CarSetting::FuelCO2.value(&petrol), Some(2.37));
 
     assert_eq!(CarSetting::AirFuelRatio.value(&diesel), Some(14.5));
     assert_eq!(CarSetting::FuelDensity.value(&diesel), Some(0.832));

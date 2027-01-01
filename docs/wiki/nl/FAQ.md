@@ -1,4 +1,4 @@
-<!-- en: 83929e04 -->
+<!-- en: 6c9c4500 -->
 # Veelgestelde vragen
 
 ### Kost Caruspex iets?
@@ -34,7 +34,7 @@ Die is in test en staat nog niet in de App Store. Zie [Telefoons en tablets](Pho
 ### Heb ik internet nodig?
 
 Nee. Foutteksten, catalogus en terugroepacties zijn ingebouwd. Alleen de updatecontrole gebruikt internet, en pas nadat je ja
-hebt gezegd.
+hebt gezegd. Een probleemrapport gaat alleen weg als je het verstuurt.
 
 ### Stuurt Caruspex mijn gegevens ergens heen?
 

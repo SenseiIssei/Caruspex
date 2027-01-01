@@ -67,6 +67,11 @@
   border: 1px solid var(--border-bright);
   transition: border-color 200ms var(--ease), background 200ms var(--ease);
 }
+/* The two sides of the title bar are not equally wide. With room for it the
+   capsule stands in the middle of the window, not of what they leave over. */
+@media (min-width: 1200px) {
+  .titlebar:not(:has(.update-button)) .capsule { position: absolute; left: 50%; translate: -50% 0; max-width: 440px; }
+}
 .capsule:hover { border-color: var(--hover-line); background: var(--surface-high); }
 .capsule-icon { color: var(--tone); }
 .capsule-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -216,6 +221,9 @@
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 
 .page { flex: 1 1 auto; overflow-y: auto; overflow-x: hidden; min-height: 0; }
+/* With room kept for the scroll bar, a new number does not lay out the whole
+   page twice to find out whether it needs one (docs/performance.md). */
+.page:is(.values-page, .live-page, .drive-page) { scrollbar-gutter: stable; }
 .page-inner { padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 16px; max-width: 1480px; margin: 0 auto; }
 .page-wide .page-inner { max-width: none; }
 .page-header { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
@@ -347,6 +355,8 @@
 .problem-ways { margin: 0; padding-inline-start: 18px; }
 .problem-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .report-button { align-self: flex-start; }
+.problem-link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.problem-link-row p { flex: 1 1 260px; }
 .test-question .segmented { align-self: flex-start; }
 .share-sample.test-report { white-space: pre-wrap; overflow-wrap: anywhere; }
 .problem-list ul { list-style: none; margin: 6px 0; padding: 0; }
@@ -462,9 +472,10 @@
   .titlebar .logo-mark { display: none; }
   /* As wide as the two buttons on the other side, so the state is centred. */
   :root.mobile .titlebar-centre { padding-inline-start: 92px; }
+  :root.mobile .titlebar:has(.update-button) .titlebar-centre { padding-inline-start: 0; }
   .titlebar .capsule { padding: 4px 10px; gap: 6px; }
   .titlebar .capsule-text { max-width: 42vw; }
-  .update-button { padding: 0 10px; }
+  .update-button { padding: 0 10px; gap: 5px; flex: none; }
   .ai-sign-text { display: none; }
 
   .page-inner { padding: 14px 12px 20px; gap: 12px; }
@@ -501,10 +512,13 @@
   .tool-button { width: 44px; height: 44px; }
   .check { min-height: 44px; }
   /* The title bar stays low; the state in it answers above and below. */
-  .capsule { position: relative; }
-  .capsule::after { content: ""; position: absolute; inset: -8px 0; }
+  .capsule, .update-button { position: relative; }
+  .btn.update-button { min-height: 30px; }
+  .capsule::after, .update-button::after { content: ""; position: absolute; inset: -8px 0; }
   .tab { padding: 12px 14px; }
   .segment { min-height: 44px; }
+  .live-remove { width: 44px; height: 44px; }
+  .ts-legend-item { min-height: 36px; }
 }
 
 /* --- One page alone on the screen (lib/fullScreen.ts) ------------------------------------- */

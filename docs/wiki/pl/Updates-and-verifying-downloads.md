@@ -1,4 +1,4 @@
-<!-- en: 939c7ee0 -->
+<!-- en: b0cf326a -->
 # Aktualizacje i sprawdzanie pobranych plików
 
 ## Aktualizacje w aplikacji
@@ -12,8 +12,9 @@ Nowa wersja zapala przycisk na pasku tytułu i nigdy ci nie przerywa.
 | Pakiet | Jak się aktualizuje |
 |---|---|
 | Windows, AppImage, macOS | jednym kliknięciem w aplikacji albo samodzielnie, jeśli to włączysz |
-| .deb, Android | aplikacja pokazuje, że jest nowsza wersja, i otwiera stronę wydań |
-| wersja testowa na iPhone'a | przez TestFlight od Apple |
+| .deb | aplikacja pokazuje, że jest nowsza wersja, i otwiera stronę wydań |
+| Android | aplikacja pokazuje, że jest nowa wersja, a przeglądarka pobiera plik APK; otwórz go, aby zainstalować |
+| wersja testowa na iPhone'a | aplikacja pokazuje to i otwiera TestFlight |
 
 Aktualizacja jest instalowana tylko wtedy, gdy jej podpis pasuje do jednego z **dwóch kluczy publicznych wbudowanych w aplikację**: klucza wydań albo
 klucza zapasowego, który jest trzymany offline na wypadek utraty pierwszego. Kopia, którą zbudujesz sam, nigdy nie szuka aktualizacji.

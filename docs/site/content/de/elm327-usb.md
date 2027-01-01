@@ -27,6 +27,12 @@ Die automatische Suche probiert jeden seriellen Anschluss mit den üblichen Gesc
 
 Unter Linux heißt der Adapter `/dev/ttyUSB0` oder `/dev/ttyACM0`. Der eigene Benutzer muss in der Gruppe `dialout` sein (siehe [Installieren](install.md)). Unter macOS heißt er `/dev/cu.usbserial-...` oder `/dev/cu.wchusbserial...`.
 
+## OpenDIAG-Adapter {#opendiag}
+
+Der [OpenDIAG-Adapter](https://github.com/maximus64/opendiag-firmware) ist eine Open-Source-Platine mit einem ESP32-S3, die ELM327 über USB spricht. Caruspex nutzt seinen ersten USB-Port, die ELM327-Datenverbindung. Der zweite Port ist die Debug-Konsole des Adapters. Caruspex listet sie nie auf und öffnet sie nie, weil ihre Shell den Adapter umschalten und seine Pins steuern kann. Das Platinendesign steht in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware).
+
+> Noch nicht an einem Auto getestet. Die USB-Verbindung wurde bisher nur an einem Adapter auf dem Prüfstand geprüft.
+
 ## Typische Probleme
 
 - **Kein Anschluss erscheint**: Der Treiber fehlt, oder das Kabel ist ein reines Ladekabel.

@@ -18,6 +18,7 @@
 | Adaptéry candleLight (CANable, CANtact) | ano, bez ovladače | jako SocketCAN | ano, bez ovladače | ne | ne |
 | SocketCAN | ne | ano | ne | ne | ne |
 | J2534 PassThru | ano | ne | ne | ne | ne |
+| Adaptér OpenDIAG (USB nebo Bluetooth LE) | ano | ano | ano | ano, s kabelem OTG | jen Bluetooth LE |
 | PEAK PCAN, Kvaser s ovladačem výrobce | ano | jako SocketCAN | ne | ne | ne |
 
 "Ano" znamená, že to Caruspex podporuje. Co bylo skutečně vyzkoušeno s autem, najdete na stránce [Otestovaná auta](Tested-cars.md).

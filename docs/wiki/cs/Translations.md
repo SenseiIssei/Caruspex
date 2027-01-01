@@ -1,7 +1,7 @@
-<!-- en: 86041b7b -->
+<!-- en: 0da638ac -->
 # Překlady
 
-Caruspex mluví 19 jazyky: arabsky, hebrejsky, čínsky, česky, nizozemsky, anglicky, francouzsky, německy, hindsky, indonésky,
+Caruspex mluví 20 jazyky: arabsky, hebrejsky, čínsky (zjednodušené i tradiční znaky), česky, nizozemsky, anglicky, francouzsky, německy, hindsky, indonésky,
 italsky, japonsky, korejsky, polsky, portugalsky, rusky, španělsky, turecky a ukrajinsky. Pokud nějaký text ve vašem
 jazyce zní špatně, dejte mi prosím vědět. Nemusíte být vývojář.
 
@@ -11,6 +11,9 @@ jazyce zní špatně, dejte mi prosím vědět. Nemusíte být vývojář.
 2. Novější texty rozhraní jsou v `app/src/i18n/new-texts/`, všechny jazyky jednoho textu pohromadě.
 3. Změňte jen text, ne id, a otevřete pull request. Nebo [založte issue](Reporting-a-problem.md) se starým a lepším
    textem.
+
+Tradiční čínština nemá složku: vzniká při sestavení ze zjednodušených textů podle dvojic slov v
+`translations/zh-Hant.txt`. Pokud je v ní nějaké slovo špatně, opravte tam danou dvojici.
 
 ## Pravidla
 

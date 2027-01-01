@@ -14,10 +14,12 @@ import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Term, TermStrip } from "../components/Term";
 import { Button, Card, Page, PageHeader, Pill } from "../components/ui";
+import { kindNote } from "../components/FaultCauses";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { J1939UnitsCard } from "../components/J1939";
 import { t, translator } from "../i18n";
 import { faultCode, faultDetails } from "../lib/faultDetails";
+import { codeForHelp, faultHelp } from "../lib/faultHelp";
 import type { TermId } from "../lib/glossary";
 import { emitApp } from "../lib/store";
 import { quantity } from "../lib/units";
@@ -26,11 +28,12 @@ import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { unreadText, unreadUnits } from "../lib/unitFaults";
 import { usePhoneLayout } from "../lib/platform";
 import { useAllFaults } from "../state/allFaults";
-import { faultUrgency, isPending } from "../state/advice";
+import { faultUrgency, isUnconfirmed } from "../state/advice";
+import { noClearingNote, useOverKkl } from "../state/kLine";
 import type { DashboardFinding } from "../state/session";
 import { useProMode, useSession, useSettings } from "../state/session";
 import { ClearCard } from "./faults/ClearCard";
-import { tierTitle } from "./WhatToDoPage";
+import { tierTitle } from "./dashboard/tiers";
 import "./FaultsPage.css";
 
 // Only a car with a cleared or repaired fault needs them.
@@ -64,39 +67,6 @@ export function severityTone(severity: number): DashboardFinding["tone"] {
   return "bad";
 }
 
-// What the backend knows about a code, for the brand of the car. A failed
-// lookup still gives a usable entry, the way an unknown code does.
-export async function describeFault(code: string, brand: string): Promise<{ info: DtcInfo; where: ZoneInfo }> {
-  const [info, where] = await Promise.all([
-    call("lookup_dtc", { code, brand }).catch(() => null),
-    call("locate_dtc", { code, brand }).catch(() => null),
-  ]);
-  return {
-    info: info ?? {
-      code,
-      text: "",
-      severity: 2,
-      severityLabel: "",
-      system: 0,
-      systemName: "",
-      advice: "",
-      causes: [],
-      checks: [],
-      costClass: 0,
-      costLabel: "",
-      costHint: "",
-      manufacturerSpecific: false,
-      known: false,
-      sourceNote: "",
-      hasDetails: false,
-      throttleRelated: false,
-      family: "",
-      familyLabel: "",
-    },
-    where: where ?? { zone: CarZone.Unknown, name: "", hint: "" },
-  };
-}
-
 interface Entry {
   fault: FaultRow;
   info: DtcInfo;
@@ -125,6 +95,7 @@ export default function FaultsPage() {
   const body = useSession((s) => s.identity?.body ?? 0);
   // A truck over SAE J1939: faults from DM1 and DM2, cleared with DM11 and DM3.
   const truck = useSession((s) => s.j1939);
+  const overKkl = useOverKkl();
   const settings = useSettings();
   const pro = useProMode();
   const phone = usePhoneLayout();
@@ -147,7 +118,7 @@ export default function FaultsPage() {
       return;
     }
     let cancelled = false;
-    void Promise.all(faults.map((f) => describeFault(f.code, brand))).then((found) => {
+    void Promise.all(faults.map((f) => faultHelp(codeForHelp(f), brand, f.unit))).then((found) => {
       if (cancelled) return;
       const sorted = faults.map((fault, i) => ({ fault, info: found[i]!.info, where: found[i]!.where })).sort(byUrgency);
       setEntries(sorted);
@@ -316,12 +287,13 @@ export default function FaultsPage() {
         : tr("Kein Fehler gespeichert. Gut so.")
       : tr("Noch nichts gelesen. Nach dem Verbinden stehen hier die Einträge, mit Erklärung.");
 
-  const clearLimits =
-    connected && faults.length > obd ? (
-      <div className="hint">
-        {tr("Löschen wirkt hier meist nur auf Motor und Getriebe. Die Einträge anderer Steuergeräte bleiben stehen.")}
-      </div>
-    ) : null;
+  const clearLimits = overKkl ? (
+    <div className="hint">{noClearingNote()}</div>
+  ) : connected && faults.length > obd ? (
+    <div className="hint">
+      {tr("Löschen wirkt hier meist nur auf Motor und Getriebe. Die Einträge anderer Steuergeräte bleiben stehen.")}
+    </div>
+  ) : null;
   const clearProgress = clearLogVisible ? (
     <pre ref={logRef} className="faults-clear-log mono selectable fade-in">
       {clearLog.join("\n")}
@@ -348,10 +320,12 @@ export default function FaultsPage() {
         )}
         {pro ? (
           <>
-            <Button variant="danger" icon="trash" disabled={!connected} onClick={() => void askAndClear()}>
-              {tr("Fehler löschen")}
-            </Button>
-            {truck ? null : (
+            {overKkl ? null : (
+              <Button variant="danger" icon="trash" disabled={!connected} onClick={() => void askAndClear()}>
+                {tr("Fehler löschen")}
+              </Button>
+            )}
+            {truck || overKkl ? null : (
               <Button variant="danger" disabled={!connected} onClick={() => void askAndBruteForce()}>
                 {tr("Hartnäckig löschen")}
               </Button>
@@ -390,7 +364,7 @@ export default function FaultsPage() {
                 const tone = severityColor(e.info.severity);
                 const meta: string[] = [];
                 if (pro) meta.push(e.fault.kind);
-                else if (isPending(e.fault)) meta.push(tr("noch nicht bestätigt"));
+                else if (isUnconfirmed(e.fault)) meta.push(tr("noch nicht bestätigt"));
                 if (e.fault.ecu) meta.push(e.fault.ecu);
                 if (pro && e.info.systemName) meta.push(e.info.systemName);
                 return (
@@ -411,6 +385,16 @@ export default function FaultsPage() {
                         <span className="fault-text">{e.info.known && !truck ? e.info.text : e.fault.text}</span>
                         <span className="fault-pill">{tierTitle(faultUrgency(e.info.severity, e.fault))}</span>
                       </span>
+                      {e.where.part ? (
+                        <span className="fault-could">
+                          {t("caruspex::FaultCauses", "Betroffenes Teil")}: {e.where.part.name}
+                        </span>
+                      ) : null}
+                      {e.info.causes.length > 0 ? (
+                        <span className="fault-could">
+                          {t("caruspex::FaultCauses", "Was es sein kann")}: {e.info.causes.slice(0, 3).join(" · ")}
+                        </span>
+                      ) : null}
                       <span className="fault-meta">{meta.join("  ·  ")}</span>
                     </span>
                   </button>
@@ -422,7 +406,7 @@ export default function FaultsPage() {
 
         {current ? (
           <div className="faults-detail-place" ref={detailRef}>
-            <FaultDetail entry={current} frames={frames} zones={zones} body={body} pro={pro} onZoneClick={onZoneClick} />
+            <FaultDetail entry={current} frames={frames} zones={zones} body={body} pro={pro} onZoneClick={onZoneClick} brand={brand} />
           </div>
         ) : (
           <Card className="faults-empty">
@@ -441,16 +425,16 @@ export default function FaultsPage() {
         />
       )}
 
-      {pro ? (
+      {pro && !overKkl ? (
         <div className="hint faults-footer">
           {tr(
             "Löschen setzt auch die Bereitschaftstests zurück. Direkt danach fällt eine Abgasuntersuchung durch, bis das Auto wieder ein paar vollständige Fahrzyklen gelaufen ist. Ein Fehler, dessen Ursache noch da ist, kommt nach kurzer Fahrt zurück.",
           )}
         </div>
-      ) : connected && (faults.length > 0 || clearLogVisible) ? (
+      ) : !pro && connected && (faults.length > 0 || clearLogVisible) ? (
         <ClearCard
-          onClear={() => void askAndClear()}
-          onClearRepeatedly={truck ? null : () => void askAndBruteForce()}
+          onClear={overKkl ? null : () => void askAndClear()}
+          onClearRepeatedly={truck || overKkl ? null : () => void askAndBruteForce()}
           onExport={faults.length > 0 ? () => void exportCsv() : null}
         >
           {clearLimits}
@@ -474,6 +458,7 @@ function FaultDetail({
   body,
   pro,
   onZoneClick,
+  brand,
 }: {
   entry: Entry;
   frames: FreezeFrameRow[];
@@ -481,6 +466,7 @@ function FaultDetail({
   body: number;
   pro: boolean;
   onZoneClick: (zone: CarZone) => void;
+  brand: string;
 }) {
   const { fault, info, where } = entry;
   const tone = severityColor(info.severity);
@@ -512,7 +498,7 @@ function FaultDetail({
         <div className="faults-advice">
           <div className="strong">{tr("Darf ich weiterfahren?")}</div>
           <div>{info.advice}</div>
-          {isPending(fault) ? (
+          {isUnconfirmed(fault) ? (
             <div className="subtle">
               {tr("Noch nicht bestätigt: das Steuergerät hat den Fehler einmal bemerkt und prüft bei den nächsten Fahrten weiter.")}
             </div>
@@ -529,7 +515,10 @@ function FaultDetail({
         />
         <div className="faults-where">
           {where.zone !== CarZone.Unknown ? (
-            <div className="subtle grow">{tr("Wo nachsehen: %1. %2", where.name, where.hint)}</div>
+            <div className="subtle grow">
+              {where.part ? <div className="strong">{t("caruspex::FaultCauses", "Betroffenes Teil")}: {where.part.name}</div> : null}
+              {tr("Wo nachsehen: %1. %2", where.name, where.hint)}
+            </div>
           ) : (
             <span className="grow" />
           )}
@@ -538,7 +527,7 @@ function FaultDetail({
             icon="cube"
             onClick={() => {
               navigate("xray");
-              if (where.zone !== CarZone.Unknown) emitApp("xray:zone", where.zone);
+              if (where.zone !== CarZone.Unknown) emitApp("xray:zone", { zone: where.zone, part: where.part, brand });
             }}
           >
             {t("caruspex::XrayPage", "In 3D ansehen")}
@@ -554,6 +543,7 @@ function FaultDetail({
                 <span>{c}</span>
               </div>
             ))}
+            {info.fromKind ? <div className="hint">{kindNote()}</div> : null}
           </section>
         ) : null}
 

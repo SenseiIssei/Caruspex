@@ -24,6 +24,7 @@ import { DEFAULT_SETTINGS } from "../../types";
 import { ADAPTER_DESCRIPTION, ADAPTER_VERSION, DEMO_VIN, simulate } from "../car";
 import { L } from "../core";
 import { describeDtc } from "../dtc";
+import { expectedUnits, functionRows } from "../functions";
 import { appSeconds, car, emit, link, log, subscribe, wait, type PartialHandlers } from "../runtime";
 import { sessionHandlers } from "../session";
 
@@ -126,6 +127,8 @@ const ECU_TABLE: EcuTableRow[] = [
   ["MAZDA", 0x720, 0x728, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
   ["MAZDA", 0x706, 0x70E, 0, -1, 17, "Frontkamera", "Front camera"],
   ["MAZDA", 0x764, 0x76C, 0, -1, 17, "Frontradar", "Front radar"],
+  ["MAZDA", 0x723, 0x72B, 0, -1, 17, "Steuergerät (Aufgabe unklar) (723)", "Control unit (task not clear) (723)"],
+  ["MAZDA", 0x793, 0x79B, 0, -1, 17, "Steuergerät (Aufgabe unklar) (793)", "Control unit (task not clear) (793)"],
   ["MAZDA", 0x761, 0x769, 0, -1, 1, "Allradantrieb", "All-wheel drive"],
   ["MAZDA", 0x726, 0x72E, 0, -1, 7, "Bordnetzsteuergerät (BCM)", "Body control (BCM)"],
   ["MAZDA", 0x775, 0x77D, 0, -1, 11, "Heckklappe", "Tailgate"],
@@ -169,6 +172,9 @@ const ECU_TABLE: EcuTableRow[] = [
   ["HONDA", 0x18DA01F1, 0x18DAF101, 1, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["HONDA", 0x18DA16F1, 0x18DAF116, 1, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["HONDA", 0x18DA15F1, 0x18DAF115, 1, -1, 15, "Ladegerät", "Charger"],
+  ["HONDA", 0x18DA02F1, 0x18DAF102, 1, -1, 16, "Hybridantrieb (Aufgabe unklar)", "Hybrid drive unit (task not clear)"],
+  ["HONDA", 0x18DA06F1, 0x18DAF106, 1, -1, 16, "Hybridantrieb (Aufgabe unklar)", "Hybrid drive unit (task not clear)"],
+  ["HONDA", 0x18DA07F1, 0x18DAF107, 1, -1, 16, "Hybridantrieb (Aufgabe unklar)", "Hybrid drive unit (task not clear)"],
   ["HONDA", 0x18DA26F1, 0x18DAF126, 1, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
   ["HONDA", 0x18DAB0F1, 0x18DAF1B0, 1, -1, 17, "Frontradar", "Front radar"],
   ["HONDA", 0x18DAB5F1, 0x18DAF1B5, 1, -1, 17, "Frontkamera", "Front camera"],
@@ -218,10 +224,14 @@ const ECU_TABLE: EcuTableRow[] = [
   ["PSA", 0x590, 0x58F, 0, -1, 15, "Ladegerät", "Charger"],
   ["PSA", 0x6A2, 0x682, 0, -1, 16, "Fahrzeugsteuerung (VCU)", "Vehicle control (VCU)"],
   ["PSA", 0x6A6, 0x686, 0, -1, 16, "Antriebsmotor", "Drive motor"],
+  ["PSA", 0x744, 0x644, 0, -1, 3, "Airbag", "Airbag"],
+  ["PSA", 0x760, 0x660, 0, -1, 13, "Radio", "Radio"],
+  ["PSA", 0x764, 0x664, 0, -1, 13, "Telematik", "Telematics"],
   ["FIAT", 0x18DA10F1, 0x18DAF110, 1, -1, 0, "Motorsteuerung", "Engine control"],
   ["FIAT", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["FIAT", 0x18DA18F1, 0x18DAF118, 1, -1, 1, "Getriebesteuerung", "Transmission control"],
   ["FIAT", 0x7E1, 0x7E9, 0, -1, 1, "Getriebesteuerung", "Transmission control"],
+  ["FIAT", 0x18DA28F1, 0x18DAF128, 1, -1, 17, "Steuergerät 28 (Aufgabe unklar)", "Control unit 28 (task not clear)"],
   ["FIAT", 0x18DA30F1, 0x18DAF130, 1, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["FIAT", 0x18DA40F1, 0x18DAF140, 1, -1, 7, "Bordnetzsteuergerät (BCM)", "Body control (BCM)"],
   ["FIAT", 0x6B4, 0x694, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
@@ -248,6 +258,8 @@ const ECU_TABLE: EcuTableRow[] = [
   ["CHRYSLER", 0x6A6, 0x686, 0, -1, 16, "Antriebsmotor", "Drive motor"],
   ["CHRYSLER", 0x740, 0x4C0, 0, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
   ["CHRYSLER", 0x18DAC7F1, 0x18DAF1C7, 1, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
+  ["CHRYSLER", 0x763, 0x4E3, 0, -1, 17, "Steuergerät 763 (Aufgabe unklar)", "Control unit 763 (task not clear)"],
+  ["CHRYSLER", 0x7AB, 0x52B, 0, -1, 17, "Steuergerät 7AB (Aufgabe unklar)", "Control unit 7AB (task not clear)"],
   ["CHRYSLER", 0x753, 0x4D3, 0, -1, 17, "Frontradar", "Front radar"],
   ["VOLVO", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["VOLVO", 0x1DD01630, 0x1EC60E80, 1, -1, 0, "Motorsteuerung", "Engine control"],
@@ -257,12 +269,14 @@ const ECU_TABLE: EcuTableRow[] = [
   ["VOLVO", 0x18DA18F1, 0x18DAF118, 1, -1, 1, "Getriebesteuerung", "Transmission control"],
   ["VOLVO", 0x795, 0x79D, 0, -1, 1, "Allradantrieb", "All-wheel drive"],
   ["VOLVO", 0x760, 0x768, 0, -1, 2, "Bremsen und ABS", "Brakes and ABS"],
-  ["VOLVO", 0x1DD01631, 0x1EC62E80, 1, -1, 2, "Bremsen und ABS", "Brakes and ABS"],
+  ["VOLVO", 0x1DD01631, 0x1EC62E80, 1, -1, 2, "Bremsen und ABS (Polestar 4: Antriebsmotor vorn)", "Brakes and ABS (Polestar 4: front drive motor)"],
   ["VOLVO", 0x756, 0x75E, 0, -1, 2, "Feststellbremse", "Parking brake"],
   ["VOLVO", 0x737, 0x73F, 0, -1, 3, "Airbag", "Airbag"],
   ["VOLVO", 0x730, 0x738, 0, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["VOLVO", 0x720, 0x728, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
+  ["VOLVO", 0x1DD01801, 0x1F002E80, 1, -1, 5, "Kombiinstrument", "Instrument cluster"],
   ["VOLVO", 0x726, 0x72E, 0, -1, 7, "Zentralelektronik", "Central electronics"],
+  ["VOLVO", 0x1DD01A01, 0x1F402E80, 1, -1, 7, "Zentralelektronik", "Central electronics"],
   ["VOLVO", 0x733, 0x73B, 0, -1, 8, "Klimaanlage", "Climate control"],
   ["VOLVO", 0x1DD01A11, 0x1F422E80, 1, -1, 8, "Klimaanlage", "Climate control"],
   ["VOLVO", 0x1DD01602, 0x1EC04E80, 1, -1, 8, "Klimakompressor", "A/C compressor"],
@@ -285,13 +299,18 @@ const ECU_TABLE: EcuTableRow[] = [
   ["SUBARU", 0x746, 0x74E, 0, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["SUBARU", 0x7C4, 0x7CC, 0, -1, 8, "Klimaanlage", "Climate control"],
   ["SUBARU", 0x7E3, 0x7EB, 0, -1, 14, "Hybridbatterie", "Hybrid battery"],
-  ["SUBARU", 0x747, 0x74F, 0, -1, 14, "Hybridbatterie", "Hybrid battery"],
+  ["SUBARU", 0x747, 0x74F, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["SUBARU", 0x745, 0x74D, 0, -1, 15, "Ladegerät", "Charger"],
   ["SUBARU", 0x7E6, 0x7EE, 0, -1, 16, "Antriebsmotor", "Drive motor"],
   ["SUBARU", 0x7E7, 0x7EF, 0, -1, 16, "Hybridsteuerung", "Hybrid control"],
-  ["SUBARU", 0x7D2, 0x7DA, 0, -1, 16, "Hybridsteuerung", "Hybrid control"],
+  ["SUBARU", 0x7D2, 0x7DA, 0, -1, 16, "Hybrid- und Elektrosteuerung", "Hybrid and electric control"],
   ["SUBARU", 0x753, 0x75B, 0, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
   ["SUBARU", 0x787, 0x78F, 0, -1, 17, "Frontkamera", "Front camera"],
+  ["SUBARU", 0x780, 0x788, 0, -1, 3, "Airbag", "Airbag"],
+  ["SUBARU", 0x752, 0x75A, 0, -1, 7, "Zentralelektronik", "Body electronics"],
+  ["SUBARU", 0x786, 0x78E, 0, -1, 9, "Einparkhilfe", "Parking aid"],
+  ["SUBARU", 0x7B4, 0x7BC, 0, -1, 11, "Schlüsselloser Zugang (C)", "Keyless entry (C)"],
+  ["SUBARU", 0x776, 0x77E, 0, -1, 13, "Telematik (DCM)", "Telematics (DCM)"],
   ["MITSUBISHI", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["MITSUBISHI", 0x18DA15F1, 0x18DAF115, 1, -1, 0, "Motorsteuerung", "Engine control"],
   ["MITSUBISHI", 0x7E1, 0x7E9, 0, -1, 1, "Getriebesteuerung", "Transmission control"],
@@ -302,6 +321,7 @@ const ECU_TABLE: EcuTableRow[] = [
   ["MITSUBISHI", 0x796, 0x797, 0, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["MITSUBISHI", 0x6A0, 0x514, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
   ["MITSUBISHI", 0x743, 0x763, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
+  ["MITSUBISHI", 0x620, 0x504, 0, -1, 7, "Zentralelektronik", "Body electronics"],
   ["MITSUBISHI", 0x688, 0x511, 0, -1, 8, "Klimaanlage", "Climate control"],
   ["MITSUBISHI", 0x724, 0x725, 0, -1, 8, "Klimakompressor", "A/C compressor"],
   ["MITSUBISHI", 0x761, 0x762, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
@@ -379,9 +399,13 @@ const ECU_TABLE: EcuTableRow[] = [
   ["MG", 0x781, 0x789, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["MG", 0x7E5, 0x7ED, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["MG", 0x7E4, 0x7EC, 0, -1, 15, "Ladesteuerung", "Charge control"],
+  ["MG", 0x784, 0x78C, 0, -1, 15, "Ladekommunikation (EVCC)", "Charging communication (EVCC)"],
   ["MG", 0x785, 0x78D, 0, -1, 15, "Gleichspannungswandler", "DC/DC converter"],
   ["MG", 0x7E3, 0x7EB, 0, -1, 16, "Fahrzeugsteuerung (VCU)", "Vehicle control (VCU)"],
   ["MG", 0x724, 0x72C, 0, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
+  ["MG", 0x7E2, 0x7EA, 0, -1, 17, "Steuergerät (Aufgabe unklar) (7E2)", "Control unit (task not clear) (7E2)"],
+  ["MG", 0x7E6, 0x7EE, 0, -1, 17, "Steuergerät (Aufgabe unklar) (7E6)", "Control unit (task not clear) (7E6)"],
+  ["MG", 0x7E7, 0x7EF, 0, -1, 17, "Steuergerät (Aufgabe unklar) (7E7)", "Control unit (task not clear) (7E7)"],
 ];
 
 // The labels of the brand families (brandFamilyLabel in DtcDatabase.cpp).
@@ -466,10 +490,158 @@ function genericEcuSweep(): EcuDefinition[] {
   return out;
 }
 
+// Renault, Dacia, Nissan and Infiniti answer at request + 0x20, as in
+// alliance_address_sweep().
+function allianceAddressSweep(family: string): EcuDefinition[] {
+  const known = ecuDefinitions(family);
+  const out = [...known];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (known.some((d) => d.request === id || d.response === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x700, 0x75f, 0x20);
+  add(0x780, 0x79f, 0x20);
+  add(0x7c0, 0x7de, 8);
+  add(0x7f0, 0x7f7, 8);
+  if (family === "NISSAN") add(0x7aa, 0x7aa, 0x20);
+  return out;
+}
+
+// Peugeot, Citroën and DS answer below the request, as in psa_address_sweep().
+function psaAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("PSA");
+  const out = [...known];
+  const own = [0x768, 0x772, 0x788, 0x796, 0x7a1];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (own.includes(id) || known.some((d) => d.request === id || d.response === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x6a0, 0x6bf, -0x20);
+  add(0x700, 0x70f, -0x100);
+  add(0x720, 0x79f, -0x100);
+  add(0x7a0, 0x7de, 8);
+  add(0x7f0, 0x7f7, 8);
+  return out;
+}
+
+// The sweep for a brand, as in usual_ecu_sweep().
+function usualEcuSweep(family: string): EcuDefinition[] {
+  if (family === "RENAULT" || family === "NISSAN") return allianceAddressSweep(family);
+  if (family === "FIAT") return fiatAddressSweep();
+  if (family === "HONDA") return hondaAddressSweep();
+  if (family === "CHRYSLER") return chryslerAddressSweep();
+  if (family === "VOLVO") return volvoAddressSweep();
+  if (family === "SUBARU" || family === "JLR") return sweepOfEightAbove(family);
+  if (family === "PORSCHE") return porscheAddressSweep();
+  if (family === "MITSUBISHI") return mitsubishiAddressSweep();
+  return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
+}
+
+// Fiat, Alfa Romeo and Lancia: every address on 29 bit, as in
+// fiat_address_sweep() at a car that answers OBD there.
+function fiatAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("FIAT");
+  const out = [...known];
+  for (let unit = 0; unit <= 0xef; unit++) {
+    const request = 0x18da00f1 + unit * 0x100;
+    if (known.some((d) => d.request === request)) continue;
+    out.push({ ...sweepEntry(request, Kind.Other), response: 0x18daf100 + unit, extended29: true });
+  }
+  return out;
+}
+
+// Chrysler, Dodge, Jeep and Ram answer 0x280 below the request, as in
+// chrysler_address_sweep() at a car that answers OBD with 11 bit.
+function chryslerAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("CHRYSLER");
+  const out = [...known];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (known.some((d) => d.request === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x740, 0x7bf, -0x280);
+  add(0x700, 0x73f, -0x280);
+  add(0x7c0, 0x7de, -0x280);
+  add(0x7f0, 0x7f7, -0x280);
+  return out;
+}
+
+// Volvo and Polestar: the list, then the generic sweep, as in
+// volvo_address_sweep().
+function volvoAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("VOLVO");
+  const taken = (id: number) => known.some((d) => d.request === id || d.response === id);
+  return [...known, ...genericEcuSweep().filter((d) => !taken(d.request))];
+}
+
+// Honda and Acura: every 29-bit unit address, as in honda_address_sweep().
+function hondaAddressSweep(): EcuDefinition[] {
+  const out = [...ecuDefinitions("HONDA")];
+  const add = (unit: EcuDefinition) => {
+    if (!out.some((d) => d.request === unit.request)) out.push(unit);
+  };
+  for (const unit of genericEcuSweep().slice(0, 8)) add(unit);
+  for (let unit = 0; unit <= 0xef; unit++) {
+    const kind = unit >= 0x10 && unit <= 0x17 ? Kind.Engine : unit >= 0x18 && unit <= 0x1f ? Kind.Gearbox : Kind.Other;
+    add({ ...sweepEntry(0x18da00f1 + unit * 0x100, kind), response: 0x18daf100 + unit, extended29: true });
+  }
+  return out;
+}
+
+// Subaru, Jaguar and Land Rover: the list and the ids that end in 0 to 7, as in
+// sweep_of_eight_above().
+function sweepOfEightAbove(family: string): EcuDefinition[] {
+  const known = ecuDefinitions(family);
+  const rest = genericEcuSweep().filter((d) => (d.request & 8) === 0 && !known.some((k) => k.request === d.request));
+  return [...known, ...rest];
+}
+
+// Porsche answers 0x6a above the request, as in porsche_address_sweep().
+function porscheAddressSweep(): EcuDefinition[] {
+  const out = [...ecuDefinitions("PORSCHE")];
+  const known = [...out];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (known.some((d) => d.request === id || d.response === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x700, 0x774, 0x6a);
+  return out;
+}
+
+// Mitsubishi: 600 to 6F8 answer on 500 to 51F, most others one id above, as in
+// mitsubishi_address_sweep() at a car that answers OBD with 11 bit.
+function mitsubishiAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("MITSUBISHI");
+  const out = [...known];
+  const add = (request: number, response: number) => {
+    const own = request === 0x608 || request === 0x7bb || request === 0x7bc;
+    const taken = (d: EcuDefinition) =>
+      d.request === request || (d.response === request && d.response !== d.request + 0x20);
+    if (!own && !known.some(taken)) out.push({ ...sweepEntry(request, Kind.Other), response });
+  };
+  for (let id = 0x7e0; id <= 0x7e7; id++) add(id, id + 8);
+  for (let unit = 0; unit < 0x20; unit++) add(0x600 + unit * 8, 0x500 + unit);
+  for (let id = 0x700; id <= 0x7dd; id++) add(id, id + 1);
+  for (let id = 0x7f0; id <= 0x7f7; id++) add(id, id + 1);
+  return out;
+}
+
 function bmwAddressSweep(): EcuDefinition[] {
   const known = ecuDefinitions("BMW");
   const out = [...known];
-  for (let address = 0x00; address <= 0x7f; address++) {
+  for (let address = 0x00; address <= 0x9f; address++) {
     if (known.some((d) => d.extendedAddress === address)) continue;
     out.push({
       request: 0x6f1,
@@ -592,6 +764,7 @@ async function scanOne(def: EcuDefinition): Promise<UdsEcuRow> {
     extended29: def.extended29,
     kind: def.kind,
     name: def.name,
+    way: "uds",
     present: false,
     dtcsRead: false,
     partNumber: "",
@@ -648,8 +821,18 @@ async function scanUds(family: string): Promise<void> {
   if (link.liveTimer) void sessionHandlers.stop_live?.({});
   link.cancel = false;
   emit("busy", { active: true });
-  let list = family === "" ? genericEcuSweep() : family === "BMW*" ? bmwAddressSweep() : ecuDefinitions(family);
-  const generic = family === "" || list.length === 0;
+  // A star behind the brand asks for the sweep over all its usual addresses;
+  // "BMW*" is another one, over the diagnostic addresses of BMW.
+  const swept = family.endsWith("*") && family !== "BMW*" ? family.slice(0, -1) : null;
+  let list =
+    family === ""
+      ? genericEcuSweep()
+      : family === "BMW*"
+        ? bmwAddressSweep()
+        : swept !== null
+          ? usualEcuSweep(swept)
+          : ecuDefinitions(family);
+  const generic = family === "" || swept !== null || list.length === 0;
   if (list.length === 0) list = genericEcuSweep();
   const alarms = (d: EcuDefinition) => ALARM_UNITS.some(([f, request]) => f === family && request === d.request);
   leftOut = list.filter(alarms);
@@ -758,10 +941,15 @@ function parseVersionLevel(text: string): number {
   return Number(m[1]) * 100 + Number(m[2]) * 10 + (m[3] ? m[3].toLowerCase().charCodeAt(0) - 96 : 0);
 }
 
-// "14.2" for English, "14,2" for German, like number() in AdapterProbe.cpp.
-function number(value: number, decimals: number): { de: string; en: string } {
-  const en = value.toFixed(decimals);
-  return { de: en.replace(".", ","), en };
+// BilingualText of adapter_probe.rs: the catalogs know the pattern with %1 to
+// %9, the values go in afterwards. Numbers have a decimal comma in German.
+function filled(de: string, en: string, ...values: string[]): string {
+  return L(de, en).replace(/%([1-9])/g, (all, d: string) => values[Number(d) - 1] ?? all);
+}
+
+function number(value: number, decimals: number): string {
+  const text = value.toFixed(decimals);
+  return L(text.replace(".", ","), text);
 }
 
 async function probeAdapter(): Promise<void> {
@@ -772,12 +960,12 @@ async function probeAdapter(): Promise<void> {
   if (link.liveTimer) void sessionHandlers.stop_live?.({});
   emit("busy", { active: true });
   const facts: string[] = [];
-  const fact = (de: string, en: string) => facts.push(L(de, en));
+  const fact = (de: string, en: string, ...values: string[]) => facts.push(filled(de, en, ...values));
   const version = ADAPTER_VERSION;
   const claimed = parseVersionLevel(version);
   await wait(300);
-  fact(`ATI meldet: ${version}`, `ATI reports: ${version}`);
-  fact(`AT@1 meldet: ${ADAPTER_DESCRIPTION}`, `AT@1 reports: ${ADAPTER_DESCRIPTION}`);
+  fact("ATI meldet: %1", "ATI reports: %1", version);
+  fact("AT@1 meldet: %1", "AT@1 reports: %1", ADAPTER_DESCRIPTION);
   if (claimed === 150) {
     fact(
       "Die Version v1.5 hat ELM Electronics nie veröffentlicht. Sie steht fast nur auf Nachbauten.",
@@ -787,8 +975,7 @@ async function probeAdapter(): Promise<void> {
   // ATQX answers "?" and STI is unknown: an honest clone, no STN chip.
   await wait(400);
   const voltage = Math.round((simulate(car.now()).battery - 0.05) * 10) / 10;
-  const volts = number(voltage, 1);
-  fact(`Spannung an der OBD-Buchse: ${volts.de} V`, `Voltage at the OBD socket: ${volts.en} V`);
+  fact("Spannung an der OBD-Buchse: %1 V", "Voltage at the OBD socket: %1 V", number(voltage, 1));
 
   const checks: AdapterCheckRow[] = [];
   for (const spec of CHECKS) {
@@ -813,7 +1000,12 @@ async function probeAdapter(): Promise<void> {
   if (missing === "") {
     fact("Alle geprüften Befehle bis v2.0 werden wie beim Original beantwortet.", "Every tested command up to v2.0 is answered like the original.");
   } else {
-    fact(`Befehlssatz wie ${behaves}. Nicht wie beim Original beantwortet: ${missing}.`, `Command set like ${behaves}. Not answered like the original: ${missing}.`);
+    fact(
+      "Befehlssatz wie %1. Nicht wie beim Original beantwortet: %2.",
+      "Command set like %1. Not answered like the original: %2.",
+      behaves,
+      missing,
+    );
   }
 
   // Round trip: engine and gearbox both answer 0100, and without an answer
@@ -823,16 +1015,18 @@ async function probeAdapter(): Promise<void> {
   const roundTrip = 21;
   const withHint = 8;
   const ms = number(roundTrip, 0);
-  fact(`Antwortzeit auf 0100: im Schnitt ${ms.de} ms (5 Versuche)`, `Round trip of 0100: ${ms.en} ms on average (5 tries)`);
+  fact("Antwortzeit auf 0100: im Schnitt %1 ms (%2 Versuche)", "Round trip of 0100: %1 ms on average (%2 tries)", ms, "5");
   const hms = number(withHint, 0);
-  fact(`Mit Antwortzahl (0100 1): im Schnitt ${hms.de} ms`, `With an answer count (0100 1): ${hms.en} ms on average`);
+  fact("Mit Antwortzahl (0100 1): im Schnitt %1 ms", "With an answer count (0100 1): %1 ms on average", hms);
 
   const speedTips: string[] = [];
   if (withHint + 2 < roundTrip) {
     speedTips.push(
-      L(
-        `Die Zahl der erwarteten Antworten an die Anfrage hängen (etwa 0100 1). Dann wartet der Adapter nicht auf weitere Steuergeräte: hier ${hms.de} statt ${ms.de} ms.`,
-        `Append the number of expected answers to a request (such as 0100 1). The adapter then stops waiting for further control units: ${hms.en} instead of ${ms.en} ms here.`,
+      filled(
+        "Die Zahl der erwarteten Antworten an die Anfrage hängen (etwa 0100 1). Dann wartet der Adapter nicht auf weitere Steuergeräte: hier %1 statt %2 ms.",
+        "Append the number of expected answers to a request (such as 0100 1). The adapter then stops waiting for further control units: %1 instead of %2 ms here.",
+        hms,
+        ms,
       ),
     );
   }
@@ -845,9 +1039,10 @@ async function probeAdapter(): Promise<void> {
     );
   }
 
-  const verdict = L(
-    `Wahrscheinlich ein Nachbau: Er meldet v1.5, eine Version, die es vom Original nie gab, und verhält sich wie ein ELM327 ${behaves}.`,
-    `Probably a clone: it reports v1.5, a version the original never had, and behaves like an ELM327 ${behaves}.`,
+  const verdict = filled(
+    "Wahrscheinlich ein Nachbau: Er meldet v1.5, eine Version, die es vom Original nie gab, und verhält sich wie ein ELM327 %1.",
+    "Probably a clone: it reports v1.5, a version the original never had, and behaves like an ELM327 %1.",
+    behaves,
   );
   const row: AdapterRow = {
     reachable: true,
@@ -1311,6 +1506,7 @@ async function scanAllEcus(device: string, clearAttempts: number): Promise<void>
     }
     await wait(900);
     row.present = true;
+    row.way = unit.kwp2000 ? "kwp2000" : "kwp1281";
     ++present;
     row.identification = `[${protocolName(unit.kwp2000)}]  ${unit.identification.map((l) => l.trim()).join("  |  ")}`;
     const toFault = (f: KlineFault): FaultRow => ({
@@ -1430,6 +1626,8 @@ function bmwRow(protocol: string, label: string, unit: BmwSimUnit): BmwUnitRow {
   const all = unit.stubborn ? [...unit.faults, unit.stubborn] : unit.faults;
   return {
     address: unit.address,
+    // EcuKind; the demo's lookup does not use it.
+    kind: 17,
     protocol,
     protocolLabel: label,
     name: bmwName(protocol, unit),
@@ -1507,7 +1705,8 @@ export const workshopHandlers: PartialHandlers = {
       return { key, label: label ? L(label[0], label[1]) : key, count: ecuDefinitions(key).length };
     }),
   scan_uds: ({ family }) => {
-    void scanUds(family);
+    // The page knows the brand of the demo car before anybody can press.
+    void scanUds(family === "auto" ? "" : family);
   },
   ask_left_out_unit: ({ request }) => {
     void askLeftOutUnit(request);
@@ -1534,6 +1733,13 @@ export const workshopHandlers: PartialHandlers = {
       : [...base, { device: KKL_PORT, description: "FTDI FT232R USB UART (KKL 409.1)", likelyAdapter: true }];
   },
   kkl_ecus: (): KklEcuInfo[] => KKL_ECUS.map(([address]) => ({ address, name: kklEcuName(address), outputTest: [0x01, 0x08, 0x09].includes(address) })),
+  unit_functions: ({ port, units }) => units.map((unit) => functionRows(unit, port)),
+  expected_functions: ({ brand, year, port }) =>
+    expectedUnits(brand, year, port).map(({ port: at, ...unit }) => ({
+      ...unit,
+      name: unit.address === null ? "" : kklEcuName(unit.address),
+      functions: functionRows(unit, at),
+    })),
   open_kkl: ({ device, ecuAddress }) => {
     void openKkl(device, ecuAddress);
   },

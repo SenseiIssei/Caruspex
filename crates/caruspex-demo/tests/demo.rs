@@ -472,23 +472,25 @@ fn demo_live_values_follow_the_injected_clock() {
     assert!(rig.volts() > 13.0);
     assert_eq!(rig.live(0x03)[0], 0x01); // open loop, cold
 
-    // Driving starts 50 s after ignition on, the cycle lasts 120 s.
-    // 70 s into a cycle the car cruises at 100 km/h in sixth gear.
-    rig.clock.set(50.0 + 3.0 * 120.0 + 70.0);
+    // Driving starts 50 s after ignition on. After seven minutes the engine is
+    // warm and the car is on the country road at 100 km/h in sixth gear.
+    rig.clock.set(410.0);
     assert!(rig.coolant() > cold_coolant + 30.0);
     let speed = rig.speed();
     let rpm = rig.rpm();
     assert!(approx(speed, 100.0, 2.0));
     let gear = rig.live(0xA4);
     assert_eq!(gear.len(), 4);
+    assert_eq!(gear[0], 0x03); // gear and ratio are both there
     assert_eq!(gear[1] >> 4, 6);
     let ratio = (((gear[2] as u32) << 8) | gear[3] as u32) as f64 / 1000.0;
     assert!(approx(ratio, 0.82, 1e-9));
     // rpm from speed, gear ratio, final drive 3.2 and 1.94 m tyre circumference.
     assert!(approx(rpm, speed / 3.6 / 1.94 * 60.0 * ratio * 3.2, 40.0));
     assert_eq!(rig.live(0x03)[0], 0x02); // closed loop
-    let ltft = rig.live(0x07)[0] as f64 * 100.0 / 128.0 - 100.0;
-    assert!(approx(ltft, 17.2, 0.8));
+    // The leak behind the air mass meter hardly counts at this air flow.
+    let on_the_road = rig.live(0x07)[0] as f64 * 100.0 / 128.0 - 100.0;
+    assert!((2.0..9.0).contains(&on_the_road));
     assert!(rig.u16_pid(0x10) / 100.0 > 5.0);
     assert!(rig.u16_pid(0x5E) / 20.0 > 2.0);
 
@@ -515,8 +517,14 @@ fn demo_live_values_follow_the_injected_clock() {
     assert!(low < 0.2);
     assert!(high > 0.7);
 
-    // Braking: fuel cut.
-    rig.clock.set(50.0 + 3.0 * 120.0 + 90.0);
+    // Standing in the traffic jam the same leak needs a lot more fuel.
+    rig.clock.set(828.0);
+    assert_eq!(rig.speed(), 0.0);
+    let standing = rig.live(0x07)[0] as f64 * 100.0 / 128.0 - 100.0;
+    assert!(standing > on_the_road + 6.0);
+
+    // Braking on the country road: fuel cut.
+    rig.clock.set(450.0);
     assert_eq!(rig.live(0x03)[0], 0x04);
     assert_eq!(rig.u16_pid(0x5E), 0.0);
 
@@ -529,13 +537,15 @@ fn demo_live_values_follow_the_injected_clock() {
     };
     let odometer_before = odometer(&mut rig);
     let fuel_before = rig.live(0x2F)[0];
-    let run_before = rig.u16_pid(0x1F);
+    assert!(approx(rig.u16_pid(0x1F), 445.0, 1.0));
     assert!(odometer_before > 48213.0);
     rig.clock.advance(1200.0);
     let odometer_after = odometer(&mut rig);
-    assert!(approx(odometer_after - odometer_before, 18.3, 0.5)); // 54.8 km/h
+    assert!(approx(odometer_after - odometer_before, 21.1, 0.4)); // 63 km/h
     assert!(rig.live(0x2F)[0] < fuel_before);
-    assert!(approx(rig.u16_pid(0x1F), run_before + 1200.0, 1.0));
+    // In between the car was parked and started again, 1089 s after ignition
+    // on.
+    assert!(approx(rig.u16_pid(0x1F), 1650.0 - 1089.0, 1.0));
 }
 
 #[test]

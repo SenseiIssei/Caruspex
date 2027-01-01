@@ -17,38 +17,83 @@
 
 use std::time::Instant;
 
-use caruspex_i18n::{Language, Text, language, translate_core_owned};
+use caruspex_i18n::{Language, Text, l, language};
 
-use crate::elm327::{Elm327, ElmResult, ElmStatus, HeaderFormat, decode_messages};
+use crate::elm327::{Elm327, ElmResult, ElmStatus, decode_messages};
 
-/// A text built at runtime in both languages. `get()` picks the active one.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+/// A value inside a [`BilingualText`].
+#[derive(Clone, Debug, PartialEq)]
+enum Value {
+    /// The same in every language: what the adapter said, a version, a count.
+    Plain(String),
+    /// With this many decimals, and a decimal comma in German.
+    Number(f64, usize),
+}
+
+/// A text with the placeholders %1 to %9 and the values for them. They are
+/// put in when the text is shown: the catalogs of the other languages know
+/// only the pattern, never a finished sentence.
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct BilingualText {
-    pub de: String,
-    pub en: String,
+    pattern: Text,
+    values: Vec<Value>,
 }
 
 impl BilingualText {
-    pub fn new(de: impl Into<String>, en: impl Into<String>) -> Self {
+    pub const fn new(de: &'static str, en: &'static str) -> Self {
         Self {
-            de: de.into(),
-            en: en.into(),
+            pattern: Text::new(de, en),
+            values: Vec::new(),
         }
     }
 
-    /// German or English; any other language looks the English text up in
-    /// the catalog and falls back to it.
+    /// The next value, one that reads the same in every language.
+    fn with(mut self, value: impl ToString) -> Self {
+        self.values.push(Value::Plain(value.to_string()));
+        self
+    }
+
+    /// The next value, a number.
+    fn number(mut self, value: f64, decimals: usize) -> Self {
+        self.values.push(Value::Number(value, decimals));
+        self
+    }
+
+    /// The text in the active language.
     pub fn get(&self) -> String {
-        match language() {
-            Language::German => self.de.clone(),
-            Language::English => self.en.clone(),
-            other => translate_core_owned(other, &self.en),
+        let pattern = l(self.pattern.de, self.pattern.en);
+        let mut out = String::with_capacity(pattern.len() + 16);
+        let mut rest = pattern;
+        // In one pass: what an adapter calls itself may contain a "%1" too.
+        while let Some(at) = rest.find('%') {
+            let place = rest.as_bytes().get(at + 1).copied().unwrap_or(0);
+            let index = usize::from(place.wrapping_sub(b'1'));
+            let Some(value) = self.values.get(index) else {
+                out.push_str(&rest[..=at]);
+                rest = &rest[at + 1..];
+                continue;
+            };
+            out.push_str(&rest[..at]);
+            match value {
+                Value::Plain(text) => out.push_str(text),
+                Value::Number(number, decimals) => {
+                    let text = format!("{number:.decimals$}");
+                    if language() == Language::German {
+                        out.push_str(&text.replace('.', ","));
+                    } else {
+                        out.push_str(&text);
+                    }
+                }
+            }
+            rest = &rest[at + 2..];
         }
+        out.push_str(rest);
+        out
     }
 }
 
 /// One version-dependent command and how the adapter answered it.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct CommandCheck {
     /// As sent, e.g. "ATCSM1".
     pub command: String,
@@ -272,13 +317,6 @@ fn answered_as_expected(expect: Expect, line: &str) -> bool {
     }
 }
 
-/// "14.2" for English, "14,2" for German.
-fn number(value: f64, decimals: usize) -> BilingualText {
-    let en = format!("{value:.decimals$}");
-    let de = en.replace('.', ",");
-    BilingualText { de, en }
-}
-
 /// The leading number of a text like `strtod` reads it ("14.1V" -> 14.1).
 fn leading_number(text: &str) -> f64 {
     let t = text.trim_start();
@@ -307,7 +345,8 @@ fn measure_round_trip(elm: &mut Elm327, command: &str, tries: i32) -> (f64, i32)
         if raw.status == ElmStatus::AdapterError {
             continue;
         }
-        if !decode_messages(&raw.lines, 0x01, HeaderFormat::None).ok() {
+        // A connected car usually has the headers on.
+        if !decode_messages(&raw.lines, 0x01, elm.header_format()).ok() {
             continue;
         }
         total += elapsed;
@@ -366,9 +405,6 @@ pub fn parse_version_level(text: &str) -> i32 {
 /// filter (ATCRA) as part of the test.
 pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
     let mut report = AdapterReport::default();
-    fn fact(report: &mut AdapterReport, de: String, en: String) {
-        report.facts.push(BilingualText { de, en });
-    }
 
     // --- Identity -----------------------------------------------------------
     let id = elm.send("ATI", 2000);
@@ -382,19 +418,15 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
     report.reachable = true;
     report.version_text = first_line(&id);
     report.claimed_level = parse_version_level(&report.version_text);
-    fact(
-        &mut report,
-        format!("ATI meldet: {}", id.lines[0]),
-        format!("ATI reports: {}", id.lines[0]),
-    );
+    report
+        .facts
+        .push(BilingualText::new("ATI meldet: %1", "ATI reports: %1").with(&id.lines[0]));
 
     let description = first_line(&elm.send("AT@1", 1500));
     if !description.is_empty() && description != "?" {
-        fact(
-            &mut report,
-            format!("AT@1 meldet: {description}"),
-            format!("AT@1 reports: {description}"),
-        );
+        report
+            .facts
+            .push(BilingualText::new("AT@1 meldet: %1", "AT@1 reports: %1").with(&description));
         report.description = description;
     }
 
@@ -411,24 +443,16 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
 
     if report.claimed_level > 0 {
         report.claimed_version_exists = RELEASED.contains(&report.claimed_level);
-        let v = version_text(report.claimed_level);
         if report.claimed_level == 150 {
-            fact(
-                &mut report,
-                "Die Version v1.5 hat ELM Electronics nie veröffentlicht. Sie steht fast nur auf Nachbauten."
-                    .into(),
-                "ELM Electronics never released a v1.5. It appears almost only on clones.".into(),
-            );
+            report.facts.push(BilingualText::new(
+                "Die Version v1.5 hat ELM Electronics nie veröffentlicht. Sie steht fast nur auf Nachbauten.",
+                "ELM Electronics never released a v1.5. It appears almost only on clones.",
+            ));
         } else if !report.claimed_version_exists {
-            fact(
-                &mut report,
-                format!(
-                    "Die gemeldete Version {v} ist unter den Caruspex bekannten Versionen des Originals nicht dabei."
-                ),
-                format!(
-                    "The reported version {v} is not among the original versions known to Caruspex."
-                ),
-            );
+            report.facts.push(BilingualText::new(
+                "Die gemeldete Version %1 ist unter den Caruspex bekannten Versionen des Originals nicht dabei.",
+                "The reported version %1 is not among the original versions known to Caruspex.",
+            ).with(version_text(report.claimed_level)));
         }
     }
 
@@ -438,30 +462,25 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
     let bogus = upper(&first_line(&elm.send("ATQX", 1500)));
     report.accepts_unknown_commands = bogus == "OK";
     if report.accepts_unknown_commands {
-        fact(
-            &mut report,
-            "Auf den erfundenen Befehl ATQX antwortet der Adapter mit OK statt mit ?.".into(),
-            "The adapter answers the made-up command ATQX with OK instead of ?.".into(),
-        );
+        report.facts.push(BilingualText::new(
+            "Auf den erfundenen Befehl ATQX antwortet der Adapter mit OK statt mit ?.",
+            "The adapter answers the made-up command ATQX with OK instead of ?.",
+        ));
     }
 
     // --- STN chip? -----------------------------------------------------------
     let sti = first_line(&elm.send("STI", 1500));
     if upper(&sti).starts_with("STN") {
         report.is_stn = true;
-        fact(
-            &mut report,
-            format!("STI meldet: {sti}"),
-            format!("STI reports: {sti}"),
-        );
+        report
+            .facts
+            .push(BilingualText::new("STI meldet: %1", "STI reports: %1").with(&sti));
         report.stn_id = sti;
         let device = first_line(&elm.send("STDI", 1500));
         if !device.is_empty() && device != "?" {
-            fact(
-                &mut report,
-                format!("STDI meldet: {device}"),
-                format!("STDI reports: {device}"),
-            );
+            report
+                .facts
+                .push(BilingualText::new("STDI meldet: %1", "STDI reports: %1").with(&device));
             report.stn_device = device;
         }
     }
@@ -471,11 +490,12 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
     if rv.as_bytes().first().is_some_and(|c| c.is_ascii_digit()) {
         report.voltage = leading_number(&rv);
         report.has_voltage = true;
-        let volts = number(report.voltage, 1);
-        fact(
-            &mut report,
-            format!("Spannung an der OBD-Buchse: {} V", volts.de),
-            format!("Voltage at the OBD socket: {} V", volts.en),
+        report.facts.push(
+            BilingualText::new(
+                "Spannung an der OBD-Buchse: %1 V",
+                "Voltage at the OBD socket: %1 V",
+            )
+            .number(report.voltage, 1),
         );
     }
 
@@ -518,16 +538,18 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
     let missing = missing.join(", ");
     let behaves = version_text(report.behaves_like_level);
     if missing.is_empty() {
-        fact(
-            &mut report,
-            "Alle geprüften Befehle bis v2.0 werden wie beim Original beantwortet.".into(),
-            "Every tested command up to v2.0 is answered like the original.".into(),
-        );
+        report.facts.push(BilingualText::new(
+            "Alle geprüften Befehle bis v2.0 werden wie beim Original beantwortet.",
+            "Every tested command up to v2.0 is answered like the original.",
+        ));
     } else {
-        fact(
-            &mut report,
-            format!("Befehlssatz wie {behaves}. Nicht wie beim Original beantwortet: {missing}."),
-            format!("Command set like {behaves}. Not answered like the original: {missing}."),
+        report.facts.push(
+            BilingualText::new(
+                "Befehlssatz wie %1. Nicht wie beim Original beantwortet: %2.",
+                "Command set like %1. Not answered like the original: %2.",
+            )
+            .with(&behaves)
+            .with(missing),
         );
     }
 
@@ -537,17 +559,13 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
         report.round_trip_ms = ms;
         report.round_trip_samples = good;
         if good > 0 {
-            let ms = number(report.round_trip_ms, 0);
-            fact(
-                &mut report,
-                format!(
-                    "Antwortzeit auf 0100: im Schnitt {} ms ({} Versuche)",
-                    ms.de, good
-                ),
-                format!(
-                    "Round trip of 0100: {} ms on average ({} tries)",
-                    ms.en, good
-                ),
+            report.facts.push(
+                BilingualText::new(
+                    "Antwortzeit auf 0100: im Schnitt %1 ms (%2 Versuche)",
+                    "Round trip of 0100: %1 ms on average (%2 tries)",
+                )
+                .number(ms, 0)
+                .with(good),
             );
             // The number of expected answers after the request (v1.3 and
             // later) lets the adapter stop waiting after the first answer.
@@ -555,11 +573,12 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
             report.round_trip_with_hint_ms = hinted_ms;
             report.response_count_hint = hinted > 0;
             if report.response_count_hint {
-                let hms = number(report.round_trip_with_hint_ms, 0);
-                fact(
-                    &mut report,
-                    format!("Mit Antwortzahl (0100 1): im Schnitt {} ms", hms.de),
-                    format!("With an answer count (0100 1): {} ms on average", hms.en),
+                report.facts.push(
+                    BilingualText::new(
+                        "Mit Antwortzahl (0100 1): im Schnitt %1 ms",
+                        "With an answer count (0100 1): %1 ms on average",
+                    )
+                    .number(hinted_ms, 0),
                 );
             }
         }
@@ -567,18 +586,12 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
 
     // --- Settings for more speed ---------------------------------------------
     if report.response_count_hint && report.round_trip_with_hint_ms + 2.0 < report.round_trip_ms {
-        let a = number(report.round_trip_with_hint_ms, 0);
-        let b = number(report.round_trip_ms, 0);
         report.speed_tips.push(BilingualText::new(
-            format!(
-                "Die Zahl der erwarteten Antworten an die Anfrage hängen (etwa 0100 1). Dann wartet der Adapter nicht auf weitere Steuergeräte: hier {} statt {} ms.",
-                a.de, b.de
-            ),
-            format!(
-                "Append the number of expected answers to a request (such as 0100 1). The adapter then stops waiting for further control units: {} instead of {} ms here.",
-                a.en, b.en
-            ),
-        ));
+            "Die Zahl der erwarteten Antworten an die Anfrage hängen (etwa 0100 1). Dann wartet der Adapter nicht auf weitere Steuergeräte: hier %1 statt %2 ms.",
+            "Append the number of expected answers to a request (such as 0100 1). The adapter then stops waiting for further control units: %1 instead of %2 ms here.",
+        )
+        .number(report.round_trip_with_hint_ms, 0)
+        .number(report.round_trip_ms, 0));
     }
     if report.behaves_like_level >= 120 && !report.accepts_unknown_commands {
         report.speed_tips.push(BilingualText::new(
@@ -600,16 +613,12 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
     // --- Verdict -------------------------------------------------------------
     let claimed = version_text(report.claimed_level);
     let comparable = report.claimed_level.min(HIGHEST_TESTED);
-    let vt = report.version_text.clone();
     report.verdict = if report.accepts_unknown_commands {
         BilingualText::new(
-            format!(
-                "Der Adapter nennt sich {vt}, bestätigt aber auch Befehle, die es nicht gibt. Welche Funktionen er wirklich beherrscht, lässt sich deshalb nicht verlässlich prüfen. Das ist typisch für einfache Nachbauten."
-            ),
-            format!(
-                "The adapter calls itself {vt} but also confirms commands that do not exist. Which functions it really has therefore cannot be tested reliably. This is typical of simple clones."
-            ),
+            "Der Adapter nennt sich %1, bestätigt aber auch Befehle, die es nicht gibt. Welche Funktionen er wirklich beherrscht, lässt sich deshalb nicht verlässlich prüfen. Das ist typisch für einfache Nachbauten.",
+            "The adapter calls itself %1 but also confirms commands that do not exist. Which functions it really has therefore cannot be tested reliably. This is typical of simple clones.",
         )
+        .with(&report.version_text)
     } else if report.is_stn {
         let name = if report.stn_device.is_empty() {
             report.stn_id.clone()
@@ -617,70 +626,51 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
             report.stn_device.clone()
         };
         BilingualText::new(
-            format!(
-                "STN-Chip ({name}): kein ELM327 und auch kein Nachbau, sondern ein eigener, kompatibler Chip von ScanTool.net. Er beantwortet die ELM327-Befehle wie {behaves}."
-            ),
-            format!(
-                "STN chip ({name}): not an ELM327 and not a clone either, but an independent compatible chip by ScanTool.net. It answers the ELM327 commands like {behaves}."
-            ),
+            "STN-Chip (%1): kein ELM327 und auch kein Nachbau, sondern ein eigener, kompatibler Chip von ScanTool.net. Er beantwortet die ELM327-Befehle wie %2.",
+            "STN chip (%1): not an ELM327 and not a clone either, but an independent compatible chip by ScanTool.net. It answers the ELM327 commands like %2.",
         )
+        .with(name)
+        .with(behaves)
     } else if report.claimed_level == 0 {
         BilingualText::new(
-            format!(
-                "Der Adapter nennt keine erkennbare ELM327-Version. Er beantwortet die Befehle wie ein ELM327 {behaves}."
-            ),
-            format!(
-                "The adapter reports no recognizable ELM327 version. It answers the commands like an ELM327 {behaves}."
-            ),
+            "Der Adapter nennt keine erkennbare ELM327-Version. Er beantwortet die Befehle wie ein ELM327 %1.",
+            "The adapter reports no recognizable ELM327 version. It answers the commands like an ELM327 %1.",
         )
+        .with(behaves)
     } else if report.claimed_level == 150 {
         BilingualText::new(
-            format!(
-                "Wahrscheinlich ein Nachbau: Er meldet v1.5, eine Version, die es vom Original nie gab, und verhält sich wie ein ELM327 {behaves}."
-            ),
-            format!(
-                "Probably a clone: it reports v1.5, a version the original never had, and behaves like an ELM327 {behaves}."
-            ),
+            "Wahrscheinlich ein Nachbau: Er meldet v1.5, eine Version, die es vom Original nie gab, und verhält sich wie ein ELM327 %1.",
+            "Probably a clone: it reports v1.5, a version the original never had, and behaves like an ELM327 %1.",
         )
+        .with(behaves)
     } else if report.behaves_like_level < comparable {
         let from = version_text(first_missing);
         BilingualText::new(
-            format!(
-                "Wahrscheinlich ein Nachbau, der sich als {claimed} ausgibt, sich aber wie {behaves} verhält: Befehle ab {from} fehlen oder werden anders beantwortet."
-            ),
-            format!(
-                "Probably a clone that claims {claimed} but behaves like {behaves}: commands from {from} on are missing or answered differently."
-            ),
+            "Wahrscheinlich ein Nachbau, der sich als %1 ausgibt, sich aber wie %2 verhält: Befehle ab %3 fehlen oder werden anders beantwortet.",
+            "Probably a clone that claims %1 but behaves like %2: commands from %3 on are missing or answered differently.",
         )
+        .with(claimed)
+        .with(behaves)
+        .with(from)
     } else if report.behaves_like_level > report.claimed_level {
         BilingualText::new(
-            format!(
-                "Der Adapter beherrscht mehr, als seine Angabe {claimed} erwarten lässt (wie {behaves}). Beim Original wäre das nicht so; vermutlich eine abweichende Firmware."
-            ),
-            format!(
-                "The adapter can do more than its stated {claimed} suggests (like {behaves}). The original would not; most likely a different firmware."
-            ),
+            "Der Adapter beherrscht mehr, als seine Angabe %1 erwarten lässt (wie %2). Beim Original wäre das nicht so; vermutlich eine abweichende Firmware.",
+            "The adapter can do more than its stated %1 suggests (like %2). The original would not; most likely a different firmware.",
         )
-    } else {
-        let beyond = report.claimed_level > HIGHEST_TESTED;
+        .with(claimed)
+        .with(behaves)
+    } else if report.claimed_level > HIGHEST_TESTED {
         BilingualText::new(
-            format!(
-                "Das Verhalten passt zu einem echten ELM327 {claimed}{}. Ein gut gemachter Nachbau lässt sich von außen allerdings nicht sicher davon unterscheiden.",
-                if beyond {
-                    " (geprüft wurden Befehle bis v2.0)"
-                } else {
-                    ""
-                }
-            ),
-            format!(
-                "The behaviour matches a genuine ELM327 {claimed}{}. A well-made clone cannot be told apart from the outside with certainty, though.",
-                if beyond {
-                    " (commands up to v2.0 were tested)"
-                } else {
-                    ""
-                }
-            ),
+            "Das Verhalten passt zu einem echten ELM327 %1 (geprüft wurden Befehle bis v2.0). Ein gut gemachter Nachbau lässt sich von außen allerdings nicht sicher davon unterscheiden.",
+            "The behaviour matches a genuine ELM327 %1 (commands up to v2.0 were tested). A well-made clone cannot be told apart from the outside with certainty, though.",
         )
+        .with(claimed)
+    } else {
+        BilingualText::new(
+            "Das Verhalten passt zu einem echten ELM327 %1. Ein gut gemachter Nachbau lässt sich von außen allerdings nicht sicher davon unterscheiden.",
+            "The behaviour matches a genuine ELM327 %1. A well-made clone cannot be told apart from the outside with certainty, though.",
+        )
+        .with(claimed)
     };
     report
 }
@@ -688,6 +678,7 @@ pub fn probe_adapter(elm: &mut Elm327) -> AdapterReport {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use caruspex_i18n::with_language;
 
     #[test]
     fn elm327_version_strings() {
@@ -702,9 +693,19 @@ mod tests {
     }
 
     #[test]
-    fn numbers_in_both_languages() {
-        assert_eq!(number(14.06, 1), BilingualText::new("14,1", "14.1"));
-        assert_eq!(number(12.4, 0).en, "12");
+    fn values_are_put_in_when_the_text_is_shown() {
+        let text = BilingualText::new("%2 bei %1 V, 100 %, %3", "%1 V for %2, 100%, %3")
+            .number(14.06, 1)
+            .with("a%1");
+        let shown = |language| with_language(language, || text.get());
+        // A value may look like a placeholder, and a lone % stays.
+        assert_eq!(shown(Language::German), "a%1 bei 14,1 V, 100 %, %3");
+        assert_eq!(shown(Language::English), "14.1 V for a%1, 100%, %3");
+        assert_eq!(BilingualText::default().get(), "");
+    }
+
+    #[test]
+    fn the_leading_number_is_read() {
         assert!((leading_number("14.1V") - 14.1).abs() < 1e-9);
         assert_eq!(leading_number("V"), 0.0);
     }

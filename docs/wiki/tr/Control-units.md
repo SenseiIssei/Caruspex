@@ -34,7 +34,7 @@ Her tam tarama [garajda](Garage-and-backup.md) saklanır ve bir öncekiyle karş
 |---|---|
 | yaklaşık 2008'den itibaren çoğu araç | CAN üzerinden ELM327 veya OBDLink (UDS) |
 | VW, Audi, Seat, Skoda, yaklaşık 2004 ile 2012 arası | bir adaptör veya CAN arayüzü üzerinden VW TP 2.0 |
-| VW, Audi, Seat, Skoda, yaklaşık 1990 ile 2004 arası | KKL kablosu, bkz. [Eski VW ve BMW araçlar](Older-VW-and-BMW-cars.md) |
+| VW, Audi, Seat, Skoda, yaklaşık 1990 ile 2004 arası | OBDLink, KKL kablosu, bkz. [Eski VW ve BMW araçlar](Older-VW-and-BMW-cars.md) |
 | F serisinden itibaren BMW ve Mini | ENET kablosu veya ELM327 |
 | yaklaşık 2016'dan itibaren DoIP'li araçlar | ağ kablosu; adres listeleri henüz kısa |
 | kamyonlar ve otobüsler | SAE J1939 |

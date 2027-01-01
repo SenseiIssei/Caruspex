@@ -1634,7 +1634,9 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         .map(|&(_, rule)| rule);
     // Here the check digit decides nothing: the number is a European one, or
     // the maker code alone settles the year.
-    let european = ford_europe
+    // "ZZZ" fills the places that only a number for North America uses.
+    let european = &vb[3..6] == b"ZZZ"
+        || ford_europe
         || ford_otosan
         || year_rule.is_some_and(|r| r != Always)
         || wmi.is_some_and(|w| w.year_rule == NO_YEAR)

@@ -19,6 +19,10 @@
 #   uses).
 # Left out, because the source does not say clearly which unit it is:
 # 42, 44 and 47 of the first Fiat 500e, which OBDb and OVMS name differently.
+# 7B0 (brakes) and 7D0 (parking brake) of the make set Fiat: the same requests
+# with the same formulas stand in the sets Toyota and Daihatsu, where they
+# belong; every one is marked unconfirmed at Fiat and no Fiat has answered.
+# Taken out on 2026-12-30.
 # Caruspex has not tried any of these on a car.
 # Added 2026-12-23: 18DA60F1 from github.com/dixtone/GiuliaAndStelvioDPFMonitor at 2214237a (MIT).
 # Added 2026-12-28: 18DA17F1, the second engine control unit of the Alfa Romeo Giulia Quadrifoglio.
@@ -27,11 +31,15 @@
 #   next to 18DA10F1 as QV_ECU_BANK_1. Only the address and the name are taken, as facts, no code. The
 #   answer id is recorded in OBDb on a Giulia of 2018 (Alfa-Romeo-Giulia,
 #   tests/test_cases/2018/commands/DB33.010C, 5d969e4). One model only: only named (scan no).
+# Added 2026-12-31: 18DA28F1. github.com/ryancoxrbc/car-whisperer at 0f072e79 (MIT) asked every address
+#   18DAxxF1 of a Fiat Grande Punto and got an answer at 10, 28, 30 and 40. That 28 is the ABS it only
+#   takes from foreign lists, so the name leaves the task open.
 family,kind,request,response,bits,name_de,name_en,note,scan
 FIAT,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,OBDb 2012 to 2025,
 FIAT,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO,
 FIAT,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,OBDb 2022 to 2025,
 FIAT,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,Giulia; OBDb 2018,
+FIAT,other,18DA28F1,18DAF128,29,Steuergerät 28 (Aufgabe unklar),Control unit 28 (task not clear),Grande Punto; car-whisperer; address and answer only,
 FIAT,steering,18DA30F1,18DAF130,29,Lenkhilfe (EPS),Power steering (EPS),OBDb 2012 to 2023,
 FIAT,body,18DA40F1,18DAF140,29,Bordnetzsteuergerät (BCM),Body control (BCM),OBDb 2012 to 2025,
 FIAT,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,E-Doblo; OVMS,
@@ -45,7 +53,5 @@ FIAT,hybrid,6A6,686,11,Antriebsmotor,Drive motor,OBDb make set Fiat; no model; m
 FIAT,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),OBDb make set Fiat; no model; the address PSA uses,
 FIAT,other,74D,64D,11,Wählhebel,Gear selector,OBDb make set Fiat; no model,
 FIAT,body,752,652,11,Bordnetzsteuergerät (BCM),Body control (BCM),OBDb make set Fiat; no model; the address PSA uses,
-FIAT,brakes,7B0,7B8,11,Bremsen und ABS,Brakes and ABS,OBDb make set Fiat; no model; wheel speeds and deceleration,
-FIAT,brakes,7D0,7D8,11,Feststellbremse,Parking brake,OBDb make set Fiat; no model,
 FIAT,instruments,18DA60F1,18DAF160,29,Kombiinstrument,Instrument cluster,Giulia and Stelvio; GiuliaAndStelvioDPFMonitor,
 FIAT,engine,18DA17F1,18DAF117,29,Motorsteuerung 2 (Zylinderbank 2),Engine control 2 (cylinder bank 2),Giulia Quadrifoglio; ObdGraphsGiulia; OBDb 2018,no

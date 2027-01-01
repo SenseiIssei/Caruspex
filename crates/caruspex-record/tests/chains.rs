@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use caruspex_record::{
     ChainStage, ChainTarget, CustomPid, EquationState, EquationValue, EquationValues, LocalHelper,
-    OutsideConsumer, StageValues, TorqueEquation, USER_KEY_BASE, check_cycles,
+    OutsideConsumer, StageValues, TorqueEquation, USER_KEY_BASE, chains_in_cycles, check_cycles,
     detect_legacy_self_refs,
 };
 
@@ -281,4 +281,64 @@ fn source_stage_unit_conversion_handles_volume_distance_temp_economy_and_rejects
 
     // Incompatible units return None.
     assert_eq!(convert_stage_unit(10.0, "°C", "km"), None);
+}
+
+fn formula_chain(formula: &str) -> Vec<ChainStage> {
+    vec![ChainStage {
+        id: "a".into(),
+        formula: formula.into(),
+        ..ChainStage::default()
+    }]
+}
+
+#[test]
+fn formulas_that_name_each_other_do_not_block_a_chain_without_them() {
+    let pool = [
+        custom(USER_KEY_BASE, "Aa", "val{Bb}+1"),
+        custom(USER_KEY_BASE + 1, "Bb", "val{Aa}+1"),
+        custom(USER_KEY_BASE + 2, "Oil", "val{Oil}*2"),
+    ];
+    let mut chains = BTreeMap::new();
+    assert!(check_cycles(&chains, &pool, &[]).is_ok());
+    let level = ChainTarget::StandardPid(0x2F);
+    chains.insert(level.clone(), formula_chain("INPUT() * 2"));
+    assert!(check_cycles(&chains, &pool, &[]).is_ok());
+
+    // A chain that does use them hears of it, but it is not what goes round.
+    let speed = ChainTarget::StandardPid(0x0D);
+    chains.insert(speed.clone(), formula_chain("INPUT() + val{Aa}"));
+    let err = check_cycles(&chains, &pool, &[]).unwrap_err();
+    assert_eq!(err.to_string(), "val{Aa} -> val{Bb} -> val{Aa}");
+    assert!(chains_in_cycles(&chains, &pool).0.is_empty());
+
+    // Two cycles of chains: all four stop, the first chain goes on.
+    for (target, formula) in [
+        (0x0C, "[0104]"),
+        (0x04, "[010C]"),
+        (0x05, "[010F]"),
+        (0x0F, "[0105]"),
+    ] {
+        chains.insert(ChainTarget::StandardPid(target), formula_chain(formula));
+    }
+    let (blocked, first) = chains_in_cycles(&chains, &pool);
+    assert_eq!(blocked.len(), 4);
+    assert!(!blocked.contains(&level) && !blocked.contains(&speed));
+    assert!(first.is_some());
+}
+
+#[test]
+fn a_long_row_of_formulas_does_not_use_up_the_stack() {
+    let n = 20_000;
+    let pool: Vec<CustomPid> = (0..n)
+        .map(|k| {
+            custom(
+                USER_KEY_BASE + k,
+                &format!("v{k}"),
+                &format!("val{{v{}}}", k + 1),
+            )
+        })
+        .collect();
+    let mut chains = BTreeMap::new();
+    chains.insert(ChainTarget::StandardPid(0x2F), formula_chain("val{v0}"));
+    assert!(check_cycles(&chains, &pool, &[]).is_ok());
 }

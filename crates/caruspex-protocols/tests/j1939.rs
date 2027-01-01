@@ -111,9 +111,10 @@ fn units_values_and_active_faults_by_listening() {
             .reading
     };
     assert!(matches!(get(190), Reading::Value(rpm) if (500.0..2000.0).contains(&rpm)));
-    assert_eq!(get(110), Reading::Value(85.0));
+    // Ten minutes after the start the engine is nearly warm.
+    assert_eq!(get(110), Reading::Value(80.0));
     assert!(matches!(get(96), Reading::Value(v) if (v - 62.0).abs() < 0.5));
-    assert!(matches!(get(168), Reading::Value(v) if (v - 27.8).abs() < 0.01));
+    assert!(matches!(get(168), Reading::Value(v) if (v - 28.0).abs() < 0.01));
     assert!(matches!(get(171), Reading::Value(v) if (v - 12.5).abs() < 0.05));
     // The sensor of the active fault says "error".
     assert_eq!(get(105), Reading::Error);

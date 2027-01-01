@@ -1,6 +1,7 @@
 // The used car check: the VIN against the catalog and the papers, the
 // odometers, readiness, faults, a short health check and the battery of
 // electric cars, judged by analysis::used_car.
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -279,7 +280,8 @@ fn used_car_row(
         } else {
             -1
         },
-        stored_faults: count(FaultKind::Stored),
+        stored_faults: count(FaultKind::Stored)
+            + input.unit_faults.as_ref().map_or(0, Vec::len) as i32,
         pending_faults: count(FaultKind::Pending),
         permanent_faults: count(FaultKind::Permanent),
         health_score: input.health.as_ref().and_then(|h| h.score).unwrap_or(-1),
@@ -409,6 +411,17 @@ impl Worker {
             })
             .collect();
 
+        // Said by the search over all units, without what OBD has already.
+        input.unit_faults = self.unit_faults.as_ref().map(|units| {
+            let mut keys: Vec<_> = units.keys().collect();
+            keys.sort_unstable();
+            keys.iter()
+                .flat_map(|key| &units[key])
+                .filter(|f| !input.faults.iter().any(|known| known.code == f.code))
+                .cloned()
+                .collect()
+        });
+
         progress(
             self,
             l(
@@ -491,6 +504,13 @@ impl Worker {
             }
         }
 
+        if let Some(km) = self.cluster_km {
+            input.other_mileage.push(MileageReading {
+                source: l("Kombiinstrument", "Instrument cluster").to_string(),
+                km,
+            });
+        }
+
         // The traction battery, pack by pack until one gives its health: a
         // model can have changed its battery control unit over the years (Zoe).
         if input.drive.electric() {
@@ -530,6 +550,11 @@ impl Worker {
             42,
         );
         let monitors = self.with_obd(|o| o.read_monitor_results());
+        if self.link_over() {
+            // Nothing of what follows would get an answer either.
+            self.busy(false);
+            return;
+        }
         // An error is not "all tests passed".
         health.monitor_results_read = monitors.is_ok();
         health.monitor_results = monitors
@@ -577,9 +602,17 @@ impl Worker {
                 (48 + (47.0 * elapsed / seconds) as i32).min(95),
             );
             if values.is_empty() {
+                if self.link_over() {
+                    break;
+                }
                 sleep_ms(100);
             }
             pace(round, health_check::SNAPSHOT_EVERY_MS);
+        }
+        if self.link_over() {
+            // Half a check says nothing about the car.
+            self.busy(false);
+            return;
         }
         if !self.cancelled() {
             let report = health_check::run_health_check(&health);
@@ -590,11 +623,6 @@ impl Worker {
             });
         }
 
-        if self.elm.known_lost() {
-            // Half a check says nothing about the car; "closed" follows.
-            self.busy(false);
-            return;
-        }
         let report = evaluate_used_car(&input);
         self.publish_checked_battery(input.battery.as_ref());
         let lifetime_row = LifetimeRow::of(&lifetime);
@@ -662,7 +690,7 @@ impl Worker {
             pack,
             ..BatteryFacts::default()
         };
-        let mut got = std::collections::HashMap::new();
+        let mut got = HashMap::new();
         for ((name, pid), reading) in values.iter().zip(readings) {
             if reading.ok {
                 self.emit_live(&[to_row(&reading.value)]);
@@ -677,29 +705,40 @@ impl Worker {
         // whose short names differ.
         let battery_rows = self.battery_rows_named(&facts.pack, &got);
         self.emit_live(&battery_rows);
-        let get = |key: &str| got.get(key).copied();
-        facts.soh = get("SOH").or_else(|| get("SOH LBC")).or_else(|| {
-            match (get("Full kWh"), get("BOL kWh")) {
-                (Some(full), Some(new)) if new > 1.0 => Some(100.0 * full / new),
-                _ => None,
-            }
-        });
-        facts.soc = get("SOC display")
-            .or_else(|| get("SOC"))
-            .or_else(|| get("SOC BMS"))
-            .or_else(|| get("SOC LBC"));
-        facts.cell_spread_v =
-            get("Cell V diff").or_else(|| match (get("Cell V max"), get("Cell V min")) {
-                (Some(max), Some(min)) => Some(max - min),
-                _ => None,
-            });
+        judge_battery(&mut facts, &got);
         facts
     }
+}
+
+/// Health, charge and cell spread out of the values that came.
+fn judge_battery(facts: &mut BatteryFacts, got: &HashMap<&str, f64>) {
+    let [health, _, spread, charge, _] =
+        caruspex_record::battery_values(|name| got.get(name).copied());
+    facts.soh = health;
+    facts.soc = charge;
+    facts.cell_spread_v = spread;
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The same as in app/src/pages/ev/battery.test.ts.
+    #[test]
+    fn a_battery_computer_that_has_not_measured_yet_says_nothing() {
+        let of = |values: &[(&'static str, f64)]| {
+            let mut facts = BatteryFacts::default();
+            judge_battery(&mut facts, &values.iter().copied().collect());
+            (facts.soh, facts.soc, facts.cell_spread_v)
+        };
+        let empty = [("SOH", 0.0), ("Cell V max", 3.9), ("Cell V min", 0.0)];
+        assert_eq!(of(&empty), (None, None, None));
+        assert_eq!(of(&[("SOH", 0.0), ("SOH LBC", 88.0)]).0, Some(88.0));
+        assert_eq!(of(&[("Full kWh", 0.0), ("BOL kWh", 40.0)]).0, None);
+        // Empty, and cells that are all alike: both are real.
+        assert_eq!(of(&[("SOC", 0.0)]).1, Some(0.0));
+        assert_eq!(of(&[("Cell V diff", 0.0)]).2, Some(0.0));
+    }
 
     /// 1J is the Golf IV and the Bora.
     const VIN: &str = "WVWZZZ1JZ2W123456";

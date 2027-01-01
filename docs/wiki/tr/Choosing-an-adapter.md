@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Adaptör seçimi
 
 Adaptör, aracın teşhis soketi ile bilgisayarınız veya telefonunuz arasındaki ara parçadır. Hangisinin uyacağı **araca** ve
@@ -8,7 +8,7 @@ kullanmak istediğiniz **cihaza** bağlıdır.
 
 | Aracınız | Uygun olan |
 |---|---|
-| Neredeyse her araç: Avrupa'da 2001'den itibaren benzinli, 2004'ten itibaren dizel, ABD'de 1996'dan itibaren | USB, Bluetooth veya Wi-Fi ile bir **ELM327** adaptörü ya da bir **OBDLink** |
+| Neredeyse her araç: Avrupa'da 2001'den itibaren benzinli, 2004'ten itibaren dizel, ABD'de 1996'dan itibaren, [Japonya, Çin ve Kore](Vehicles-and-coverage.md#japan-china-and-korea) birkaç yıl sonra | USB, Bluetooth veya Wi-Fi ile bir **ELM327** adaptörü ya da bir **OBDLink** |
 | Yaklaşık 1990 ile 2004 arası VW, Audi, Seat ve Skoda | bir **KKL kablosu** (VAG 409.1), tercihen FTDI çipli: tüm kontrol ünitelerine ulaşır |
 | F serisinden itibaren BMW ve Mini (yaklaşık 2008) | bir ELM327 adaptörü ya da tüm kontrol üniteleri için bir **ENET kablosu** |
 | BMW E serisi, K-hattı üzerindeki kontrol üniteleri için | K-hattı konumunda bir **K+DCAN kablosu**, bkz. [Eski VW ve BMW araçlar](Older-VW-and-BMW-cars.md) |

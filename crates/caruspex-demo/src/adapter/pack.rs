@@ -4,10 +4,6 @@ use super::*;
 use crate::pack::{BusReply, PackRuntime, Protocol, Source, j1850_crc, kline_checksum};
 
 impl Impl {
-    pub(super) fn pack_active(&self) -> bool {
-        self.pack.is_some()
-    }
-
     fn pack_protocol(&self) -> Protocol {
         if let Some(runtime) = &self.pack
             && let Some(opened) = runtime.opened_protocol
@@ -47,7 +43,8 @@ impl Impl {
         }
         let protocol = self.pack_protocol();
         let ok = if protocol.is_can11() {
-            digits.len() == 3 || digits.len() == 6
+            // Eight digits are a 29 bit id, which no unit here answers.
+            matches!(digits.len(), 3 | 6 | 8)
         } else if protocol.is_can29() {
             digits.len() == 8 || digits.len() == 6
         } else {
@@ -118,6 +115,13 @@ impl Impl {
     }
 
     pub(super) fn pack_obd_request(&mut self, hex: &str) -> Response {
+        if self
+            .pack
+            .as_ref()
+            .is_some_and(|p| p.j1939_bitrate().is_some() && p.pack.units.is_empty())
+        {
+            return Response::new(&["NO DATA"], 120.0);
+        }
         let mut hex = hex.to_string();
         let mut response = Response::empty();
         let mut count_hint = 0;
@@ -139,6 +143,9 @@ impl Impl {
             i += 2;
         }
 
+        if !self.rate_fits() {
+            return Response::new(&["CAN ERROR"], 60.0);
+        }
         let protocols = self
             .pack
             .as_ref()
@@ -152,7 +159,7 @@ impl Impl {
                     runtime.opened_protocol = Some(protocols[0]);
                 }
                 self.active = true;
-            } else if let Some(wanted) = Protocol::from_number(self.protocol)
+            } else if let Some(wanted) = Protocol::from_number(self.request_protocol())
                 && protocols.contains(&wanted)
             {
                 if let Some(runtime) = &mut self.pack {
@@ -165,9 +172,61 @@ impl Impl {
         }
 
         let protocol = self.pack_protocol();
-        if protocol.is_can11() && self.auto_format && !data.is_empty() {
-            // Requests are sent without PCI when auto formatting is on.
+        let header = self.pack_request_header(protocol);
+        let active_bus: Option<String> = self.pack.as_ref().and_then(|r| {
+            if r.pack.buses.is_empty() {
+                return None;
+            }
+            if self.stp > 0
+                && let Some((name, _)) =
+                    r.pack.buses.iter().find(|(_, b)| b.stp.contains(&self.stp))
+            {
+                return Some(name.clone());
+            }
+            let default_name = match self.bus {
+                Bus::High => "high",
+                Bus::Medium => "medium",
+                Bus::SingleWire => "single",
+            };
+            Some(default_name.to_string())
+        });
+
+        // Raw extended-address CAN frames (ATCAF0): leading address byte + PCI.
+        if !self.auto_format
+            && protocol.is_can11()
+            && self
+                .pack
+                .as_ref()
+                .is_some_and(|r| r.has_extended_header(&header))
+        {
+            let t = self.now();
+            let ext_res = self
+                .pack
+                .as_mut()
+                .and_then(|r| r.extended_request(active_bus.as_deref(), &header, &data, t));
+            let Some((resp_id, frames, delay_ms)) = ext_res else {
+                response.lines.push("NO DATA".to_string());
+                response.delay_ms += 40.0;
+                return response;
+            };
+            if !self.passes_filter(resp_id as i32) {
+                response.lines.push("NO DATA".to_string());
+                response.delay_ms += 40.0;
+                return response;
+            }
+            let gap = if self.spaces { " " } else { "" };
+            for f in &frames {
+                let id = if self.headers {
+                    hex3(resp_id as i32) + gap
+                } else {
+                    String::new()
+                };
+                response.lines.push(id + &self.byte_text(f));
+            }
+            response.delay_ms += delay_ms;
+            return response;
         }
+
         if !self.auto_format && protocol.is_can11() || !self.auto_format && protocol.is_can29() {
             let length = data.first().map_or(0, |&b| b as usize);
             if !(1..=7).contains(&length) || length + 1 > data.len() {
@@ -175,17 +234,36 @@ impl Impl {
             }
             data = data[1..1 + length].to_vec();
         }
-        if data.is_empty() {
+        if data.is_empty() || ((protocol.is_can11() || protocol.is_can29()) && data.len() > 7) {
+            // A classic CAN single frame carries at most seven data bytes.
             return Response::new(&["?"], 2.0);
         }
 
-        let header = self.pack_request_header(protocol);
         let t = self.now();
-        let replies = if let Some(runtime) = &mut self.pack {
-            runtime.request(protocol, &header, &data, t)
-        } else {
-            Vec::new()
+        if protocol.is_can11() || protocol.is_can29() {
+            self.last_frame = vec![0x00; 8];
+            self.last_frame[0] = data.len() as u8;
+            self.last_frame[1..1 + data.len()].copy_from_slice(&data);
+        }
+        let replies = match self.pack.as_mut() {
+            Some(runtime) => {
+                runtime.request_on_bus(protocol, active_bus.as_deref(), &header, &data, t)
+            }
+            None => {
+                let error = self
+                    .pack_error
+                    .as_deref()
+                    .expect("a demo without a pack has a pack error");
+                return Response::new(&[error], 2.0);
+            }
         };
+        // ATCRA / ATCF+ATCM: only answers from matching ids are shown.
+        let mut replies = replies;
+        replies.retain(|reply| match reply.source {
+            Source::Can11(id) => self.passes_filter(i32::from(id)),
+            Source::Can29(id) => self.passes_filter(id as i32),
+            Source::Legacy(_) => true,
+        });
         let raw_pending = if let Some(runtime) = &mut self.pack {
             std::mem::take(&mut runtime.pending_raw)
         } else {
@@ -220,7 +298,12 @@ impl Impl {
             self.format_pack_reply(protocol, reply, &mut response.lines);
             response.delay_ms += reply.delay_ms;
         }
-        response.delay_ms += 8.0;
+        let base_ms = active_bus
+            .as_deref()
+            .and_then(|b| self.pack.as_ref()?.pack.buses.get(b))
+            .map(|bd| bd.response_ms)
+            .unwrap_or(8.0);
+        response.delay_ms += base_ms;
         response
     }
 
@@ -296,7 +379,8 @@ impl Impl {
     }
 
     pub(super) fn pack_battery(&self) -> Option<f64> {
-        self.pack.as_ref().map(|r| r.pack.battery_volts)
+        let t = self.now();
+        self.pack.as_ref().map(|r| r.battery_volts(t))
     }
 }
 

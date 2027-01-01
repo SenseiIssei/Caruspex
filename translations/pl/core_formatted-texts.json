@@ -1,0 +1,23 @@
+{
+ "c-formatted-texts-1": "Akumulator kwasowo-ołowiowy pokazuje {} tylko podczas ładowania: silnik pracuje albo podłączony jest prostownik.",
+ "c-formatted-texts-2": "Zużycie obliczone z przepływomierza powietrza (powietrze podzielone przez 14,7). Zwykle z dokładnością ok. 5 do 10 %; przy hamowaniu silnikiem z odciętym paliwem wartość jest nieco za wysoka.",
+ "c-formatted-texts-3": "Zużycie oszacowane z ciśnienia w kolektorze dolotowym, temperatury powietrza dolotowego i obrotów, przy założonym współczynniku napełnienia {} %. To zgrubne oszacowanie; można je skorygować po zatankowaniu do pełna.",
+ "c-formatted-texts-4": "Zużycie oszacowane z przepływomierza powietrza. Diesel pracuje z dużym nadmiarem powietrza, więc to tylko zgrubne oszacowanie, które może być wyraźnie za wysokie.",
+ "c-formatted-texts-5": "Zużycie z przepływu paliwa podawanego przez sam sterownik. To najdokładniejsze źródło.",
+ "c-formatted-texts-6": "Nie można zmierzyć zużycia: brakuje przepływu paliwa (PID 5E), masy powietrza (PID 10) lub ciśnienia w kolektorze wraz z pojemnością silnika.",
+ "c-formatted-texts-7": "To nie jest napięcie spoczynkowe",
+ "c-formatted-texts-8": "Za mało jazdy, aby ocenić styl jazdy.",
+ "c-formatted-texts-9": "W dieslu jest ono dodatkowo wyraźnie za wysokie.",
+ "c-formatted-texts-10": "Jak dotąd wszystko jest w porządku.",
+ "c-formatted-texts-11": "Wyłącz silnik i wszystkie odbiorniki i zmierz ponownie po co najmniej 30 minutach.",
+ "c-formatted-texts-12": "Wskazówka: najwięcej oszczędza przewidywanie, wczesne zdejmowanie nogi z gazu i łagodne przyspieszanie.",
+ "c-formatted-texts-13": "Wskazówka: wcześniej zmieniaj bieg na wyższy. Większość silników jest najoszczędniejsza między 1500 a 2500 obr./min.",
+ "c-formatted-texts-14": "Wskazówka: przy dłuższym postoju wyłącz silnik. Na biegu jałowym auto zużywa paliwo, nie ruszając z miejsca.",
+ "c-formatted-texts-15": "Do użytecznych czasów potrzeba co najmniej 5 odczytów na sekundę. W tym celu podczas pomiaru odczytuj tylko prędkość.",
+ "c-formatted-texts-16": "Bardzo spokojny, oszczędny styl jazdy.",
+ "c-formatted-texts-17": "{} V przy {} obr./min",
+ "c-formatted-texts-18": "Zmierzono {} V",
+ "c-formatted-texts-19": "Mocne przyspieszenia: {}, ostre hamowania: {}, {} % czasu na postoju z pracującym silnikiem.",
+ "c-formatted-texts-20": "Odczyty na sekundę: {}, więc czasy są dokładne do ok. plus/minus {} s. Prędkość przez OBD pochodzi z czujników prędkości kół i jest podawana w pełnych km/h; buksujące lub zablokowane koła ją zniekształcają. Mierz tylko tam, gdzie to dozwolone i bezpieczne, na przykład na zamkniętym torze.",
+ "c-formatted-texts-21": "{} % czasu jazdy powyżej {} obr./min."
+}

@@ -1,0 +1,267 @@
+[
+ {
+  "id": "c-fault-parts-1",
+  "de": "ABS- oder ESP-Einheit",
+  "en": "ABS or stability control unit"
+ },
+ {
+  "id": "c-fault-parts-2",
+  "de": "Klimaanlage oder Heizung",
+  "en": "Air conditioning or heating"
+ },
+ {
+  "id": "c-fault-parts-3",
+  "de": "Batterie (12 Volt)",
+  "en": "Battery (12 volts)"
+ },
+ {
+  "id": "c-fault-parts-4",
+  "de": "Kamera",
+  "en": "Camera"
+ },
+ {
+  "id": "c-fault-parts-5",
+  "de": "Nockenwellenverstellung",
+  "en": "Camshaft adjuster"
+ },
+ {
+  "id": "c-fault-parts-6",
+  "de": "Ladeluftkühler",
+  "en": "Charge air cooler"
+ },
+ {
+  "id": "c-fault-parts-7",
+  "de": "Ladegerät oder Ladeanschluss",
+  "en": "Charger or charge port"
+ },
+ {
+  "id": "c-fault-parts-8",
+  "de": "Kupplung oder Wandler",
+  "en": "Clutch or torque converter"
+ },
+ {
+  "id": "c-fault-parts-9",
+  "de": "Kühlmittelpumpe",
+  "en": "Coolant pump"
+ },
+ {
+  "id": "c-fault-parts-10",
+  "de": "Kühlmittel-Temperatursensor",
+  "en": "Coolant temperature sensor"
+ },
+ {
+  "id": "c-fault-parts-11",
+  "de": "Kurbelgehäuseentlüftung",
+  "en": "Crankcase ventilation"
+ },
+ {
+  "id": "c-fault-parts-12",
+  "de": "Aufprallsensor",
+  "en": "Crash sensor"
+ },
+ {
+  "id": "c-fault-parts-13",
+  "de": "Zylinder",
+  "en": "Cylinder"
+ },
+ {
+  "id": "c-fault-parts-14",
+  "de": "Datenleitung",
+  "en": "Data line"
+ },
+ {
+  "id": "c-fault-parts-15",
+  "de": "Außenspiegel",
+  "en": "Door mirror"
+ },
+ {
+  "id": "c-fault-parts-16",
+  "de": "Tür oder Türschloss",
+  "en": "Door or door lock"
+ },
+ {
+  "id": "c-fault-parts-17",
+  "de": "Elektromotor",
+  "en": "Electric motor"
+ },
+ {
+  "id": "c-fault-parts-18",
+  "de": "Motorlager",
+  "en": "Engine mount"
+ },
+ {
+  "id": "c-fault-parts-19",
+  "de": "Abgasdrucksensor",
+  "en": "Exhaust pressure sensor"
+ },
+ {
+  "id": "c-fault-parts-20",
+  "de": "Abgas-Temperatursensor",
+  "en": "Exhaust temperature sensor"
+ },
+ {
+  "id": "c-fault-parts-21",
+  "de": "Kraftstofffilter",
+  "en": "Fuel filter"
+ },
+ {
+  "id": "c-fault-parts-22",
+  "de": "Kraftstofftank",
+  "en": "Fuel tank"
+ },
+ {
+  "id": "c-fault-parts-23",
+  "de": "Hochdruckpumpe oder Druckregler",
+  "en": "High-pressure pump or regulator"
+ },
+ {
+  "id": "c-fault-parts-24",
+  "de": "Hochvoltbatterie",
+  "en": "High-voltage battery"
+ },
+ {
+  "id": "c-fault-parts-25",
+  "de": "Saugrohrklappe",
+  "en": "Intake manifold flap"
+ },
+ {
+  "id": "c-fault-parts-26",
+  "de": "Saugrohr- oder Ladedrucksensor",
+  "en": "Intake or boost pressure sensor"
+ },
+ {
+  "id": "c-fault-parts-27",
+  "de": "Inverter oder DC/DC-Wandler",
+  "en": "Inverter or DC/DC converter"
+ },
+ {
+  "id": "c-fault-parts-28",
+  "de": "Schlüssel oder Wegfahrsperre",
+  "en": "Key or immobiliser"
+ },
+ {
+  "id": "c-fault-parts-29",
+  "de": "Klopfsensor",
+  "en": "Knock sensor"
+ },
+ {
+  "id": "c-fault-parts-30",
+  "de": "Ölsensor oder Ölversorgung",
+  "en": "Oil sensor or oil supply"
+ },
+ {
+  "id": "c-fault-parts-31",
+  "de": "Kühlerlüfter",
+  "en": "Radiator fan"
+ },
+ {
+  "id": "c-fault-parts-32",
+  "de": "Kühlerjalousie",
+  "en": "Radiator grille shutter"
+ },
+ {
+  "id": "c-fault-parts-33",
+  "de": "Radio, Bildschirm oder Antenne",
+  "en": "Radio, screen or antenna"
+ },
+ {
+  "id": "c-fault-parts-34",
+  "de": "Relais oder Sicherung",
+  "en": "Relay or fuse"
+ },
+ {
+  "id": "c-fault-parts-35",
+  "de": "Sitz",
+  "en": "Seat"
+ },
+ {
+  "id": "c-fault-parts-36",
+  "de": "Sicherheitsgurt oder Gurtstraffer",
+  "en": "Seat belt or pretensioner"
+ },
+ {
+  "id": "c-fault-parts-37",
+  "de": "Sitzbelegungssensor",
+  "en": "Seat occupancy sensor"
+ },
+ {
+  "id": "c-fault-parts-38",
+  "de": "Sekundärluftpumpe",
+  "en": "Secondary air pump"
+ },
+ {
+  "id": "c-fault-parts-39",
+  "de": "Wählhebel oder Gangsensor",
+  "en": "Selector lever or gear sensor"
+ },
+ {
+  "id": "c-fault-parts-40",
+  "de": "Schaltventil im Getriebe",
+  "en": "Shift valve in the gearbox"
+ },
+ {
+  "id": "c-fault-parts-41",
+  "de": "Drehzahlsensor im Getriebe",
+  "en": "Speed sensor in the gearbox"
+ },
+ {
+  "id": "c-fault-parts-42",
+  "de": "Anlasser",
+  "en": "Starter"
+ },
+ {
+  "id": "c-fault-parts-43",
+  "de": "Federung oder Dämpfer",
+  "en": "Suspension or damper"
+ },
+ {
+  "id": "c-fault-parts-44",
+  "de": "Tankentlüftung",
+  "en": "Tank ventilation (EVAP)"
+ },
+ {
+  "id": "c-fault-parts-45",
+  "de": "Thermostat",
+  "en": "Thermostat"
+ },
+ {
+  "id": "c-fault-parts-46",
+  "de": "Verteilergetriebe oder Differenzial",
+  "en": "Transfer case or differential"
+ },
+ {
+  "id": "c-fault-parts-47",
+  "de": "Getriebesteuergerät",
+  "en": "Transmission control unit"
+ },
+ {
+  "id": "c-fault-parts-48",
+  "de": "Getriebeöl",
+  "en": "Transmission fluid"
+ },
+ {
+  "id": "c-fault-parts-49",
+  "de": "Turbolader oder Kompressor",
+  "en": "Turbocharger or supercharger"
+ },
+ {
+  "id": "c-fault-parts-50",
+  "de": "Reifendrucksensor",
+  "en": "Tyre pressure sensor"
+ },
+ {
+  "id": "c-fault-parts-51",
+  "de": "Fensterheber oder Schiebedach",
+  "en": "Window or sunroof"
+ },
+ {
+  "id": "c-fault-parts-52",
+  "de": "Scheibenwischer",
+  "en": "Windscreen wiper"
+ },
+ {
+  "id": "c-fault-parts-53",
+  "de": "Drehraten- und Beschleunigungssensor",
+  "en": "Yaw and acceleration sensor"
+ }
+]

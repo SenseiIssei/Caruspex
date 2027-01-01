@@ -71,6 +71,23 @@ fn a_wrong_check_digit_is_reported() {
 }
 
 #[test]
+fn a_european_number_is_not_taken_for_a_north_american_one() {
+    // One European number in eleven has a matching digit at position 9 by
+    // chance. "ZZZ" says that the place is only filled up.
+    let _g = lock();
+    let v = decode_vin("WAUZZZ8E17A123456", 2026);
+    let digit = vin_check_digit("WAUZZZ8E07A123456");
+    let v2 = decode_vin(&format!("WAUZZZ8E{digit}7A123456"), 2026);
+    assert!(v2.check_digit_ok);
+    for note in v.notes.iter().chain(&v2.notes) {
+        assert!(
+            !note.contains("North America") && !note.contains("Nordamerika"),
+            "{note}"
+        );
+    }
+}
+
+#[test]
 fn input_is_normalised_and_checked() {
     let _g = lock();
     let spaced = decode_vin(" wvw zzz-1jz2w123456 ", 2026);
@@ -574,6 +591,26 @@ fn the_search_is_tolerant() {
     assert_eq!(first("golf 4"), "Volkswagen Golf IV (1997 bis 2006)");
 }
 
+// The list shows the catalog's name, so it also says which other name was meant.
+#[test]
+fn a_hit_says_which_other_name_the_search_asked_for() {
+    use caruspex_vehicles::catalog::asked_name;
+    let _g = lock();
+    for (query, want) in [
+        ("tourneo", "Tourneo"),
+        ("Ford Tourneo Custom", "Tourneo Custom"),
+        ("tourneo connect 2015", "Tourneo Connect"),
+        ("police interceptor sedan", "Police Interceptor Sedan"),
+        ("Police Interceptor 2005", "Police Interceptor"),
+        // Found under the name the list shows.
+        ("ford transit custom", ""),
+        ("golf 4", ""),
+    ] {
+        let hit = search_catalog(query, 1)[0];
+        assert_eq!(asked_name(hit, query), want, "{query}: {}", hit.model);
+    }
+}
+
 // Common cars under the names their owners and the registers use
 // (data/popularity.csv counts them, tools/coverage.py --selftest checks the counting).
 #[test]
@@ -589,6 +626,12 @@ fn common_cars_are_found_under_their_usual_names() {
             "Ford Transit Custom I (2012 to 2023)",
         ),
         ("ford tourneo 2008", "Ford Transit Mk7 (2006 to 2014)"),
+        ("ford tourneo 1997", "Ford Transit Mk3 (1986 to 2000)"),
+        ("police interceptor sedan", "Ford Taurus VI (2010 to 2019)"),
+        (
+            "police interceptor utility 2022",
+            "Ford Explorer VI (since 2020)",
+        ),
         ("hyundai i800", "Hyundai H-1 TQ (2007 to 2021)"),
         ("isuzu grafter", "Isuzu Grafter N35 (since 2009)"),
         ("fuso canter 2020", "Mitsubishi Canter III (since 2012)"),
@@ -1145,6 +1188,12 @@ fn names_people_type_are_found() {
     let first = |q: &str| search_catalog(q, 5)[0];
     assert_eq!(first("vauxhall astra").brand, "Opel");
     assert_eq!(first("vauxhall corsa 2015").model, "Corsa");
+    assert_eq!(first("vauxhall astra mk7").generation, "K");
+    assert_eq!(first("astra mk8").generation, "L");
+    // Nobody types the whole name of these.
+    assert_eq!(first("vw golf 7").generation, "VII");
+    assert_eq!(first("VW Polo 2005").model, "Polo");
+    assert_eq!(first("chevy tahoe").model, "Tahoe");
     let e = first("corsa-e");
     assert!(
         e.aliases.contains("Corsa-e") || e.generation == "F",
@@ -1778,6 +1827,10 @@ fn one_table_names_the_models_of_all_makers() {
     for (vin, want) in [
         ("WBA11DW0509A00001", "BMW 5er G30"),
         ("WBA41HD0X0FA00001", "BMW i4 G26"),
+        // The register has 11AV under the type approval of the Gran Coupe and
+        // 11AT under that of coupe and convertible.
+        ("WBA11AV0X0FA00001", "BMW 4er Gran Coupé G26"),
+        ("WBA11AT0X0FA00001", "BMW 4er G22"),
         ("WMW21BS0X02A00001", "Mini Countryman F60"),
         // Built in China: an iX3 of its own, no X3.
         ("WBY7X4100N0000001", "BMW iX3 G08"),
@@ -2137,6 +2190,10 @@ fn cars_of_asia_and_mexico_are_named() {
         ("MA3WB52S0JA000001", "Suzuki Baleno EW"),
         ("MBHZC63S0NG000001", "Suzuki Swift AZ"),
         ("MA3FC31S0CA000001", "Suzuki Alto GF"),
+        // India builds the Jimny with three and with five doors.
+        ("MA3JJB74V00000001", "Suzuki Jimny JB74"),
+        ("MA3JJC74W00000001", "Suzuki Jimny 5-door JC74W"),
+        ("JSAEDA21V00000001", "Suzuki Super Carry (Export) ED"),
         ("TSMYD21S0HM000001", "Suzuki Vitara LY"),
         ("MR2B29F30J1000001", "Toyota Yaris XP150"),
         ("JTMZD8EV0HJ000001", "Toyota RAV4 XA40"),
@@ -2169,6 +2226,34 @@ fn cars_of_asia_and_mexico_are_named() {
         assert!(models_of(vin).1, "{vin}");
     }
     assert_ne!(models_of("JTEBU4JR0E5000001").0, "Toyota 4Runner N280");
+}
+
+/// The American Kicks is the worldwide one and stands in the list once. The
+/// Indian one is another car.
+#[test]
+fn the_nissan_kicks_is_listed_once() {
+    let _g = lock();
+    let kicks: Vec<_> = catalog::all()
+        .iter()
+        .filter(|g| (g.brand, g.model) == ("Nissan", "Kicks"))
+        .collect();
+    let names: Vec<&str> = kicks.iter().map(|g| g.generation).collect();
+    assert_eq!(names, ["P15", "P16", "D15"]);
+    // Sold in the USA with its recalls there.
+    for g in &kicks[..2] {
+        assert!(g.us_market && !g.sold_elsewhere, "{}", g.generation);
+        assert!(
+            !caruspex_vehicles::recalls::recalls_for(g, 2025).is_empty(),
+            "{}",
+            g.generation
+        );
+    }
+    for (vin, want) in [
+        ("3N1CP5CU0KL000001", "Nissan Kicks P15"),
+        ("3N8AP6CA0SL000001", "Nissan Kicks P16"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
 }
 
 /// Cars from plants in North America for other markets: a digit at position 7
@@ -2382,6 +2467,122 @@ fn trucks_of_volvo_and_daf_name_their_model() {
         models_of("XLRTEF5300G000001"),
         ("XF|XG|XD".to_string(), true)
     );
+}
+
+/// Names are found however they are typed: without the accents they have in
+/// the catalog, with accents as characters of their own, in wide letters, and
+/// in the scripts of the languages the app speaks.
+#[test]
+fn search_reads_every_script() {
+    let _guard = lock();
+    for (query, want) in [
+        ("tofas sahin", "Tofaş Şahin"),
+        ("TOFAŞ DOĞAN", "Tofaş Doğan"),
+        ("fiat doblo", "Fiat Dobl\u{f2}"),
+        ("zuk", "Żuk "),
+        ("s\u{30c}koda octavia", "Škoda Octavia"),
+        ("İVECO DAİLY", "Iveco Daily"),
+        ("ＢＭＷ　Ｘ５", "BMW X5"),
+        ("Лада Нива", "Lada Niva"),
+        ("ВАЗ 2107", "Lada 2107"),
+        ("УАЗ Патриот", "UAZ Patriot"),
+        ("Москвич 412", "Moskvich 412"),
+        ("БМВ Х5", "BMW X5"),
+        ("Ситроен С4", "Citroën C4"),
+        ("ЗАЗ Таврия", "ZAZ 1102 Tavria"),
+        ("газель", "GAZ Gazelle"),
+        ("Тойота Королла", "Toyota Corolla"),
+        ("Шкода Октавия", "Škoda Octavia"),
+        ("Фольксваген Гольф", "Volkswagen Golf"),
+        ("мерседес-бенц w203", "Mercedes-Benz C-Klasse"),
+        ("宝马X5", "BMW X5"),
+        ("大众汽车 golf", "Volkswagen Golf"),
+        ("トヨタ プリウス", "Toyota "),
+        ("현대 i30", "Hyundai i30"),
+        ("مرسيدس w203", "Mercedes-Benz C-Klasse"),
+        ("بي إم دبليو x٥", "BMW X5"),
+        ("टोयोटा corolla", "Toyota Corolla"),
+    ] {
+        let found = catalog::search(query, 5);
+        let first = found
+            .first()
+            .map(|g| format!("{} {}", g.brand, g.model))
+            .unwrap_or_default();
+        assert!(first.starts_with(want), "{query}: {first:?}");
+    }
+    // Nothing but signs nobody knows is no car.
+    for query in ["…", "汽车", "½", "\u{301}"] {
+        assert!(catalog::search(query, 5).is_empty(), "{query}");
+    }
+}
+
+/// Models as they are written in China, Hong Kong and Taiwan.
+/// The first hit of each query is a car of this brand and model.
+fn assert_first_hits(cases: &[(&str, &str)]) {
+    for (query, car) in cases {
+        let hits = catalog::search(query, 5);
+        let first = hits.first().map(|g| format!("{} {}", g.brand, g.model));
+        assert_eq!(first.as_deref(), Some(*car), "{query}");
+    }
+}
+
+#[test]
+fn search_knows_japanese_names_of_models() {
+    assert_first_hits(&[
+        ("プリウス", "Toyota Prius"),
+        ("ぷりうす", "Toyota Prius"),
+        ("トヨタ・カローラ", "Toyota Corolla"),
+        ("トヨタカローラ", "Toyota Corolla"),
+        ("日産リーフ", "Nissan Leaf"),
+        // An Infiniti goes by that name as well.
+        ("日産スカイライン", "Nissan Skyline"),
+        ("ゴルフ", "Volkswagen Golf"),
+        ("ヴェゼル", "Honda HR-V"),
+        ("スズキ スイフト", "Suzuki Swift"),
+        ("ホンダ フィット", "Honda Jazz"),
+        ("ランサーエボリューション", "Mitsubishi Lancer Evolution"),
+        ("Eクラス", "Mercedes-Benz E-Klasse"),
+        ("BMW 3シリーズ", "BMW 3er"),
+        // The trim level is no Ford Custom.
+        ("タント カスタム", "Daihatsu Tanto"),
+        ("サクラ", "Nissan Sakura"),
+        ("ミニ", "Mini Mini"),
+        ("トヨタ アクア 2012年", "Toyota Aqua"),
+    ]);
+    for vin in ["3N6DD23T0CK000001", "3N6PD23Y0DK000001"] {
+        assert_eq!(models_of(vin).0, "Nissan Terrano Pickup D22", "{vin}");
+    }
+    // The SUV of that name keeps its place.
+    assert_eq!(
+        catalog::search("nissan terrano 2000", 5)[0].generation,
+        "R20"
+    );
+}
+
+/// The Dongfeng 007 is the eπ 007 for export, one car and not two.
+#[test]
+fn the_dongfeng_007_is_listed_once() {
+    let _guard = lock();
+    for query in ["dongfeng 007", "dongfeng eπ 007", "dongfeng epi 007"] {
+        let found = catalog::search(query, 5);
+        assert_eq!(found.len(), 1, "{query}");
+        assert_eq!(found[0].model, "007");
+    }
+}
+
+/// Morris and AC are brands of their own: their names lead to their cars and
+/// not to the Austin and the Shelby as well.
+#[test]
+fn names_of_british_brands_lead_to_their_own_cars() {
+    let _guard = lock();
+    for (query, brand) in [("morris marina", "Morris"), ("ac cobra", "AC")] {
+        let found = catalog::search(query, 5);
+        assert_eq!(found.len(), 1, "{query}");
+        assert_eq!(found[0].brand, brand, "{query}");
+    }
+    for (query, brand) in [("austin marina", "Austin"), ("shelby cobra", "Shelby")] {
+        assert_eq!(catalog::search(query, 5)[0].brand, brand, "{query}");
+    }
 }
 
 /// Cars sold outside Europe and North America (data/vehicles/world_*.csv):
@@ -2732,4 +2933,26 @@ fn cars_of_another_maker_do_not_get_the_codes_of_the_badge() {
         let g = catalog::generations("Volvo", model)[0];
         assert_eq!(catalog::code_brand(g), "Volvo", "{model}");
     }
+}
+
+#[test]
+fn versions_are_found_under_their_model() {
+    // Names of data/search_names.csv: the VIN of an RS 6 says A6 as well.
+    for (query, model, generation) in [
+        ("RS6", "A6", "C5"),
+        ("audi rs 6 2009", "A6", "C6"),
+        ("golf 5 gti", "Golf", "V"),
+        ("rs4 b7", "A4", "B7"),
+        ("octavia rs 2021", "Octavia", "IV"),
+        ("beetle cabrio 2013", "Beetle", "II"),
+        ("beetle convertible 2005", "New Beetle Cabriolet", "I"),
+    ] {
+        let g = catalog::search(query, 5)[0];
+        assert_eq!((g.model, g.generation), (model, generation), "{query}");
+    }
+    let all: Vec<_> = catalog::search("rs6", 4)
+        .iter()
+        .map(|g| g.generation)
+        .collect();
+    assert_eq!(all, ["C5", "C6", "C7", "C8"]);
 }

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { BoardValue } from "../pages/board/values";
 import { UNTRIED, askFor, sectionsOf, withoutEmptyParts } from "./allValues";
 import { pidRef } from "./boards";
+import { derivedBoardValues } from "./derivedCatalog";
+import { carSettingBoardValues } from "./carSettings";
 
 const pid = (key: number, of = key): BoardValue => ({ ref: pidRef(key), key, pid: of, name: `P${key}`, unit: "", group: "Engine" });
 const own = (key: number, more: Partial<BoardValue> = {}): BoardValue => ({ ref: `pack|made|7E0|22${key}|v`, key, name: `C${key}`, unit: "", group: "Made", ...more });
@@ -20,6 +22,19 @@ describe("every value of the car", () => {
   it("leaves out what the car did not deliver, with every part of that answer", () => {
     const values = [pid(0x0c), pid(0x67), pid(0x167, 0x67), own(900)];
     expect(names(sectionsOf(values, [0x0c, 0x67], new Set(["made"]), new Set([0x67, 900])))).toEqual([["P12"]]);
+  });
+
+  it("has no settings from the garage, the car does not deliver them", () => {
+    expect(names(sectionsOf([pid(0x0c), ...carSettingBoardValues()], [0x0c], NONE, NONE))).toEqual([["P12"]]);
+  });
+
+  it("has only the calculated values the car can have, and none of the garage", () => {
+    const keys = (has: number[]) => sectionsOf(derivedBoardValues(), has, NONE, NONE).flatMap((x) => x.values.map((v) => v.key - 0x60000000));
+    expect(keys([0x0c])).toEqual([]);
+    expect(keys([0x0d])).toEqual([1, 2, 3]);
+    expect(keys([0x2f])).toEqual([23]);
+    expect(keys([0x0d, 0x10])).not.toContain(24);
+    expect(keys([0x0d, 0x10, 0x2f])).toHaveLength(23);
   });
 
   it("guesses no standard values without a list of the car", () => {

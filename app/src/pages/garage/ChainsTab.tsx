@@ -5,8 +5,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { call, on } from "../../api";
 import type { CustomRow, GarageCar, GarageLocalHelper } from "../../api";
-import { Button, Check, Note } from "../../components/ui";
-import { translator } from "../../i18n";
+import { Button, Check, Note, Select, TextInput } from "../../components/ui";
+import { localeNumber, translator } from "../../i18n";
 import { carValue } from "../../state/carAccess";
 import { carKey, setFuelData, setOwnValues } from "../../state/garage";
 import {
@@ -17,28 +17,42 @@ import {
   type ChainStage,
   type OwnValues,
 } from "../../state/ownValues";
-import { detectLegacySelfRefInFormula, moveChainStage, removeChainStage, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
+import { adoptStandIn, chainSources, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, standInOf, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
+import { derivedRows } from "../../state/derivedCatalog";
+import { session } from "../../state/session";
 
 const tr = translator("caruspex::GaragePage");
 
 const TARGETS = ["pid:012F", "pid:010D", "pid:0105", "spn:184", "spn:185", "val:FuelRate", "val:FuelEconomy", "val:FuelEconomyInstant", "val:FuelRemaining", "val:DistanceToEmpty"];
 
-function targetLabel(target: string): string {
+function targetCode(target: string): string {
   if (target.startsWith("pid:")) return "[" + target.slice(4) + "]";
   if (target.startsWith("spn:")) return "spn{" + target.slice(4) + "}";
   if (target.startsWith("val:")) return "val{" + target.slice(4) + "}";
   return target;
 }
 
-const shown = (v: number | null | undefined) => (typeof v === "number" && Number.isFinite(v) ? String(Math.round(v * 1000) / 1000) : tr("keine Daten"));
+const shown = (v: number | null | undefined) => (typeof v === "number" && Number.isFinite(v) ? localeNumber(v, Math.abs(v) < 10 ? 2 : 1) : tr("keine Daten"));
 
 type Trace = { id: string; input: number | null; output: number | null };
+
+// The chains as the backend checks them.
+function forCheck(values: OwnValues, sources: CustomRow[]): Record<string, unknown[]> {
+  const byRef = new Map(sources.map((r) => [refOf(r), r.key]));
+  return Object.fromEntries(
+    Object.entries(values.chains).map(([target, list]) => [
+      target,
+      list.map((st) => ({ ...st, formula: st.formula ?? "", helpers: st.helpers ?? [], key: (st.source && byRef.get(st.source)) || 0 })),
+    ]),
+  );
+}
 
 export function ChainsTab({ car }: { car: GarageCar }) {
   const id = carKey(car);
   const values = useMemo(() => cleanOwnValues(carValue("OwnValues", car)), [car]);
   const imported = useImported();
   const [packSources, setPackSources] = useState<CustomRow[]>([]);
+  const [pidNames, setPidNames] = useState<Record<string, string>>({});
   const [target, setTarget] = useState("pid:012F");
   const [newTarget, setNewTarget] = useState("");
   const [formula, setFormula] = useState("");
@@ -51,6 +65,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   const [helperEq, setHelperEq] = useState("");
   const [helperKeep, setHelperKeep] = useState(false);
   const [cycle, setCycle] = useState("");
+  const [resting, setResting] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [traces, setTraces] = useState<Record<string, Trace[]>>({});
 
@@ -59,22 +74,20 @@ export function ChainsTab({ car }: { car: GarageCar }) {
     void loadPackSources().then((rows) => {
       if (alive) setPackSources(rows);
     });
+    void call("pid_table")
+      .then((rows) => {
+        if (!alive || !rows) return;
+        const names: Record<string, string> = {};
+        for (const row of rows) names["pid:01" + row.pid.toString(16).toUpperCase().padStart(2, "0")] ??= row.name;
+        setPidNames(names);
+      })
+      .catch(() => undefined);
     return () => {
       alive = false;
     };
   }, [id]);
 
-  const allSources = useMemo(() => {
-    const seen = new Set<string>();
-    const out: CustomRow[] = [];
-    for (const r of [...imported, ...packSources]) {
-      const ref = refOf(r);
-      if (seen.has(ref)) continue;
-      seen.add(ref);
-      out.push(r);
-    }
-    return out;
-  }, [imported, packSources]);
+  const allSources = useMemo(() => chainSources([...imported, ...packSources]), [imported, packSources]);
 
   const resetEditor = () => {
     setFormula("");
@@ -100,28 +113,36 @@ export function ChainsTab({ car }: { car: GarageCar }) {
     });
   }, []);
 
+  const targetLabel = (key: string): string => {
+    const name = pidNames[key] ?? derivedRows().find((row) => "val:" + row.name === key)?.label;
+    return name ? `${name} ${targetCode(key)}` : targetCode(key);
+  };
   const targets = [...new Set([...TARGETS, ...Object.keys(values.chains)])];
   const stages = values.chains[target] ?? [];
   const trace = traces[target] ?? [];
 
+  const standIn = standInOf(values, target);
+  const standInName = standIn && (allSources.find((r) => refOf(r) === standIn.value)?.name ?? standIn.value);
+  const fuel = target === "pid:012F" && !standIn ? carValue("FuelSource", car) : undefined;
+  const before = standInName ?? (fuel?.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.pack ? fuel.name : undefined);
+
+  // Chains from an import or a backup can read each other as well.
+  useEffect(() => {
+    let alive = true;
+    void call("check_override_chains", { chains: forCheck(values, allSources) })
+      .catch(() => null)
+      .then((path) => {
+        if (alive) setResting(path ?? "");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [values, allSources]);
+
   // Saves only when the change creates no cycle; otherwise the previous
   // chains stay and the cycle path is shown.
   const save = async (next: OwnValues) => {
-    const chains: Record<string, unknown[]> = {};
-    const byRef = new Map(allSources.map((r) => [refOf(r), r]));
-    for (const [key, list] of Object.entries(next.chains)) {
-      chains[key] = list.map((st) => ({
-        id: st.id,
-        owner: st.owner,
-        formula: st.formula ?? "",
-        helpers: st.helpers ?? [],
-        key: (st.source && byRef.get(st.source)?.key) || 0,
-        factor: st.factor,
-        offset: st.offset,
-        enabled: st.enabled,
-        keepState: !!st.keepState,
-      }));
-    }
+    const chains = forCheck(next, allSources);
     let path: string | null;
     try {
       path = await call("check_override_chains", { chains });
@@ -173,7 +194,10 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       ...(allHelpers.length > 0 ? { helpers: allHelpers } : {}),
     };
     const usesInput = /INPUT\s*\(/i.test(text) || allHelpers.some((h) => /INPUT\s*\(/i.test(h.equation));
-    void save(upsertChainStage(values, target, stage, usesInput ? "end" : "start"));
+    // The old stand-in comes along as a stage, or the new one would push it out.
+    const connected = session.get();
+    const has = (connected.carId || connected.vin) === id && connected.carPids.includes(Number.parseInt(target.slice(6), 16));
+    void save(upsertChainStage(adoptStandIn(values, target, has), target, stage, usesInput || stages.length === 0 ? "end" : "start"));
     resetEditor();
   };
 
@@ -185,146 +209,162 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   };
 
   return (
-    <div className="garage-chains">
-      <h3>{tr("Override-Ketten")}</h3>
-      <p>{tr("Jede Stufe liefert einen Wert oder verändert mit INPUT() den Wert der Stufe davor. Die Reihenfolge bestimmst du hier.")}</p>
-      <label>
-        {tr("Zielwert")}
-        <select className="input" value={target} onChange={(e) => setTarget(e.target.value)}>
-          {targets.map((x) => (
-            <option key={x} value={x}>
-              {targetLabel(x)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {tr("Anderer Zielwert")}
-        <input className="input" value={newTarget} onChange={(e) => setNewTarget(e.target.value)} placeholder="pid:0105" />
-      </label>
-      <Button small onClick={addTarget}>
-        {tr("Zielwert wählen")}
-      </Button>
+    <div className="garage-tab garage-chains">
+      <p className="hint">{tr("Jede Stufe liefert einen Wert oder verändert mit INPUT() den Wert der Stufe davor. Die Reihenfolge bestimmst du hier.")}</p>
+      <div className="form-grid garage-form">
+        <label htmlFor="chain-target">{tr("Zielwert")}</label>
+        <div className="garage-form-control">
+          <Select id="chain-target" value={target} onChange={setTarget} options={targets.map((x) => ({ value: x, label: targetLabel(x) }))} />
+        </div>
+      </div>
 
-      {stages.length === 0 ? <p>{tr("Für diesen Wert gibt es noch keine Stufe.")}</p> : null}
-      <ol>
+      {before ? <Note>{tr("Bisheriger Ersatzwert, läuft vor der ersten Stufe: %1", before)}</Note> : null}
+      {resting && !cycle ? <Note tone="var(--warn)">{tr("Ketten, die sich im Kreis lesen, ruhen: %1", resting)}</Note> : null}
+      {stages.length === 0 ? <p className="subtle">{tr("Für diesen Wert gibt es noch keine Stufe.")}</p> : null}
+      <ol className="garage-stages">
         {stages.map((s, i) => {
           const seen = trace.find((x) => x.id === s.id);
+          const source = s.source && (allSources.find((row) => refOf(row) === s.source)?.name ?? s.source);
           return (
             <li key={s.id}>
-              <span>
-                {i + 1}. {s.formula || s.source || s.id} <small>({s.owner})</small>
-                {s.factor !== 1 || s.offset !== 0 ? <small> (*{s.factor} + {s.offset})</small> : null}
-                {s.keepState ? <small> [{tr("Zustand behalten")}]</small> : null}
-                {s.helpers && s.helpers.length > 0 ? <small> [{tr("Hilfswerte")}: {s.helpers.map((h) => h.name).join(", ")}]</small> : null}
-              </span>
-              {s.enabled && seen ? (
-                <small>
-                  {" "}
-                  {tr("Eingang")}: {shown(seen.input)}, {tr("Ausgang")}: {shown(seen.output)}
-                </small>
-              ) : null}
-              <Check checked={s.enabled} onChange={(on) => void save(toggleChainStage(values, target, s.id, on))}>
-                {tr("Aktiv")}
-              </Check>
-              <Button small disabled={i === 0} onClick={() => void save(moveChainStage(values, target, s.id, -1))}>
-                {tr("Nach oben")}
-              </Button>
-              <Button small disabled={i === stages.length - 1} onClick={() => void save(moveChainStage(values, target, s.id, 1))}>
-                {tr("Nach unten")}
-              </Button>
-              <Button
-                small
-                onClick={() => {
-                  setEditing(s.id);
-                  setFormula(s.formula ?? "");
-                  setSource(s.source ?? "");
-                  setFactorText(String(s.factor));
-                  setOffsetText(String(s.offset));
-                  setKeepState(!!s.keepState);
-                  setHelpers((s.helpers ?? []).map((h) => ({ name: h.name, equation: h.equation, ...(h.keepState ? { keepState: true } : {}) })));
-                  setHelperName("");
-                  setHelperEq("");
-                  setHelperKeep(false);
-                }}
-              >
-                {tr("Bearbeiten")}
-              </Button>
-              <Button small onClick={() => void save(removeChainStage(values, target, s.id))}>
-                {tr("Entfernen")}
-              </Button>
+              <div className="garage-stage-text">
+                <strong className={s.formula ? "ltr mono" : undefined}>{s.formula || source || s.id}</strong>
+                <span className="small subtle">
+                  {[
+                    s.owner === "user" ? "" : s.owner,
+                    s.factor !== 1 || s.offset !== 0 ? `× ${localeNumber(s.factor, 3)} + ${localeNumber(s.offset, 3)}` : "",
+                    s.keepState ? tr("Zustand behalten") : "",
+                    s.helpers && s.helpers.length > 0 ? `${tr("Hilfswerte")}: ${s.helpers.map((h) => h.name).join(", ")}` : "",
+                    s.enabled && seen ? `${tr("Eingang")}: ${shown(seen.input)}, ${tr("Ausgang")}: ${shown(seen.output)}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </div>
+              <div className="garage-bar">
+                <Check checked={s.enabled} onChange={(on) => void save(toggleChainStage(values, target, s.id, on))}>
+                  {tr("Aktiv")}
+                </Check>
+                {stages.length > 1 ? (
+                  <>
+                    <Button small disabled={i === 0} onClick={() => void save(moveChainStage(values, target, s.id, -1))}>
+                      {tr("Nach oben")}
+                    </Button>
+                    <Button small disabled={i === stages.length - 1} onClick={() => void save(moveChainStage(values, target, s.id, 1))}>
+                      {tr("Nach unten")}
+                    </Button>
+                  </>
+                ) : null}
+                <Button
+                  small
+                  onClick={() => {
+                    setEditing(s.id);
+                    setFormula(s.formula ?? "");
+                    setSource(s.source ?? "");
+                    setFactorText(String(s.factor));
+                    setOffsetText(String(s.offset));
+                    setKeepState(!!s.keepState);
+                    setHelpers((s.helpers ?? []).map((h) => ({ name: h.name, equation: h.equation, ...(h.keepState ? { keepState: true } : {}) })));
+                    setHelperName("");
+                    setHelperEq("");
+                    setHelperKeep(false);
+                  }}
+                >
+                  {tr("Bearbeiten")}
+                </Button>
+                <Button small variant="ghost" icon="trash" onClick={() => void save(removeChainStage(values, target, s.id))}>
+                  {tr("Entfernen")}
+                </Button>
+              </div>
               {s.formula && detectLegacySelfRefInFormula(target, s.formula) ? <Note tone="var(--warn)">{tr("Diese Stufe liest ihren eigenen Zielwert. Das wird wie INPUT() gelesen. Schreib INPUT() statt des Zielwerts.")}</Note> : null}
             </li>
           );
         })}
       </ol>
 
-      <label>
-        {tr("Formel der Stufe")}
-        <input className="input" value={formula} onChange={(e) => setFormula(e.target.value)} placeholder="SLEW(0.05:INPUT())" />
-      </label>
-      <label>
-        {tr("Quelle der Stufe")}
-        <select className="input" value={source} onChange={(e) => setSource(e.target.value)}>
-          <option value="">{tr("keine")}</option>
-          {allSources.map((r) => (
-            <option key={refOf(r)} value={refOf(r)}>
-              {r.pack ? r.name + " (" + r.pack + ")" : r.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        {tr("Faktor")}
-        <input className="input" type="number" step="any" value={factorText} onChange={(e) => setFactorText(e.target.value)} />
-      </label>
-      <label>
-        {tr("Versatz")}
-        <input className="input" type="number" step="any" value={offsetText} onChange={(e) => setOffsetText(e.target.value)} />
-      </label>
+      <h3>{editing ? tr("Bearbeiten") : tr("Stufe hinzufügen")}</h3>
+      <div className="form-grid garage-form">
+        <label htmlFor="chain-formula">{tr("Formel der Stufe")}</label>
+        <div className="garage-form-control">
+          <TextInput id="chain-formula" value={formula} onChange={setFormula} placeholder="SLEW(0.05:INPUT())" />
+        </div>
+        <label htmlFor="chain-source">{tr("Quelle der Stufe")}</label>
+        <div className="garage-form-control">
+          <Select
+            id="chain-source"
+            value={source}
+            onChange={setSource}
+            options={[{ value: "", label: tr("keine") }, ...allSources.map((r) => ({ value: refOf(r), label: r.pack ? r.name + " (" + r.pack + ")" : r.name }))]}
+          />
+        </div>
+        <label htmlFor="chain-factor">{tr("Faktor")}</label>
+        <div className="garage-form-control">
+          <TextInput id="chain-factor" type="number" step="any" value={factorText} onChange={setFactorText} />
+        </div>
+        <label htmlFor="chain-offset">{tr("Versatz")}</label>
+        <div className="garage-form-control">
+          <TextInput id="chain-offset" type="number" step="any" value={offsetText} onChange={setOffsetText} />
+        </div>
+      </div>
       <Check checked={keepState} onChange={setKeepState}>
         {tr("Zustand behalten")}
       </Check>
 
-      <div className="garage-chain-helpers">
-        <h4>{tr("Hilfswerte")}</h4>
-        {helpers.length > 0 ? (
-          <ul>
-            {helpers.map((h) => (
-              <li key={h.name}>
-                <span>
-                  {h.name} = {h.equation}
-                  {h.keepState ? <small> [{tr("Zustand behalten")}]</small> : null}
-                </span>
-                <Button small onClick={() => setHelpers((prev) => prev.filter((x) => x.name !== h.name))}>
-                  {tr("Entfernen")}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <label>
-          {tr("Name des Hilfswerts")}
-          <input className="input" value={helperName} onChange={(e) => setHelperName(e.target.value)} placeholder="smoothed" />
-        </label>
-        <label>
-          {tr("Formel des Hilfswerts")}
-          <input className="input" value={helperEq} onChange={(e) => setHelperEq(e.target.value)} placeholder="EWMAF(0.05:INPUT())" />
-        </label>
-        <Check checked={helperKeep} onChange={setHelperKeep}>
-          {tr("Zustand behalten")}
-        </Check>
-        <Button small onClick={addHelper}>
-          {tr("Hilfswert hinzufügen")}
+      <details className="fold" open={helpers.length > 0 || undefined}>
+        <summary>{tr("Hilfswerte")}</summary>
+        <div className="garage-tab">
+          {helpers.map((h) => (
+            <div key={h.name} className="garage-line">
+              <span className="grow ltr mono">
+                {h.name} = {h.equation}
+                {h.keepState ? ` (${tr("Zustand behalten")})` : null}
+              </span>
+              <Button small variant="ghost" icon="trash" onClick={() => setHelpers((prev) => prev.filter((x) => x.name !== h.name))}>
+                {tr("Entfernen")}
+              </Button>
+            </div>
+          ))}
+          <div className="form-grid garage-form">
+            <label htmlFor="chain-helper">{tr("Name des Hilfswerts")}</label>
+            <div className="garage-form-control">
+              <TextInput id="chain-helper" value={helperName} onChange={setHelperName} placeholder="smoothed" />
+            </div>
+            <label htmlFor="chain-helper-formula">{tr("Formel des Hilfswerts")}</label>
+            <div className="garage-form-control">
+              <TextInput id="chain-helper-formula" value={helperEq} onChange={setHelperEq} placeholder="EWMAF(0.05:INPUT())" />
+            </div>
+          </div>
+          <div className="garage-bar">
+            <Check checked={helperKeep} onChange={setHelperKeep}>
+              {tr("Zustand behalten")}
+            </Check>
+            <Button small onClick={addHelper}>
+              {tr("Hilfswert hinzufügen")}
+            </Button>
+          </div>
+        </div>
+      </details>
+
+      <div className="garage-bar">
+        <Button variant="primary" onClick={addStage}>
+          {editing ? tr("Stufe speichern") : tr("Stufe hinzufügen")}
         </Button>
       </div>
-
-      <Button onClick={addStage}>{editing ? tr("Stufe speichern") : tr("Stufe hinzufügen")}</Button>
       {cycle ? (
         <Note tone="var(--warn)">
           {tr("Nicht gespeichert, die Änderung ergibt einen Kreis:")} {cycle}
         </Note>
       ) : null}
+
+      <details className="fold">
+        <summary>{tr("Anderer Zielwert")}</summary>
+        <div className="garage-bar">
+          <TextInput aria-label={tr("Anderer Zielwert")} value={newTarget} onChange={setNewTarget} placeholder="pid:0105" />
+          <Button small onClick={addTarget}>
+            {tr("Zielwert wählen")}
+          </Button>
+        </div>
+      </details>
     </div>
   );
 }
@@ -333,16 +373,16 @@ export function FuelDataSettings({ car }: { car: GarageCar }) {
   const id = carKey(car);
   const values = cleanOwnValues(carValue("OwnValues", car));
   return (
-    <div className="garage-fuel-data">
+    <div className="garage-tab garage-fuel-data">
       <Check checked={values.collectFuelData === true} onChange={(on) => setFuelData(id, { collectFuelData: on })}>
         {tr("Kraftstoff- und Streckendaten sammeln")}
       </Check>
       <Check checked={values.integratorOff !== true} onChange={(on) => setFuelData(id, { integratorOff: !on })}>
         {tr("Kraftstoff und Strecke mitrechnen")}
       </Check>
-      <div>
+      <div className="garage-bar">
         <Button small onClick={() => void call("fuel_economy_reset", { scope: "since_reset", car: id })}>
-          {tr("Seit dem letzten Zurücksetzen zurücksetzen")}
+          {tr("Zähler seit dem letzten Zurücksetzen auf null setzen")}
         </Button>
         <Button small onClick={() => void call("fuel_economy_reset", { scope: "all_time", car: id })}>
           {tr("Gesamtwerte zurücksetzen")}

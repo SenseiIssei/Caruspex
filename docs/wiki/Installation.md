@@ -16,6 +16,9 @@ The Windows and macOS packages are **not signed with a paid certificate**, so th
 start. How to make sure that a file is the real one is on
 [Updates and verifying downloads](Updates-and-verifying-downloads.md).
 
+All packages come from GitHub, which cannot always be reached from mainland China. If the download breaks off, try again
+later or on another network. There is no official copy anywhere else. If you got a file from someone else, check it before you open it.
+
 ## Windows
 
 1. Run the installer. It can also put the command line tool `caruspex_cli` on the search path, and it installs

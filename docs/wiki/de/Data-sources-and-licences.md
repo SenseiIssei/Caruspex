@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: c7a1a49f -->
 # Datenquellen und Lizenzen
 
 ## Das Programm
@@ -19,6 +19,7 @@ solange der Lizenztext dabeibleibt. Die enthaltenen Bibliotheken und ihre Lizenz
 | Motorkennbuchstaben | Wikipedia | CC BY-SA 4.0 |
 | Herstellercodes der Fahrgestellnummer | NHTSA, Wikidata, Wikibooks | gemeinfrei, CC0, CC BY-SA 4.0 |
 | Abmessungen | Datenblätter der Hersteller, Wikidata, niederländisches Fahrzeugregister [RDW](https://opendata.rdw.nl) | Fakten, CC0 |
+| Chinesische, japanische und koreanische Namen der Autos | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Rückrufe | RDW und NHTSA | CC0, gemeinfrei |
 | Schriften | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

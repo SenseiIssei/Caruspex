@@ -126,7 +126,7 @@ impl Worker {
     fn truck_connected_event(&mut self, adapter: &str, transport: &str, protocol: &str) {
         self.watch_link();
         self.runtime_derived_values.clear();
-        self.forget_battery_values();
+        self.battery = Default::default();
         let mut route = self.route.clone();
         route.protocol = "J1939".into();
         self.emit(
@@ -136,6 +136,7 @@ impl Worker {
                 "transport": transport,
                 "protocol": protocol,
                 "rawCan": self.can_link.is_some(),
+                "port": self.port().key(),
                 "stnBuses": Vec::<String>::new(),
                 "route": route,
                 "j1939": true,
@@ -162,6 +163,7 @@ impl Worker {
             self.facts.protocols_tried = trace.protocols_tried;
             self.facts.bus_error = trace.bus_error;
         }
+        self.facts.only_echo |= trace.only_echo;
         if let Err(error) = result {
             self.elm.disconnect();
             return Err(error);
@@ -379,6 +381,7 @@ impl Worker {
             fault_count: active_count as i32,
             monitor_names: Vec::new(),
             monitor_ready: Vec::new(),
+            diesel: true,
         };
         self.emit("status", json!({ "row": status }));
         self.emit("faults", json!({ "rows": rows }));
@@ -552,22 +555,33 @@ impl Worker {
     }
 
     pub(super) fn emit_truck_values(&mut self) {
-        let Some(values) = self.with_truck(|s, _| s.values()) else {
+        let Some(values) = self.with_truck(|s, _| s.fresh_values()) else {
             return;
         };
         let time = app_seconds();
         let mut rows = Vec::new();
         let mut live = Vec::new();
         let mut fuel_rows = Vec::new();
+        let mut spns: Vec<u32> = (values.iter())
+            .filter(|v| !matches!(v.reading, Reading::NotAvailable))
+            .map(|v| v.spn)
+            .collect();
+        spns.dedup();
+        // Of two units with the same value the lower address counts, the
+        // engine is 00.
+        let sent = values.iter().rev().filter_map(|v| match v.reading {
+            Reading::Value(x) => Some((v.spn, x)),
+            _ => None,
+        });
+        let chained = self.run_spn_chains(sent.collect(), &spns);
         for v in values {
             let (mut value, mut state) = match v.reading {
                 Reading::Value(x) => (x, "value"),
                 Reading::Error => (0.0, "error"),
                 Reading::NotAvailable => continue,
             };
-            if let Some(chained) = self.apply_spn_chain(v.spn, (state == "value").then_some(value))
-            {
-                match chained {
+            if let Some(chained) = chained.get(&v.spn) {
+                match *chained {
                     Some(x) => {
                         value = x;
                         state = "value";
@@ -767,6 +781,33 @@ mod tests {
         );
         worker.handle(Job::Close);
         assert!(!worker.truck_connected());
+    }
+
+    /// Ignition off: nothing comes any more, and the last engine speed was
+    /// sent on as a new one with every tick.
+    #[test]
+    fn a_truck_that_stopped_sending_has_no_new_values() {
+        let (mut worker, sink) = truck_worker();
+        worker.handle(Job::ReadDetails);
+        worker.truck_tick();
+        let has = |rows: &[Value], spn: u32| {
+            let rows = rows.last().unwrap()["rows"].as_array().unwrap();
+            rows.iter().any(|v| v["spn"] == spn)
+        };
+        assert!(has(&sink.take("j1939_values"), 190));
+        assert!(!sink.take("live_values").is_empty());
+
+        worker
+            .truck_session
+            .set_fresh_for(std::time::Duration::from_millis(1));
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        worker.emit_truck_values();
+        let rows = sink.take("j1939_values");
+        assert!(!has(&rows, 190), "{rows:?}");
+        assert!(has(&rows, 247), "the engine hours still stand");
+        let live = sink.take("live_values");
+        let speed = live.iter().flat_map(|v| v["rows"].as_array().unwrap());
+        assert!(speed.into_iter().all(|row| row["pid"] != 0x0C), "{live:?}");
     }
 
     #[test]

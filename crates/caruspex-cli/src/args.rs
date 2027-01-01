@@ -87,6 +87,8 @@ pub(crate) struct Options {
     pub rate: i32,
     /// j1939: clear the faults after reading them.
     pub clear: bool,
+    /// --yes: clear without asking, for scripts.
+    pub yes: bool,
     /// `--help` after a command: print the usage text and do nothing else.
     pub help: bool,
     /// kkl: scan all known control units.
@@ -138,6 +140,7 @@ impl Options {
             csv_path: String::new(),
             rate: 0,
             clear: false,
+            yes: false,
             scan: false,
             help: false,
             address: -1,
@@ -239,6 +242,7 @@ impl Options {
                     o.every = number(&argv[i])?;
                 }
                 "--clear" => o.clear = true,
+                "--yes" => o.yes = true,
                 "--scan" => o.scan = true,
                 "--address" if has_value => {
                     i += 1;

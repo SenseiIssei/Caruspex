@@ -6,11 +6,13 @@
 import { carFormulaData, carValue, useCarValue } from "./carAccess";
 import { useMemo } from "react";
 import { call, on } from "../api";
-import type { CustomRow, GarageChainStage, GarageLocalHelper, GarageOwnValues, PidInfo, PidPackInfo } from "../api";
+import type { CustomRow, GarageChainStage, GarageOwnValues, PidInfo, PidPackInfo } from "../api";
+import { toast } from "../components/Toast";
+import { t } from "../i18n";
 import { conversion } from "../lib/convertUnit";
 import { createStore, useStore } from "../lib/store";
 import { ownRef, packRef } from "./boards";
-import { carKey, garageStore, setOwnValues, useGarage } from "./garage";
+import { carKey, cleanChains, garageStore, setOwnValues, useGarage } from "./garage";
 import { readAlong } from "./liveRun";
 import { session, useSession } from "./session";
 
@@ -22,7 +24,6 @@ export interface StandIn {
   always: boolean;
 }
 
-export type ChainLocalHelper = GarageLocalHelper;
 export type ChainStage = GarageChainStage;
 
 export interface OwnValues {
@@ -55,43 +56,11 @@ export function cleanOwnValues(raw: unknown): OwnValues {
   const refs = (list: unknown): string[] =>
     Array.isArray(list) ? [...new Set(list.filter((v): v is string => typeof v === "string" && /^(own|pack)\|/.test(v)))] : [];
   const pids = new Set<number>();
-  const chains: Record<string, ChainStage[]> = {};
-  if (from.chains && typeof from.chains === "object") {
-    for (const [target, list] of Object.entries(from.chains)) {
-      if (!/^(pid:|spn:|val:).+/.test(target) || !Array.isArray(list)) continue;
-      const seenIds = new Set<string>();
-      const cleaned: ChainStage[] = [];
-      for (const st of list) {
-        if (!st || typeof st.id !== "string" || !st.id || seenIds.has(st.id)) continue;
-        seenIds.add(st.id);
-        const factor = typeof st.factor === "number" && Number.isFinite(st.factor) ? st.factor : 1;
-        const offset = typeof st.offset === "number" && Number.isFinite(st.offset) ? st.offset : 0;
-        const helpers: ChainLocalHelper[] = Array.isArray(st.helpers)
-          ? st.helpers.filter(
-              (h): h is ChainLocalHelper =>
-                !!h && typeof h.name === "string" && h.name.trim() !== "" && typeof h.equation === "string",
-            )
-          : [];
-        cleaned.push({
-          id: st.id,
-          owner: typeof st.owner === "string" && st.owner ? st.owner : "user",
-          ...(typeof st.formula === "string" && st.formula ? { formula: st.formula } : {}),
-          ...(helpers.length > 0 ? { helpers } : {}),
-          ...(typeof st.source === "string" && /^(own|pack)|/.test(st.source) ? { source: st.source } : {}),
-          factor,
-          offset,
-          enabled: st.enabled !== false,
-          ...(st.keepState ? { keepState: true } : {}),
-        });
-      }
-      if (cleaned.length > 0) chains[target] = cleaned;
-    }
-  }
   return {
     off: refs(from.off),
     along: refs(from.along),
     keep: refs(from.keep),
-    chains,
+    chains: cleanChains(from.chains),
     standIns: (Array.isArray(from.standIns) ? from.standIns : []).flatMap((s) => {
       if (!Number.isInteger(s?.pid) || refs([s.value]).length === 0 || pids.has(s.pid)) return [];
       pids.add(s.pid);
@@ -340,5 +309,6 @@ export function startOwnValues(): void {
   on("custom_imported", ({ rows }) => {
     if (rows.length > 0) void loadImported();
   });
+  on("chain_warning", ({ path }) => toast(t("caruspex::GaragePage", "Ketten, die sich im Kreis lesen, ruhen: %1", path), "warning"));
   void loadImported();
 }

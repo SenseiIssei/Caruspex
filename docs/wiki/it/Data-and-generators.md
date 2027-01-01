@@ -1,4 +1,4 @@
-<!-- en: 01a969fb -->
+<!-- en: bbd42c89 -->
 # Dati e generatori
 
 Le conoscenze di Caruspex stanno in file di testo. Script Python li trasformano in tabelle Rust, che vengono incorporate nel
@@ -15,6 +15,7 @@ confronta le due cose.
 | Codici motore | `data/engines/` | `tools/gen_engines.py` |
 | Codici del costruttore nel VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | Dimensioni | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
+| Nomi cinesi, giapponesi e coreani delle auto | `data/names/` | `tools/gen_names.py` |
 | Forme di carrozzeria per la vista 3D | `data/shapes/` | `tools/gen_shapes.py` |
 | Richiami | le autorità | `tools/gen_recalls.py` |
 | Auto testate | `data/tested.json` | `tools/readme_languages.py` |

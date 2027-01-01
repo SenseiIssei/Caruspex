@@ -2959,7 +2959,7 @@ impl CarSetting {
                 _ => None,
             },
             CarSetting::FuelCO2 => match settings.engine_fuel {
-                Some(1.0) => Some(CarValue::Number(2.31)),
+                Some(1.0) => Some(CarValue::Number(2.37)),
                 Some(2.0) => Some(CarValue::Number(2.65)),
                 _ => None,
             },

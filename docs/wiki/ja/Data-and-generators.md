@@ -1,7 +1,7 @@
-<!-- en: 01a969fb -->
+<!-- en: bbd42c89 -->
 # データとジェネレーター
 
-Caruspex の知識はテキストファイルにあります。Python スクリプトがそれを Rust の表に変換し、プログラムに組み込みます。**`generated` フォルダー内のファイルは決して編集しないでください**。元を直してジェネレーターを実行します。CI が両者を比較します。
+Caruspex の知識はテキストファイルに入っています。Python スクリプトがそれを Rust の表に変換し、プログラムに組み込みます。**`generated` フォルダー内のファイルは決して編集しないでください**。元のデータを直して、ジェネレーターを実行します。CI が両者を比較します。
 
 | データ | 元 | ジェネレーター |
 |---|---|---|
@@ -13,6 +13,7 @@ Caruspex の知識はテキストファイルにあります。Python スクリ�
 | エンジンコード | `data/engines/` | `tools/gen_engines.py` |
 | VIN のメーカーコード | `data/wmi/` | `tools/gen_wmi.py` |
 | 寸法 | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
+| 車の中国語名、日本語名、韓国語名 | `data/names/` | `tools/gen_names.py` |
 | 3D 表示用のボディ形状 | `data/shapes/` | `tools/gen_shapes.py` |
 | リコール | 各当局 | `tools/gen_recalls.py` |
 | テスト済みの車 | `data/tested.json` | `tools/readme_languages.py` |
@@ -21,13 +22,13 @@ Caruspex の知識はテキストファイルにあります。Python スクリ�
 
 ## データのルール
 
-- **すべての行に情報源が必要** で、情報源は自由に使えるものでなければなりません：パブリックドメイン、CC0、CC BY、CC BY-SA、または緩やかなライセンス。
+- **すべての行に情報源が必要** です。情報源は、パブリックドメイン、CC0、CC BY、CC BY-SA、または寛容型 (permissive) のライセンスで、自由に使えるものに限ります。
 - メーカーのソフトウェア、有料データベース、有料規格、フォーラム、流出文書、GPL プロジェクトからは何も取りません。
-- 事実を取り、言い回しは取りません。文章は Caruspex 独自のものです。
+- 使うのは事実だけで、言い回しは写しません。文章は Caruspex 独自のものです。
 - CC BY-SA のデータは、ライセンスとともに専用フォルダーに置きます。
-- 間違った計算式は、ないより悪いです。情報源が不確かなら、値は入れません。
+- 間違った計算式なら、ないほうがましです。情報源が不確かな値は入れません。
 
-調べたすべての情報源（使えなかったものを含む）は [docs/code-sources.md](../code-sources.md) にあります。
+調べたすべての情報源 (使えなかったものを含む) は [docs/code-sources.md](../code-sources.md) にあります。
 
 ## ネットワーク
 

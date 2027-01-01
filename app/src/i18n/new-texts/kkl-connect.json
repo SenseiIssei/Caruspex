@@ -1,0 +1,74 @@
+[
+ {
+  "context": "caruspex::Usability",
+  "de": "Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Alle Steuergeräte.",
+  "en": "With this cable Caruspex reads the values and faults of the engine on every page, reading only. The cable does not provide emission tests (readiness) or freeze frames. The other control units, such as ABS and airbag, are in Profi mode on the page All control units.",
+  "tr": {
+   "es": "Con este cable, Caruspex lee los valores y las averías del motor en todas las páginas, solo lectura. El cable no ofrece las pruebas de emisiones (readiness) ni los freeze frames. Las demás unidades de control, como ABS y airbag, están en el modo profesional, en la página Todas las unidades de control.",
+   "fr": "Avec ce câble, Caruspex lit les valeurs et les défauts du moteur sur toutes les pages, en lecture seule. Le câble ne donne pas les tests antipollution (readiness) ni les freeze frames. Les autres calculateurs, comme l'ABS et l'airbag, se trouvent en mode expert sur la page Tous les calculateurs.",
+   "pt": "Com este cabo, o Caruspex lê os valores e as falhas do motor em todas as páginas, apenas leitura. O cabo não fornece os testes de emissões (readiness) nem os freeze frames. As outras centrais, como ABS e airbag, estão no modo profissional, na página Todas as centrais.",
+   "it": "Con questo cavo Caruspex legge i valori e gli errori del motore in tutte le pagine, in sola lettura. Il cavo non fornisce i test delle emissioni (readiness) né i freeze frame. Le altre centraline, come ABS e airbag, si trovano in modalità esperto nella pagina Tutte le centraline.",
+   "nl": "Met deze kabel leest Caruspex de waarden en storingen van de motor op alle pagina's, alleen lezen. De kabel levert geen emissietests (readiness) en geen freeze frames. De andere regeleenheden, zoals ABS en airbag, staan in de expertmodus op de pagina Alle regeleenheden.",
+   "pl": "Tym kablem Caruspex odczytuje wartości i błędy silnika na wszystkich stronach, tylko do odczytu. Kabel nie dostarcza testów emisji (readiness) ani ramek freeze frame. Pozostałe sterowniki, takie jak ABS i airbag, są w trybie profesjonalnym na stronie Wszystkie sterowniki.",
+   "cs": "Tímto kabelem čte Caruspex hodnoty a závady motoru na všech stránkách, pouze pro čtení. Emisní testy (readiness) ani freeze frame tento kabel neposkytuje. Ostatní řídicí jednotky, například ABS a airbag, jsou v profesionálním režimu na stránce Všechny řídicí jednotky.",
+   "ru": "Через этот кабель Caruspex читает значения и ошибки двигателя на всех страницах, только чтение. Тестов выхлопа (readiness) и стоп-кадров (freeze frame) кабель не даёт. Остальные блоки управления, например ABS и airbag, находятся в профессиональном режиме на странице «Все блоки управления».",
+   "uk": "Через цей кабель Caruspex читає значення та помилки двигуна на всіх сторінках, лише читання. Тестів викидів (readiness) і стоп-кадрів (freeze frame) кабель не дає. Інші блоки керування, наприклад ABS та airbag, є в професійному режимі на сторінці «Усі блоки керування».",
+   "tr": "Caruspex bu kabloyla motorun değerlerini ve arızalarını tüm sayfalarda okur, yalnızca okuma yapar. Emisyon testleri (readiness) ve freeze frame bu kabloyla alınamaz. ABS ve airbag gibi diğer kontrol üniteleri profesyonel modda, Tüm kontrol üniteleri sayfasındadır.",
+   "ar": "بهذا الكابل يقرأ Caruspex قيم المحرك وأعطاله في كل الصفحات، للقراءة فقط. لا يوفر الكابل اختبارات الانبعاثات (readiness) ولا بيانات freeze frame. أما وحدات التحكم الأخرى مثل ABS و airbag فتوجد في الوضع الاحترافي في صفحة «كل وحدات التحكم».",
+   "he": "בכבל הזה Caruspex קורא את ערכי המנוע ואת התקלות שלו בכל הדפים, לקריאה בלבד. הכבל אינו מספק בדיקות פליטה (readiness) או freeze frame. יחידות הבקרה האחרות, כמו ABS ו-airbag, נמצאות במצב Profi בדף של כל יחידות הבקרה.",
+   "zh": "通过此线，Caruspex 在所有页面读取发动机的数值和故障，仅限读取。此线不提供排放测试（readiness）和冻结帧（freeze frame）。ABS、airbag 等其他控制单元位于专业模式的“所有控制单元”页面。",
+   "ja": "このケーブルで Caruspex はすべてのページでエンジンの値と故障を読み取ります（読み取り専用）。排ガステスト（readiness）とフリーズフレーム（freeze frame）は取得できません。ABS や airbag などの他のコントロールユニットは、プロモードの 「すべてのコントロールユニット」ページにあります。",
+   "ko": "이 케이블로 Caruspex는 모든 페이지에서 엔진의 값과 고장을 읽으며, 읽기만 합니다. 배출가스 테스트(readiness)와 프리즈 프레임(freeze frame)은 이 케이블로 얻을 수 없습니다. ABS, airbag 등 다른 제어 장치는 전문가 모드의 '모든 제어 장치' 페이지에 있습니다.",
+   "hi": "इस केबल से Caruspex सभी पेजों पर इंजन के मान और खराबियाँ पढ़ता है, केवल पढ़ता है। यह केबल उत्सर्जन परीक्षण (readiness) और freeze frame नहीं देती। ABS और airbag जैसी अन्य कंट्रोल यूनिट प्रो मोड में सभी कंट्रोल यूनिट के पेज पर हैं।",
+   "id": "Dengan kabel ini Caruspex membaca nilai dan kesalahan mesin di semua halaman, hanya membaca. Kabel ini tidak menyediakan uji emisi (readiness) maupun freeze frame. Unit kontrol lain seperti ABS dan airbag ada di mode Pro pada halaman Semua unit kontrol."
+  }
+ },
+ {
+  "context": "caruspex::Usability",
+  "de": "Über das KKL-Kabel liest diese Verbindung nur. Löschen geht im Profimodus auf der Seite \"%1\".",
+  "en": "Over the KKL cable this connection only reads. Clearing is possible in Profi mode on the page \"%1\".",
+  "tr": {
+   "es": "Con el cable KKL esta conexión solo lee. Para borrar, usa la página \"%1\" en el modo profesional.",
+   "fr": "Avec le câble KKL, cette connexion ne fait que lire. Pour effacer, utilise la page \"%1\" en mode expert.",
+   "pt": "Com o cabo KKL, esta ligação apenas lê. Para apagar, use a página \"%1\" no modo profissional.",
+   "it": "Con il cavo KKL questa connessione legge soltanto. Per cancellare, usa la pagina \"%1\" in modalità esperto.",
+   "nl": "Met de KKL-kabel leest deze verbinding alleen. Wissen kan in de expertmodus op de pagina \"%1\".",
+   "pl": "Przez kabel KKL to połączenie tylko odczytuje. Kasowanie jest możliwe w trybie profesjonalnym na stronie \"%1\".",
+   "cs": "Přes kabel KKL toto spojení pouze čte. Mazat lze v profesionálním režimu na stránce \"%1\".",
+   "ru": "Через кабель KKL это соединение только читает. Стереть ошибки можно в профессиональном режиме на странице «%1».",
+   "uk": "Через кабель KKL це з'єднання лише читає. Стерти помилки можна в професійному режимі на сторінці «%1».",
+   "tr": "KKL kablosuyla bu bağlantı yalnızca okur. Silme işlemi profesyonel modda \"%1\" sayfasında yapılır.",
+   "ar": "عبر كابل KKL يقرأ هذا الاتصال فقط. يمكن المسح في الوضع الاحترافي في صفحة «%1».",
+   "he": "דרך כבל KKL החיבור הזה קורא בלבד. מחיקה אפשרית במצב Profi בדף \"%1\".",
+   "zh": "通过 KKL 线，此连接仅限读取。如需清除，请在专业模式下使用“%1”页面。",
+   "ja": "KKL ケーブルでは、この接続は読み取り専用です。消去はプロモードの「%1」ページで行えます。",
+   "ko": "KKL 케이블로는 이 연결이 읽기만 합니다. 삭제는 전문가 모드의 \"%1\" 페이지에서 할 수 있습니다.",
+   "hi": "KKL केबल से यह कनेक्शन केवल पढ़ता है। मिटाने का काम प्रो मोड में \"%1\" पेज पर होता है।",
+   "id": "Lewat kabel KKL koneksi ini hanya membaca. Menghapus bisa dilakukan di mode Pro pada halaman \"%1\"."
+  }
+ },
+ {
+  "context": "caruspex::Usability",
+  "de": "In einem KKL-Kabel steckt kein ELM327, hier gibt es nichts zu testen.",
+  "en": "There is no ELM327 in a KKL cable, so there is nothing to test here.",
+  "tr": {
+   "es": "Un cable KKL no lleva ningún ELM327, así que aquí no hay nada que probar.",
+   "fr": "Un câble KKL ne contient pas d'ELM327, il n'y a donc rien à tester ici.",
+   "pt": "Um cabo KKL não tem nenhum ELM327, por isso não há nada para testar aqui.",
+   "it": "Un cavo KKL non contiene un ELM327, quindi qui non c'è nulla da testare.",
+   "nl": "In een KKL-kabel zit geen ELM327, dus hier valt niets te testen.",
+   "pl": "Kabel KKL nie zawiera układu ELM327, więc nie ma tu czego testować.",
+   "cs": "Kabel KKL neobsahuje ELM327, takže tu není co testovat.",
+   "ru": "В кабеле KKL нет ELM327, поэтому проверять здесь нечего.",
+   "uk": "У кабелі KKL немає ELM327, тому перевіряти тут нічого.",
+   "tr": "KKL kablosunda ELM327 yoktur, bu yüzden burada test edilecek bir şey yok.",
+   "ar": "لا يحتوي كابل KKL على ELM327، لذلك لا يوجد ما يُختبر هنا.",
+   "he": "בכבל KKL אין ELM327, ולכן אין כאן מה לבדוק.",
+   "zh": "KKL 线中没有 ELM327，因此这里没有可测试的内容。",
+   "ja": "KKL ケーブルには ELM327 が入っていないため、ここでテストするものはありません。",
+   "ko": "KKL 케이블에는 ELM327이 없으므로 여기서 테스트할 것이 없습니다.",
+   "hi": "KKL केबल में ELM327 नहीं होता, इसलिए यहाँ जाँचने के लिए कुछ नहीं है।",
+   "id": "Kabel KKL tidak berisi ELM327, jadi tidak ada yang perlu diuji di sini."
+  }
+ }
+]

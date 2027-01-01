@@ -29,3 +29,18 @@ export interface DerivedRow {
 
 export const isDerivedKey = (key: number): boolean =>
   key >= BUILTIN_DERIVED_KEY_BASE && key < BUILTIN_DERIVED_KEY_BASE + DERIVED_VALUE_COUNT;
+
+const SPEED = [0x0d];
+const RATE = [0x5e, 0x10, 0x0b, 0x9d];
+const LEVEL = [0x2f];
+
+/** Whether a car with these PIDs can have this calculated value at all. Price
+ *  and fuel log come from the garage, not from the car. */
+export function carCanHave(key: number, has: ReadonlySet<number>): boolean {
+  const at = key - BUILTIN_DERIVED_KEY_BASE;
+  // Saved trips, lifetime, truck check, battery page, trip: read elsewhere.
+  if (at > 24) return false;
+  const needs =
+    at === 16 || at === 19 ? [[]] : at >= 1 && at <= 3 ? [SPEED] : at === 0 || (at >= 4 && at <= 6) || at === 20 ? [RATE] : at === 23 ? [LEVEL] : at === 24 ? [SPEED, RATE, LEVEL] : [SPEED, RATE];
+  return needs.every((any) => any.some((pid) => has.has(pid)));
+}

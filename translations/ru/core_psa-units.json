@@ -1,0 +1,17 @@
+{
+ "c-psa-units-1": "Блок управления AVM / AVE",
+ "c-psa-units-2": "Блок управления BAAST",
+ "c-psa-units-3": "Блок управления BDMAR / DCU",
+ "c-psa-units-4": "Блок управления BMF",
+ "c-psa-units-5": "Блок управления BSP",
+ "c-psa-units-6": "Блок управления CONV_PUIS",
+ "c-psa-units-7": "Блок управления CORPRO",
+ "c-psa-units-8": "Блок управления CPL / MOTED / SUSPVAR",
+ "c-psa-units-9": "Блок управления CTPA",
+ "c-psa-units-10": "Блок управления HDC",
+ "c-psa-units-11": "Блок управления IDB",
+ "c-psa-units-12": "Блок управления PDSP / DCU",
+ "c-psa-units-13": "Блок управления RETRO_INT",
+ "c-psa-units-14": "Блок управления RHF",
+ "c-psa-units-15": "Блок управления TRANSMISSION"
+}

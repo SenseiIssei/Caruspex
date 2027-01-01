@@ -6,7 +6,7 @@ import { toast, type ToastAction } from "../components/Toast";
 import { language, translator } from "../i18n";
 import { onApp, createStore } from "../lib/store";
 import { navStore } from "../shell/nav";
-import { session, settingsStore, type SessionState } from "./session";
+import { session, type SessionState } from "./session";
 import { recognised, waits } from "./steps";
 
 const tr = translator("caruspex::Problem");
@@ -54,8 +54,10 @@ export function noteChips(ports: readonly SerialPortInfo[]): void {
 }
 
 export function noteCable(device: string): void {
-  // TP 2.0 (worker.rs TP20_DEVICE) goes over the connection there is.
-  if (device === "tp20") cable = undefined;
+  // TP 2.0 (worker.rs TP20_DEVICE) and the connected adapter (ADAPTER_DEVICE)
+  // are the connection there is. "stn:COM3" (BmwPage.tsx) is an OBDLink, not a
+  // cable.
+  if (device === "tp20" || device === "adapter" || device.startsWith("stn:")) cable = undefined;
   else cable = { link: device.startsWith("j2534:") ? "j2534" : "kkl", adapter: chips.get(device) ?? "" };
 }
 
@@ -133,45 +135,31 @@ export function problemKey(kind: string, error: string): string {
   return `${kind}|${error.replace(/\d+/g, "#")}`;
 }
 
+// Set by state/wholeCheckOpen.ts, which needs this file.
+let wholeCheckOpen = (): boolean => false;
+
+export function noteWholeCheck(open: () => boolean): void {
+  wholeCheckOpen = open;
+}
+
 const told = new Set<string>();
 
 // Something failed. Returns the question to show with it, once per problem
-// and run; with the setting on, the report goes out without one.
+// and run. No report goes out without a press.
 export function noticeFailure(problem: Problem): string | undefined {
   if (driving() || playing()) return undefined;
   const key = problemKey(problem.kind, problem.error);
   if (told.has(key)) return undefined;
   told.add(key);
-  const { receiver } = problemStore.get();
-  if (receiver && settingsStore.get().values.autoReport) {
-    void sendQuietly(problem);
-    return undefined;
-  }
-  return receiver ? tr("Das hat nicht geklappt. Anonym melden?") : tr("Das hat nicht geklappt. Möchtest du es melden?");
+  return problemStore.get().receiver ? tr("Das hat nicht geklappt. Anonym melden?") : tr("Das hat nicht geklappt. Möchtest du es melden?");
 }
 
-async function sendQuietly(problem: Problem): Promise<boolean> {
-  try {
-    const text = await call("problem_draft", { input: problemInput(problem, "", "") });
-    if (saysNothing(text)) return false;
-    await call("problem_send", { text, automatic: true });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function onCrash(crash: CrashReport, live: boolean): Promise<void> {
+function onCrash(crash: CrashReport, live: boolean): void {
   // Not in the middle of a drive: the report stays on this computer and is
   // offered at the next start.
   if (driving()) return;
   const error = crash.text.split("\n").find((l) => l.startsWith("Message: "))?.slice("Message: ".length) ?? "";
   const problem: Problem = { kind: "crash", error, failed: live, crash, live };
-  if (problemStore.get().receiver && settingsStore.get().values.autoReport && (await sendQuietly(problem))) {
-    void call("crash_report_done", { path: crash.path }).catch(() => undefined);
-    if (live) toast(crashTitle(true), "warning", 12000);
-    return;
-  }
   // A window that is already open stays as it is.
   if (!problemStore.get().open) problemStore.set({ open: problem });
 }
@@ -198,10 +186,12 @@ export function startProblems(): () => void {
     if (stopped) return;
     if (reports) problemStore.set({ receiver: reports.receiver });
     const pending = await call("crash_report_pending").catch(() => null);
-    if (pending && !stopped) await onCrash(pending, false);
+    if (pending && !stopped) onCrash(pending, false);
     retry();
   })();
   const failure = (problem: Problem) => {
+    // The window of the whole check says it, and has it in its file.
+    if (wholeCheckOpen()) return;
     const question = noticeFailure(problem);
     const action = driving() ? undefined : { label: tr("Problem melden"), run: () => reportProblem(problem) };
     toast(question ? `${problem.error}\n${question}` : problem.error, "error", question ? 12000 : 6000, action);
@@ -210,6 +200,7 @@ export function startProblems(): () => void {
   const scanned = (end: { present: number; withFaults: number; cancelled: boolean; error?: string; note?: string }, over?: Problem["cable"]) => {
     noteScan(end);
     if (end.present > 0 || end.cancelled) return;
+    if (wholeCheckOpen()) return;
     // Why, if the search knows it: the cable did not open, nobody answered.
     const problem: Problem = { kind: "scan", error: end.error || end.note || "", failed: true, cable: over };
     lastError = problem.error || lastError;
@@ -230,7 +221,7 @@ export function startProblems(): () => void {
       lastError = error;
       failure({ kind: link ? "connect" : "error", error, failed: true });
     }),
-    on("crash_report", (report) => void onCrash(report, true)),
+    on("crash_report", (report) => onCrash(report, true)),
     on("connected", ({ again }) => {
       if (!again) found = lastError = "";
     }),

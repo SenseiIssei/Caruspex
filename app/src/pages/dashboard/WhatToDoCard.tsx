@@ -5,7 +5,7 @@ import { Button, Card } from "../../components/ui";
 import { translator } from "../../i18n";
 import { navigate } from "../../shell/nav";
 import { useAdvice } from "../../state/advice";
-import { TIER_TONE, reportTone, tierTitle } from "../WhatToDoPage";
+import { TIER_TONE, reportTone, tierTitle } from "./tiers";
 
 const tw = translator("caruspex::WhatToDoPage");
 

@@ -1,6 +1,7 @@
 //! read, vin and freeze: faults, readiness, the VIN with what it says, and
 //! the freeze frame.
 
+use caruspex_data::dtc::FaultUnit;
 use caruspex_link::Elm327;
 use caruspex_protocols::obd2::full_code;
 use caruspex_protocols::{CycleMonitor, Obd2};
@@ -8,8 +9,8 @@ use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 
 use super::{
-    VinContext, fault_details, fault_text, json_adapter, json_faults, json_status, json_value,
-    number_or_null, print_value, read_vin_context,
+    VinContext, could_be, fault_details, fault_text, json_adapter, json_faults, json_status,
+    json_value, number_or_null, print_value, read_vin_context,
 };
 use crate::out::{ljust, say};
 
@@ -125,6 +126,14 @@ pub(crate) fn read(elm: &mut Elm327, as_json: bool) -> i32 {
                 fault_text(&f.code, &vin.code_brand)
             ));
             for line in fault_details(f) {
+                say(&format!("      {line}\n"));
+            }
+            if let Some(line) = could_be(
+                &f.full_code(),
+                &vin.code_brand,
+                FaultUnit::default(),
+                usize::MAX,
+            ) {
                 say(&format!("      {line}\n"));
             }
         }

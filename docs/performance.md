@@ -318,6 +318,10 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
   table of readings is its own component with one memoised row per value. `StatTile` is memoised.
 - **Hidden pages do not poll.** Timers that refresh what is on screen run only while `usePageActive()` is
   true (the "What should I do now?" advice, the live table, the X-ray labels).
+- **A page of live values keeps room for its scroll bar** (`scrollbar-gutter: stable` in `styles/shell.css`). Without it
+  every new number lays out the page twice, once without and once with the bar, and every tile that is a size
+  container gets its styles again. With the demo car on Windows, layout on "All values" went from 105 to 8 ms per second
+  and the work of the page from about 370 to 100 ms per second, measured while a build ran.
 - **The first picture comes first.** `PageHost` (`app/src/shell/App.tsx`) mounts the page on screen, and the
   other pages in a transition right after it. The start-up in `App` waits for `pagesMounted()`
   (`app/src/shell/nav.ts`) before it asks for `app_info`, which starts the tasks of the command line in the
@@ -359,7 +363,7 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
 ### Budget in the CI
 
 `python tools/bundle_budget.py` runs after `npm --prefix app run build` in the Checks job. The budgets leave
-room on purpose (entry chunk 784 KB / 264 KB gzip, its style sheet 140 KB, a language catalog 280 KB / 60 KB
+room on purpose (entry chunk 764 KB / 258 KB gzip, its style sheet 140 KB, a language catalog 280 KB / 60 KB
 gzip, any other later chunk 900 KB / 260 KB gzip, the whole build 7.25 MB, no chunk of the demo backend at all)
 and catch a large dependency or data file that slipped into the start or into the app, not a few kilobytes.
 `python tools/bundle_budget.py --demo --dist app/dist-demo` checks the demo build (`npm --prefix app run

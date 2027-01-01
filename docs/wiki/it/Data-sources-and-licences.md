@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: c7a1a49f -->
 # Fonti dei dati e licenze
 
 ## Il programma
@@ -19,6 +19,7 @@ testo della licenza resti insieme al codice. Le librerie incluse e le loro licen
 | Codici motore | Wikipedia | CC BY-SA 4.0 |
 | Codici del costruttore nel VIN | NHTSA, Wikidata, Wikibooks | pubblico dominio, CC0, CC BY-SA 4.0 |
 | Dimensioni | schede tecniche dei costruttori, Wikidata, registro olandese dei veicoli [RDW](https://opendata.rdw.nl) | fatti, CC0 |
+| Nomi cinesi, giapponesi e coreani delle auto | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Richiami | RDW e NHTSA | CC0, pubblico dominio |
 | Caratteri | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

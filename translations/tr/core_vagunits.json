@@ -1,0 +1,10 @@
+{
+ "c-vagunits-1": "Eski VW, Audi, Seat ve Skoda araçların K hattı için OBDLink veya KKL kablosu gerekir.",
+ "c-vagunits-2": "Diğer kontrol üniteleri",
+ "c-vagunits-3": "ABS, hava yastığı ve diğer kontrol ünitelerinin kendi arıza belleği vardır. Önce tüm kontrol ünitelerini arayın, sonra burada yeniden kontrol edin.",
+ "c-vagunits-4": "Diğer kontrol ünitelerinde de arıza yok",
+ "c-vagunits-5": "Tüm kontrol ünitelerindeki arama kayıtlı arıza bulmadı.",
+ "c-vagunits-6": "Tek tek kontrol ünitelerindeki arızalar: %1",
+ "c-vagunits-7": "%1. Motor arıza lambası bu arızaları çoğu zaman göstermez. Bazıları eskidir, örneğin zayıf bir aküden kalmıştır. Silip bir deneme sürüşü yapınca hangilerinin geri geldiği görülür.",
+ "c-vagunits-8": "Kontrol ünitelerindeki arızalar ne zamandan beri var ve daha önce incelendi mi?"
+}

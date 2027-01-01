@@ -1,8 +1,9 @@
 use std::sync::Mutex;
 
 use caruspex_demo::{DemoOptions, DemoTransport};
-use caruspex_link::timing::{now_ms, sleep_ms, use_virtual_clock, virtual_now_us};
+use caruspex_link::timing::{clock_ms, sleep_ms, use_virtual_clock};
 use caruspex_link::{IsoTpBatch, IsoTpRequest};
+use caruspex_protocols::Ecu;
 use caruspex_record::built_in_packs;
 
 use super::watch::LOOK_EVERY;
@@ -10,11 +11,18 @@ use super::*;
 use crate::texts::{args, w};
 
 #[derive(Default)]
-pub(crate) struct Collect(pub Mutex<Vec<(String, Value)>>);
+pub(crate) struct Collect(
+    pub Mutex<Vec<(String, Value)>>,
+    /// The trip computer, for the tests that need one.
+    pub Mutex<crate::measure::Trip>,
+);
 
 impl Sink for Collect {
     fn emit(&self, event: &str, payload: Value) {
         self.0.lock().unwrap().push((event.to_string(), payload));
+    }
+    fn trip_metrics(&self) -> [Option<f64>; 8] {
+        self.1.lock().unwrap().metrics()
     }
 }
 
@@ -53,6 +61,34 @@ fn demo_worker() -> (Worker, Arc<Collect>) {
         protocol_order: "6".into(),
     });
     (worker, sink)
+}
+
+/// A recording started while connected, with live values only: the replay
+/// does not say that the car went quiet.
+#[test]
+fn a_recording_without_fault_codes_replays_without_an_error() {
+    let (mut worker, sink) = demo_worker();
+    let path =
+        std::env::temp_dir().join(format!("caruspex-no-faults-{}.jsonl", std::process::id()));
+    worker.handle(Job::StartRecording(path.to_string_lossy().into_owned()));
+    worker.handle(Job::StartLive(vec![0x0C]));
+    for _ in 0..5 {
+        worker.poll_tick();
+    }
+    worker.handle(Job::StopLive);
+    worker.handle(Job::StopRecording);
+    worker.handle(Job::Close);
+    sink.take();
+    worker.handle(Job::OpenReplay {
+        path: path.to_string_lossy().into_owned(),
+        real_time: false,
+        protocol_order: String::new(),
+    });
+    let events = sink.take();
+    let _ = std::fs::remove_file(&path);
+    assert_eq!(Collect::named(&events, "connected").len(), 1, "{events:?}");
+    assert!(Collect::named(&events, "failed").is_empty(), "{events:?}");
+    assert!(Collect::named(&events, "faults").is_empty(), "{events:?}");
 }
 
 #[test]
@@ -465,6 +501,83 @@ fn after_clearing_the_car_tells_what_it_has_tested() {
     assert!(row["distanceKm"].as_f64().unwrap() < 5.0, "{row}");
 }
 
+/// The demo car, only its answer about the self tests gets lost.
+struct NoStatus(DemoTransport, bool);
+
+impl Transport for NoStatus {
+    fn write(&mut self, data: &[u8]) -> bool {
+        self.1 = data.starts_with(b"0101");
+        self.1 || self.0.write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        if std::mem::take(&mut self.1) {
+            return b"NO DATA\r\r>".to_vec();
+        }
+        self.0.read(timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.0.flush_input();
+    }
+    fn name(&self) -> String {
+        "no status".into()
+    }
+}
+
+/// A code with a self test of its own would pass for one that is watched all
+/// the time, and the garage would note the repair as confirmed.
+#[test]
+fn without_the_self_tests_nothing_is_said_about_a_repair() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    let demo = DemoTransport::new(DemoOptions {
+        latency_scale: 0.0,
+        ..DemoOptions::default()
+    });
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(NoStatus(demo, false)),
+        protocol_order: "6".into(),
+    });
+    sink.take();
+    worker.handle(Job::CheckRepairs(vec!["P0420".into()]));
+    let events = sink.take();
+    let checks = Collect::named(&events, "repair_check");
+    assert!(checks.is_empty(), "{checks:?}");
+    let busy = Collect::named(&events, "busy");
+    assert_eq!(busy.last().unwrap()["active"], false);
+}
+
+/// What the garage keeps to see later what is not as usual.
+#[test]
+fn a_health_check_tells_the_values_of_the_warm_idling_engine() {
+    // At a traffic light in the second round.
+    let clock = caruspex_demo::DemoClock::new(1311.0);
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(DemoTransport::new(DemoOptions {
+            engine_start_seconds: 0.0,
+            ..DemoOptions::with_clock(&clock)
+        })),
+        protocol_order: "6".into(),
+    });
+    let mut usual = || {
+        sink.take();
+        worker.handle(Job::HealthCheck(2));
+        let row = &Collect::named(&sink.take(), "health_result")[0]["row"];
+        row["usual"].as_array().unwrap().clone()
+    };
+    let warm = usual();
+    let of = |pid: i32| warm.iter().find(|r| r["pid"] == pid).unwrap();
+    assert!((600.0..1000.0).contains(&of(0x0C)["value"].as_f64().unwrap()));
+    assert!((13.0..15.0).contains(&of(0x42)["value"].as_f64().unwrap()));
+    assert_eq!(of(0x42)["unit"], "V");
+    assert!(!of(0x07)["name"].as_str().unwrap().is_empty());
+    // On the road at 50 km/h.
+    clock.set(1006.0);
+    assert!(usual().is_empty());
+}
+
 #[test]
 fn health_check_reports_a_score() {
     let (mut worker, sink) = demo_worker();
@@ -773,7 +886,7 @@ fn a_car_with_a_blank_vin_and_29_bit_is_still_scanned() {
         protocol_order: "7".into(),
     });
     sink.take();
-    worker.handle(Job::ScanUds(String::new()));
+    worker.handle(Job::ScanUds("".into()));
     let events = sink.take();
     let found = Collect::named(&events, "uds_ecu_result");
     assert_eq!(found.len(), 1, "{found:?}");
@@ -812,7 +925,7 @@ fn unit_vin_of(vins: &[(u8, &'static str)]) -> (Worker, Vec<Value>) {
         protocol_order: "7".into(),
     });
     sink.take();
-    worker.handle(Job::ScanUds(String::new()));
+    worker.handle(Job::ScanUds("".into()));
     let events = sink.take();
     let units = Collect::named(&events, "uds_ecu_result");
     assert_eq!(units.len(), 1 + vins.len(), "{units:?}");
@@ -838,6 +951,71 @@ fn the_vin_of_another_unit_counts_when_the_engine_tells_none() {
         protocol_order: "7".into(),
     });
     assert_eq!(worker.car_family, None);
+}
+
+/// The body computer names the brand in the middle of the first search: it
+/// goes on with every 29-bit address, and no 11-bit one nobody knows. The unit
+/// at 42 is in no list of any make.
+#[test]
+fn a_fiat_without_a_vin_is_searched_as_one_from_the_unit_that_tells_it() {
+    const UNWRITTEN: &str = "00000000000000000";
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    let mut scan = |vin: &'static str, other: u8, family: &str| {
+        worker.handle(Job::OpenTransport {
+            transport: Box::new(BlankVin {
+                vins: vec![(0x40, vin), (other, UNWRITTEN)],
+                ..BlankVin::default()
+            }),
+            protocol_order: "7".into(),
+        });
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let units: Vec<(u64, String)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| &r["row"])
+            .map(|r| (r["request"].as_u64().unwrap(), r["name"].to_string()))
+            .collect();
+        let asked: Vec<u64> = Collect::named(&events, "uds_scan_progress")
+            .iter()
+            .map(|p| {
+                assert!(p["index"].as_u64() < p["total"].as_u64(), "{p}");
+                p["request"].as_u64().unwrap()
+            })
+            .collect();
+        (units, asked)
+    };
+    let known = caruspex_data::ecu_addresses::ecu_names("FIAT");
+    let body = known.iter().find(|d| d.request == 0x18DA_40F1).unwrap();
+    for family in ["", "auto"] {
+        let (units, asked) = scan("ZFA26300009123456", 0x42, family);
+        let found: Vec<u64> = units.iter().map(|u| u.0).collect();
+        // The engine lets the first questions pass and is asked again.
+        assert_eq!(found, [0x18DA_40F1, 0x18DA_42F1, 0x18DA_10F1], "{family}");
+        // The unit that told it has its name already.
+        assert!(units[0].1.contains(&body.name), "{units:?}");
+        for unit in 0x00..=0xEFu64 {
+            let request = 0x18DA_00F1 | (unit << 8);
+            // Once, and those silent soon after the OBD request once more.
+            let times = asked.iter().filter(|a| **a == request).count();
+            assert!((1..=2).contains(&times), "{unit:X} {times}");
+        }
+        // From F0 on they belong to testers and to all units at once.
+        assert!((0xF0..=0xFFu64).all(|unit| !asked.contains(&(0x18DA_00F1 | (unit << 8)))));
+        assert!(!asked.contains(&0x760));
+        assert!(asked.contains(&0x7E1));
+    }
+    // Another make goes on as before: nobody asks 05, no list names it.
+    let (units, asked) = scan("VF1AAAAA523456789", 0x05, "");
+    assert_eq!(units.len(), 2, "{units:?}");
+    assert!(asked.contains(&0x760));
+
+    // Chosen by hand for a car where no unit tells a VIN.
+    let (units, asked) = scan(UNWRITTEN, 0x02, "FIAT*");
+    assert_eq!(units.len(), 3, "{units:?}");
+    assert!(asked.contains(&0x18DA_EFF1) && !asked.contains(&0x760));
 }
 
 #[test]
@@ -868,11 +1046,6 @@ fn units_that_tell_different_vins_or_none_settle_nothing() {
 /// What [`QuietAfterObd`] was asked: the time in ms, the header ("" and
 /// "DB33F1" reach all units) and the request.
 type Asked = Arc<Mutex<Vec<(u64, String, String)>>>;
-
-/// The simulated clock of this thread, else the real one.
-fn clock_ms() -> u64 {
-    virtual_now_us().map_or_else(now_ms, |us| us / 1000)
-}
 
 /// The simulated clock for `Elm327::since_broadcast`.
 fn simulated_now() -> Instant {
@@ -1013,7 +1186,12 @@ impl Transport for QuietAfterObd {
                 self.last_to_all = Some(clock_ms());
                 (line == "0100").then(|| self.frame(engine, "4100983B0011"))
             } else {
-                let body = format!("18DAF1{}", &self.body[2..4]);
+                let body = match self.body {
+                    // The body unit of an Opel with the electrics of GM.
+                    "241" => "641".to_string(),
+                    "6B4" => "694".to_string(),
+                    wide => format!("18DAF1{}", &wide[2..4]),
+                };
                 let sender = if self.header == self.body {
                     &body
                 } else {
@@ -1084,6 +1262,11 @@ struct QuietScan {
 
 impl QuietScan {
     fn run(car: &QuietAfterObd, family: &str) -> Self {
+        Self::run_at(car, family, None)
+    }
+
+    /// The same on a car of the brand with this list.
+    fn run_at(car: &QuietAfterObd, family: &str, own: Option<&str>) -> Self {
         use_virtual_clock(true);
         let sink = Arc::new(Collect::default());
         let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
@@ -1095,6 +1278,9 @@ impl QuietScan {
         });
         sink.take();
         car.asked.lock().unwrap().clear();
+        if let Some(own) = own {
+            worker.car_family = Some(own.into());
+        }
         worker.handle(Job::ScanUds(family.into()));
         use_virtual_clock(false);
         let asked = std::mem::take(&mut *car.asked.lock().unwrap());
@@ -1148,6 +1334,80 @@ fn quiet_scans(quiet_ms: u64) -> Vec<(QuietAfterObd, &'static str)> {
         out.push((QuietAfterObd::over_raw_can(quiet_ms), family));
     }
     out
+}
+
+/// The first answer of an Opel tells whose electrics it has. Only then the scan
+/// asks the rest of that range, by the list as well as over all addresses.
+#[test]
+fn an_opel_is_asked_where_its_other_units_are() {
+    for raw_can in [false, true] {
+        for family in ["OPEL", ""] {
+            for (body, more, not) in [
+                ("241", ["244", "24A", "25F"], ["6B6", "6BF"]),
+                ("6B4", ["6A0", "6B6", "752"], ["244", "25F"]),
+            ] {
+                let mut car = QuietAfterObd::new(0);
+                car.wide = false;
+                car.body = body;
+                car.raw_can = raw_can;
+                let which = format!("{body} {family:?} raw CAN {raw_can}");
+                let scan = QuietScan::run_at(&car, family, Some("OPEL"));
+                let unit = u64::from_str_radix(body, 16).unwrap();
+                assert_eq!(scan.found(), [unit, 0x7E0], "{which}");
+                let asked = |header: &str| scan.asked.iter().any(|(_, h, _)| h == header);
+                for header in more {
+                    assert!(asked(header), "{which}: {header} not asked");
+                }
+                for header in not {
+                    assert!(!asked(header), "{which}: {header} asked");
+                }
+                // The page counts them as well.
+                let progress = Collect::named(&scan.events, "uds_scan_progress");
+                assert!(
+                    progress
+                        .iter()
+                        .all(|p| p["index"].as_u64() < p["total"].as_u64())
+                );
+            }
+        }
+    }
+}
+
+/// A Discovery 3 has its units on 29 bit, where the list of the brand knows
+/// next to nothing. Every scan of it finds a unit that no list names, and asks
+/// nothing on 11 bit. On another Jaguar or Land Rover it is the other way round.
+#[test]
+fn a_land_rover_is_asked_on_the_width_it_talks_with() {
+    for raw_can in [false, true] {
+        for family in ["JLR", "", "JLR*"] {
+            for wide in [true, false] {
+                let mut car = QuietAfterObd::new(0);
+                car.wide = wide;
+                car.raw_can = raw_can;
+                car.body = "DAD5F1";
+                let which = format!("{family:?} raw CAN {raw_can} wide {wide}");
+                let scan = QuietScan::run_at(&car, family, Some("JLR"));
+                let found: &[u64] = if wide {
+                    &[0x18DA_10F1, 0x18DA_D5F1]
+                } else {
+                    &[0x7E0]
+                };
+                assert_eq!(scan.found(), found, "{which}");
+                let units = scan.asked.iter().filter(|(_, h, _)| !to_all_units(h));
+                for (_, header, _) in units {
+                    assert_eq!(header.starts_with("DA"), wide, "{which}: {header}");
+                }
+                assert_eq!(scan.asked("726").is_empty(), wide, "{which}");
+                let started = &Collect::named(&scan.events, "uds_scan_started")[0];
+                let total = match (wide, family) {
+                    (true, _) => 240,
+                    (false, "JLR") => 43,
+                    (false, _) => 128,
+                };
+                assert_eq!(started["total"], total, "{which}");
+            }
+        }
+    }
 }
 
 /// The measured timing of issue 427.
@@ -1407,8 +1667,17 @@ fn used_car_check_after_clearing_is_red() {
     assert!(ids.iter().any(|i| i == "cleared_but_permanent"), "{ids:?}");
     assert_eq!(row["permanentFaults"], 2);
     assert_eq!(row["light"], 2);
-    // No VIN from the papers: listed as not checked.
+    // No VIN from the papers, and the other units were not searched.
+    assert_eq!(row["notChecked"].as_array().unwrap().len(), 2);
+
+    // After a search their faults are in it.
+    worker.handle(Job::ScanUds("".into()));
+    sink.take();
+    worker.handle(Job::UsedCarCheck(String::new()));
+    let events = sink.take();
+    let row = &Collect::named(&events, "used_car_result")[0]["row"];
     assert_eq!(row["notChecked"].as_array().unwrap().len(), 1);
+    assert!(items(row).iter().any(|i| i.starts_with("units_")));
 }
 
 /// The electric cars whose battery values are only in OBDb get them too.
@@ -1513,6 +1782,7 @@ fn only_a_unit_of_the_last_scan_is_cleared() {
             request,
             response,
             extended29: false,
+            bus: String::new(),
             name: "Engine".into(),
         });
         Collect::named(&sink.take(), "uds_clear_result")[0]["ok"] == true
@@ -1523,6 +1793,38 @@ fn only_a_unit_of_the_last_scan_is_cleared() {
     assert!(!clear(&mut worker, 0x123, 0x12B));
     assert!(!clear(&mut worker, 0x7E0, 0x123));
     assert!(clear(&mut worker, 0x7E0, 0x7E8));
+}
+
+/// The list of Mercedes is a start: the addresses behind it are asked as well,
+/// and a smart of 2014 on gets its units by name in front of them.
+#[test]
+fn a_mercedes_is_scanned_beyond_its_list() {
+    let (mut worker, sink) = demo_worker();
+    worker.car_family = Some("MERCEDES".into());
+    let vin = worker.car_vin.trim().to_string();
+    for (model, body) in [("", None), ("Smart|Fortwo|453", Some(0x745))] {
+        worker.picked_model = Some((vin.clone(), model.into()));
+        sink.take();
+        worker.handle(Job::ScanUds("MERCEDES".into()));
+        let events = sink.take();
+        assert_eq!(
+            Collect::named(&events, "uds_scan_started")[0]["generic"],
+            true
+        );
+        let progress = Collect::named(&events, "uds_scan_progress");
+        let of = |request: u32| -> Vec<&Value> {
+            let same = |p: &&Value| p["request"] == request;
+            progress.iter().filter(same).collect()
+        };
+        for request in [0x784, 0x788, 0x792, 0x796, 0x745] {
+            assert_eq!(of(request).len(), 1, "{model} {request:X}");
+        }
+        // The id a known unit answers on is no address.
+        assert_eq!(of(0x765).len(), usize::from(body.is_none()), "{model}");
+        let named = of(0x745)[0]["kind"] != caruspex_data::ecu_addresses::EcuKind::Other as i32;
+        assert_eq!(named, body.is_some(), "{model}");
+        assert!(of(0x61A).is_empty() && of(0x662).is_empty(), "{model}");
+    }
 }
 
 /// The unit that can set off the alarm of an MG is not asked by any scan, the
@@ -1599,6 +1901,73 @@ fn a_scan_leaves_out_what_can_set_off_the_alarm() {
         Collect::named(&events, "busy").last().unwrap()["active"],
         false
     );
+}
+
+/// The search over all usual addresses is Renault's own when the car is one,
+/// or when the user says so for a car that tells no VIN.
+#[test]
+fn the_search_over_all_addresses_knows_the_units_of_a_renault() {
+    let (mut worker, sink) = demo_worker();
+    let mut scan = |own: &str, family: &str| {
+        sink.take();
+        worker.car_family = Some(own.into());
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let started = &Collect::named(&events, "uds_scan_started")[0];
+        assert_eq!(started["generic"], true, "{own} {family}");
+        let asked: Vec<u64> = Collect::named(&events, "uds_scan_progress")
+            .iter()
+            .map(|p| p["request"].as_u64().unwrap())
+            .collect();
+        assert_eq!(started["total"], asked.len(), "{own} {family}");
+        asked
+    };
+    let renault = scan("RENAULT", "");
+    assert_eq!(scan("", "RENAULT*"), renault);
+    // Nissan's units answer the same way. A Leaf may tell no VIN over OBD.
+    let nissan = scan("NISSAN", "");
+    assert_eq!(scan("", "NISSAN*"), nissan);
+    for request in [0x797, 0x79B, 0x745, 0x73F, 0x7AA, 0x701] {
+        assert!(nissan.contains(&request), "{request:X}");
+    }
+    for answer in [0x763, 0x765, 0x79A, 0x7BB] {
+        assert!(!nissan.contains(&answer), "{answer:X}");
+    }
+    // A Honda talks with 29 bit: every unit address there, nothing at 700.
+    let honda = scan("HONDA", "");
+    assert_eq!(scan("", "HONDA*"), honda);
+    for request in [0x18DA_10F1, 0x18DA_02F1, 0x18DA_B3F1, 0x18DA_99F1, 0x7E1] {
+        assert!(honda.contains(&request), "{request:X}");
+    }
+    assert!(!honda.contains(&0x760));
+    // The known units first, the pair of the charger among them, then the
+    // unknown ones. Never where a unit answers.
+    assert_eq!(renault[0], 0x7E0);
+    for request in [0x752, 0x792, 0x7AA, 0x701, 0x79F] {
+        assert!(renault.contains(&request), "{request:X}");
+    }
+    for answer in [0x734, 0x760, 0x793, 0x7BB] {
+        assert!(!renault.contains(&answer), "{answer:X}");
+    }
+    // A Peugeot, a Citroën or a DS has its own as well, and nothing is sent
+    // where the car sends its fault log.
+    let psa = scan("PSA", "");
+    assert_eq!(scan("", "PSA*"), psa);
+    for request in [0x6A8, 0x6A0, 0x744, 0x752, 0x760, 0x755] {
+        assert!(psa.contains(&request), "{request:X}");
+    }
+    for own in [0x652, 0x712, 0x768, 0x772, 0x788, 0x796] {
+        assert!(!psa.contains(&own), "{own:X}");
+    }
+    // A Volvo: its list, then the rest, never where a unit of it answers.
+    let volvo = scan("VOLVO", "");
+    assert_eq!(scan("", "VOLVO*"), volvo);
+    for request in [0x7E0, 0x1DD0_1A01, 0x726, 0x731] {
+        assert!(volvo.contains(&request), "{request:X}");
+    }
+    assert!(!volvo.contains(&0x768) && !volvo.contains(&0x1DD0_1C01));
+    // Every other car as before.
+    assert!(scan("FORD", "").contains(&0x760));
 }
 
 /// The values of the app that ask the body control unit of an MG are marked,
@@ -1680,10 +2049,16 @@ fn an_obdlink_ex_reaches_the_body_unit_on_the_ms_can_and_comes_back() {
     assert_eq!(finished["present"], 0);
     assert!(!finished["note"].as_str().unwrap().is_empty());
 
-    // A plain ELM327 offers no extra bus.
-    let (_plain, sink) = demo_worker();
-    let connected = &Collect::named(&sink.take(), "connected")[0];
-    assert_eq!(connected["stnBuses"], json!([]));
+    // A plain ELM327 offers none, but it may have a switch HS/MS. An OBDLink
+    // without the transceiver has no switch either.
+    for (adapter, buses) in [
+        (DemoAdapter::CloneV15, json!(["switch"])),
+        (DemoAdapter::ObdLinkStn, json!([])),
+    ] {
+        let (_plain, sink) = demo_worker_with(adapter);
+        let connected = &Collect::named(&sink.take(), "connected")[0];
+        assert_eq!(connected["stnBuses"], buses);
+    }
 }
 
 /// Cancels the scan once it reaches the sixth unit, from inside the
@@ -1740,6 +2115,8 @@ fn adapter_probe_and_raw_command() {
     let report = &Collect::named(&events, "adapter_report")[0]["row"];
     assert_eq!(report["reachable"], true);
     assert!(!report["verdict"].as_str().unwrap().is_empty());
+    // Connecting leaves the headers on; the answers still count.
+    assert!(report["roundTripMs"].as_f64().unwrap() > 0.0, "{report}");
     let reply = &Collect::named(&events, "raw_reply")[0]["reply"];
     assert!(reply.as_str().unwrap().contains("ELM327"), "{reply}");
 }
@@ -2051,7 +2428,7 @@ fn closing_reports_closed() {
 /// channel, short KWP2000 answers, the fault memory. Other units refuse
 /// the channel at once, so the scan stays quick.
 #[derive(Default)]
-struct Tp20Engine {
+pub(super) struct Tp20Engine {
     out: std::collections::VecDeque<caruspex_net::CanFrame>,
     inbound: Vec<u8>,
     seq: u8,
@@ -2059,6 +2436,13 @@ struct Tp20Engine {
 }
 
 impl Tp20Engine {
+    pub(super) fn with_faults() -> Self {
+        Self {
+            faults: true,
+            ..Self::default()
+        }
+    }
+
     fn say(&mut self, id: u32, data: Vec<u8>) {
         self.out.push_back(caruspex_net::CanFrame {
             id,
@@ -2203,6 +2587,7 @@ fn the_bmw_scan_runs_on_the_simulated_e46_and_clears_only_when_asked() {
     worker.handle(Job::ScanBmw {
         device: "sim:e46".into(),
         clear: false,
+        all: false,
     });
     let events = sink.take();
     let finished = &Collect::named(&events, "bmw_scan_finished")[0];
@@ -2239,6 +2624,7 @@ fn the_bmw_scan_runs_on_the_simulated_e46_and_clears_only_when_asked() {
     worker.handle(Job::ScanBmw {
         device: "sim:e46".into(),
         clear: false,
+        all: false,
     });
     let events = sink.take();
     assert_eq!(
@@ -2253,6 +2639,7 @@ fn the_bmw_scan_with_clearing_leaves_only_faults_with_a_cause() {
     worker.handle(Job::ScanBmw {
         device: "sim:e60".into(),
         clear: true,
+        all: false,
     });
     let events = sink.take();
     let finished = &Collect::named(&events, "bmw_scan_finished")[0];
@@ -2265,12 +2652,46 @@ fn the_bmw_scan_with_clearing_leaves_only_faults_with_a_cause() {
     assert!(clears.iter().any(|c| c["remaining"] == 1));
 }
 
+/// Every address instead of the known ones: the same car, nothing twice.
+#[test]
+fn the_bmw_scan_of_every_address_finds_the_same_units() {
+    let (mut worker, sink) = bare_worker();
+    worker.handle(Job::ScanBmw {
+        device: "sim:e46".into(),
+        clear: false,
+        all: true,
+    });
+    let events = sink.take();
+    let finished = &Collect::named(&events, "bmw_scan_finished")[0];
+    assert_eq!(finished["present"], 9, "{events:?}");
+    let started = &Collect::named(&events, "bmw_scan_started")[0];
+    assert!(started["total"].as_u64().unwrap() > 500, "{started}");
+}
+
+/// "stn:" is the OBDLink on a serial port: one that is not there says so,
+/// and no cable is looked for under that name.
+#[test]
+fn the_bmw_page_takes_an_obdlink_on_a_serial_port() {
+    let (mut worker, sink) = bare_worker();
+    worker.handle(Job::ScanBmw {
+        device: "stn:caruspex-no-such-port".into(),
+        clear: false,
+        all: false,
+    });
+    let events = sink.take();
+    let finished = &Collect::named(&events, "bmw_scan_finished")[0];
+    let error = finished["error"].as_str().unwrap();
+    assert!(error.contains("caruspex-no-such-port"), "{error}");
+    assert!(!error.contains("stn:"), "{error}");
+}
+
 #[test]
 fn the_bmw_page_needs_a_serial_cable() {
     let (mut worker, sink) = bare_worker();
     worker.handle(Job::ScanBmw {
         device: TP20_DEVICE.into(),
         clear: false,
+        all: false,
     });
     let events = sink.take();
     let finished = &Collect::named(&events, "bmw_scan_finished")[0];
@@ -2293,6 +2714,7 @@ fn a_bmw_unit_of_another_car_is_not_cleared() {
     let scan = Job::ScanBmw {
         device: "sim:e46".into(),
         clear: false,
+        all: false,
     };
     worker.handle(scan);
     for (_, address, identification) in &mut worker.bmw_found.1 {
@@ -2332,6 +2754,7 @@ fn a_bmw_unit_is_only_cleared_when_the_last_scan_found_it() {
         worker.handle(Job::ScanBmw {
             device: device.into(),
             clear: false,
+            all: false,
         });
         sink.take();
     };
@@ -2744,6 +3167,97 @@ fn a_link_lost_in_a_check_gives_no_result() {
         false
     );
     assert!(handle.shutdown(Duration::from_secs(5)));
+}
+
+/// Mutes the adapter in the middle of a job: at the first event the check
+/// picks. Nothing on the way says that the adapter is gone.
+struct MuteAt {
+    events: Collect,
+    mute: Arc<AtomicBool>,
+    at: fn(&str, &Value) -> bool,
+}
+
+impl Sink for MuteAt {
+    fn emit(&self, event: &str, payload: Value) {
+        if (self.at)(event, &payload) {
+            self.mute.store(true, Ordering::SeqCst);
+        }
+        self.events.emit(event, payload);
+    }
+}
+
+fn muted_during(
+    job: Job,
+    vehicle: caruspex_demo::DemoVehicle,
+    at: fn(&str, &Value) -> bool,
+) -> Vec<(String, Value)> {
+    let mute = Arc::new(AtomicBool::new(false));
+    let sink = Arc::new(MuteAt {
+        events: Collect::default(),
+        mute: mute.clone(),
+        at,
+    });
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings {
+        timeout_percent: 10,
+        ..AppSettings::default()
+    });
+    worker.used_car_live_seconds = 1;
+    if vehicle == caruspex_demo::DemoVehicle::Truck {
+        worker.handle(Job::SetTruck(Some(0)));
+    }
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(Muted {
+            inner: DemoTransport::new(DemoOptions {
+                latency_scale: 0.0,
+                vehicle,
+                ..DemoOptions::default()
+            }),
+            mute,
+        }),
+        protocol_order: "6".into(),
+    });
+    worker.truck_session.set_waits(300, 700);
+    sink.events.take();
+    worker.handle(job);
+    let events = sink.events.take();
+    assert_eq!(Collect::named(&events, "closed").len(), 1, "{events:?}");
+    let busy = Collect::named(&events, "busy");
+    assert_eq!(busy.last().unwrap()["active"], false);
+    events
+}
+
+/// The garage keeps every scan that was not cancelled, and compares the next
+/// one with it.
+#[test]
+fn a_scan_whose_adapter_fell_silent_is_no_whole_one() {
+    let events = muted_during(
+        Job::ScanUds("".into()),
+        caruspex_demo::DemoVehicle::Car,
+        |event, payload| event == "uds_scan_progress" && payload["index"] == 3,
+    );
+    assert!(!Collect::named(&events, "uds_ecu_result").is_empty());
+    let finished = &Collect::named(&events, "uds_scan_finished")[0];
+    assert_eq!(finished["cancelled"], true, "{finished}");
+    // The other addresses are not waited for one by one.
+    assert_eq!(Collect::named(&events, "uds_scan_progress").len(), 4);
+}
+
+#[test]
+fn a_check_whose_adapter_fell_silent_gives_no_result() {
+    use caruspex_demo::DemoVehicle::{Car, Truck};
+    for vehicle in [Car, Truck] {
+        let events = muted_during(Job::UsedCarCheck(String::new()), vehicle, |event, p| {
+            event == "used_car_progress" && p["percent"].as_i64() >= Some(42)
+        });
+        let results = Collect::named(&events, "used_car_result");
+        assert!(results.is_empty(), "{results:?}");
+        let events = muted_during(Job::HealthCheck(1), vehicle, |event, p| {
+            event == "health_progress" && p["percent"].as_i64() >= Some(15)
+        });
+        let results = Collect::named(&events, "health_result");
+        assert!(results.is_empty(), "{results:?}");
+    }
 }
 
 #[test]
@@ -3669,6 +4183,7 @@ fn a_code_that_comes_back_after_one_unit_was_cleared_is_news() {
         request: 0x7E0,
         response: 0x7E8,
         extended29: false,
+        bus: String::new(),
         name: "Engine".into(),
     });
     let events = sink.take();
@@ -4897,4 +5412,696 @@ fn the_worker_finds_the_curves_where_the_calibration_tab_stores_them() {
     assert!(worker.background_service_wanted());
 
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A Toyota through an ELM327 with two units behind 750, 40 and 2A.
+#[derive(Clone, Default)]
+struct Behind750 {
+    header: String,
+    /// ATH1: the sender in front of every answer.
+    senders: bool,
+    answer: Vec<u8>,
+    asked: Arc<Mutex<Vec<String>>>,
+}
+
+impl Transport for Behind750 {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(data).trim().to_string();
+        if let Some(header) = line.strip_prefix("ATSH") {
+            self.header = header.to_string();
+        } else if line == "ATH1" || line == "ATH0" {
+            self.senders = line == "ATH1";
+        }
+        let from = |id: &str| if self.senders { id } else { "" }.to_string();
+        let raw = self.header == "750" && !line.starts_with("AT");
+        if raw {
+            self.asked.lock().unwrap().push(line.clone());
+        }
+        let answer = match line.as_str() {
+            "ATZ" | "ATI" => "ELM327 v2.3".into(),
+            "ATDPN" => "6".into(),
+            "ATDP" => "ISO 15765-4 (CAN 11/500)".into(),
+            at if at.starts_with("AT") => "OK".into(),
+            "0100" => from("7E806") + "4100983B0011",
+            frame if raw && (frame.starts_with("40") || frame.starts_with("2A")) => {
+                let unit = &frame[..2];
+                let bytes = match &frame[4..6] {
+                    "3E" => "027E0000000000".to_string(),
+                    "14" => "01540000000000".to_string(),
+                    "19" => "035902FF000000".to_string(),
+                    service => format!("037F{service}31000000"),
+                };
+                from("758") + unit + &bytes
+            }
+            _ => "NO DATA".into(),
+        };
+        self.answer = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.answer)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "behind 750".into()
+    }
+}
+
+/// The units behind 750 share both ids. Each has a row of its own, and
+/// clearing one leaves the other alone.
+#[test]
+fn units_behind_one_address_have_their_own_rows_and_are_cleared_alone() {
+    let car = Behind750::default();
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(car.clone()),
+        protocol_order: "6".into(),
+    });
+    worker.car_family = Some("TOYOTA".into());
+    // The list of the brand, and the sweep over every address: 750 itself is
+    // one of those, but behind it the sweep alone would find nobody.
+    for family in ["TOYOTA", ""] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let progress = Collect::named(&events, "uds_scan_progress");
+        assert!(progress.iter().all(|p| p["request"] != 0x758), "{family:?}");
+        let mut rows: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| &r["row"])
+            .map(|r| {
+                let id = |key: &str| r[key].as_u64().unwrap();
+                (id("request"), id("response"))
+            })
+            .collect();
+        rows.sort_unstable();
+        assert_eq!(rows, [(0x2A750, 0x2A758), (0x40750, 0x40758)], "{family:?}");
+    }
+
+    car.asked.lock().unwrap().clear();
+    worker.handle(Job::ClearUdsEcu {
+        request: 0x40750,
+        response: 0x40758,
+        extended29: false,
+        bus: String::new(),
+        name: "Main body".into(),
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "uds_clear_result")[0]["ok"], true);
+    let asked = car.asked.lock().unwrap();
+    assert_eq!(asked[0], "400414FFFFFF0000");
+    assert!(asked.iter().all(|frame| frame.starts_with("40")));
+}
+
+/// A Jeep Wrangler of 2020 through an ELM327: its units answer 0x280 below the
+/// request, one of them (75C) in no list, and the gateway lets nobody clear.
+#[derive(Clone, Default)]
+struct SecuredJeep {
+    /// A Panamera 970 instead: its units answer 0x6A above the request.
+    panamera: bool,
+    header: String,
+    senders: bool,
+    answer: Vec<u8>,
+}
+
+impl Transport for SecuredJeep {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(data).trim().to_string();
+        if let Some(header) = line.strip_prefix("ATSH") {
+            self.header = header.to_string();
+        } else if line == "ATH1" || line == "ATH0" {
+            self.senders = line == "ATH1";
+        }
+        // Without the sender the adapter leaves out the length as well.
+        let senders = self.senders;
+        let from = |id: &str, bytes: &str| {
+            let length = format!("{id}{:02X}", bytes.len() / 2);
+            format!("{}{bytes}", if senders { &length } else { "" })
+        };
+        let unit = match (self.header.as_str(), self.panamera) {
+            ("742", false) => Some("4C2"),
+            ("75C", false) => Some("4DC"),
+            ("713", true) => Some("77D"),
+            ("73A", true) => Some("7A4"),
+            ("754", true) => Some("7BE"),
+            _ => None,
+        };
+        let answer = match (line.as_str(), unit) {
+            ("ATZ" | "ATI", _) => "ELM327 v2.3".into(),
+            ("ATDPN", _) => "6".into(),
+            ("ATDP", _) => "ISO 15765-4 (CAN 11/500)".into(),
+            (at, _) if at.starts_with("AT") => "OK".into(),
+            (request, Some(id)) => match &request[..2] {
+                "3E" => from(id, "7E00"),
+                "19" => from(id, "5902FF"),
+                "14" => from(id, "7F1433"),
+                service => from(id, &format!("7F{service}31")),
+            },
+            ("0100", None) => from("7E8", "4100983B0011"),
+            _ => "NO DATA".into(),
+        };
+        self.answer = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.answer)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "secured jeep".into()
+    }
+}
+
+/// The list of a Panamera 970 asks the units read on this model. The full
+/// search also finds one that is in no list (73A), and its name says so.
+#[test]
+fn a_panamera_is_heard_above_the_request() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(SecuredJeep {
+            panamera: true,
+            ..SecuredJeep::default()
+        }),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("WP0ZZZ97ZAL000001");
+    assert_eq!(worker.car_family.as_deref(), Some("PORSCHE"));
+    for family in ["PORSCHE", "", "PORSCHE*"] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let mut found: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| {
+                let id = |key: &str| r["row"][key].as_u64().unwrap();
+                (id("request"), id("response"))
+            })
+            .collect();
+        found.sort_unstable();
+        let mut expected = vec![(0x713, 0x77D), (0x73A, 0x7A4), (0x754, 0x7BE)];
+        if family == "PORSCHE" {
+            expected.remove(1);
+        }
+        assert_eq!(found, expected, "{family:?}");
+    }
+}
+
+/// The search hears the units of a Jeep, and a unit that does not clear its
+/// faults says that the gateway may be the reason.
+#[test]
+fn a_jeep_is_heard_below_the_request_and_tells_of_its_gateway() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(SecuredJeep::default()),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("1C4HJXDG0LW100001");
+    assert_eq!(worker.car_family.as_deref(), Some("CHRYSLER"));
+    for family in ["", "CHRYSLER*"] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let found: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| &r["row"])
+            .map(|r| {
+                let id = |key: &str| r[key].as_u64().unwrap();
+                (id("request"), id("response"))
+            })
+            .collect();
+        assert_eq!(found, [(0x742, 0x4C2), (0x75C, 0x4DC)], "{family:?}");
+    }
+    let clear = |worker: &mut Worker| {
+        sink.take();
+        worker.handle(Job::ClearUdsEcu {
+            request: 0x742,
+            response: 0x4C2,
+            extended29: false,
+            bus: String::new(),
+            name: "Instruments".into(),
+        });
+        let events = sink.take();
+        let result = Collect::named(&events, "uds_clear_result")[0].clone();
+        assert_eq!(result["ok"], false);
+        result["message"].as_str().unwrap().to_string()
+    };
+    let gateway = |text: &str| text.contains("Gateway") || text.contains("gateway");
+    let message = clear(&mut worker);
+    assert!(message.contains("0x33") && gateway(&message), "{message}");
+    // The same refusal on a Wrangler of 2012 has another reason.
+    worker.apply_car_vin("1C4AJWAG0CL100001");
+    let message = clear(&mut worker);
+    assert!(message.contains("0x33") && !gateway(&message), "{message}");
+}
+
+/// An Outlander through an ELM327. It sends 7BC all the time, which every open
+/// ear from 700 on hears, and its units answer one id above the request or on
+/// 500 to 51F. Two of them, 650 and 7A4, are in no list.
+#[derive(Clone, Default)]
+struct NoisyOutlander {
+    header: String,
+    /// The one id that gets through, empty for all from 700 on.
+    only: String,
+    senders: bool,
+    answer: Vec<u8>,
+}
+
+impl Transport for NoisyOutlander {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(data).trim().to_string();
+        if let Some(header) = line.strip_prefix("ATSH") {
+            self.header = header.to_string();
+        } else if let Some(id) = line.strip_prefix("ATCRA") {
+            self.only = id.to_string();
+        } else if line.starts_with("ATCF7") {
+            self.only.clear();
+        } else if line == "ATH1" || line == "ATH0" {
+            self.senders = line == "ATH1";
+        }
+        let unit = match self.header.as_str() {
+            "620" => Some("504"),
+            "650" => Some("50A"),
+            "784" => Some("785"),
+            "7A4" => Some("7A5"),
+            _ => None,
+        };
+        let from = |id: &str, length: &str, bytes: &str| {
+            if self.senders {
+                format!("{id}{length}{bytes}")
+            } else {
+                bytes.to_string()
+            }
+        };
+        let answer = match line.as_str() {
+            "ATZ" | "ATI" => "ELM327 v2.3".into(),
+            "ATDPN" => "6".into(),
+            "ATDP" => "ISO 15765-4 (CAN 11/500)".into(),
+            at if at.starts_with("AT") => "OK".into(),
+            "0100" => from("7E8", "06", "4100983B0011"),
+            short if short.len() < 2 => "?".into(),
+            frame => {
+                let service = &frame[..2];
+                let bytes = match service {
+                    "3E" => ("02", "7E00".to_string()),
+                    "19" => ("03", "5902FF".to_string()),
+                    _ => ("03", format!("7F{service}31")),
+                };
+                let mut lines = Vec::new();
+                if self.only.is_empty() {
+                    lines.resize(5, "7BC0100000000000000".to_string());
+                }
+                if let Some(id) = unit
+                    .filter(|id| self.only == *id || (self.only.is_empty() && id.starts_with('7')))
+                {
+                    lines.push(from(id, bytes.0, &bytes.1));
+                }
+                if lines.is_empty() {
+                    "NO DATA".into()
+                } else {
+                    lines.join("\r\n")
+                }
+            }
+        };
+        self.answer = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.answer)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "noisy outlander".into()
+    }
+}
+
+/// The usual scan finds the known units, both searches every unit, although 7BC
+/// drowns the open ear.
+#[test]
+fn an_outlander_is_heard_over_its_own_messages() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(NoisyOutlander::default()),
+        protocol_order: "6".into(),
+    });
+    worker.car_family = Some("MITSUBISHI".into());
+    let known = [(0x620, 0x504), (0x784, 0x785)];
+    let all = [known[0], (0x650, 0x50A), known[1], (0x7A4, 0x7A5)];
+    for (family, found) in [
+        ("MITSUBISHI", &known[..]),
+        ("", &all),
+        ("MITSUBISHI*", &all),
+    ] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let asked = Collect::named(&events, "uds_scan_progress");
+        assert!(
+            asked
+                .iter()
+                .all(|p| p["request"] != 0x7BC && p["request"] != 0x608)
+        );
+        let mut rows: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| {
+                let id = |key: &str| r["row"][key].as_u64().unwrap();
+                (id("request"), id("response"))
+            })
+            .collect();
+        rows.sort_unstable();
+        assert_eq!(rows, found, "{family:?}");
+    }
+}
+
+/// A Solterra is a Toyota inside. Its VIN is enough for the units behind 750,
+/// and every search asks each of them once.
+#[test]
+fn a_solterra_is_asked_for_its_units_behind_750() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(Behind750::default()),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("JTMABABA0PA000001");
+    // The list leaves out the nine for headlights, cameras and radar.
+    for (family, asked) in [("SUBARU", 13), ("", 22), ("SUBARU*", 22)] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let mut behind: Vec<u64> = Collect::named(&events, "uds_scan_progress")
+            .iter()
+            .filter_map(|p| p["request"].as_u64())
+            .filter(|id| *id > 0x7FF && id & 0x7FF == 0x750)
+            .collect();
+        assert_eq!(behind.len(), asked, "{family:?}");
+        behind.sort_unstable();
+        behind.dedup();
+        assert_eq!(behind.len(), asked, "{family:?}");
+        let mut rows: Vec<u64> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .filter_map(|r| r["row"]["request"].as_u64())
+            .collect();
+        rows.sort_unstable();
+        assert_eq!(rows, [0x2A750, 0x40750], "{family:?}");
+    }
+}
+
+/// The five units of the GR Supra share the request 6F1 and are only told
+/// apart by their answer. The list of the brand and the sweep ask all five.
+#[test]
+fn a_gr_supra_is_asked_for_the_units_read_on_it() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(Behind750::default()),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("WZ1DB4C00LW020001");
+    for family in ["TOYOTA", ""] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let asked = Collect::named(&events, "uds_scan_progress")
+            .iter()
+            .filter(|p| p["request"] == 0x6F1)
+            .count();
+        assert_eq!(asked, 5, "{family:?}");
+    }
+}
+
+thread_local! {
+    /// The counters of changing requests of every simulated A2 opened.
+    pub(super) static A2_REQUESTS: std::cell::RefCell<Vec<Arc<std::sync::atomic::AtomicUsize>>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn a2_changes() -> usize {
+    A2_REQUESTS.with(|all| all.borrow().iter().map(|n| n.load(Ordering::SeqCst)).sum())
+}
+
+fn a2_worker() -> (Worker, Arc<Collect>) {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::OpenKklObd {
+        device: "sim:a2".into(),
+    });
+    (worker, sink)
+}
+
+#[test]
+fn a_kkl_cable_is_a_connection_for_all_pages() {
+    let (mut worker, sink) = a2_worker();
+    let events = sink.take();
+    let connected = Collect::named(&events, "connected");
+    assert_eq!(connected.len(), 1, "{events:?}");
+    assert_eq!(
+        connected[0]["adapter"],
+        caruspex_i18n::l("KKL-Kabel", "KKL cable")
+    );
+    assert_eq!(connected[0]["transport"], "sim:a2");
+    assert_eq!(connected[0]["port"], "kkl");
+    assert_eq!(connected[0]["protocol"], "KKL / KWP1281");
+    assert_eq!(connected[0]["route"]["kind"], "kkl");
+    assert_eq!(connected[0]["route"]["device"], "sim:a2");
+    // Not a car that must stay off CAN: this cable has none.
+    assert!(!format!("{events:?}").contains("4Runner"));
+    let faults = Collect::named(&events, "faults");
+    assert_eq!(faults[0]["rows"][0]["code"], "P0300");
+    let pids = Collect::named(&events, "supported_pids");
+    assert_eq!(pids[0]["pids"], json!([0x05, 0x0C, 0x10]));
+    // Every value names its measuring block.
+    let sources = &Collect::named(&events, "kkl_sources")[0]["sources"];
+    assert_eq!(
+        sources[2],
+        json!({ "pid": 0x10, "block": 3, "standard": true })
+    );
+    assert!(worker.kkl_obd_timer.active);
+
+    // The throttle (0x11) is in no block: it is not asked over and over.
+    worker.handle(Job::StartLive(vec![0x05, 0x0C, 0x11]));
+    assert_eq!(worker.poll_pids, [0x05, 0x0C]);
+    worker.poll_tick();
+    worker.send_waiting();
+    let events = sink.take();
+    let rows = Collect::named(&events, "live_values");
+    let rows = rows.last().expect("live values")["rows"]
+        .as_array()
+        .unwrap()
+        .clone();
+    let value = |pid: i32| rows.iter().find(|r| r["pid"] == pid).unwrap()["value"].as_f64();
+    assert_eq!(value(0x0C), Some(800.0));
+    assert_eq!(value(0x05), Some(90.0));
+
+    // Clearing over this connection is refused before it reaches the car.
+    worker.handle(Job::ClearFaults);
+    assert_eq!(a2_changes(), 0);
+
+    worker.handle(Job::Close);
+    assert!(worker.kkl_obd.is_none());
+    assert!(!worker.kkl_obd_timer.active);
+}
+
+#[test]
+fn a_kkl_page_borrows_the_cable_of_the_connection() {
+    let (mut worker, sink) = a2_worker();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.handle(Job::OpenKkl {
+        device: "sim:a2".into(),
+        ecu_address: 0x03,
+    });
+    let events = sink.take();
+    let kkl = Collect::named(&events, "kkl_connected");
+    assert_eq!(kkl.last().unwrap()["connected"], true, "{events:?}");
+    let unit = |events: &[(String, Value)]| {
+        let units = Collect::named(events, "kkl_unit");
+        units.last().expect("a unit")["name"].clone()
+    };
+    assert_eq!(
+        unit(&events),
+        caruspex_protocols::kwp1281::ecu_name(Ecu::Abs)
+    );
+    assert!(worker.kkl_cable_lent());
+    // Meanwhile the measurement waits and the connection stays.
+    for _ in 0..5 {
+        worker.poll_tick();
+        worker.send_waiting();
+    }
+    let events = sink.take();
+    assert!(Collect::named(&events, "live_values").is_empty());
+    assert!(Collect::named(&events, "closed").is_empty());
+
+    worker.handle(Job::CloseKkl);
+    assert!(!worker.kkl_cable_lent());
+    worker.poll_tick();
+    worker.send_waiting();
+    let events = sink.take();
+    let engine = caruspex_protocols::kwp1281::ecu_name(Ecu::Engine);
+    assert_eq!(unit(&events), engine);
+    assert!(!Collect::named(&events, "live_values").is_empty());
+
+    worker.handle(Job::ScanAllEcus {
+        device: "sim:a2".into(),
+        clear_attempts: 0,
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "scan_finished")[0]["present"], 5);
+    assert!(!worker.kkl_cable_lent());
+    assert!(worker.elm.connected());
+}
+
+#[test]
+fn a_silent_engine_over_kkl_asks_for_the_ignition() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::OpenKklObd {
+        device: "sim:a2:no-answer".into(),
+    });
+    let events = sink.take();
+    let failed = Collect::named(&events, "failed");
+    assert_eq!(failed.len(), 1, "{events:?}");
+    assert_eq!(failed[0]["help"]["items"][0]["id"], "ignition");
+    assert!(Collect::named(&events, "connected").is_empty());
+}
+
+#[test]
+fn all_units_over_the_kkl_connection_come_like_those_of_a_can_scan() {
+    let (mut worker, sink) = a2_worker();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.handle(Job::ScanUds("".into()));
+    let events = sink.take();
+    // What the units said is in the log, which a check of the whole car
+    // takes over.
+    let lines = Collect::named(&events, "log_line");
+    assert!(
+        lines
+            .iter()
+            .any(|e| e["line"].as_str().is_some_and(|l| l.contains("Block "))),
+        "{lines:?}"
+    );
+    let started = Collect::named(&events, "uds_scan_started");
+    assert_eq!(started[0]["bus"], "kline");
+    assert_eq!(started[0]["total"], 11);
+    let rows = Collect::named(&events, "uds_ecu_result");
+    assert_eq!(rows.len(), 5, "{events:?}");
+    let engine = &rows[0]["row"];
+    assert_eq!(engine["request"], 0x01);
+    assert_eq!(engine["partNumber"], "036906034AM");
+    assert_eq!(engine["bus"], "kline");
+    // The ids an OBDLink gives the same unit (worker/uds_vag.rs).
+    assert_eq!(engine["response"], 0x201);
+    assert_eq!(engine["way"], "kwp1281");
+    // The same code as on the page of the engine faults.
+    assert_eq!(engine["dtcs"][0]["code"], "P0300");
+    let abs = rows.iter().find(|r| r["row"]["request"] == 0x03).unwrap();
+    assert_eq!(
+        abs["row"]["kind"],
+        caruspex_data::ecu_addresses::EcuKind::Brakes as i32
+    );
+    let end = Collect::named(&events, "uds_scan_finished");
+    assert_eq!(end[0]["present"], 5);
+    assert_eq!(end[0]["note"], "");
+    // The pages that listen to both kinds of scan get the units once.
+    for name in ["scan_started", "scan_ecu_result", "scan_finished"] {
+        assert!(Collect::named(&events, name).is_empty(), "{name}");
+    }
+    assert_eq!(a2_changes(), 0, "a scan only reads");
+
+    // The engine has the cable again and its values go on.
+    assert!(!worker.kkl_cable_lent());
+    worker.poll_tick();
+    worker.send_waiting();
+    let events = sink.take();
+    assert!(!Collect::named(&events, "live_values").is_empty());
+}
+
+#[test]
+fn a_kkl_cable_asks_the_units_an_earlier_search_found() {
+    let known = |address: u32, bus: &str| KnownUnit {
+        request: address,
+        response: 0x200 + address,
+        bus: bus.into(),
+        baud: 9600,
+    };
+    let scan = |known: Vec<KnownUnit>, full: bool| {
+        let (mut worker, sink) = a2_worker();
+        sink.take();
+        worker.handle(Job::ScanUds(UdsScan {
+            known,
+            full,
+            ..UdsScan::default()
+        }));
+        let events = sink.take();
+        let totals: Vec<u64> = Collect::named(&events, "uds_scan_started")
+            .iter()
+            .map(|e| e["total"].as_u64().unwrap())
+            .collect();
+        let end = Collect::named(&events, "uds_scan_finished")[0].clone();
+        (totals, end["present"].clone(), end["left"].clone())
+    };
+    // One of them on CAN: the cable does not reach it.
+    let two = vec![
+        known(0x01, "kline"),
+        known(0x03, "kline"),
+        known(0x02, "tp20"),
+    ];
+    assert_eq!(
+        scan(two.clone(), false),
+        (vec![2], json!(2), json!("known"))
+    );
+    assert_eq!(scan(two, true), (vec![11], json!(5), json!("")));
+    // None answers, so all are asked after all.
+    let gone = vec![known(0x56, "kline")];
+    assert_eq!(scan(gone, false), (vec![1, 11], json!(5), json!("")));
+}
+
+#[test]
+fn clearing_all_units_over_the_kkl_connection_reads_the_engine_again() {
+    let (mut worker, sink) = a2_worker();
+    sink.take();
+    // The simulated car refuses to clear, and so the engine has its fault.
+    worker.handle(Job::ScanAllEcus {
+        device: KKL_CONNECTION.into(),
+        clear_attempts: 1,
+    });
+    let events = sink.take();
+    assert!(a2_changes() > 0);
+    assert!(Collect::named(&events, "memory_cleared").is_empty());
+    assert_eq!(Collect::named(&events, "uds_scan_finished").len(), 1);
+    assert!(Collect::named(&events, "scan_finished").is_empty());
+    // The used car check counts them, like those an adapter finds.
+    let units = worker.unit_faults.as_ref().expect("a search ran");
+    assert!(units.values().any(|faults| !faults.is_empty()));
+
+    // This one clears.
+    for (address, engine) in [(0x01, 1), (0x15, 0)] {
+        let mut car = ScanCar::new(&[address], &[], false);
+        let fault = caruspex_protocols::Kwp1281Fault {
+            code: 532,
+            ..Default::default()
+        };
+        car.faults = [Ok(vec![fault]), Ok(vec![])].into();
+        worker.kkl_units = Some(Default::default());
+        worker.scan_vag_units(&mut car, 1);
+        worker.kkl_units_done("", false);
+        let events = sink.take();
+        assert_eq!(Collect::named(&events, "memory_cleared").len(), engine);
+        assert_eq!(Collect::named(&events, "faults").len(), 1, "{events:?}");
+        let end = Collect::named(&events, "uds_scan_finished");
+        assert_eq!(
+            (&end[0]["present"], &end[0]["withFaults"]),
+            (&json!(1), &json!(0))
+        );
+    }
 }

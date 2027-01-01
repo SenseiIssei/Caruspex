@@ -3,8 +3,12 @@
 // out from the pack values the battery page or the used car check already
 // read, in the order of app/src/pages/ev/battery.ts, and never ask the car.
 use caruspex_analysis::used_car::BatteryFacts;
-use caruspex_i18n::l;
-use caruspex_record::{BuiltInDerived, CustomPid, CustomReading, battery_values};
+use caruspex_data::pids::PidCategory;
+use caruspex_record::{
+    BuiltInDerived, CustomPid, CustomReading, OBDB_KEY_BASE, PACK_KEY_BASE, battery_values,
+    pack_category, pack_values_en,
+};
+use std::collections::HashMap;
 
 const BATTERY_DERIVED: [BuiltInDerived; 5] = [
     BuiltInDerived::BatteryHealth,
@@ -14,39 +18,67 @@ const BATTERY_DERIVED: [BuiltInDerived; 5] = [
     BuiltInDerived::BatteryTemperature,
 ];
 
+/// The pack values the battery values are worked out from, by their English
+/// short names.
+const INPUTS: [&str; 17] = [
+    "SOH",
+    "SOH LBC",
+    "Full kWh",
+    "BOL kWh",
+    "Batt kW",
+    "Batt V",
+    "Batt A",
+    "Cell V diff",
+    "Cell V max",
+    "Cell V min",
+    "SOC display",
+    "SOC",
+    "SOC BMS",
+    "SOC LBC",
+    "Batt T max",
+    "Batt T",
+    "Batt T avg",
+];
+
 use super::Worker;
-use super::convert::to_row;
 use crate::rows::LiveRow;
 
-/// The English short name the battery page finds a pack value by.
-fn short_name_en(pid: &CustomPid) -> String {
-    caruspex_record::pack_values_en(&pid.pack)
-        .into_iter()
-        .find(|v| v.pid.key == pid.key)
-        .map_or_else(|| pid.short_name.clone(), |v| v.short_en)
+/// What the packs of the traction battery gave last.
+#[derive(Default)]
+pub(super) struct BatteryReadings {
+    /// The pack the readings are from.
+    pack: String,
+    /// The last reading of each input, cells in volts.
+    inputs: HashMap<&'static str, f64>,
+    /// Which input a value of a built-in pack is, looked up once.
+    names: HashMap<i32, Option<&'static str>>,
 }
 
-fn is_battery_input(name: &str) -> bool {
-    matches!(
-        name,
-        "SOH"
-            | "SOH LBC"
-            | "Full kWh"
-            | "BOL kWh"
-            | "Batt kW"
-            | "Batt V"
-            | "Batt A"
-            | "Cell V diff"
-            | "Cell V max"
-            | "Cell V min"
-            | "SOC display"
-            | "SOC"
-            | "SOC BMS"
-            | "SOC LBC"
-            | "Batt T max"
-            | "Batt T"
-            | "Batt T avg"
-    )
+impl BatteryReadings {
+    fn input(&mut self, pid: &CustomPid) -> Option<&'static str> {
+        let known = |name: &str| INPUTS.into_iter().find(|n| *n == name);
+        if !(PACK_KEY_BASE..OBDB_KEY_BASE).contains(&pid.key) {
+            return known(&pid.short_name);
+        }
+        if let Some(name) = self.names.get(&pid.key) {
+            return *name;
+        }
+        // Other packs use "Batt V" for the 12 V battery.
+        let traction = pack_category(&pid.pack) == PidCategory::HybridEv;
+        for value in pack_values_en(&pid.pack) {
+            let name = if traction {
+                known(&value.short_en)
+            } else {
+                None
+            };
+            self.names.insert(value.pid.key, name);
+        }
+        *self.names.entry(pid.key).or_default()
+    }
+
+    fn values(&self) -> [Option<f64>; 5] {
+        battery_values(|name| self.inputs.get(name).copied())
+    }
 }
 
 impl Worker {
@@ -59,42 +91,39 @@ impl Worker {
         list: &[CustomPid],
         readings: &[CustomReading],
     ) -> Vec<LiveRow> {
-        let mut seen = false;
-        for (pid, reading) in list.iter().zip(readings) {
-            if pid.pack.is_empty() {
+        let of_battery: Vec<_> = list
+            .iter()
+            .zip(readings)
+            .filter(|(pid, _)| !pid.pack.is_empty())
+            .filter_map(|(pid, reading)| Some((self.battery.input(pid)?, pid, reading)))
+            .collect();
+        let Some((_, first, _)) = of_battery.first() else {
+            return Vec::new();
+        };
+        // One pack at a time. Another one only when this one is not read.
+        if !of_battery
+            .iter()
+            .any(|(_, p, _)| p.pack == self.battery.pack)
+        {
+            self.battery.pack.clone_from(&first.pack);
+            self.battery.inputs.clear();
+        }
+        for (name, pid, reading) in of_battery {
+            if pid.pack != self.battery.pack {
                 continue;
-            }
-            let name = short_name_en(pid);
-            if !is_battery_input(&name) {
-                continue;
-            }
-            if self.battery_pack != pid.pack {
-                // Another pack: what the one before gave is not its.
-                self.battery_pack = pid.pack.clone();
-                self.battery_inputs.clear();
-                seen = true;
             }
             // A text stands for a missing value on the battery page.
             if reading.ok && reading.value.text.is_empty() && reading.value.value.is_finite() {
-                // Cell voltages given in millivolts, in volts.
-                let value = if pid.unit == "mV" {
-                    reading.value.value / 1000.0
-                } else {
-                    reading.value.value
-                };
-                self.battery_inputs.insert(name, value);
-                seen = true;
+                let scale = if pid.unit == "mV" { 0.001 } else { 1.0 };
+                self.battery
+                    .inputs
+                    .insert(name, reading.value.value * scale);
             } else if !reading.ok && !reading.value.text.is_empty() {
-                self.battery_inputs.remove(&name);
-                seen = true;
+                self.battery.inputs.remove(name);
             }
         }
-        if !seen {
-            return Vec::new();
-        }
-        let inputs = self.battery_inputs.clone();
-        let values = battery_values(|name| inputs.get(name).copied());
-        self.store_battery_values(values)
+        let values = BATTERY_DERIVED.into_iter().zip(self.battery.values());
+        self.keep_derived_values(values, list, readings)
     }
 
     /// The battery values the used car check read from one pack, by the
@@ -102,23 +131,19 @@ impl Worker {
     pub(super) fn battery_rows_named(
         &mut self,
         pack: &str,
-        got: &std::collections::HashMap<&'static str, f64>,
+        got: &HashMap<&'static str, f64>,
     ) -> Vec<LiveRow> {
         if got.is_empty() {
             return Vec::new();
         }
-        if self.battery_pack != pack {
-            self.battery_pack = pack.to_string();
-            self.battery_inputs.clear();
+        if self.battery.pack != pack {
+            self.battery.pack = pack.to_string();
+            self.battery.inputs.clear();
         }
-        for (name, value) in got {
-            if value.is_finite() {
-                self.battery_inputs.insert((*name).to_string(), *value);
-            }
-        }
-        let inputs = self.battery_inputs.clone();
-        let values = battery_values(|name| inputs.get(name).copied());
-        self.store_battery_values(values)
+        let finite = got.iter().filter(|(_, v)| v.is_finite());
+        self.battery.inputs.extend(finite.map(|(n, v)| (*n, *v)));
+        let values = BATTERY_DERIVED.into_iter().zip(self.battery.values());
+        self.keep_derived_values(values, &[], &[])
     }
 
     /// After the used car check: its health, charge and cell spread, which
@@ -144,35 +169,7 @@ impl Worker {
                 .or_else(|| current(BuiltInDerived::BatteryCharge, self)),
             current(BuiltInDerived::BatteryTemperature, self),
         ];
-        let rows = self.store_battery_values(values);
-        self.emit_live(&rows);
-    }
-
-    fn store_battery_values(&mut self, values: [Option<f64>; 5]) -> Vec<LiveRow> {
-        let mut rows = Vec::new();
-        for (app, value) in BATTERY_DERIVED.iter().zip(values) {
-            let before = self.runtime_derived_values.get(&app.key()).copied();
-            match value.filter(|v| v.is_finite()) {
-                Some(v) => {
-                    self.runtime_derived_values.insert(app.key(), v);
-                    rows.push(to_row(&app.live_value(v)));
-                }
-                None => {
-                    self.runtime_derived_values.remove(&app.key());
-                    if before.is_some() {
-                        let mut row = to_row(&app.live_value(0.0));
-                        row.text = l("kein Wert", "no value").to_string();
-                        rows.push(row);
-                    }
-                }
-            }
-        }
-        rows
-    }
-
-    /// Forgets the pack values of the battery, for another car.
-    pub(super) fn forget_battery_values(&mut self) {
-        self.battery_pack.clear();
-        self.battery_inputs.clear();
+        let values: Vec<_> = BATTERY_DERIVED.into_iter().zip(values).collect();
+        self.publish_derived_values(&values);
     }
 }

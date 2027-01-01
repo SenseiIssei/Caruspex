@@ -37,6 +37,9 @@ caruspex_cli kklcheck --port COM3
 caruspex_cli kkl --port COM3
 caruspex_cli kkl --port COM3 --address 01 --groups 1,2,3
 
+# The same K-line through an OBDLink instead of a KKL cable
+caruspex_cli kline --port COM3 --baud 115200 --scan
+
 # Maker values for a model
 caruspex_cli custom --pack "obdb:toyota prius 2018"
 
@@ -66,7 +69,7 @@ This is the output of `caruspex_cli help`:
 
 ## Good to know
 
-- `clear`, and `j1939 --clear`, clear the fault memory **without asking**, because the command itself is the decision. Read
+- `clear`, and `j1939 --clear`, clear the fault memory only after you answer `y`. `--yes` skips the question, for scripts. Read
   [what clearing does](Faults-and-what-to-do.md#clearing-faults) first. All other commands only read; with
   `mcp` clearing has to be allowed first.
 - `caruspex_cli mcp` is meant for [AI programs](AI-programs.md). In a terminal it only waits.

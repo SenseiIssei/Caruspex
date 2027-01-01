@@ -110,6 +110,9 @@ pub(crate) struct GarageScanUnit {
     pub texts: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub old: Vec<String>,
+    /// The rate it talks at on the K-line, 0 elsewhere.
+    #[serde(skip_serializing_if = "crate::rows::is_zero")]
+    pub baud: u32,
 }
 
 /// A finished scan of all control units; a car keeps the last ones.
@@ -185,6 +188,15 @@ pub(crate) struct GarageLimitTest {
 pub(crate) struct GarageLimits {
     pub times: Vec<String>,
     pub tests: Vec<GarageLimitTest>,
+}
+
+/// The values of a warm engine at idle of one health check, by PID
+/// (state/usualValues.ts).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct GarageUsual {
+    pub when: String,
+    pub values: BTreeMap<String, f64>,
 }
 
 /// One value on a board of the owner: which, in which form and size
@@ -417,6 +429,8 @@ pub(crate) struct GarageCar {
     pub scans: Vec<GarageScan>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limits: Option<GarageLimits>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub usual: Vec<GarageUsual>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cleared: Option<GarageCleared>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1265,6 +1279,13 @@ mod tests {
         let text = serialise(&with_model);
         assert!(!text.contains("\"min\""));
         assert_eq!(parse(&text).0, with_model);
+        // And the warm idle values.
+        assert!(!text.contains("usual"));
+        with_model[0].usual = vec![GarageUsual {
+            when: "2026-12-23T10:00:00".into(),
+            values: [("7".to_string(), 2.3)].into(),
+        }];
+        assert_eq!(parse(&serialise(&with_model)).0, with_model);
         // And the last clearing.
         assert!(!text.contains("cleared"));
         with_model[0].cleared = Some(GarageCleared {

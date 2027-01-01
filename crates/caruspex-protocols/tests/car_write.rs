@@ -647,11 +647,23 @@ fn only_the_app_leads_to_a_write() {
             "crates/caruspex-link/src/kline_timed.rs",
             "crates/caruspex-link/src/transport.rs",
             "crates/caruspex-net/src/j2534.rs",
+            "crates/caruspex-net/src/stn_bmw.rs",
+            "crates/caruspex-net/src/stn_kline.rs",
             "crates/caruspex-net/src/tp20.rs",
             "crates/caruspex-protocols/src/bmw_kline.rs",
             "crates/caruspex-protocols/src/kwp1281.rs",
             "crates/caruspex-protocols/src/kwp2000.rs",
             "crates/caruspex-protocols/src/vag_tp20.rs",
+        ]
+    );
+    // The K-line of a BMW through an OBDLink sends whatever it is given. The
+    // app gives it to BmwKLine only, which checks every request.
+    assert_eq!(
+        with(&["StnBmwLine"]),
+        [
+            "app/worker/bmw.rs",
+            "crates/caruspex-net/src/lib.rs",
+            "crates/caruspex-net/src/stn_bmw.rs",
         ]
     );
 }

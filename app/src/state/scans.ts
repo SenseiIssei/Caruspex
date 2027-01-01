@@ -2,7 +2,7 @@
 // between two of them. Only what a comparison needs is stored: a scan of
 // thirty units takes a few kilobytes, and a car keeps the last ten.
 import { carValue } from "./carAccess";
-import type { GarageScan, GarageScanUnit, UdsEcuRow } from "../api";
+import type { GarageScan, GarageScanUnit, KnownUnit, UdsEcuRow } from "../api";
 import { isActive, unitName } from "../lib/unitFaults";
 import { MAX_SCANS, changeCar, isoNow, parseIso } from "./garage";
 
@@ -20,7 +20,26 @@ export function scanUnit(row: UdsEcuRow): GarageScanUnit {
     codes: active.map((d) => d.code),
     texts: active.map((d) => d.text),
     ...(old.length > 0 ? { old } : {}),
+    ...(row.baud ? { baud: row.baud } : {}),
   };
+}
+
+// Every unit the stored scans of a car found, for an older VW, Audi, Seat or
+// Skoda: a unit that is not fitted costs seconds there. On all other cars the
+// whole list is quick, so nothing is left out.
+export function knownUnits(scans: readonly GarageScan[]): KnownUnit[] {
+  const units = new Map<string, KnownUnit>();
+  for (const unit of scans.flatMap((s) => s.units)) {
+    const [request, response, bus = "hs"] = unit.id.split(":");
+    units.set(unit.id, {
+      request: Number(request),
+      response: Number(response),
+      bus,
+      baud: unit.baud ?? units.get(unit.id)?.baud ?? 0,
+    });
+  }
+  const list = [...units.values()].filter((u) => Number.isInteger(u.request) && Number.isInteger(u.response));
+  return list.some((u) => u.bus === "tp20" || u.bus === "kline") ? list : [];
 }
 
 // Adds a finished scan. The same result again within a quarter of an hour

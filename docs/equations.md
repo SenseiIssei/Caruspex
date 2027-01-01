@@ -49,7 +49,7 @@ INTERP(a:'fuel_level')
 | --- | --- |
 | `val{Name}` | the value with this name or short name |
 | `[22C218]` | the value with this ModeAndPID |
-| `[0C]`, `[010C]` | the standard PID, here the engine speed. It need not be in the list |
+| `[0C]`, `[010C]` | the standard PID as the car answers it, here the engine speed. It need not be in the list. A value that stands in for the PID is not used here, read it by its name with `val{Name}` |
 | `BARO()` | the air pressure in psi |
 | `car{TankCapacity}` | the tank size of the car in the Garage, in litres |
 | `car{FuelType}` | the fuel of the engine of the car in the Garage: 1 petrol, 2 diesel |
@@ -336,21 +336,47 @@ nothing, regardless of how short the gap is:
 - an explicit demo-clock jump;
 - a backwards clock step.
 
-There is no time-based gap limit and no silent-stall detection; a silent polling
-stall or a long single-input outage remains a known weakness.
+In your own formulas there is no time-based gap limit: when the computer sleeps
+with the connection open, the whole pause counts as one interval. The distance
+and fuel totals below do have one. They leave out every interval longer than
+5 seconds, as the trip computer does.
+
+## Override chains
+
+A chain is a list of stages for one value of the car, in the garage under
+**Stand-in chains**. Each stage either delivers another value or changes what
+comes from the stage before it. The last stage gives the value that the pages,
+the recording and the other formulas see.
+
+- `INPUT()` is what goes into the stage. In the first stage that is what the car
+  says. The name of the value itself, as `[012F]` in the chain of `[012F]`, means
+  the same.
+- `RAW(012F)` and `RAW(val{Name})` are the value without its chain.
+- `[0105]` reads another standard value and `val{Name}` a calculated one, each
+  with its own chain. An own value is read as it is before its chain. What only
+  the chain reads is asked along with it.
+- In the chain of a value of a truck, `spn{96}` and `RAW(spn{96})` read the other
+  values the truck sends. Own formulas outside of such a chain do not have them.
+- A chain that gives no value shows none. It never falls back to what the car says.
+- An older stand-in for the same value runs before the first stage.
+- Chains that read each other in a circle do not run. The others go on.
+- **Keep state** saves what a stage or a helper holds over time, as described
+  above for own values.
+- A chain never asks a control unit that can set off the alarm.
+- Values that come out of a chain stay away from the AI assistant.
 
 ## Derived fuel car settings
 
 When `car{FuelType}` is set in the garage, three read-only fuel constants are
 derived automatically:
 
-- `car{AirFuelRatio}` (petrol: 14.7, diesel: 14.5, E85: 9.8, LPG: 15.5, CNG: 17.2)
-- `car{FuelDensity}` in kg/l (petrol: 0.745, diesel: 0.832, E85: 0.785, LPG: 0.54, CNG: 0.72)
-- `car{FuelCO2}` in kg CO2/l (petrol: 2.31, diesel: 2.65, E85: 1.61, LPG: 1.51, CNG: 1.98)
+- `car{AirFuelRatio}` (petrol: 14.7, diesel: 14.5)
+- `car{FuelDensity}` in kg/l (petrol: 0.745, diesel: 0.832)
+- `car{FuelCO2}` in kg CO2/l (petrol: 2.37, diesel: 2.65)
 
 ## Built-in fuel economy, remaining fuel, and distance to empty values
 
-Distance and fuel totals are built on `INTEGRAL(x)` with the gap rule and
+Distance and fuel totals follow the gap rule above, with a limit of 5 seconds, and
 accumulate continuously in the worker whenever the needed readings are being
 fetched, independent of whether a trip is defined or started. Totals are saved
 per car and excluded from the AI assistant.
@@ -358,10 +384,15 @@ per car and excluded from the AI assistant.
 - `val{FuelRate}` (l/h): computed in priority order from `[015E]`, `[0110]`
   with `car{AirFuelRatio}` and `car{FuelDensity}`, speed density
   (`[010B]`, `[010F]`, `[010C]`, `car{Displacement}`), `spn{183}`, or
-  `[019D]`. Fresh `[010C]` below 300 rpm reports 0 l/h.
+  `[019D]`. `[010C]` below 300 rpm reports 0 l/h. A reading older than 5 seconds
+  is not used.
 - Distance and fuel totals: `val{DistanceTrip}`, `val{DistanceSinceReset}`,
   `val{DistanceAllTime}`, `val{FuelUsedTrip}`, `val{FuelUsedSinceReset}`,
   `val{FuelUsedAllTime}`.
+- A page or board that shows one of them, or a formula that reads it, asks for
+  speed, fuel rate and fuel level as far as the value needs them and the car
+  has them. Nothing is asked for them otherwise, unless **Collect fuel and
+  distance data** is on for the car.
 - Economy variants (km/l): `val{FuelEconomyInstantCalculated}`,
   `val{FuelEconomyRecentTime}` (5 s), `val{FuelEconomyTimeWindow}` (30 min
   measured time), `val{FuelEconomyRecentDistance}` (100 km),
@@ -370,12 +401,35 @@ per car and excluded from the AI assistant.
   falling back to 500 km), `val{FuelEconomyTrip}`,
   `val{FuelEconomySinceReset}`, `val{FuelEconomyAllTime}`,
   `val{FuelEconomyFuelLog}`, and `spn{185}` (J1939 PGN 65266, bytes 4..5,
-  1/512 km/l).
+  1/512 km/l). They count only the time in which speed and fuel rate were both
+  read.
+- `val{FuelEconomy}` is the economy to expect: `spn{185}` where a truck sends it,
+  otherwise `val{FuelEconomyRecent}`. For the first 50 km after a start the
+  long-term average of the car fills that up: the saved total from 50 km on, or
+  the fuel log, or the saved total from 5 km on. Before that there is no value.
 - Fuel cost (reusing the mixed-tank fuel price from the car's fuel log):
   `val{FuelPrice}`, `val{TripFuelCost}`, `val{FuelCostPerKmInstant}`,
   `val{TripFuelCostPerKm}`.
 - Remaining fuel and distance to empty: `val{FuelRemaining}`
   (`[012F] * car{TankCapacity} / 100`, rejecting `[012F]` outside 0..100
-  without clamping) and `val{DistanceToEmpty}`
-  (`val{FuelRemaining} * spn{185}`, reporting 0 km when fuel is 0 and
+  without clamping, and for at most 5 minutes after the last reading) and
+  `val{DistanceToEmpty}` (`val{FuelRemaining} * val{FuelEconomy}`, reporting 0 km when fuel is 0 and
   unavailable when fuel > 0 with infinite economy).
+- Saved trips and fuel log of the garage: `val{DistanceSavedTrips}`,
+  `val{FuelUsedSavedTrips}`, `val{FuelCostSavedTrips}`,
+  `val{FuelEconomySavedTrips}`, `val{FuelCostFuelLog}`. They stay away from the
+  AI assistant.
+- Counters since the car was new: `val{VehicleLifetimeDistance}`,
+  `val{VehicleLifetimeFuel}`, `val{VehicleLifetimeEconomy}`,
+  `val{VehicleRecentEconomy}`, and `val{TruckFuelEconomy}` of the truck check.
+  They have a value once the app has read the counters or done the check, until
+  another car is connected. Showing them asks the car for nothing.
+- Traction battery: `val{BatteryHealth}` (%), `val{BatteryPower}` (kW, as the
+  pack counts it), `val{BatteryCellSpread}` (V), `val{BatteryCharge}` (%),
+  `val{BatteryTemperature}` (°C), from the readings of the battery page, of a
+  board with values of the pack, or of the used car check. A health or a cell
+  voltage of 0 counts as not measured yet.
+- Current trip: `val{TripIdleTime}` (s), `val{TripIdleFuel}` (l),
+  `val{TripIdleFuelRate}` (l/h), `val{TripCO2}` (kg), `val{TripCO2PerKm}`
+  (g/km), `val{TripAvgSpeed}`, `val{TripMovingAvgSpeed}`, `val{TripMaxSpeed}`
+  (km/h), as the trip computer has them. Without a trip they have no value.

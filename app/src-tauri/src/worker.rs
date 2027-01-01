@@ -5,7 +5,7 @@
 // go out as events through a Sink. The timers of the Qt version (live loop,
 // basic settings, voltage) are deadlines checked between two jobs, so a stop
 // request always gets through before the next tick.
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
@@ -13,11 +13,13 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use caruspex_advice::connect_help::{ConnectFacts, LinkKind, connect_help};
+use caruspex_analysis::used_car::UnitFault;
 use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_i18n::l;
 use caruspex_link::{AdaptiveTiming, Elm327, StnBus, Transport};
 use caruspex_net::SharedCanLink;
-use caruspex_protocols::{BmwProtocol, Obd2, VagDiagnosis};
+use caruspex_net::elm_can::LentPort;
+use caruspex_protocols::{BmwProtocol, Obd2, VagDiagnosis, VagObd};
 use caruspex_record::{CustomPid, EquationState, ExtendedSessions};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -50,6 +52,7 @@ mod battery_values;
 mod ble;
 mod bmw;
 mod car_values;
+pub(crate) mod chains;
 mod clock;
 mod connect;
 mod convert;
@@ -61,7 +64,9 @@ pub(crate) mod identify;
 mod kept;
 pub(crate) use fuel_totals::FuelResetScope;
 mod kkl;
+mod kkl_obd;
 pub(crate) mod kkl_test;
+mod lent;
 mod link;
 mod live;
 mod missed;
@@ -71,13 +76,18 @@ mod silence;
 mod truck;
 mod truck_check;
 mod uds;
+mod uds_ford;
+mod uds_gm;
+mod uds_saab;
+mod uds_vag;
+mod uds_volvo;
 mod used_car;
 mod watch;
+mod whole_check;
 pub(crate) mod writes;
-pub(crate) use fuel_totals::only_cars as fuel_totals_only_cars;
+pub(crate) use fuel_totals::{only_cars as fuel_totals_only_cars, path as fuel_totals_path};
 pub(crate) use kept::{only_cars, path as kept_values_path};
 pub(crate) use own_values::OwnValues;
-use own_values::StandIn;
 use truck::TruckLink;
 use used_car::USED_CAR_LIVE_SECONDS;
 
@@ -89,9 +99,14 @@ pub(crate) fn app_seconds() -> f64 {
 
 /// The port choice of the KKL pages for TP 2.0 on the connected CAN interface.
 pub(crate) const TP20_DEVICE: &str = "tp20";
+/// The scan of all units over the KKL cable the app is connected with; its
+/// units go out like those of a CAN scan.
+pub(crate) const KKL_CONNECTION: &str = "kkl";
 /// The port choice of the KKL pages for the K-line of a J2534 device:
 /// this prefix and the driver.
 pub(crate) const J2534_DEVICE_PREFIX: &str = "j2534:";
+/// The port choice of the KKL pages for the adapter that is connected.
+pub(crate) const ADAPTER_DEVICE: &str = "adapter";
 
 /// The live loop sends its values at most this often.
 const LIVE_GAP: Duration = Duration::from_millis(100);
@@ -117,9 +132,9 @@ pub trait Sink: Send + Sync + 'static {
     /// A job begins or is done, for the problem report: when something
     /// hangs, it says what and for how long.
     fn work(&self, _name: &'static str, _begins: bool) {}
-    /// Idle, CO2 and speed results of the trip computer, when this sink has one.
-    fn trip_metrics(&self) -> Option<[f64; 8]> {
-        None
+    /// Idle, CO2 and speed results of the trip computer, as far as it has them.
+    fn trip_metrics(&self) -> [Option<f64>; 8] {
+        [None; 8]
     }
 }
 
@@ -183,6 +198,15 @@ pub enum Job {
     SetForeground(bool),
     StartRecording(String),
     StopRecording,
+    /// "Check the whole car" (worker/whole_check.rs): everything that goes
+    /// over a connection also goes into this file, whatever the settings
+    /// say about the log.
+    StartRawLog(caruspex_record::RawLog),
+    StopRawLog,
+    /// Whether the car stands, for `check_standing`.
+    CheckStanding,
+    /// Every value the car says it has, once, for `check_values`.
+    CheckValues,
     ReadFaults,
     ClearFaults,
     ReadDetails,
@@ -230,14 +254,21 @@ pub enum Job {
         year_to: i32,
         family: bool,
     },
-    ScanUds(String),
+    ScanUds(UdsScan),
     /// Asks one unit the last scan left out, by its request id.
     AskLeftOutUnit(u32),
     ClearUdsEcu {
         request: u32,
         response: u32,
         extended29: bool,
+        /// The bus the unit was found on, as in its row; "" when nobody said.
+        bus: String,
         name: String,
+    },
+    /// The engine unit of an older VAG car over a KKL cable, as the
+    /// connection all pages use. Empty device: every USB serial port.
+    OpenKklObd {
+        device: String,
     },
     OpenKkl {
         device: String,
@@ -263,6 +294,8 @@ pub enum Job {
     ScanBmw {
         device: String,
         clear: bool,
+        /// Every address, not only the known ones.
+        all: bool,
     },
     /// Clears one BMW unit found by the scan ("ds2", "kwp2000",
     /// "bmw-fast").
@@ -284,6 +317,8 @@ pub enum Job {
         per_litre: Option<f64>,
         from_now: bool,
     },
+    /// The garage was saved with these cars, by id and VIN.
+    GarageCars(Vec<String>),
     /// Resets one fuel-economy total independently (trip, since-reset, all-time, recent).
     ResetFuelTotals {
         scope: FuelResetScope,
@@ -475,8 +510,8 @@ pub struct Worker {
     obd_ready: bool,
     batch_refused: BTreeSet<i32>,
     poll_timer: Timer,
-    /// What the pages asked for, and of it what is read as standard PIDs;
-    /// for the rest a value of `standing` is read.
+    /// What the pages asked for; `poll_pids` is what the car is asked for it,
+    /// the rest comes from chains.
     asked_pids: Vec<i32>,
     /// True while a page measurement is running (distinct from calibration-only polling).
     page_live: bool,
@@ -495,18 +530,10 @@ pub struct Worker {
     #[cfg(target_os = "android")]
     background_service: bool,
     poll_pids: Vec<i32>,
-    standing: Vec<StandIn>,
-    /// Resolved override chains for the connected car, keyed by target.
-    active_chains:
-        std::collections::BTreeMap<caruspex_record::ChainTarget, Vec<caruspex_record::ChainStage>>,
-    /// Targets whose saved chains contained a cycle and are held unavailable.
-    chain_blocked: BTreeSet<caruspex_record::ChainTarget>,
-    /// Last input and output of each enabled chain stage, by target key.
-    chain_traces: std::collections::BTreeMap<String, Vec<serde_json::Value>>,
-    /// Latest final output of each overridden standard Mode 01 PID.
-    chain_final_pids: std::collections::HashMap<u8, Option<f64>>,
-    /// Once-per-day legacy self-reference log guard: (car, target, stage, utc_day).
-    chain_legacy_logged: std::collections::HashSet<(String, String, String, u64)>,
+    /// The cars of the garage once it was saved, by id and VIN.
+    garage_cars: Option<Vec<String>>,
+    /// The override chains of the connected car (worker/chains.rs).
+    chains: chains::Chains,
     /// What the owner set for the own and manufacturer values of this car.
     own: OwnValues,
     /// The standard PIDs the car says it has, empty while unknown.
@@ -524,6 +551,9 @@ pub struct Worker {
     /// The bus of the last control unit scan, so clearing a unit found on
     /// the MS-CAN or SW-CAN of an OBDLink goes to the same bus.
     uds_bus: StnBus,
+    /// The bit rate at which `other_bus_units` answered to an adapter whose
+    /// switch HS/MS the user had turned (uds_ford.rs).
+    switch_rate: Option<u32>,
     /// The brand family of the connected car once its VIN was read, and what
     /// the last scan did not ask because it can set off that car's alarm.
     car_family: Option<String>,
@@ -538,6 +568,8 @@ pub struct Worker {
     /// The car was asked for its VIN on this connection. One that has none
     /// to give (older cars) is not asked again with every read of its codes.
     vin_asked: bool,
+    /// The engine unit calls itself one of a diesel (found over TP 2.0).
+    diesel_unit: bool,
     /// The VIN the car sent with the network search (ENET, DoIP), for a car
     /// that answers no OBD.
     network_vin: String,
@@ -546,6 +578,8 @@ pub struct Worker {
     left_out: Vec<EcuDefinition>,
     /// Writing to the car (worker/writes.rs).
     writes: writes::Writes,
+    /// The file of a running "check the whole car".
+    raw_log: Option<caruspex_record::RawLog>,
     /// Per-curve calibration data collection (calibration/collector.rs).
     calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
     /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
@@ -559,6 +593,16 @@ pub struct Worker {
     /// Request, response and 29-bit flag of the units the last scan found; only these
     /// are cleared one by one.
     found_units: Vec<(u32, u32, bool)>,
+    /// Those of them that answered on `uds_bus` and not on pins 6 and 14.
+    other_bus_units: Vec<(u32, u32, bool)>,
+    /// The last scan was one of a GM: its units may be asked for their faults
+    /// with GM's older service.
+    gm_scan: bool,
+    /// The faults of the units the last search found, by request and
+    /// response, for the used car check. `None` until one ran to its end.
+    unit_faults: Option<HashMap<(u32, u32, String), Vec<UnitFault>>>,
+    /// The odometer of the instrument cluster, where the search read it.
+    cluster_km: Option<f64>,
     /// The same for the BMW page: the cable of the last scan there, and the
     /// protocol and address of every unit it found.
     bmw_found: (String, Vec<(BmwProtocol, u8, String)>),
@@ -578,12 +622,11 @@ pub struct Worker {
     round_derived_values: std::collections::BTreeMap<i32, Option<f64>>,
     /// Built-in derived values published from explicit vehicle reads (lifetime counters, truck check).
     runtime_derived_values: std::collections::BTreeMap<i32, f64>,
-    /// Pack id of the battery readings held in `battery_inputs`.
-    battery_pack: String,
-    /// Last battery pack readings (English short name -> value in volts for cells).
-    battery_inputs: std::collections::HashMap<String, f64>,
-    /// The trip computer of the trip page, shared with the sink that feeds it.
-    trip: Option<std::sync::Arc<crate::measure::TripState>>,
+    /// What the packs of the traction battery gave last.
+    battery: battery_values::BatteryReadings,
+    /// The last round of own values read something from the car, not only
+    /// calculated values.
+    round_asks_car: bool,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -602,7 +645,18 @@ pub struct Worker {
     /// The raw CAN interface of the current connection, shared with its ELM
     /// front end, for TP 2.0.
     can_link: Option<SharedCanLink>,
+    /// The port of the adapter while a session with an older VAG unit has
+    /// it (worker/lent.rs). `elm` has none meanwhile.
+    lent: Option<LentPort>,
+    /// The older VAG units that answered on this connection.
+    older_units: Vec<lent::OlderUnit>,
     kkl_keep_alive_timer: Timer,
+    /// The engine unit behind a connection over a KKL cable, shared with
+    /// the transport of `elm`.
+    kkl_obd: Option<Arc<Mutex<VagObd>>>,
+    kkl_obd_timer: Timer,
+    /// While all units are scanned over that connection: what was found.
+    kkl_units: Option<kkl_obd::KklUnits>,
     basic_setting_timer: Timer,
     basic_setting_group: i32,
     /// The timer only reads the group instead of running its basic settings.
@@ -695,6 +749,7 @@ impl Job {
             Job::OpenTcp { .. } => "connect (tcp)",
             Job::OpenEnet { .. } => "connect (enet)",
             Job::OpenCan { .. } => "connect (can)",
+            Job::OpenKklObd { .. } => "connect (kkl)",
             Job::OpenBle { id, .. } if id.is_empty() => "connect (search Bluetooth)",
             Job::OpenBle { .. } => "connect (Bluetooth)",
             Job::OpenRemembered { .. } => "connect (the way of last time)",
@@ -717,6 +772,7 @@ impl Job {
             Job::UsedCarCheck(_) => "used car check",
             Job::PickedModel { .. } => "model chosen by hand",
             Job::ProbeAdapter => "check the adapter",
+            Job::CheckValues => "read every value once",
             Job::BruteForceClear(_) => "clear faults again and again",
             Job::ReadCustom(_) | Job::ReadCarValues(_) => "read own values",
             Job::StartCustomPoll(_) => "start own values",
@@ -751,6 +807,7 @@ impl Job {
                 | Job::ScanUds(_)
                 | Job::BruteForceClear(_)
                 | Job::ReadCarValues(_)
+                | Job::CheckValues
                 | Job::ScanAllEcus { .. }
                 | Job::KklFirstTest(_)
                 | Job::DetectFuelSource { .. }
@@ -781,12 +838,8 @@ impl Worker {
             #[cfg(target_os = "android")]
             background_service: false,
             poll_pids: Vec::new(),
-            standing: Vec::new(),
-            active_chains: std::collections::BTreeMap::new(),
-            chain_blocked: BTreeSet::new(),
-            chain_traces: std::collections::BTreeMap::new(),
-            chain_final_pids: std::collections::HashMap::new(),
-            chain_legacy_logged: std::collections::HashSet::new(),
+            garage_cars: None,
+            chains: chains::Chains::default(),
             own: OwnValues::default(),
             supported: BTreeSet::new(),
             poll_index: 0,
@@ -796,16 +849,19 @@ impl Worker {
             live_run: 0,
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
+            switch_rate: None,
             car_family: None,
             built_by_another: false,
             car_vin: String::new(),
             picked_model: None,
             garage_snapshot: Vec::new(),
             vin_asked: false,
+            diesel_unit: false,
             network_vin: String::new(),
             never_over_can: false,
             left_out: Vec::new(),
             writes: writes::Writes::default(),
+            raw_log: None,
             calibration: std::cell::RefCell::new(
                 crate::calibration::collector::Collector::default(),
             ),
@@ -813,6 +869,10 @@ impl Worker {
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
+            other_bus_units: Vec::new(),
+            gm_scan: false,
+            unit_faults: None,
+            cluster_km: None,
             bmw_found: (String::new(), Vec::new()),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
@@ -823,9 +883,8 @@ impl Worker {
             garage_derived_values: std::collections::BTreeMap::new(),
             round_derived_values: std::collections::BTreeMap::new(),
             runtime_derived_values: std::collections::BTreeMap::new(),
-            battery_pack: String::new(),
-            battery_inputs: std::collections::HashMap::new(),
-            trip: None,
+            battery: battery_values::BatteryReadings::default(),
+            round_asks_car: false,
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
             silence: silence::Silence::default(),
@@ -833,8 +892,13 @@ impl Worker {
             fuel_totals: fuel_totals::FuelTotalsStore::default(),
             kwp: None,
             kkl_on_can: false,
+            lent: None,
+            older_units: Vec::new(),
             can_link: None,
             kkl_keep_alive_timer: Timer::default(),
+            kkl_obd: None,
+            kkl_units: None,
+            kkl_obd_timer: Timer::default(),
             basic_setting_timer: Timer::default(),
             basic_setting_group: 60,
             basic_setting_watch: false,
@@ -903,6 +967,7 @@ impl Worker {
     /// A connection attempt starts: forget what the last one found out.
     fn begin_connect(&mut self, kind: LinkKind) {
         self.forget_can_link();
+        self.forget_kkl_obd();
         self.network_vin.clear();
         self.silent_stick = None;
         self.facts = ConnectFacts {
@@ -1063,6 +1128,7 @@ impl Worker {
             &self.basic_setting_timer,
             &self.voltage_timer,
             &self.kkl_keep_alive_timer,
+            &self.kkl_obd_timer,
             &self.link_timer,
             &self.reconnect_timer,
         ]
@@ -1226,6 +1292,10 @@ impl Worker {
             self.kkl_keep_alive_tick();
             self.kkl_keep_alive_timer.rearm();
         }
+        if self.kkl_obd_timer.due(now) {
+            self.kkl_obd_tick();
+            self.kkl_obd_timer.rearm();
+        }
         if self.link_timer.due(now) {
             self.link_tick();
             self.link_timer.rearm();
@@ -1249,6 +1319,9 @@ impl Worker {
                 worker.forget_reconnect();
             }
             worker.send_waiting();
+            if job.uses_the_kkl_cable() {
+                worker.lend_kkl_cable();
+            }
             worker.carry_out(job);
             worker.resume_calibration_poll();
             worker.check_link();
@@ -1311,6 +1384,7 @@ impl Worker {
     }
 
     fn carry_out(&mut self, job: Job) {
+        self.make_way(&job);
         match job {
             Job::OpenSerial {
                 device,
@@ -1330,6 +1404,7 @@ impl Worker {
             Job::WriteConfirm(number) => self.write_confirm(number),
             Job::OpenEnet { host } => self.open_enet(&host),
             Job::OpenCan { spec } => self.open_can(&spec),
+            Job::OpenKklObd { device } => self.open_kkl_obd(&device),
             Job::RefuseCan => self.refuse_can(),
             Job::ScanBle { milliseconds } => self.scan_ble(milliseconds),
             Job::OpenBle {
@@ -1372,12 +1447,17 @@ impl Worker {
                 // Disconnecting ends the trip, as on its page. After a lost
                 // link, which does not come through here, it goes on.
                 self.trip_running = false;
+                self.fuel_totals.integrator.trip_running = false;
                 self.calibration.borrow_mut().finish();
                 self.uncalibrated.clear();
                 self.close_adapter();
             }
             Job::StartRecording(path) => self.start_recording(&path),
             Job::StopRecording => self.stop_recording(),
+            Job::StartRawLog(raw) => self.start_raw_log(raw),
+            Job::StopRawLog => self.stop_raw_log(),
+            Job::CheckStanding => self.check_standing(),
+            Job::CheckValues => self.check_values(),
             Job::ReadFaults => self.refresh_status_and_faults(),
             Job::ClearFaults => self.clear_faults(),
             Job::ReadDetails => self.read_details(),
@@ -1426,14 +1506,15 @@ impl Worker {
                 year_to,
                 family,
             } => self.detect_fuel_source(car_id, brand, model, year, year_from, year_to, family),
-            Job::ScanUds(family) => self.scan_uds(&family),
+            Job::ScanUds(scan) => self.scan_uds(&scan),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
             Job::ClearUdsEcu {
                 request,
                 response,
                 extended29,
+                bus,
                 name,
-            } => self.clear_uds_ecu(request, response, extended29, &name),
+            } => self.clear_uds_ecu(request, response, extended29, &bus, &name),
             Job::OpenKkl {
                 device,
                 ecu_address,
@@ -1450,7 +1531,7 @@ impl Worker {
             Job::ActuatorTest => self.run_actuator_test(),
             Job::KklCableCheck(device) => self.kkl_cable_check(&device),
             Job::KklFirstTest(device) => self.kkl_first_test(&device),
-            Job::ScanBmw { device, clear } => self.scan_bmw(&device, clear),
+            Job::ScanBmw { device, clear, all } => self.scan_bmw(&device, clear, all),
             Job::ClearBmwUnit {
                 device,
                 address,
@@ -1472,6 +1553,7 @@ impl Worker {
                 self.ensure_fuel_totals_loaded();
                 self.fuel_totals.integrator.set_price(per_litre, from_now);
             }
+            Job::GarageCars(ids) => self.set_garage_cars(ids),
             Job::ResetFuelTotals { scope, car } => {
                 self.reset_fuel_totals(scope, car.as_deref());
             }
@@ -1518,6 +1600,8 @@ impl Worker {
 }
 
 #[cfg(test)]
+mod lent_tests;
+#[cfg(test)]
 mod no_can_tests;
 #[cfg(test)]
 mod own_values_tests;
@@ -1527,6 +1611,14 @@ mod reconnect_tests;
 mod silence_tests;
 #[cfg(test)]
 pub(crate) mod tests;
+#[cfg(test)]
+mod uds_ford_tests;
+#[cfg(test)]
+mod uds_gm_tests;
+#[cfg(test)]
+mod uds_saab_tests;
+#[cfg(test)]
+mod uds_volvo_tests;
 #[cfg(test)]
 mod write_tests;
 
@@ -1540,6 +1632,9 @@ fn scan_finished_event(job: &Job) -> Option<(&'static str, Value)> {
         payload
     };
     match job {
+        Job::ScanAllEcus { device, .. } if device == KKL_CONNECTION => {
+            Some(("uds_scan_finished", counts(Some(("note", "")))))
+        }
         Job::ScanAllEcus { .. } => Some(("scan_finished", counts(Some(("error", ""))))),
         Job::ScanUds(_) => Some(("uds_scan_finished", counts(Some(("note", ""))))),
         Job::ScanBmw { .. } => Some(("bmw_scan_finished", counts(Some(("error", ""))))),

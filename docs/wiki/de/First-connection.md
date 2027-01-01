@@ -1,4 +1,4 @@
-<!-- en: a5958fdc -->
+<!-- en: 3b5147e8 -->
 # Erste Verbindung
 
 Du brauchst das Auto, einen [Adapter](Choosing-an-adapter.md) und etwa fünf Minuten. Kein Auto zur Hand? Nimm das
@@ -7,7 +7,8 @@ Du brauchst das Auto, einen [Adapter](Choosing-an-adapter.md) und etwa fünf Min
 ## Schritt für Schritt
 
 1. **Finde die Buchse.** Sie ist in Reichweite des Fahrers, meist unter dem Armaturenbrett nahe der Lenksäule. Der
-   Einrichtungs-Assistent zeigt eine Zeichnung; für {{sockets}} Modellgenerationen kennt er die genaue Stelle.
+   Einrichtungs-Assistent zeigt eine Zeichnung; für {{sockets}} Modellgenerationen kennt er die genaue Stelle. Die Zeichnung zeigt
+   immer ein Auto mit dem Lenkrad links. Ist es bei dir rechts, such auf dieser Seite.
 2. **Steck den Adapter ein.**
 3. **Schalte die Zündung ein.** Der Motor darf laufen, muss aber nicht.
 4. Öffne in Caruspex **Verbinden** und drück auf **Adapter suchen**. Caruspex listet auf, was es an USB und Bluetooth

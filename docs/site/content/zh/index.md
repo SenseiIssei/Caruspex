@@ -1,6 +1,6 @@
 # Caruspex
 
-Caruspex 是一款免费的汽车和摩托车诊断软件。它可以在 Windows、Linux、macOS 和 Android 上运行，支持 19 种语言，并且能用大家手里真正有的适配器：便宜的 ELM327 插头、OBDLink、用于 Volkswagen 集团老车的 KKL 线、用于 BMW 的 ENET 线，以及专业的 CAN 接口。
+Caruspex 是一款免费的汽车和摩托车诊断软件。它可以在 Windows、Linux、macOS 和 Android 上运行，支持 20 种语言，并且能用大家手里真正有的适配器：便宜的 ELM327 插头、OBDLink、用于大众集团老车的 KKL 线、用于 BMW 的 ENET 线，以及专业的 CAN 接口。
 
 ![带实时仪表的总览](screenshot-overview.png)
 
@@ -13,7 +13,7 @@ Caruspex 是一款免费的汽车和摩托车诊断软件。它可以在 Windows
 - 在车辆和适配器允许的范围内，询问车上的每一个控制单元，而不只是发动机。
 - 买二手车前帮你检查：VIN 对得上吗？各处里程一致吗？故障是不是刚被清除过？
 - 把车显示成一个玻璃模型，故障和数据会在对应的位置亮起来。
-- 告诉你下一步该做什么：马上停车、尽快去修理厂，还是可以等等。
+- 告诉你下一步该做什么：立即停车、尽快去修理厂，还是可以再等等。
 
 ## 从哪里开始
 
@@ -26,9 +26,9 @@ Caruspex 是一款免费的汽车和摩托车诊断软件。它可以在 Windows
 
 ## 无需安装
 
-- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=zh) 直接在浏览器中读取和清除故障码，通过 USB 或 Bluetooth LE 连接 ELM327 适配器。支持 Chrome 和 Edge。它是原型，目前只在 Caruspex 模拟器上测试过。
+- [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html?lang=zh) 直接在浏览器中读取和清除故障码，通过 USB 或低功耗蓝牙连接 ELM327 适配器。支持 Chrome 和 Edge。它是原型，目前只在 Caruspex 模拟器上测试过。
 - [故障码数据库](https://senseiissei.github.io/Caruspex/zh/dtc/index.html) 解释了 3400 多个通用故障码，每个都有单独的页面：含义、紧急程度、常见原因以及可以自己检查的地方。
 
-## 真实现状
+## 如实说明现状
 
 Caruspex 是按照规范开发的，并用模拟的控制单元、虚拟网关和虚拟驱动进行测试。{{tested-cars}}如果你在自己的车上试用了 Caruspex，请发一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)：每一份报告都会让已测试车辆的列表变得更长。

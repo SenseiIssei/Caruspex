@@ -119,3 +119,8 @@ describe("the old app-wide trip computer setting", () => {
     expect(loadPrice()).toBe(1.9);
   });
 });
+
+it("has no price until one was typed", () => {
+  localStorage.clear();
+  expect(loadPrice()).toBe(0);
+});

@@ -560,3 +560,79 @@ fn without_the_fallback_there_is_no_rate_to_try_first() {
     assert!(!line.try_first_at(Ecu::Engine, 10400));
     assert_eq!(line.baud_of(Ecu::Engine), None);
 }
+
+/// The airbag unit of a Golf IV (issue 605): a garbled sync byte at 9600, then
+/// at 10400 a right one, but key bytes with a bit lost. Later it answered at
+/// 9600 every time.
+struct ShakyUnit {
+    inner: FakeEcu,
+    baud: u32,
+    /// What is heard after each wake-up: a lone sync byte, or both key bytes.
+    heard: Vec<Vec<u8>>,
+    now: Vec<u8>,
+    wakes: Vec<u32>,
+    /// What was answered to bytes with a bit lost.
+    answers: Vec<u8>,
+}
+
+impl ByteStream for ShakyUnit {
+    fn write_byte(&mut self, value: u8) -> bool {
+        if self.wakes.len() <= self.heard.len() {
+            self.answers.push(value);
+            return true;
+        }
+        self.inner.write_byte(value)
+    }
+    fn read_byte(&mut self, timeout_ms: u64) -> Option<u8> {
+        if self.wakes.len() <= self.heard.len() {
+            return (!self.now.is_empty()).then(|| self.now.remove(0));
+        }
+        self.inner.read_byte(timeout_ms)
+    }
+    fn slow_init(&mut self, address: u8) -> bool {
+        self.now = self
+            .heard
+            .get(self.wakes.len())
+            .cloned()
+            .unwrap_or_default();
+        self.wakes.push(self.baud);
+        self.inner.slow_init(address)
+    }
+    fn set_line(&mut self, baud: u32, _parity: LineParity) -> bool {
+        self.baud = baud;
+        true
+    }
+}
+
+#[test]
+fn a_key_byte_with_a_lost_bit_is_not_answered_but_asked_again() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let connect = |heard: &[&[u8]]| {
+        let unit = ShakyUnit {
+            inner: FakeEcu::default(),
+            baud: 0,
+            heard: heard.iter().map(|bytes| bytes.to_vec()).collect(),
+            now: Vec::new(),
+            wakes: Vec::new(),
+            answers: Vec::new(),
+        };
+        let mut line = VagKLine::new(unit, None);
+        line.set_baud_fallback(true);
+        let result = line.connect(Ecu::from_address(0x15));
+        let stream = line.stream();
+        (result, stream.wakes.clone(), stream.answers.clone())
+    };
+    let (result, wakes, answers) = connect(&[&[0x81], &[0x55, 0x01, 0x0A]]);
+    result.expect("connects at 9600");
+    assert_eq!((wakes, answers), (vec![9600, 10400, 9600], vec![]));
+    // Straight away at the usual rate.
+    let (result, wakes, answers) = connect(&[&[0x55, 0x01, 0x0A]]);
+    result.expect("connects at 10400");
+    assert_eq!((wakes, answers), (vec![9600, 10400], vec![]));
+    // A unit that always sends them like that gets its answer in the end.
+    let same: &[u8] = &[0x55, 0x01, 0x0A];
+    let (result, wakes, answers) = connect(&[same, same, same]);
+    assert!(result.is_err());
+    assert_eq!((wakes, answers), (vec![9600, 10400, 9600], vec![!0x0A]));
+}

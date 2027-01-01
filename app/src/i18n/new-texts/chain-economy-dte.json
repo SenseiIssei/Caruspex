@@ -1,8 +1,8 @@
 [
   {
     "context": "caruspex::GaragePage",
-    "de": "Override-Ketten",
-    "en": "Override chains",
+    "de": "Ersatzwert-Ketten",
+    "en": "Stand-in chains",
     "tr": {
       "es": "Cadenas de anulación",
       "fr": "Chaînes de remplacement",
@@ -553,8 +553,8 @@
   },
   {
     "context": "caruspex::GaragePage",
-    "de": "Seit dem letzten Zurücksetzen zurücksetzen",
-    "en": "Reset since last reset",
+    "de": "Zähler seit dem letzten Zurücksetzen auf null setzen",
+    "en": "Reset the counters since the last reset",
     "tr": {
       "es": "Restablecer desde el último reinicio",
       "fr": "Réinitialiser depuis la dernière remise à zéro",
@@ -1413,6 +1413,54 @@
       "hi": "सहायक मान जोड़ें",
       "id": "Tambah nilai bantu",
       "he": "הוסף ערך עזר"
+    }
+  },
+  {
+    "context": "caruspex::GaragePage",
+    "de": "Bisheriger Ersatzwert, läuft vor der ersten Stufe: %1",
+    "en": "Existing stand-in value, runs before the first stage: %1",
+    "tr": {
+      "es": "Valor sustituto existente, actúa antes de la primera etapa: %1",
+      "fr": "Valeur de remplacement existante, appliquée avant la première étape : %1",
+      "pt": "Valor substituto existente, atua antes da primeira etapa: %1",
+      "it": "Valore sostitutivo esistente, agisce prima della prima fase: %1",
+      "nl": "Bestaande vervangende waarde, loopt vóór de eerste stap: %1",
+      "pl": "Dotychczasowa wartość zastępcza, działa przed pierwszym etapem: %1",
+      "cs": "Dosavadní náhradní hodnota, běží před prvním stupněm: %1",
+      "ru": "Прежнее замещающее значение, работает перед первой ступенью: %1",
+      "uk": "Попереднє замінне значення, працює перед першим ступенем: %1",
+      "tr": "Mevcut yedek değer, ilk aşamadan önce çalışır: %1",
+      "ar": "القيمة البديلة الحالية، تعمل قبل المرحلة الأولى: %1",
+      "zh": "现有的替代值，在第一级之前运行：%1",
+      "ja": "既存の代替値（最初の段の前に適用）：%1",
+      "ko": "기존 대체값, 첫 단계 전에 실행됨: %1",
+      "hi": "मौजूदा प्रतिस्थापन मान, पहले चरण से पहले चलता है: %1",
+      "id": "Nilai pengganti yang ada, berjalan sebelum tahap pertama: %1",
+      "he": "ערך חלופי קיים, פועל לפני השלב הראשון: %1"
+    }
+  },
+  {
+    "context": "caruspex::GaragePage",
+    "de": "Ketten, die sich im Kreis lesen, ruhen: %1",
+    "en": "Chains that read each other in a circle do not run: %1",
+    "tr": {
+      "es": "Las cadenas que se leen en círculo no se ejecutan: %1",
+      "fr": "Les chaînes qui se lisent en boucle ne s'exécutent pas : %1",
+      "pt": "As cadeias que se leem em círculo não são executadas: %1",
+      "it": "Le catene che si leggono in cerchio non vengono eseguite: %1",
+      "nl": "Ketens die elkaar in een kring lezen, worden niet uitgevoerd: %1",
+      "pl": "Łańcuchy, które czytają się nawzajem w kółko, nie działają: %1",
+      "cs": "Řetězce, které se čtou v kruhu, neběží: %1",
+      "ru": "Цепочки, читающие друг друга по кругу, не работают: %1",
+      "uk": "Ланцюжки, що читають один одного по колу, не працюють: %1",
+      "tr": "Birbirini döngü içinde okuyan zincirler çalışmaz: %1",
+      "ar": "السلاسل التي تقرأ بعضها بعضًا في حلقة لا تعمل: %1",
+      "zh": "相互循环读取的链不会运行：%1",
+      "ja": "互いに循環して読み取るチェーンは実行されません：%1",
+      "ko": "서로 순환하여 읽는 체인은 실행되지 않습니다: %1",
+      "hi": "एक-दूसरे को चक्र में पढ़ने वाली श्रृंखलाएँ नहीं चलतीं: %1",
+      "id": "Rantai yang saling membaca secara melingkar tidak dijalankan: %1",
+      "he": "שרשראות שקוראות זו את זו במעגל אינן פועלות: %1"
     }
   }
 ]

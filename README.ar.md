@@ -60,8 +60,8 @@
 
 جاء الاسم من *الهاروسبيكس*، العرّاف الروماني الذي كان يقرأ الفأل من أحشاء الحيوانات. أما Caruspex فيقرأ أحشاء السيارة.
 
-يتحدث التطبيق 19 لغة، في الواجهة وفي نصوص رموز الأعطال كلها: الإنجليزية والألمانية والإسبانية
-والفرنسية والبرتغالية والإيطالية والهولندية والبولندية والتشيكية والروسية والأوكرانية والتركية والعربية والعبرية (من اليمين إلى اليسار) والصينية
+يتحدث التطبيق 20 لغة، في الواجهة وفي نصوص رموز الأعطال كلها: الإنجليزية والألمانية والإسبانية
+والفرنسية والبرتغالية والإيطالية والهولندية والبولندية والتشيكية والروسية والأوكرانية والتركية والعربية والعبرية (من اليمين إلى اليسار) والصينية (المبسطة والتقليدية)
 واليابانية والكورية والهندية والإندونيسية. يتبع التطبيق لغة النظام، ويمكن تغييرها من الإعدادات،
 أو فرضها لتشغيلة واحدة بكتابة `--language fr` وما شابهها. تجد طريقة إعداد الترجمات ومراجعتها في
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -172,7 +172,7 @@
 - مع ELM327 عادي يسأل Caruspex كل وحدة تحكم على حدة: المحرك، ناقل الحركة، ABS، الوسائد الهوائية، لوحة العدادات، المناخ وغيرها، في معظم السيارات من نحو 2008.
 - ذاكرة الأعطال لكل وحدة مع نوع العطل (قصر دائرة، دائرة مفتوحة، قيمة غير معقولة ...)، ورقم القطعة، وإصدار البرمجيات والعتاد.
 - قوائم عناوين لـ VAG وBMW وMini وFord وMazda وGM وToyota وNissan وHyundai/Kia وRenault وPSA؛ ولكل ما عداها مسح للعناوين المعتادة.
-- BMW وMini من السلسلة F فصاعداً بعنونة BMW الموسّعة الخاصة بها عبر 6F1، إضافة إلى مسح لكل عناوين التشخيص الـ 128؛ ورموز الأعطال بتنسيق BMW كما يعرضها ISTA (مثل 480A10).
+- BMW وMini من السلسلة F فصاعداً بعنونة BMW الموسّعة الخاصة بها عبر 6F1، إضافة إلى مسح لكل عناوين التشخيص الـ 160؛ ورموز الأعطال بتنسيق BMW كما يعرضها ISTA (مثل 480A10).
 - المسح لكل وحدة، مع تحذير.
 
 ![كل وحدات التحكم](docs/screenshot-ecus.png)
@@ -200,7 +200,7 @@
 - واجهة جديدة على طراز Odysync: هادئة وداكنة وبانتقالات سلسة.
 - اتصال خطوة بخطوة مع بحث تلقائي في كل المنافذ، وعند الفشل قائمة تحقق قصيرة لنوع الاتصال هذا (برنامج التشغيل، الاقتران، الإشعال، معدل البت، المحولات المقلّدة) مع ما اكتشفه Caruspex بالفعل.
 - وضع «مبتدئ» ووضع «محترف»: يرى المبتدئ الصفحات اليومية، وتظهر أدوات الورشة (KKL، والتكييف، والأوامر الخام، والعناوين) في وضع «محترف».
-- 19 لغة؛ وتسري الإعدادات فوراً.
+- 20 لغة؛ وتسري الإعدادات فوراً.
 - يخبرك عند صدور إصدار جديد: عند البدء يسأل GitHub عن أحدث إصدار ولا شيء غير ذلك (لا بيانات
   عنك أو عن السيارة)؛ ويمكن إيقافه من الإعدادات.
 
@@ -233,6 +233,7 @@
 - أي **كابل KKL (VAG 409.1)**. كابلات FTDI أو CP2102 أوثق بكثير على K-Line من
   أرخص النسخ المقلّدة؛ ومع KWP1281 يوصى بشريحة FTDI FT232RL الأصلية.
   وكذلك على هاتف Android بمحوّل OTG، للقراءة فقط (جديد في 0.36 ولم يُجرَّب على سيارة بعد).
+- **محوّل OpenDIAG** المفتوح المصدر (ESP32-S3): ELM327 عبر USB وBluetooth LE، وبرنامج تشغيل J2534 الخاص به. البرنامج الثابت في [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)، واللوحة في [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). لم يُختبر بعد على سيارة.
 
 الواجهات الاحتكارية مثل Delphi DS150E وAutocom وVAS 5054A غير مدعومة، فهي لا تتحدث ELM327.
 
@@ -277,7 +278,7 @@
   المصافحة بايتاً ببايت، وبوابات مزيفة تقوم مقام ENET وDoIP، وبرنامج تشغيل J2534 مزيف يغطي مسار PassThru،
   ومحاكي ELM327 بلغة Python يتيح تشغيل التطبيق من البداية إلى النهاية.
 - **مجموعة ترجمات واحدة**: تتشارك النواة والواجهة ملفات الترجمة نفسها
-  في `translations/<code>/`، بـ 19 لغة. تبحث النواة عن نصوصها بالنص الإنجليزي، وتبني الواجهة
+  في `translations/<code>/`، بـ 20 لغة. تبحث النواة عن نصوصها بالنص الإنجليزي، وتبني الواجهة
   فهارسها من الملفات نفسها.
 - **يتعرّف على كل سيارة**: فاكّ ترميز VIN بـ 1280 رمز مصنّع وكتالوج يضم أكثر من 8800
   جيل من الطرازات منذ 1980 يبيّنان أي سيارة متصلة وما الذي يعمل معها.
@@ -293,7 +294,7 @@
 | اللغة | Rust (edition 2024) |
 | الواجهة | Tauri 2 مع React 19 وTypeScript، ببناء Vite |
 | المكتبات | `serialport` (المنافذ التسلسلية)، `btleplug` (Bluetooth LE)، `libloading` (برامج تشغيل J2534) |
-| التوطين | مجموعة واحدة من ملفات JSON في `translations/` للنواة والواجهة، 19 لغة |
+| التوطين | مجموعة واحدة من ملفات JSON في `translations/` للنواة والواجهة، 20 لغة |
 | البناء | مساحة عمل Cargo، وnpm للواجهة |
 | الاختبارات | `cargo test` على وحدات تحكم محاكاة وبوابات مزيفة وبرنامج تشغيل J2534 مزيف |
 | الأدوات | Python 3 (مولّدات الشيفرة والجداول، فحوص الترجمة، محاكي ELM327) |
@@ -307,12 +308,14 @@
 | السيارة | الواجهة | يعمل | ما زال مفتوحًا | الإصدار والتقرير |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | القيم المباشرة والجاهزية والأعطال عبر OBD (السيارة لا ترسل رقم الهيكل) | تغيّر في 0.34.1، ولم يُؤكَّد بعد على السيارة | 0.34.0، [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • رقم الهيكل والجاهزية والأعطال عبر OBD<br>• أعطال مقروءة: المحرك، ABS، الوسائد الهوائية، مكيّف الهواء، لوحة العدادات، مانع التشغيل، نظام الراحة | جُرّب بنسخة بناها صاحب التقرير بنفسه، ولم يُجرَّب بعد بإصدار منشور | 0.40.0، [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | رقم الهيكل والجاهزية والأعطال عبر OBD | وحدات التحكم كل على حدة | 0.29.0، [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | كابل KKL، VAG 409.1, FTDI FT232R | • أعطال مقروءة: المحرك، ABS، الوسائد الهوائية، لوحة العدادات<br>• يستجيب: مانع التشغيل<br>• مجموعات القياس | • لم يُعثر عليه: مكيّف الهواء<br>• تغيّر في 0.30.0، ولم يُؤكَّد بعد على السيارة | 0.29.0، [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | كابل KKL، FTDI FT232R | • أعطال مقروءة: المحرك، ABS، الوسائد الهوائية، لوحة العدادات<br>• يستجيب: مانع التشغيل<br>• مجموعات القياس | • يستجيب أحيانًا فقط: ABS<br>• لم يُعثر عليه: مكيّف الهواء<br>• تغيّر في 0.30.0، ولم يُؤكَّد بعد على السيارة | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d))، [#72](https://github.com/SenseiIssei/Caruspex/issues/72)، [#110](https://github.com/SenseiIssei/Caruspex/issues/110)، [#133](https://github.com/SenseiIssei/Caruspex/issues/133)، مع سجل |
 | BMW i4 G26 | كابل شبكة ENET | • وحدات تحكم مع أعطالها: 28<br>• بطارية الجهد العالي وعدّاد المسافة | قيم OBD عبر هذا الكابل | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))، [#117](https://github.com/SenseiIssei/Caruspex/issues/117)، [#119](https://github.com/SenseiIssei/Caruspex/issues/119)، مع سجل |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | القيم المباشرة والجاهزية والأعطال عبر OBD (السيارة لا ترسل رقم الهيكل) | وحدات التحكم كل على حدة | 0.34.0، [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | القيم المباشرة والجاهزية والأعطال عبر OBD (السيارة لا ترسل رقم الهيكل) |  | 0.34.0، [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | كابل KKL، VAG 409.1, CH340 | • أعطال مقروءة: المحرك، ABS، الوسائد الهوائية، مكيّف الهواء، لوحة العدادات، نظام الراحة<br>• أعطال تم مسحها: المحرك، ABS، الوسائد الهوائية، مكيّف الهواء، نظام الراحة | • يستجيب أحيانًا فقط: الوسائد الهوائية، مكيّف الهواء<br>• جُرّب بنسخة بناها صاحب التقرير بنفسه، ولم يُجرَّب بعد بإصدار منشور | 0.39.0، [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | لا توجد، اختبار المحوّل بلا سيارة | OBDLink بشريحة STN2232 | تم التعرف على الشريحة والبرنامج الثابت والأوامر |  |  |
 |  | كل المحوّلات والواجهات الأخرى |  | لم تُختبر بعد على سيارة حقيقية |  |
 
@@ -331,9 +334,9 @@ Caruspex مشروع هواية أعمل عليه في وقت فراغي. هنا�
   - السيارات الكهربائية، وقبل كل شيء Tesla Model S وX وBYD وXpeng وNIO.
 - **شارك تسجيلًا.** سجّل جلسة في التطبيق واستخدم **مشاركة التسجيل**: فهي تزيل البيانات الشخصية وتعرض لك ما سيبقى قبل أن يغادر أي شيء حاسوبك. تُظهر التسجيلات بدقة كيف تجيب السيارة، وتتيح لي دعمها دون أن تكون عندي.
 - **دلّني على مصادر حرة.** رموز الأعطال الخاصة بالشركات المصنّعة (مثل BMW وOpel وRenault وPSA وVolvo)، والموضع الدقيق لمقبس OBD، والإشارات لمزيد من السيارات لا تدخل إلا من مصادر يجوز استخدامها بحرية (CC0 أو CC BY أو CC BY-SA أو MIT أو الملكية العامة). إن كنت تعرف مصدرًا منها، فافتح بلاغًا (issue) مع الرابط. ويفيد أيضًا أن تخبرني أين يقع المقبس في سيارتك.
-- **حسّن ترجمة.** يتحدث Caruspex 19 لغة، ومعظمها لم يراجعه بعد أي متحدث أصلي. إن بدا لك شيء غريبًا في لغتك، فإن [translations/TRANSLATING.md](translations/TRANSLATING.md) يشرح كيف تصلحه.
+- **حسّن ترجمة.** يتحدث Caruspex 20 لغة، ومعظمها لم يراجعه بعد أي متحدث أصلي. إن بدا لك شيء غريبًا في لغتك، فإن [translations/TRANSLATING.md](translations/TRANSLATING.md) يشرح كيف تصلحه.
 - **الشيفرة.** طلبات السحب (pull requests) مرحّب بها، راجع [CONTRIBUTING.md](CONTRIBUTING.md).
-- **ادعمني بفنجان قهوة.** Caruspex مجاني وسيبقى مجانيًا. إذا وفّر عليك زيارة إلى الورشة، يمكنك دعمه على [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) أو [Ko-fi](https://ko-fi.com/senseiissei).
+- **ادعمني بفنجان قهوة.** Caruspex مجاني وسيبقى مجانيًا. إذا وفّر عليك زيارة إلى الورشة، يمكنك دعمه على [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) أو [PayPal](https://paypal.me/DevMercySF) أو [Ko-fi](https://ko-fi.com/senseiissei).
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -459,7 +462,7 @@ npm --prefix app run build
 ```
 
 الأولان للتنسيق والتدقيق. يفشل `tools/i18n_rust.py --strict` عندما يغيب نص من النواة عن
-ملفات الترجمة أو تغيب ترجمة في إحدى اللغات الـ 19؛ وتفحص عملية بناء الواجهة نصوصها
+ملفات الترجمة أو تغيب ترجمة في إحدى اللغات الـ 20؛ وتفحص عملية بناء الواجهة نصوصها
 بالطريقة نفسها عند ضبط `I18N_STRICT=1`. شغّل `python tools/gen_dtc.py` و`gen_vehicles.py` و`gen_ecus.py` و
 `gen_pids.py` لتحديث الجداول المولَّدة؛ ويفشل CI إذا اختلفت عمّا هو مودَع.
 
@@ -545,7 +548,7 @@ crates/caruspex-mcp/        خادم MCP لبرامج الذكاء الاصطن�
 crates/caruspex-cli/        أداة سطر الأوامر، مع اختبارات الملفات المرجعية
 app/src/                    الواجهة: React 19 وTypeScript (الصفحات، الغلاف، الحالة، التقرير، i18n)
 app/src-tauri/              تطبيق Tauri: النافذة والأوامر وفحص التحديث وخيارات سطر الأوامر
-translations/               ملفات ترجمة مشتركة للنواة والواجهة، 19 لغة
+translations/               ملفات ترجمة مشتركة للنواة والواجهة، 20 لغة
 data/                       كتالوج المركبات بصيغة CSV يُصان يدوياً، ومصادر وحدات التحكم وPID
 tools/                      المولّدات وفحوص الترجمة وسكربتات التحزيم والإصدار ولقطات الشاشة، ومحاكي ELM327
 docs/                       لقطات شاشة README
@@ -591,10 +594,11 @@ python tools/gen_vehicles.py
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-بلاغات من سيارات وأجهزة حقيقية أدت إلى إصلاح: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+بلاغات من سيارات وأجهزة حقيقية أدت إلى إصلاح: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->
@@ -622,5 +626,6 @@ Caruspex مشروع هواية حر ويُقدَّم بلا أي ضمان، كم
 - رموز المحركات من مقالات ويكيبيديا، CC BY-SA 4.0 ([data/engines](data/engines)، مع المقالة والمراجعة في كل سطر).
 - رموز الشركات المصنّعة في رقم VIN مُتحقَّق منها في [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (ملكية عامة) و[Wikidata](https://www.wikidata.org) (CC0)؛ أما الرموز التي لا توجد إلا في [قائمة WMI في ويكي الكتب](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) فهي بترخيص CC BY-SA 4.0 ومحفوظة على حدة في [data/wmi](data/wmi). الطرازات المستخرجة من رقم VIN مأخوذة من إحصاءات في سجلات المركبات المفتوحة في نيوزيلندا (NZTA Waka Kotahi) وفنلندا (Traficom) وأوكرانيا (وزارة الداخلية) وإسبانيا (DGT)، CC BY؛ وأرقام هياكل السيارات المصنوعة لليابان مأخوذة أيضًا من قوائم وزارة النقل اليابانية [MLIT](https://www.mlit.go.jp/jidosha/) بعد تحريرها، Public Data License 1.0.
 - أبعاد المركبات من [ويكي بيانات](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)، CC0.
+- الأسماء الصينية واليابانية والكورية للعلامات والطرازات من [ويكي بيانات](https://www.wikidata.org)، CC0؛ والرموز التقليدية والمبسطة من [قاعدة بيانات Unihan](https://www.unicode.org/reports/tr38/)، Unicode License V3.
 - خطوط مرخّصة بموجب SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

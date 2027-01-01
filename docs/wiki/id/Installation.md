@@ -1,4 +1,4 @@
-<!-- en: 021c3c13 -->
+<!-- en: 93ca5945 -->
 # Instalasi
 
 Semua versi ada di [halaman rilis](https://github.com/SenseiIssei/Caruspex/releases/latest). Tautan di bawah selalu
@@ -16,6 +16,9 @@ mengambil yang terbaru. Unduh Caruspex hanya dari sana: salinan dari tempat lain
 Paket Windows dan macOS **tidak ditandatangani dengan sertifikat berbayar**, jadi sistem bertanya sekali sebelum dijalankan
 pertama kali. Cara memastikan sebuah berkas itu asli ada di
 [Pembaruan dan verifikasi unduhan](Updates-and-verifying-downloads.md).
+
+Semua paket berasal dari GitHub, yang tidak selalu bisa diakses dari Tiongkok daratan. Kalau unduhan terputus, coba lagi
+nanti atau lewat jaringan lain. Tidak ada salinan resmi di tempat lain. Kalau kamu mendapat file dari orang lain, periksa dulu sebelum membukanya.
 
 ## Windows
 

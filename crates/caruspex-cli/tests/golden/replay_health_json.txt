@@ -73,7 +73,7 @@
       "level": "warning",
       "area": "monitoring",
       "title": "Value outside its limits: Catalyst bank 1",
-      "explanation": "The control unit measured this value outside its limits. A fault code usually follows soon. Catalyst bank 1: Test 0x80 (manufacturer-specific): measured 0.820 , allowed 0.000 to 0.602.",
+      "explanation": "The control unit measured this value outside its limits. A fault code usually follows soon. Catalyst bank 1: Test 0x80 (manufacturer-specific): measured 0.820, allowed 0.000 to 0.602.",
       "advice": "Have the component checked before the warning lamp comes on."
     },
     {
@@ -170,21 +170,43 @@
       "kind": "stored",
       "text": "System too lean - bank 1",
       "severity": "Medium",
-      "system": "Fuel and mixture"
+      "system": "Fuel and mixture",
+      "part": "",
+      "causes": [
+        "Vacuum leak: cracked hoses, intake manifold gasket, crankcase ventilation",
+        "Dirty or faulty mass air flow sensor",
+        "Fuel pressure too low (pump, filter)",
+        "Exhaust leak upstream of the oxygen sensor"
+      ]
     },
     {
       "code": "P0420",
       "kind": "stored",
       "text": "Catalyst system efficiency below threshold - bank 1",
       "severity": "Medium",
-      "system": "Exhaust: oxygen sensors and catalytic converter"
+      "system": "Exhaust: oxygen sensors and catalytic converter",
+      "part": "Catalytic converter, bank 1",
+      "causes": [
+        "Aged or damaged catalytic converter",
+        "Faulty or slow oxygen sensor after the converter",
+        "Exhaust leak before or at the sensor",
+        "Earlier misfires or high oil consumption have damaged the converter"
+      ]
     },
     {
       "code": "P0300",
       "kind": "intermittent",
       "text": "Random/multiple cylinder misfire detected",
       "severity": "High",
-      "system": "Ignition and combustion"
+      "system": "Ignition and combustion",
+      "part": "Cylinder",
+      "causes": [
+        "Worn spark plugs",
+        "Faulty ignition coil",
+        "Leaking or clogged injector",
+        "Vacuum leak in the intake",
+        "Low compression (valves, piston rings, head gasket)"
+      ]
     }
   ]
 }

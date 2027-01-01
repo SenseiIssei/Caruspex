@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::EcuPage",
+  "de": "Mitsubishi: alle üblichen Adressen (langsamer, findet mehr)",
+  "en": "Mitsubishi: all usual addresses (slower, finds more)",
+  "tr": {
+   "es": "Mitsubishi: todas las direcciones habituales (más lento, encuentra más)",
+   "fr": "Mitsubishi : toutes les adresses habituelles (plus lent, trouve plus)",
+   "pt": "Mitsubishi: todos os endereços habituais (mais lento, encontra mais)",
+   "it": "Mitsubishi: tutti gli indirizzi abituali (più lento, trova di più)",
+   "nl": "Mitsubishi: alle gebruikelijke adressen (langzamer, vindt meer)",
+   "pl": "Mitsubishi: wszystkie typowe adresy (wolniej, znajduje więcej)",
+   "cs": "Mitsubishi: všechny obvyklé adresy (pomaleji, najde více)",
+   "ru": "Mitsubishi: все обычные адреса (медленнее, находит больше)",
+   "uk": "Mitsubishi: усі звичні адреси (повільніше, знаходить більше)",
+   "tr": "Mitsubishi: tüm olağan adresler (daha yavaş, daha fazlasını bulur)",
+   "ar": "Mitsubishi: كل العناوين المعتادة (أبطأ، يجد المزيد)",
+   "zh": "三菱：全部常用地址（较慢，能找到更多控制单元）",
+   "ja": "Mitsubishi: 通常のアドレスすべて (時間がかかりますが、より多く見つかります)",
+   "ko": "Mitsubishi: 일반적인 주소 모두(더 느리지만 더 많이 찾음)",
+   "hi": "Mitsubishi: सभी सामान्य एड्रेस (धीमा, ज़्यादा ढूँढता है)",
+   "id": "Mitsubishi: semua alamat umum (lebih lambat, menemukan lebih banyak)",
+   "he": "Mitsubishi: כל הכתובות הרגילות (איטי יותר, מוצא יותר)"
+  }
+ }
+]

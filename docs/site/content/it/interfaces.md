@@ -12,6 +12,7 @@ Caruspex scopre da solo cosa è collegato e cosa parla l'auto. Qualunque sia la 
 | Cavo K+DCAN | cavi BMW con un interruttore | [Cavo K+DCAN](kdcan.md) |
 | Cavo ENET | BMW e Mini dalla serie F | [BMW ENET](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik | [J2534](j2534.md) |
+| Adattatore OpenDIAG | scheda open source con ESP32-S3: ELM327 via USB e Bluetooth LE, J2534 | [OpenDIAG](elm327-usb.md#opendiag) |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | [SLCAN](slcan.md) |
 | candleLight (Windows, macOS) | CANable, CANtact | [candleLight](slcan.md) |
 | GVRET | Macchina M2, Macchina A0, ESP32RET | [GVRET](slcan.md) |

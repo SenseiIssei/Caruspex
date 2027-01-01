@@ -19,6 +19,7 @@ pub(crate) struct AdviceFaultArg {
     pub pending: bool,
     pub ecu: String,
     pub text: String,
+    pub unit: Option<crate::knowledge::UnitArg>,
 }
 
 #[derive(Deserialize, Default)]
@@ -111,6 +112,8 @@ pub(crate) fn input(arg: &AdviceInputArg) -> AdviceInput {
                 stored: f.stored,
                 ecu: f.ecu.clone(),
                 text: f.text.clone(),
+                info: crate::knowledge::j1939_dtc(&f.code),
+                unit: crate::knowledge::fault_unit(f.unit),
             })
             .collect(),
         mil_on: arg.mil_on,
@@ -200,5 +203,23 @@ mod tests {
         assert_eq!(out["items"][0]["urgency"], 1);
         assert_eq!(out["items"][1]["source"], "readiness");
         assert_eq!(out["items"][1]["cost"], 1);
+    }
+
+    #[test]
+    fn the_codes_of_a_truck_are_known() {
+        let arg: AdviceInputArg = serde_json::from_str(
+            r#"{"faultsRead": true,
+                "faults": [{"code": "SPN 105 FMI 3", "kind": "aktiv", "stored": true},
+                           {"code": "SPN 1761 FMI 18", "kind": "fr\u00fcher aktiv", "pending": true}]}"#,
+        )
+        .unwrap();
+        let out = report_json(&compute(&input(&arg)));
+        assert_eq!(out["items"][0]["code"], "SPN 105 FMI 3");
+        assert_eq!(out["items"][0]["urgency"], 1);
+        assert_eq!(out["items"][1]["urgency"], 2);
+        for item in out["items"].as_array().unwrap() {
+            let why = item["why"].as_str().unwrap();
+            assert!(why.contains("J1939"), "{why}");
+        }
     }
 }

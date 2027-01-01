@@ -115,7 +115,7 @@ pub mod battery {
     pub(crate) const CHARGE_DANGEROUS: f64 = 15.5;
     /// No 12 V system gets here, not even with a broken regulator, and two
     /// batteries in a row are flat long before.
-    pub(crate) const TWO_IN_A_ROW: f64 = 19.0;
+    pub const TWO_IN_A_ROW: f64 = 19.0;
 }
 
 /// The readings of one of the two batteries of a 24 V system, `None` for a
@@ -190,6 +190,33 @@ fn evaluate_resting(input: &BatteryInput, r: &mut BatteryReport) {
         return;
     };
     let off = resting_offset(input.battery_type);
+    if v > battery::CHARGE_NONE + off {
+        // Not at rest: this says nothing about the battery, the step is still
+        // to do.
+        r.missing_steps.push("resting".to_string());
+        add_step(
+            r,
+            "resting",
+            Level::Info,
+            v,
+            format("Keine Ruhespannung", "Not a resting voltage", &[]),
+            format(
+                "So viel wie {} zeigt eine Bleibatterie nur, während sie geladen wird: \
+                 Der Motor läuft, oder ein Ladegerät ist angeschlossen.",
+                "A lead-acid battery only shows as much as {} while it is being charged: \
+                 the engine is running, or a charger is connected.",
+                &[volts(v)],
+            ),
+            format(
+                "Motor und Verbraucher ausschalten und nach mindestens 30 Minuten noch \
+                 einmal messen.",
+                "Switch off the engine and all consumers and measure again after at \
+                 least 30 minutes.",
+                &[],
+            ),
+        );
+        return;
+    }
     let soc = estimate_state_of_charge(v, input.battery_type);
     r.state_of_charge_percent = Some(soc);
 
@@ -848,7 +875,7 @@ pub fn evaluate_battery(input: &BatteryInput) -> BatteryReport {
         r.overall = worse(r.overall, s.level);
     }
 
-    if r.steps.is_empty() {
+    if r.missing_steps.len() == 4 {
         r.summary = format(
             "Noch keine Messung. Bitte die Schritte des Tests durchgehen.",
             "No measurement yet. Please go through the steps of the test.",
@@ -857,6 +884,12 @@ pub fn evaluate_battery(input: &BatteryInput) -> BatteryReport {
         return r;
     }
     r.summary = match r.overall {
+        // What was not measured is not fine either.
+        Level::Good | Level::Info if !r.missing_steps.is_empty() => format(
+            "Bisher ist alles in Ordnung.",
+            "So far everything is fine.",
+            &[],
+        ),
         Level::Good | Level::Info => format(
             "Batterie und Lichtmaschine sind in Ordnung.",
             "Battery and alternator are fine.",
