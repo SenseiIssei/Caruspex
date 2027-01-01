@@ -157,5 +157,7 @@
  "c3617": "Modo KEEP desconocido",
  "c3618": "Curva desconocida",
  "c3619": "Tipo de curva desconocido",
- "c3620": "Tipo aleatorio desconocido"
+ "c3620": "Tipo aleatorio desconocido",
+ "c3621": "No hay estado anterior.",
+ "c3622": "El texto es demasiado largo."
 }

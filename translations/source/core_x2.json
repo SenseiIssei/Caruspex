@@ -793,5 +793,15 @@
   "id": "c3620",
   "de": "Unbekannter Zufallstyp",
   "en": "Unknown random type"
+ },
+ {
+  "id": "c3621",
+  "de": "Kein vorheriger Zustand.",
+  "en": "No previous state."
+ },
+ {
+  "id": "c3622",
+  "de": "Text ist zu lang.",
+  "en": "Text is too long."
  }
 ]
