@@ -481,6 +481,8 @@ export interface Commands {
 }
 
 export interface Events {
+  // The worker saved and forgot the previous Garage car.
+  car_switched: { car: string };
   // Chains that read each other do not run; the way from one to the next.
   chain_warning: { path: string };
   // Input and output of each enabled stage of one override chain, after a change.

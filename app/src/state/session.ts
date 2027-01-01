@@ -654,6 +654,11 @@ export function startSession(): void {
     appendLog(error);
   });
 
+  on("car_switched", () => {
+    live.clear();
+    liveFrames.markAll();
+  });
+
   on("closed", ({ lost, reconnecting }) => {
     const s = session.get();
     const carId = activeCarId(s);

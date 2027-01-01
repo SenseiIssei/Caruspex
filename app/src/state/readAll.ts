@@ -214,4 +214,5 @@ export function startReadAll(): void {
   wired = true;
   on("closed", forget);
   on("connected", forget);
+  on("car_switched", forget);
 }

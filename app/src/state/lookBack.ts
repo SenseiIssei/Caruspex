@@ -20,6 +20,10 @@ export function startLookBack(): void {
     lookBack.clear();
     state.set({ ready: false });
   });
+  on("car_switched", () => {
+    lookBack.clear();
+    state.set({ ready: false });
+  });
 }
 
 // Whether there is something to save.

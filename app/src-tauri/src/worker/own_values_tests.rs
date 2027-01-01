@@ -2800,9 +2800,8 @@ fn switching_cars_saves_kept_state_and_resets_the_rest() {
             })
             .collect::<Vec<_>>()
     };
-    let chain = |worker: &mut Worker, input: f64| {
-        worker.run_spn_chains([(96, input)].into(), &[96])[&96]
-    };
+    let chain =
+        |worker: &mut Worker, input: f64| worker.run_spn_chains([(96, input)].into(), &[96])[&96];
 
     worker.handle(Job::SetOwnValues(car("car-a", 30.0)));
     worker.handle(Job::StartCustomPoll(vec![COUNT, LOOSE]));

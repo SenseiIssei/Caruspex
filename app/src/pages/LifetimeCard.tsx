@@ -27,6 +27,7 @@ export function LifetimeCard() {
   useBackendEvent("connected", ({ again }) => {
     if (!again) lifetimeStore.set({ row: null, asked: false });
   });
+  useBackendEvent("car_switched", () => setReading(false));
   useBackendEvent("closed", () => setReading(false));
 
   const read = () => {

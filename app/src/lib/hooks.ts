@@ -17,6 +17,7 @@ export function useNewConnection(forget: () => void): void {
   useBackendEvent("connected", ({ again }) => {
     if (!again) forget();
   });
+  useBackendEvent("car_switched", () => forget());
 }
 
 // Same for the events pages send each other (see lib/store.ts).

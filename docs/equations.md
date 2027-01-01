@@ -172,6 +172,8 @@ same car goes on from there, also after the app was closed.
 - The time in between does not count: a total, an integral and `SLEW` go on where they were. Readings of a time window
   grow older and drop out.
 - With another car or a changed equation it starts again.
+  Before switching to another car of the Garage, or disconnecting, the app saves what is kept for the current car.
+  Then it forgets every value it holds in memory for that car. When the car is chosen again, only what was kept comes back.
 - At most 10,000 readings of a time window are kept per function.
 - It is a file on your device (`kept_values.json`). Switching it off, or taking the car out of the garage, deletes what was saved.
 

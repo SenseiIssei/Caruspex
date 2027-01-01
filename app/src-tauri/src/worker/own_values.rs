@@ -465,6 +465,7 @@ impl Worker {
         self.uncalibrated.clear();
         if leaving {
             self.clear_car_memory();
+            self.emit("car_switched", json!({ "car": self.own.car }));
         } else if was.car != self.own.car {
             // The car of this connection became known: what was read until
             // now came from it. Only the chains start with its settings.

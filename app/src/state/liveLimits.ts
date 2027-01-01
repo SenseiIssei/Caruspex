@@ -85,6 +85,7 @@ function follow(): void {
       if (beep && sound) warningTone();
     }),
     on("closed", () => watch.clear()),
+    on("car_switched", () => watch.clear()),
   ];
   unlisten = () => stops.forEach((stop) => stop());
 }
