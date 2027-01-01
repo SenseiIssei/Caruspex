@@ -347,3 +347,46 @@ mod tests {
         assert_eq!(parse_number("low"), None);
     }
 }
+
+#[cfg(test)]
+mod curve_sample_tests {
+    use super::equation::{
+        LookupTables, TorqueEquation, pause_curve_samples, start_curve_samples, take_curve_samples,
+    };
+    use std::collections::BTreeMap;
+
+    #[test]
+    fn a_named_curve_notes_its_input_and_output_only_while_noting_is_on() {
+        let mut raw = BTreeMap::new();
+        // 0 V = 0 %, 5 V = 100 %.
+        raw.insert("sender".to_string(), vec![[0.0, 0.0], [5.0, 100.0]]);
+        let tables = LookupTables::from_raw(raw);
+        // A*5/255 is the input of the curve; +10 is math after it.
+        let eq = TorqueEquation::new("INTERP(A*5/255:'sender')+10");
+        let data = [51u8];
+
+        let _ = take_curve_samples();
+        eq.value_with_tables(&data, &super::equation::NoValues, None, 7, 0.0, &tables)
+            .unwrap();
+        assert!(take_curve_samples().is_empty());
+
+        start_curve_samples();
+        let shown = eq
+            .value_with_tables(&data, &super::equation::NoValues, None, 7, 0.0, &tables)
+            .unwrap()
+            .number()
+            .unwrap();
+        {
+            let _paused = pause_curve_samples();
+            eq.value_with_tables(&data, &super::equation::NoValues, None, 7, 0.0, &tables)
+                .unwrap();
+        }
+        let samples = take_curve_samples();
+        assert_eq!(samples.len(), 1, "{samples:?}");
+        assert_eq!(samples[0].name, "sender");
+        assert!((samples[0].x - 1.0).abs() < 1e-9, "{samples:?}");
+        assert!((samples[0].y - 20.0).abs() < 1e-9, "{samples:?}");
+        assert!((shown - 30.0).abs() < 1e-9, "{shown}");
+        assert_eq!(samples[0].pid_key, 7);
+    }
+}
