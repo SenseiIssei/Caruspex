@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
 import { usePageActive } from "../../lib/hooks";
 import { cssColor, toCss, useThemeVersion } from "../../lib/theme";
-import { shownUnit, toShown, useUnits } from "../../lib/units";
+import { shownUnit, toShown, turned, useUnits } from "../../lib/units";
 import "./charts.css";
 
 export const SERIES_COLOURS = 8;
@@ -600,7 +600,8 @@ export function TimeSeriesChart({
         <div className="ts-legend">
           {legend.map((entry) => {
             const unit = shownUnit(entry.unit, entry.name);
-            const range = `[${short(toShown(entry.low, entry.unit, entry.name))}, ${short(toShown(entry.high, entry.unit, entry.name))}]`;
+            const [low, high] = turned(entry.unit) ? [entry.high, entry.low] : [entry.low, entry.high];
+            const range = `[${short(toShown(low, entry.unit, entry.name))}, ${short(toShown(high, entry.unit, entry.name))}]`;
             return (
               <button
                 type="button"

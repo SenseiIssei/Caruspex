@@ -8,7 +8,7 @@ import { localeNumber, translator } from "../../i18n";
 import { usePageActive } from "../../lib/hooks";
 import { outside, type Limit } from "../../lib/limits";
 import { NO_NUMBER, notANumber } from "../../lib/ownText";
-import { shownRange, shownUnit, toShown, useUnits } from "../../lib/units";
+import { shownRange, shownText, shownUnit, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
@@ -30,7 +30,7 @@ export function placesOf(value: number, range?: readonly [number, number], unit?
 // The range is the one shown, the limit in the unit of the car.
 function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined, needsNumber: boolean): string {
   if (!row) return "";
-  if (row.text) return `t${needsNumber && notANumber(row) ? NO_NUMBER : row.text}`;
+  if (row.text) return `t${needsNumber && notANumber(row) ? NO_NUMBER : shownText(row.text, row.unit)}`;
   const value = toShown(row.value, row.unit, row.name);
   const places = placesOf(value, range, row.unit);
   const warn = row.warn || (limit !== undefined && outside(row.value, limit) !== null);

@@ -7,7 +7,7 @@ import { translator } from "../i18n";
 import { LimitWatch, type Limit } from "../lib/limits";
 import { createStore, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
-import { limitQuantity, quantity } from "../lib/units";
+import { limitQuantity, quantity, turned } from "../lib/units";
 
 const tr = translator("caruspex::LivePage");
 const STORE_KEY = "caruspex.liveLimits";
@@ -77,7 +77,7 @@ function follow(): void {
         const value = quantity(row.value, row.unit, 1, row.name);
         const at = limitQuantity(event.limit, row.unit, row.name);
         toast(
-          event.side === "high" ? tr("%1: %2, über deiner Grenze von %3", row.name, value, at) : tr("%1: %2, unter deiner Grenze von %3", row.name, value, at),
+          (event.side === "high") !== turned(row.unit) ? tr("%1: %2, über deiner Grenze von %3", row.name, value, at) : tr("%1: %2, unter deiner Grenze von %3", row.name, value, at),
           "warning",
           8000,
         );

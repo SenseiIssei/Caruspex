@@ -16,8 +16,10 @@ import {
   shownConsumption,
   shownDigits,
   shownRange,
+  shownText,
   shownUnit,
   toShown,
+  turned,
 } from "./units";
 
 afterEach(() => setUnits({ units: "metric", currency: "EUR" }));
@@ -88,6 +90,21 @@ describe("units", () => {
     expect(shownRange(-40, 130, "°C")).toEqual([-40, 270]);
     expect(shownRange(0, 1, "bar")).toEqual([0, 15]);
     expect(shownRange(0, 0, "km/h")).toEqual([0, 0]);
+  });
+
+  it("shows an economy in km/l as the user counts it", () => {
+    setUnits({ units: "metric", currency: "EUR" });
+    expect(quantity(20, "km/l", 1)).toBe("5,0 l/100 km");
+    expect(fromShown(5, "km/l")).toBe(20);
+    expect(shownText("∞", "km/l")).toBe("0");
+    expect(shownText("∞", "km")).toBe("∞");
+    expect(turned("km/l")).toBe(true);
+    setUnits({ units: "us", currency: "USD" });
+    expect(toShown(10, "km/l")).toBeCloseTo(23.52, 2);
+    expect(shownUnit("km/l")).toBe("mpg");
+    expect(turned("km/l")).toBe(false);
+    setUnits({ units: "uk", currency: "GBP" });
+    expect(toShown(10, "km/l")).toBeCloseTo(28.25, 2);
   });
 
   it("turns consumption into miles per gallon", () => {
