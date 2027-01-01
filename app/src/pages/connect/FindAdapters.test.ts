@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { foundRows } from "./FindAdapters";
+import { foundRows, onlyAdapter } from "./FindAdapters";
 
 const port = (device: string, description: string, likelyAdapter: boolean, chipGuess = "") => ({ device, description, likelyAdapter, chipGuess });
 const device = (id: string, name: string, adapter?: boolean, rssi = 0) => ({ id, name, kinds: 1, label: name, adapter, rssi });
@@ -41,4 +41,18 @@ test("a CAN stick that is plugged in is a row, a driver without a device is not"
   const rows = foundRows([], [], "x", can);
   expect(rows.map((r) => r.key)).toEqual(["can:gsusb:0031", "wifi"]);
   expect(rows[0]!.choice).toEqual({ mode: "can", canSpec: "gsusb:0031" });
+});
+
+test("without the figures in simple mode", () => {
+  const [ble, wifi] = foundRows([], [device("D2:5C", "IOS-Vlink", true, -58)], "192.168.0.10:35000", [], true);
+  expect(ble!.about).toBe("Bluetooth");
+  expect(wifi!.about).not.toMatch(/\d/);
+});
+
+test("connects by itself only to the one adapter there is", () => {
+  const one = [port("COM3", "USB-SERIAL CH340", true, "CH340")];
+  expect(onlyAdapter(foundRows(one, [], "x"))?.choice).toEqual({ mode: "cable", port: "COM3" });
+  expect(onlyAdapter(foundRows(one, [device("D2:5C", "IOS-Vlink", true)], "x"))).toBeNull();
+  // Nothing found but the Wi-Fi adapter no search can see.
+  expect(onlyAdapter(foundRows([], [], "x"))).toBeNull();
 });

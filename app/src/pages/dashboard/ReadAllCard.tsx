@@ -7,6 +7,7 @@ import { translator } from "../../i18n";
 import { navigate } from "../../shell/nav";
 import { WholeCheckButton } from "../../shell/WholeCheckHost";
 import type { PageId } from "../../shell/pages";
+import { useAllFaults } from "../../state/allFaults";
 import { driving, playing } from "../../state/problem";
 import { stopReading, useReadAll, type StepId, type StepState } from "../../state/readAll";
 import { useSession } from "../../state/session";
@@ -61,7 +62,8 @@ function CarStep({ state: told }: { state: StepState }) {
 }
 
 function FaultsStep({ state }: { state: StepState }) {
-  const faults = useSession((s) => s.faults);
+  // With those of the units, so that the page names one number only.
+  const faults = useAllFaults();
   const status = useSession((s) => s.status);
   const parts: string[] = [];
   if (state === "failed") parts.push(tr("Der Fehlerspeicher ließ sich nicht lesen."));
@@ -122,7 +124,7 @@ function UnitsStep({ state }: { state: StepState }) {
 const STEP: Record<StepId, (props: { state: StepState }) => ReactNode> = { car: CarStep, faults: FaultsStep, units: UnitsStep };
 
 export function ReadAllCard() {
-  const { steps, running, stopping } = useReadAll((s) => ({ steps: s.steps, running: s.running, stopping: s.stopping }));
+  const { steps, running, stopping, byItself } = useReadAll((s) => ({ steps: s.steps, running: s.running, stopping: s.stopping, byItself: s.byItself }));
   if (!steps) return null;
   return (
     <Card
@@ -137,7 +139,10 @@ export function ReadAllCard() {
         ) : undefined
       }
     >
-      <div className="subtle">{tr("Es wird nur gelesen, nichts gelöscht oder verstellt.")}</div>
+      <div className="subtle">
+        {running && byItself ? `${tr("Caruspex sieht dieses Auto zum ersten Mal und liest es deshalb einmal ganz aus.")} ` : ""}
+        {tr("Es wird nur gelesen, nichts gelöscht oder verstellt.")}
+      </div>
       <ol className="read-all-steps">
         {(Object.keys(STEP) as StepId[]).map((id) => {
           const One = STEP[id];

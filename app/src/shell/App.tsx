@@ -171,6 +171,7 @@ export function App({ startPage }: { startPage: string | null }) {
   useEffect(() => {
     const automated = startPage !== null || new URLSearchParams(location.search).has("demo");
     if (!settingsStore.get().values.setupDone && !automated) openSetup();
+    if (!automated) void import("../state/autoRead").then((m) => m.startAutoRead());
   }, [startPage]);
 
   // --page setup, setup-socket, setup-ignition, setup-connect: the
