@@ -22,6 +22,7 @@ import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
 import { cableNote, kkl, onlyReadsNote, useOverKkl } from "../state/kLine";
 import { addScan, scanNews, scanUnit } from "../state/scans";
+import { readAllStore } from "../state/readAll";
 import { session, useSession, useSettings } from "../state/session";
 import { AUTO_FAMILY, searchUnits } from "../state/unitSearch";
 import { shortDateTime } from "./garage/shared";
@@ -289,7 +290,9 @@ export default function EcuPage() {
       return;
     }
     let text = tr("%1 Steuergeräte gefunden, %2 davon mit Fehlern.", present, withFaults);
-    if (cancelled) text += ` ${tr("Abgebrochen.")}`;
+    // A new car read by itself makes way for another page: nobody cancelled it.
+    const goesOn = cancelled && readAllStore.get().madeWay;
+    if (cancelled) text += ` ${goesOn ? tr("Geht von selbst weiter.") : tr("Abgebrochen.")}`;
     if (present === 0) {
       text = tr(
         "Kein Steuergerät hat geantwortet. Manche Autos lassen über die Buchse nur das Motorsteuergerät antworten, dann hilft nur die Werkstatt.",
@@ -312,7 +315,7 @@ export default function EcuPage() {
     }
     found.current.clear();
     setStatus(rest ? `${text} ${rest}` : text);
-    toast(text, withFaults > 0 || unread || notAsked ? "warning" : "success");
+    if (!goesOn) toast(text, withFaults > 0 || unread || notAsked ? "warning" : "success");
   });
 
   useBackendEvent("uds_left_out_result", ({ request, name, present }) => {
