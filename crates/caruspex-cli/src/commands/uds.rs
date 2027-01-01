@@ -1,7 +1,7 @@
 //! The UDS fault memory of a list of control units.
 
 use caruspex_data::dtc::{
-    FaultUnit, brand_family, brand_family_label, brand_for_codes, lookup_dtc,
+    FaultUnit, brand_family, brand_family_label, brand_for_codes, lookup_fault,
 };
 use caruspex_data::ecu_addresses::{
     EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names,
@@ -563,15 +563,19 @@ pub(crate) fn uds(
 }
 
 /// The scan names each code with its SAE meaning. With the brand known from
-/// the VIN, the manufacturer's codes get the meaning of its family instead.
-/// BMW's own six digit numbers already have theirs.
+/// the VIN, the manufacturer's codes get the meaning of its family instead,
+/// and one without a meaning names the unit that reported it.
 fn with_brand_texts(ecus: &mut [UdsEcu], family: &str) {
     if family.is_empty() {
         return;
     }
-    for d in ecus.iter_mut().flat_map(|e| e.dtcs.iter_mut()) {
-        if d.code.len() == 5 {
-            d.text = lookup_dtc(&d.code, family).text;
+    for ecu in ecus {
+        let unit = FaultUnit {
+            kind: ecu.definition.kind,
+            ..FaultUnit::default()
+        };
+        for d in &mut ecu.dtcs {
+            d.text = lookup_fault(&d.code, family, unit).text;
         }
     }
 }
@@ -641,7 +645,7 @@ mod tests {
         caruspex_i18n::with_language(caruspex_i18n::Language::English, || {
             let dtc = |code: &str| UdsDtc {
                 code: code.into(),
-                text: lookup_dtc(code, "").text,
+                text: lookup_fault(code, "", FaultUnit::default()).text,
                 ..UdsDtc::default()
             };
             let mut ecus = vec![UdsEcu {
@@ -654,7 +658,10 @@ mod tests {
                 "{}",
                 ecus[0].dtcs[0].text
             );
-            assert_eq!(ecus[0].dtcs[1].text, lookup_dtc("P0301", "").text);
+            assert_eq!(
+                ecus[0].dtcs[1].text,
+                lookup_fault("P0301", "", FaultUnit::default()).text
+            );
             with_brand_texts(&mut ecus, "VAG");
             assert!(
                 ecus[0].dtcs[0].text.contains("trim"),

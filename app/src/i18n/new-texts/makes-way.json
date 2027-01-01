@@ -1,0 +1,98 @@
+[
+ {
+  "context": "caruspex::EcuPage",
+  "de": "Geht von selbst weiter.",
+  "en": "Goes on by itself.",
+  "tr": {
+   "es": "Continúa solo.",
+   "fr": "Reprend automatiquement.",
+   "pt": "Continua sozinho.",
+   "it": "Riprende da solo.",
+   "nl": "Gaat vanzelf verder.",
+   "pl": "Ruszy samo dalej.",
+   "cs": "Bude pokračovat samo.",
+   "ru": "Продолжится само.",
+   "uk": "Продовжиться саме.",
+   "tr": "Kendiliğinden devam eder.",
+   "ar": "يستمر تلقائيًا.",
+   "zh": "会自动继续。",
+   "ja": "自動的に続きます。",
+   "ko": "저절로 계속됩니다.",
+   "hi": "अपने आप आगे बढ़ेगा।",
+   "id": "Lanjut sendiri.",
+   "he": "ימשיך מעצמו."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Der Adapter ist da, aber vom Auto ist noch nichts zu hören.",
+  "en": "The adapter is there, but nothing has come from the car yet.",
+  "tr": {
+   "es": "El adaptador está, pero del coche aún no llega nada.",
+   "fr": "L'adaptateur est là, mais rien ne vient encore de la voiture.",
+   "pt": "O adaptador está presente, mas do carro ainda não chega nada.",
+   "it": "L'adattatore c'è, ma dall'auto non arriva ancora nulla.",
+   "nl": "De adapter is er, maar van de auto komt nog niets.",
+   "pl": "Adapter jest, ale z samochodu nic jeszcze nie przychodzi.",
+   "cs": "Adaptér tu je, ale z auta zatím nic nepřichází.",
+   "ru": "Адаптер на месте, но от автомобиля пока ничего не приходит.",
+   "uk": "Адаптер на місці, але від авто поки нічого не надходить.",
+   "tr": "Adaptör bulundu ama araçtan henüz bir şey gelmiyor.",
+   "ar": "المحوّل موجود، لكن لم يصل شيء من السيارة بعد.",
+   "zh": "已找到适配器，但还没有收到车辆的任何信息。",
+   "ja": "アダプターは見つかりましたが、車からはまだ何も届いていません。",
+   "ko": "어댑터는 있지만 아직 차량에서 아무것도 오지 않습니다.",
+   "hi": "अडैप्टर मिल गया है, पर गाड़ी से अभी कुछ नहीं आ रहा।",
+   "id": "Adaptornya ada, tetapi belum ada apa pun dari mobil.",
+   "he": "המתאם נמצא, אבל מהרכב עדיין לא מגיע דבר."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Sitzt der Stecker fest, und ist die Zündung an? Viele neuere Autos melden sich erst, wenn man sie fragt.",
+  "en": "Is the plug in firmly, and is the ignition on? Many newer cars only answer when they are asked.",
+  "tr": {
+   "es": "¿Está bien enchufado el conector y el contacto puesto? Muchos coches recientes solo responden cuando se les pregunta.",
+   "fr": "La prise est-elle bien enfoncée et le contact mis ? Beaucoup de voitures récentes ne répondent que si on les interroge.",
+   "pt": "A ficha está bem encaixada e a ignição ligada? Muitos carros recentes só respondem quando lhes perguntam.",
+   "it": "Il connettore è ben inserito e il quadro è acceso? Molte auto recenti rispondono solo se interrogate.",
+   "nl": "Zit de stekker stevig vast en staat het contact aan? Veel nieuwere auto's antwoorden pas als je ze iets vraagt.",
+   "pl": "Czy wtyczka mocno siedzi, a zapłon jest włączony? Wiele nowszych samochodów odpowiada dopiero na pytanie.",
+   "cs": "Sedí konektor pevně a je zapnuté zapalování? Mnoho novějších aut odpoví, až když se jich někdo zeptá.",
+   "ru": "Разъём сидит плотно, и зажигание включено? Многие новые автомобили отвечают, только когда их спрашивают.",
+   "uk": "Роз'єм сидить щільно, і запалювання увімкнене? Багато новіших авто відповідають, лише коли їх запитати.",
+   "tr": "Fiş sıkıca takılı mı ve kontak açık mı? Birçok yeni araç ancak sorulunca yanıt verir.",
+   "ar": "هل القابس مثبّت جيدًا والإشعال مشغّل؟ كثير من السيارات الأحدث لا تجيب إلا عند سؤالها.",
+   "zh": "插头插牢了吗？点火开关打开了吗？许多较新的车辆只有在被询问时才会回应。",
+   "ja": "コネクターはしっかり差し込まれ、イグニッションはオンですか？新しい車の多くは、問い合わせて初めて応答します。",
+   "ko": "커넥터가 단단히 꽂혀 있고 시동 스위치가 켜져 있나요? 많은 최신 차량은 물어봐야 응답합니다.",
+   "hi": "क्या प्लग ठीक से लगा है और इग्निशन चालू है? कई नई गाड़ियाँ पूछने पर ही जवाब देती हैं।",
+   "id": "Apakah konektornya terpasang kuat dan kunci kontak menyala? Banyak mobil baru hanya menjawab jika ditanya.",
+   "he": "האם התקע מחובר היטב וההצתה פועלת? רכבים חדשים רבים עונים רק כששואלים אותם."
+  }
+ },
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Auto fragen",
+  "en": "Ask the car",
+  "tr": {
+   "es": "Preguntar al coche",
+   "fr": "Interroger la voiture",
+   "pt": "Perguntar ao carro",
+   "it": "Interroga l'auto",
+   "nl": "Auto vragen",
+   "pl": "Zapytaj samochód",
+   "cs": "Zeptat se auta",
+   "ru": "Опросить автомобиль",
+   "uk": "Опитати авто",
+   "tr": "Araca sor",
+   "ar": "اسأل السيارة",
+   "zh": "询问车辆",
+   "ja": "車に問い合わせる",
+   "ko": "차량에 묻기",
+   "hi": "गाड़ी से पूछें",
+   "id": "Tanya mobil",
+   "he": "שאל את הרכב"
+  }
+ }
+]

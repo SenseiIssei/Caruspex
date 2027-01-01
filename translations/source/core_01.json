@@ -31,13 +31,13 @@
  },
  {
   "id": "c256",
-  "de": "Nockenwellenversteller B (Auslass) Bank 1 - Stromkreis",
-  "en": "B camshaft position actuator (exhaust) bank 1 - circuit"
+  "de": "Nockenwellenversteller B (Auslass) Bank 1 - Fehler im Stromkreis",
+  "en": "B camshaft position actuator (exhaust) bank 1 - circuit fault"
  },
  {
   "id": "c257",
-  "de": "Nockenwellenversteller B (Auslass) Bank 2 - Stromkreis",
-  "en": "B camshaft position actuator (exhaust) bank 2 - circuit"
+  "de": "Nockenwellenversteller B (Auslass) Bank 2 - Fehler im Stromkreis",
+  "en": "B camshaft position actuator (exhaust) bank 2 - circuit fault"
  },
  {
   "id": "c258",
@@ -61,7 +61,7 @@
  },
  {
   "id": "c262",
-  "de": "Luftdrucksensor - Stromkreis",
+  "de": "Luftdrucksensor - Fehler im Stromkreis",
   "en": "BARO sensor circuit"
  },
  {
@@ -78,11 +78,6 @@
   "id": "c265",
   "de": "Luftdrucksensor - Signal unplausibel",
   "en": "BARO sensor circuit range/performance"
- },
- {
-  "id": "c266",
-  "de": "BMW-Fehlercode. Die genaue Beschreibung steht in der Werkstattsoftware (ISTA); mit dem Code findet man sie auch in Foren und Fehlerlisten.",
-  "en": "BMW fault code. The exact description is in the workshop software (ISTA); forums and fault lists find it by the code as well."
  },
  {
   "id": "c267",
@@ -111,33 +106,33 @@
  },
  {
   "id": "c272",
-  "de": "Luftdruck (barometrisch)",
+  "de": "Luftdruck",
   "en": "Barometric pressure"
  },
  {
   "id": "c273",
-  "de": "Luftdrucksensor - Stromkreis",
-  "en": "Barometric pressure - circuit"
+  "de": "Luftdrucksensor - Fehler im Stromkreis",
+  "en": "Barometric pressure - circuit fault"
  },
  {
   "id": "c274",
   "de": "Luftdrucksensor - Signal zu hoch",
-  "en": "Barometric pressure - circuit high"
+  "en": "Barometric pressure - circuit voltage too high"
  },
  {
   "id": "c275",
   "de": "Luftdrucksensor - Signal setzt zeitweise aus",
-  "en": "Barometric pressure - circuit intermittent"
+  "en": "Barometric pressure - circuit drops out at times"
  },
  {
   "id": "c276",
   "de": "Luftdrucksensor - Signal zu niedrig",
-  "en": "Barometric pressure - circuit low"
+  "en": "Barometric pressure - circuit voltage too low"
  },
  {
   "id": "c277",
   "de": "Luftdrucksensor - Signal unplausibel",
-  "en": "Barometric pressure - circuit range/performance"
+  "en": "Barometric pressure - implausible signal"
  },
  {
   "id": "c278",
@@ -156,7 +151,7 @@
  },
  {
   "id": "c281",
-  "de": "Akku Temp.",
+  "de": "Akku T",
   "en": "Batt T"
  },
  {
@@ -341,18 +336,18 @@
  },
  {
   "id": "c318",
-  "de": "Batterietemperatursensor - Stromkreis",
-  "en": "Battery temperature sensor - circuit"
+  "de": "Batterietemperatursensor - Fehler im Stromkreis",
+  "en": "Battery temperature sensor - circuit fault"
  },
  {
   "id": "c319",
   "de": "Batterietemperatursensor - Signal zu hoch",
-  "en": "Battery temperature sensor - circuit high"
+  "en": "Battery temperature sensor - circuit voltage too high"
  },
  {
   "id": "c320",
   "de": "Batterietemperatursensor - Signal zu niedrig",
-  "en": "Battery temperature sensor - circuit low"
+  "en": "Battery temperature sensor - circuit voltage too low"
  },
  {
   "id": "c321",
@@ -495,11 +490,6 @@
   "en": "Block end missing, got "
  },
  {
-  "id": "c349",
-  "de": "Karosserie (von SAE reserviert)",
-  "en": "Body (reserved by SAE)"
- },
- {
   "id": "c350",
   "de": "Karosserie und Komfort",
   "en": "Body and comfort"
@@ -601,28 +591,28 @@
  },
  {
   "id": "c370",
-  "de": "Bremskraftverstärker-Drucksensor - Stromkreis",
-  "en": "Brake booster pressure sensor - circuit"
+  "de": "Bremskraftverstärker-Drucksensor - Fehler im Stromkreis",
+  "en": "Brake booster pressure sensor - circuit fault"
  },
  {
   "id": "c371",
   "de": "Bremskraftverstärker-Drucksensor - Signal zu hoch",
-  "en": "Brake booster pressure sensor - circuit high"
+  "en": "Brake booster pressure sensor - circuit voltage too high"
  },
  {
   "id": "c372",
   "de": "Bremskraftverstärker-Drucksensor - Signal setzt zeitweise aus",
-  "en": "Brake booster pressure sensor - circuit intermittent"
+  "en": "Brake booster pressure sensor - circuit drops out at times"
  },
  {
   "id": "c373",
   "de": "Bremskraftverstärker-Drucksensor - Signal zu niedrig",
-  "en": "Brake booster pressure sensor - circuit low"
+  "en": "Brake booster pressure sensor - circuit voltage too low"
  },
  {
   "id": "c374",
   "de": "Bremskraftverstärker-Drucksensor - Signal unplausibel",
-  "en": "Brake booster pressure sensor - circuit range/performance"
+  "en": "Brake booster pressure sensor - implausible signal"
  },
  {
   "id": "c375",
@@ -656,18 +646,18 @@
  },
  {
   "id": "c381",
-  "de": "Bremslichtschalter A - Stromkreis",
-  "en": "Brake switch A - circuit"
+  "de": "Bremslichtschalter A - Fehler im Stromkreis",
+  "en": "Brake switch A - circuit fault"
  },
  {
   "id": "c382",
   "de": "Bremslichtschalter A - Signal zu hoch",
-  "en": "Brake switch A - circuit high"
+  "en": "Brake switch A - circuit voltage too high"
  },
  {
   "id": "c383",
   "de": "Bremslichtschalter A - Signal zu niedrig",
-  "en": "Brake switch A - circuit low"
+  "en": "Brake switch A - circuit voltage too low"
  },
  {
   "id": "c384",
@@ -676,7 +666,7 @@
  },
  {
   "id": "c385",
-  "de": "Bremsschalter B - Stromkreis",
+  "de": "Bremsschalter B - Fehler im Stromkreis",
   "en": "Brake switch B circuit"
  },
  {
@@ -801,103 +791,103 @@
  },
  {
   "id": "c410",
-  "de": "Nockenwellengeber A Bank 1 - Stromkreis",
-  "en": "Camshaft position sensor A bank 1 (or single sensor) - circuit"
+  "de": "Nockenwellengeber A Bank 1 - Fehler im Stromkreis",
+  "en": "Camshaft position sensor A bank 1 (or single sensor) - circuit fault"
  },
  {
   "id": "c411",
   "de": "Nockenwellengeber A Bank 1 - Signal zu hoch",
-  "en": "Camshaft position sensor A bank 1 (or single sensor) - circuit high"
+  "en": "Camshaft position sensor A bank 1 (or single sensor) - circuit voltage too high"
  },
  {
   "id": "c412",
   "de": "Nockenwellengeber A Bank 1 - Signal setzt zeitweise aus",
-  "en": "Camshaft position sensor A bank 1 (or single sensor) - circuit intermittent"
+  "en": "Camshaft position sensor A bank 1 (or single sensor) - circuit drops out at times"
  },
  {
   "id": "c413",
   "de": "Nockenwellengeber A Bank 1 - Signal zu niedrig",
-  "en": "Camshaft position sensor A bank 1 (or single sensor) - circuit low"
+  "en": "Camshaft position sensor A bank 1 (or single sensor) - circuit voltage too low"
  },
  {
   "id": "c414",
   "de": "Nockenwellengeber A Bank 1 - Signal unplausibel",
-  "en": "Camshaft position sensor A bank 1 (or single sensor) - circuit range/performance"
+  "en": "Camshaft position sensor A bank 1 (or single sensor) - implausible signal"
  },
  {
   "id": "c415",
-  "de": "Nockenwellengeber A Bank 2 - Stromkreis",
-  "en": "Camshaft position sensor A bank 2 - circuit"
+  "de": "Nockenwellengeber A Bank 2 - Fehler im Stromkreis",
+  "en": "Camshaft position sensor A bank 2 - circuit fault"
  },
  {
   "id": "c416",
   "de": "Nockenwellengeber A Bank 2 - Signal zu hoch",
-  "en": "Camshaft position sensor A bank 2 - circuit high"
+  "en": "Camshaft position sensor A bank 2 - circuit voltage too high"
  },
  {
   "id": "c417",
   "de": "Nockenwellengeber A Bank 2 - Signal setzt zeitweise aus",
-  "en": "Camshaft position sensor A bank 2 - circuit intermittent"
+  "en": "Camshaft position sensor A bank 2 - circuit drops out at times"
  },
  {
   "id": "c418",
   "de": "Nockenwellengeber A Bank 2 - Signal zu niedrig",
-  "en": "Camshaft position sensor A bank 2 - circuit low"
+  "en": "Camshaft position sensor A bank 2 - circuit voltage too low"
  },
  {
   "id": "c419",
   "de": "Nockenwellengeber A Bank 2 - Signal unplausibel",
-  "en": "Camshaft position sensor A bank 2 - circuit range/performance"
+  "en": "Camshaft position sensor A bank 2 - implausible signal"
  },
  {
   "id": "c420",
-  "de": "Nockenwellengeber B Bank 1 - Stromkreis",
-  "en": "Camshaft position sensor B bank 1 - circuit"
+  "de": "Nockenwellengeber B Bank 1 - Fehler im Stromkreis",
+  "en": "Camshaft position sensor B bank 1 - circuit fault"
  },
  {
   "id": "c421",
   "de": "Nockenwellengeber B Bank 1 - Signal zu hoch",
-  "en": "Camshaft position sensor B bank 1 - circuit high"
+  "en": "Camshaft position sensor B bank 1 - circuit voltage too high"
  },
  {
   "id": "c422",
   "de": "Nockenwellengeber B Bank 1 - Signal setzt zeitweise aus",
-  "en": "Camshaft position sensor B bank 1 - circuit intermittent"
+  "en": "Camshaft position sensor B bank 1 - circuit drops out at times"
  },
  {
   "id": "c423",
   "de": "Nockenwellengeber B Bank 1 - Signal zu niedrig",
-  "en": "Camshaft position sensor B bank 1 - circuit low"
+  "en": "Camshaft position sensor B bank 1 - circuit voltage too low"
  },
  {
   "id": "c424",
   "de": "Nockenwellengeber B Bank 1 - Signal unplausibel",
-  "en": "Camshaft position sensor B bank 1 - circuit range/performance"
+  "en": "Camshaft position sensor B bank 1 - implausible signal"
  },
  {
   "id": "c425",
-  "de": "Nockenwellengeber B Bank 2 - Stromkreis",
-  "en": "Camshaft position sensor B bank 2 - circuit"
+  "de": "Nockenwellengeber B Bank 2 - Fehler im Stromkreis",
+  "en": "Camshaft position sensor B bank 2 - circuit fault"
  },
  {
   "id": "c426",
   "de": "Nockenwellengeber B Bank 2 - Signal zu hoch",
-  "en": "Camshaft position sensor B bank 2 - circuit high"
+  "en": "Camshaft position sensor B bank 2 - circuit voltage too high"
  },
  {
   "id": "c427",
   "de": "Nockenwellengeber B Bank 2 - Signal setzt zeitweise aus",
-  "en": "Camshaft position sensor B bank 2 - circuit intermittent"
+  "en": "Camshaft position sensor B bank 2 - circuit drops out at times"
  },
  {
   "id": "c428",
   "de": "Nockenwellengeber B Bank 2 - Signal zu niedrig",
-  "en": "Camshaft position sensor B bank 2 - circuit low"
+  "en": "Camshaft position sensor B bank 2 - circuit voltage too low"
  },
  {
   "id": "c429",
   "de": "Nockenwellengeber B Bank 2 - Signal unplausibel",
-  "en": "Camshaft position sensor B bank 2 - circuit range/performance"
+  "en": "Camshaft position sensor B bank 2 - implausible signal"
  },
  {
   "id": "c430",
@@ -906,7 +896,7 @@
  },
  {
   "id": "c431",
-  "de": "Nockenwellensignal-Ausgang - Stromkreis oder Unterbrechung",
+  "de": "Nockenwellensignal-Ausgang - Stromkreis gestört oder unterbrochen",
   "en": "Camshaft position signal output circuit/open"
  },
  {
@@ -1006,12 +996,12 @@
  },
  {
   "id": "c451",
-  "de": "Katalysatorheizung Bank 1 - Steuerkreis",
+  "de": "Katalysatorheizung Bank 1 - Fehler im Steuerkreis",
   "en": "Catalyst heater control circuit - bank 1"
  },
  {
   "id": "c452",
-  "de": "Katalysatorheizung Bank 2 - Steuerkreis",
+  "de": "Katalysatorheizung Bank 2 - Fehler im Steuerkreis",
   "en": "Catalyst heater control circuit - bank 2"
  },
  {
@@ -1046,43 +1036,43 @@
  },
  {
   "id": "c459",
-  "de": "Katalysator-Temperatursensor Bank 1 - Stromkreis",
-  "en": "Catalyst temperature sensor bank 1 - circuit"
+  "de": "Katalysator-Temperatursensor Bank 1 - Fehler im Stromkreis",
+  "en": "Catalyst temperature sensor bank 1 - circuit fault"
  },
  {
   "id": "c460",
   "de": "Katalysator-Temperatursensor Bank 1 - Signal zu hoch",
-  "en": "Catalyst temperature sensor bank 1 - circuit high"
+  "en": "Catalyst temperature sensor bank 1 - circuit voltage too high"
  },
  {
   "id": "c461",
   "de": "Katalysator-Temperatursensor Bank 1 - Signal zu niedrig",
-  "en": "Catalyst temperature sensor bank 1 - circuit low"
+  "en": "Catalyst temperature sensor bank 1 - circuit voltage too low"
  },
  {
   "id": "c462",
   "de": "Katalysator-Temperatursensor Bank 1 - Signal unplausibel",
-  "en": "Catalyst temperature sensor bank 1 - circuit range/performance"
+  "en": "Catalyst temperature sensor bank 1 - implausible signal"
  },
  {
   "id": "c463",
-  "de": "Katalysator-Temperatursensor Bank 2 - Stromkreis",
-  "en": "Catalyst temperature sensor bank 2 - circuit"
+  "de": "Katalysator-Temperatursensor Bank 2 - Fehler im Stromkreis",
+  "en": "Catalyst temperature sensor bank 2 - circuit fault"
  },
  {
   "id": "c464",
   "de": "Katalysator-Temperatursensor Bank 2 - Signal zu hoch",
-  "en": "Catalyst temperature sensor bank 2 - circuit high"
+  "en": "Catalyst temperature sensor bank 2 - circuit voltage too high"
  },
  {
   "id": "c465",
   "de": "Katalysator-Temperatursensor Bank 2 - Signal zu niedrig",
-  "en": "Catalyst temperature sensor bank 2 - circuit low"
+  "en": "Catalyst temperature sensor bank 2 - circuit voltage too low"
  },
  {
   "id": "c466",
   "de": "Katalysator-Temperatursensor Bank 2 - Signal unplausibel",
-  "en": "Catalyst temperature sensor bank 2 - circuit range/performance"
+  "en": "Catalyst temperature sensor bank 2 - implausible signal"
  },
  {
   "id": "c467",
@@ -1218,11 +1208,6 @@
   "id": "c493",
   "de": "Fahrwerk",
   "en": "Chassis"
- },
- {
-  "id": "c494",
-  "de": "Fahrwerk (von SAE reserviert)",
-  "en": "Chassis (reserved by SAE)"
  },
  {
   "id": "c495",

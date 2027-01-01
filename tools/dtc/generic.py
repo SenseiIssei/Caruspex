@@ -41,9 +41,9 @@ def bs(bank: int, sensor: int) -> tuple[str, str]:
 # ==========================================================================
 p(1, "Kraftstoffmengenregler", "Fuel volume regulator", ACTUATOR4, "high", "fuel", "fuel_pressure")
 p(5, "Kraftstoffabsperrventil A", "Fuel shutoff valve A", ACTUATOR3, "high", "fuel")
-put("P0008", "Motorpositionssystem Bank 1 - Funktion", "Engine position system performance - bank 1",
+put("P0008", "Motorpositionssystem Bank 1 - arbeitet nicht wie vorgesehen", "Engine position system performance - bank 1",
     "high", "timing", "cam_crank_corr")
-put("P0009", "Motorpositionssystem Bank 2 - Funktion", "Engine position system performance - bank 2",
+put("P0009", "Motorpositionssystem Bank 2 - arbeitet nicht wie vorgesehen", "Engine position system performance - bank 2",
     "high", "timing", "cam_crank_corr")
 for code, cam, bank in [("P000A", "A", 1), ("P000B", "B", 1), ("P000C", "A", 2), ("P000D", "B", 2)]:
     side_de = "Einlass" if cam == "A" else "Auslass"
@@ -55,7 +55,7 @@ for code, cam, bank in [("P000A", "A", 1), ("P000B", "B", 1), ("P000C", "A", 2),
 for base, cam, bank in [(10, "A", 1), (13, "B", 1), (20, "A", 2), (23, "B", 2)]:
     side_de = "Einlass" if cam == "A" else "Auslass"
     side_en = "intake" if cam == "A" else "exhaust"
-    put(num("P", base), f"Nockenwellenversteller {cam} ({side_de}) Bank {bank} - Stromkreis",
+    put(num("P", base), f"Nockenwellenversteller {cam} ({side_de}) Bank {bank} - Fehler im Stromkreis",
         f"{cam} camshaft position actuator ({side_en}) bank {bank} - circuit", "medium", "timing", "vvt")
     put(num("P", base + 1),
         f"Nockenwelle {cam} ({side_de}) Bank {bank} - Steuerzeit zu früh oder Systemfunktion",
@@ -70,7 +70,7 @@ for code, bank, sensor in [(16, 1, "A"), (17, 1, "B"), (18, 2, "A"), (19, 2, "B"
         "high", "timing", "cam_crank_corr")
 for code, side_de, side_en, bank in [(26, "Einlass", "Intake", 1), (27, "Auslass", "Exhaust", 1),
                                      (28, "Einlass", "Intake", 2), (29, "Auslass", "Exhaust", 2)]:
-    put(num("P", code), f"Ventilsteuerung {side_de} Magnetventil Bank {bank} - Funktion",
+    put(num("P", code), f"Ventilsteuerung {side_de} Magnetventil Bank {bank} - arbeitet nicht wie vorgesehen",
         f"{side_en} valve control solenoid circuit range/performance - bank {bank}",
         "medium", "timing", "vvt")
 
@@ -79,7 +79,7 @@ _HEATER = {(1, 1): 30, (1, 2): 36, (1, 3): 42, (2, 1): 50, (2, 2): 56, (2, 3): 6
 _HEATER_RES = {(1, 1): 53, (1, 2): 54, (1, 3): 55, (2, 1): 59, (2, 2): 60, (2, 3): 61}
 for (bank, sensor), base in _HEATER.items():
     wd, we = bs(bank, sensor)
-    put(num("P", base), f"Lambdasondenheizung {wd} - Steuerkreis",
+    put(num("P", base), f"Lambdasondenheizung {wd} - Fehler im Steuerkreis",
         f"O2 sensor heater control circuit - {we}", "low", "exhaust", "o2_heater")
     put(num("P", base + 1), f"Lambdasondenheizung {wd} - Steuerkreis Spannung zu niedrig",
         f"O2 sensor heater control circuit low - {we}", "low", "exhaust", "o2_heater")
@@ -88,25 +88,25 @@ for (bank, sensor), base in _HEATER.items():
     put(num("P", _HEATER_RES[(bank, sensor)]), f"Lambdasondenheizung {wd} - Widerstand",
         f"O2 sensor heater resistance - {we}", "low", "exhaust", "o2_heater")
 
-put("P0033", "Schubumluftventil (Turbo-Bypass) - Steuerkreis",
+put("P0033", "Schubumluftventil (Turbo-Bypass) - Fehler im Steuerkreis",
     "Turbocharger bypass valve control circuit", "medium", "turbo", "boost_actuator")
 put("P0034", "Schubumluftventil (Turbo-Bypass) - Steuerkreis Spannung zu niedrig",
     "Turbocharger bypass valve control circuit low", "medium", "turbo", "boost_actuator")
 put("P0035", "Schubumluftventil (Turbo-Bypass) - Steuerkreis Spannung zu hoch",
     "Turbocharger bypass valve control circuit high", "medium", "turbo", "boost_actuator")
-put("P0039", "Schubumluftventil (Turbo-Bypass) - Funktion",
+put("P0039", "Schubumluftventil (Turbo-Bypass) - arbeitet nicht wie vorgesehen",
     "Turbocharger bypass valve control circuit range/performance", "medium", "turbo", "boost_actuator")
 put("P0040", "Lambdasonden vertauscht: Bank 1 Sonde 1 und Bank 2 Sonde 1",
     "O2 sensor signals swapped: bank 1 sensor 1 / bank 2 sensor 1", "medium", "exhaust")
 put("P0041", "Lambdasonden vertauscht: Bank 1 Sonde 2 und Bank 2 Sonde 2",
     "O2 sensor signals swapped: bank 1 sensor 2 / bank 2 sensor 2", "low", "exhaust")
 p(45, "Ladedruckregelung A", "Turbo/super charger boost control A",
-  [("Stromkreis oder Unterbrechung", "circuit/open"), ("Funktion", "circuit range/performance"),
+  [("Stromkreis gestört oder unterbrochen", "circuit/open"), ("arbeitet nicht wie vorgesehen", "circuit range/performance"),
    ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high")],
   "medium", "turbo", "boost_actuator")
 put("P0049", "Turbolader - Turbine dreht zu schnell", "Turbo/super charger turbine overspeed",
     "high", "turbo", "overboost")
-put("P0065", "Luftunterstützte Einspritzung - Funktion", "Air assisted injector control range/performance",
+put("P0065", "Luftunterstützte Einspritzung - arbeitet nicht wie vorgesehen", "Air assisted injector control range/performance",
     "low", "injection")
 put("P0066", "Luftunterstützte Einspritzung - Steuerkreis oder Spannung zu niedrig",
     "Air assisted injector control circuit or circuit low", "low", "injection")
@@ -121,17 +121,17 @@ for base, side_de, side_en, bank in [(75, "Einlass", "Intake", 1), (78, "Auslass
                                      (81, "Einlass", "Intake", 2), (84, "Auslass", "Exhaust", 2)]:
     p(base, f"Magnetventil Ventilsteuerung {side_de} Bank {bank}",
       f"{side_en} valve control solenoid bank {bank}",
-      [("Stromkreis", "circuit"), ("Spannung zu niedrig", "circuit low"),
+      [("Fehler im Stromkreis", "circuit"), ("Spannung zu niedrig", "circuit low"),
        ("Spannung zu hoch", "circuit high")], "medium", "timing", "vvt")
 put("P0087", "Kraftstoffdruck im Rail oder System zu niedrig", "Fuel rail/system pressure - too low",
     "high", "fuel", "fuel_pressure")
 put("P0088", "Kraftstoffdruck im Rail oder System zu hoch", "Fuel rail/system pressure - too high",
     "high", "fuel", "fuel_pressure")
-put("P0089", "Kraftstoffdruckregler 1 - Funktion", "Fuel pressure regulator 1 performance",
+put("P0089", "Kraftstoffdruckregler 1 - arbeitet nicht wie vorgesehen", "Fuel pressure regulator 1 performance",
     "high", "fuel", "fuel_pressure")
 p(90, "Kraftstoffdruckregler 1", "Fuel pressure regulator 1",
-  [("Steuerkreis", "control circuit"), ("Steuerkreis Spannung zu niedrig", "control circuit low"),
-   ("Steuerkreis Spannung zu hoch", "control circuit high")], "high", "fuel", "fuel_pressure")
+  [("Fehler im Steuerkreis", "control circuit"), ("Spannung im Steuerkreis zu niedrig", "control circuit low"),
+   ("Spannung im Steuerkreis zu hoch", "control circuit high")], "high", "fuel", "fuel_pressure")
 put("P0093", "Kraftstoffsystem - großes Leck erkannt", "Fuel system leak detected - large leak",
     "critical", "fuel", "fuel_leak")
 put("P0094", "Kraftstoffsystem - kleines Leck erkannt", "Fuel system leak detected - small leak",
@@ -162,7 +162,7 @@ put("P0129", "Luftdruck zu niedrig", "Barometric pressure too low", "low", "inta
 # Oxygen sensors.
 _O2 = {(1, 1): 130, (1, 2): 136, (1, 3): 142, (2, 1): 150, (2, 2): 156, (2, 3): 162}
 _O2_SUFFIX = [
-    ("Stromkreis", "circuit"),
+    ("Fehler im Stromkreis", "circuit"),
     ("Spannung zu niedrig", "circuit low voltage"),
     ("Spannung zu hoch", "circuit high voltage"),
     ("reagiert zu langsam", "circuit slow response"),
@@ -225,10 +225,10 @@ p(195, "Motoröltemperatursensor", "Engine oil temperature sensor", SENSOR5, "lo
 # ==========================================================================
 # P0200 to P0299: fuel and air metering, injector circuits, boost
 # ==========================================================================
-put("P0200", "Einspritzventile - Stromkreis oder Unterbrechung", "Injector circuit/open",
+put("P0200", "Einspritzventile - Stromkreis gestört oder unterbrochen", "Injector circuit/open",
     "high", "injection", "injector_circuit")
 for cyl in range(1, 13):
-    put(num("P", 200 + cyl), f"Einspritzventil Zylinder {cyl} - Stromkreis oder Unterbrechung",
+    put(num("P", 200 + cyl), f"Einspritzventil Zylinder {cyl} - Stromkreis gestört oder unterbrochen",
         f"Injector circuit/open - cylinder {cyl}", "high", "injection", "injector_circuit")
     base = 261 + (cyl - 1) * 3
     put(num("P", base), f"Einspritzventil Zylinder {cyl} - Stromkreis Spannung zu niedrig",
@@ -240,7 +240,7 @@ for cyl in range(1, 13):
 put("P0213", "Kaltstartventil 1 - Fehlfunktion", "Cold start injector 1", "low", "injection")
 put("P0214", "Kaltstartventil 2 - Fehlfunktion", "Cold start injector 2", "low", "injection")
 put("P0215", "Motorabstellmagnet - Fehlfunktion", "Engine shutoff solenoid", "high", "engine")
-put("P0216", "Einspritzzeitpunkt-Steuerung - Stromkreis", "Injector/injection timing control circuit",
+put("P0216", "Einspritzzeitpunkt-Steuerung - Fehler im Stromkreis", "Injector/injection timing control circuit",
     "high", "injection")
 put("P0217", "Motor überhitzt (Kühlmitteltemperatur zu hoch)", "Engine coolant over temperature condition",
     "critical", "cooling", "overheat")
@@ -260,13 +260,13 @@ put("P0234", "Ladedruck zu hoch (Overboost)", "Turbo/super charger A overboost c
     "high", "turbo", "overboost")
 p(235, "Ladedrucksensor A", "Turbocharger boost sensor A", SENSOR5[:4], "medium", "turbo", "boost_sensor")
 p(239, "Ladedrucksensor B", "Turbocharger boost sensor B", SENSOR5[:4], "medium", "turbo", "boost_sensor")
-_WASTEGATE = [("Fehlfunktion", "malfunction"), ("Funktion", "range/performance"),
+_WASTEGATE = [("Fehlfunktion", "malfunction"), ("arbeitet nicht wie vorgesehen", "range/performance"),
               ("Spannung zu niedrig", "low"), ("Spannung zu hoch", "high")]
 p(243, "Ladedruckregelventil A (Wastegate)", "Turbo/super charger wastegate solenoid A", _WASTEGATE,
   "medium", "turbo", "boost_actuator")
 p(247, "Ladedruckregelventil B (Wastegate)", "Turbo/super charger wastegate solenoid B", _WASTEGATE,
   "medium", "turbo", "boost_actuator")
-_METERING = [("Fehlfunktion", "malfunction"), ("Funktion", "range/performance"),
+_METERING = [("Fehlfunktion", "malfunction"), ("arbeitet nicht wie vorgesehen", "range/performance"),
              ("Spannung zu niedrig", "low"), ("Spannung zu hoch", "high"),
              ("Signal setzt zeitweise aus", "intermittent")]
 p(251, "Einspritzpumpe Mengenregelung A", "Injection pump fuel metering control A", _METERING,
@@ -326,7 +326,7 @@ p(375, "Hochauflösendes Bezugssignal B", "Timing reference high resolution sign
   "medium", "ignition")
 put("P0380", "Glühkerzen/Heizung Kreis A - Fehlfunktion", "Glow plug/heater circuit A",
     "low", "diesel", "glow_plug")
-put("P0381", "Glühkontrollleuchte - Stromkreis", "Glow plug/heater indicator circuit", "low", "diesel")
+put("P0381", "Glühkontrollleuchte - Fehler im Stromkreis", "Glow plug/heater indicator circuit", "low", "diesel")
 put("P0382", "Glühkerzen/Heizung Kreis B - Fehlfunktion", "Glow plug/heater circuit B",
     "low", "diesel", "glow_plug")
 put("P0383", "Glühzeitsteuergerät - Steuerkreis Spannung zu niedrig",
@@ -344,19 +344,19 @@ for code, de, en in [
     ("P0400", "Abgasrückführung - Durchfluss fehlerhaft", "Exhaust gas recirculation flow"),
     ("P0401", "Abgasrückführung - Durchfluss zu gering", "Exhaust gas recirculation flow insufficient detected"),
     ("P0402", "Abgasrückführung - Durchfluss zu hoch", "Exhaust gas recirculation flow excessive detected"),
-    ("P0403", "Abgasrückführung - Steuerkreis", "Exhaust gas recirculation control circuit"),
-    ("P0404", "Abgasrückführung - Steuerkreis Funktion",
+    ("P0403", "Abgasrückführung - Fehler im Steuerkreis", "Exhaust gas recirculation control circuit"),
+    ("P0404", "Abgasrückführung - Steuerkreis arbeitet nicht wie vorgesehen",
      "Exhaust gas recirculation control circuit range/performance"),
     ("P0405", "AGR-Sensor A - Signal zu niedrig", "Exhaust gas recirculation sensor A circuit low"),
     ("P0406", "AGR-Sensor A - Signal zu hoch", "Exhaust gas recirculation sensor A circuit high"),
     ("P0407", "AGR-Sensor B - Signal zu niedrig", "Exhaust gas recirculation sensor B circuit low"),
     ("P0408", "AGR-Sensor B - Signal zu hoch", "Exhaust gas recirculation sensor B circuit high"),
-    ("P0409", "AGR-Sensor A - Stromkreis", "Exhaust gas recirculation sensor A circuit"),
+    ("P0409", "AGR-Sensor A - Fehler im Stromkreis", "Exhaust gas recirculation sensor A circuit"),
     ("P046C", "AGR-Sensor A - Signal unplausibel",
      "Exhaust gas recirculation sensor A circuit range/performance"),
-    ("P0486", "AGR-Sensor B - Stromkreis", "Exhaust gas recirculation sensor B circuit"),
-    ("P0487", "AGR-Drosselklappe - Steuerkreis", "Exhaust gas recirculation throttle position control circuit"),
-    ("P0488", "AGR-Drosselklappe - Funktion",
+    ("P0486", "AGR-Sensor B - Fehler im Stromkreis", "Exhaust gas recirculation sensor B circuit"),
+    ("P0487", "AGR-Drosselklappe - Fehler im Steuerkreis", "Exhaust gas recirculation throttle position control circuit"),
+    ("P0488", "AGR-Drosselklappe - arbeitet nicht wie vorgesehen",
      "Exhaust gas recirculation throttle position control range/performance"),
     ("P0489", "Abgasrückführung A - Steuerkreis Spannung zu niedrig",
      "Exhaust gas recirculation A control circuit low"),
@@ -369,21 +369,21 @@ for code, de, en in [
     ("P0410", "Sekundärluftsystem - Fehlfunktion", "Secondary air injection system"),
     ("P0411", "Sekundärluftsystem - falscher Durchfluss erkannt",
      "Secondary air injection system incorrect flow detected"),
-    ("P0412", "Sekundärluft-Umschaltventil A - Stromkreis",
+    ("P0412", "Sekundärluft-Umschaltventil A - Fehler im Stromkreis",
      "Secondary air injection system switching valve A circuit"),
     ("P0413", "Sekundärluft-Umschaltventil A - Unterbrechung",
      "Secondary air injection system switching valve A circuit open"),
     ("P0414", "Sekundärluft-Umschaltventil A - Kurzschluss",
      "Secondary air injection system switching valve A circuit shorted"),
-    ("P0415", "Sekundärluft-Umschaltventil B - Stromkreis",
+    ("P0415", "Sekundärluft-Umschaltventil B - Fehler im Stromkreis",
      "Secondary air injection system switching valve B circuit"),
     ("P0416", "Sekundärluft-Umschaltventil B - Unterbrechung",
      "Secondary air injection system switching valve B circuit open"),
     ("P0417", "Sekundärluft-Umschaltventil B - Kurzschluss",
      "Secondary air injection system switching valve B circuit shorted"),
-    ("P0418", "Sekundärluftpumpe oder Relais A - Steuerkreis",
+    ("P0418", "Sekundärluftpumpe oder Relais A - Fehler im Steuerkreis",
      "Secondary air injection system control A circuit"),
-    ("P0419", "Sekundärluftpumpe oder Relais B - Steuerkreis",
+    ("P0419", "Sekundärluftpumpe oder Relais B - Fehler im Steuerkreis",
      "Secondary air injection system control B circuit"),
     ("P0491", "Sekundärluftsystem Bank 1 - Durchfluss zu gering",
      "Secondary air injection system insufficient flow - bank 1"),
@@ -405,7 +405,7 @@ for bank, base in [(1, 420), (2, 430)]:
         f"Heated catalyst temperature below threshold - bank {bank}", "medium", "exhaust", "catalyst")
     p(base + 5, f"Katalysator-Temperatursensor Bank {bank}", f"Catalyst temperature sensor bank {bank}",
       SENSOR5[:4], "low", "exhaust")
-    put(num("P", base + 9), f"Katalysatorheizung Bank {bank} - Steuerkreis",
+    put(num("P", base + 9), f"Katalysatorheizung Bank {bank} - Fehler im Steuerkreis",
         f"Catalyst heater control circuit - bank {bank}", "low", "exhaust")
 
 for code, de, en, detail in [
@@ -414,17 +414,17 @@ for code, de, en, detail in [
      "evap_valve"),
     ("P0442", "Tankentlüftung - kleines Leck erkannt", "Evaporative emission system leak detected (small leak)",
      "evap_small"),
-    ("P0443", "Tankentlüftungsventil A - Stromkreis", "EVAP system purge control valve A circuit", "evap_valve"),
+    ("P0443", "Tankentlüftungsventil A - Fehler im Stromkreis", "EVAP system purge control valve A circuit", "evap_valve"),
     ("P0444", "Tankentlüftungsventil A - Unterbrechung", "EVAP system purge control valve A circuit open",
      "evap_valve"),
     ("P0445", "Tankentlüftungsventil A - Kurzschluss", "EVAP system purge control valve A circuit shorted",
      "evap_valve"),
-    ("P0446", "Tankentlüftung Belüftungsventil - Steuerkreis", "EVAP system vent control circuit", "evap_valve"),
+    ("P0446", "Tankentlüftung Belüftungsventil - Fehler im Steuerkreis", "EVAP system vent control circuit", "evap_valve"),
     ("P0447", "Tankentlüftung Belüftungsventil - Unterbrechung", "EVAP system vent control circuit open",
      "evap_valve"),
     ("P0448", "Tankentlüftung Belüftungsventil - Kurzschluss", "EVAP system vent control circuit shorted",
      "evap_valve"),
-    ("P0449", "Tankentlüftung Belüftungsventil - Stromkreis", "EVAP system vent valve/solenoid circuit",
+    ("P0449", "Tankentlüftung Belüftungsventil - Fehler im Stromkreis", "EVAP system vent valve/solenoid circuit",
      "evap_valve"),
     ("P0455", "Tankentlüftung - großes Leck erkannt (Tankdeckel, Schlauch)",
      "Evaporative emission system leak detected (large leak)", "evap_large"),
@@ -452,12 +452,12 @@ p(460, "Tankfüllstandsgeber A", "Fuel level sensor A", SENSOR5, "low", "fuel", 
 p(465, "Spüldurchflusssensor Tankentlüftung", "EVAP purge flow sensor", SENSOR5, "low", "evap")
 p(470, "Abgasdrucksensor A", "Exhaust pressure sensor A", SENSOR5, "medium", "diesel", "dpf_sensor")
 p(475, "Abgasdruckregelventil A", "Exhaust pressure control valve A",
-  [("Fehlfunktion", "malfunction"), ("Funktion", "range/performance"), ("Spannung zu niedrig", "low"),
+  [("Fehlfunktion", "malfunction"), ("arbeitet nicht wie vorgesehen", "range/performance"), ("Spannung zu niedrig", "low"),
    ("Spannung zu hoch", "high"), ("Signal setzt zeitweise aus", "intermittent")], "medium", "diesel")
 for code, de, en in [
-    ("P0480", "Kühlerlüfter 1 - Steuerkreis", "Fan 1 control circuit"),
-    ("P0481", "Kühlerlüfter 2 - Steuerkreis", "Fan 2 control circuit"),
-    ("P0482", "Kühlerlüfter 3 - Steuerkreis", "Fan 3 control circuit"),
+    ("P0480", "Kühlerlüfter 1 - Fehler im Steuerkreis", "Fan 1 control circuit"),
+    ("P0481", "Kühlerlüfter 2 - Fehler im Steuerkreis", "Fan 2 control circuit"),
+    ("P0482", "Kühlerlüfter 3 - Fehler im Steuerkreis", "Fan 3 control circuit"),
     ("P0483", "Kühlerlüfter - Plausibilitätsprüfung fehlgeschlagen", "Fan rationality check"),
     ("P0484", "Kühlerlüfter - Überstrom", "Fan circuit over current"),
     ("P0485", "Kühlerlüfter - Spannungsversorgung oder Masse", "Fan power/ground circuit"),
@@ -494,24 +494,24 @@ put("P0509", "Leerlaufsteller - Stromkreis Spannung zu hoch", "Idle air control 
     "low", "engine", "idle")
 put("P0510", "Leerlaufschalter (Drosselklappe geschlossen) - Fehlfunktion", "Closed throttle position switch",
     "low", "throttle", "idle")
-put("P0511", "Leerlaufsteller - Stromkreis", "Idle air control circuit", "low", "engine", "idle")
-put("P0512", "Startanforderung - Stromkreis", "Starter request circuit", "medium", "engine")
+put("P0511", "Leerlaufsteller - Fehler im Stromkreis", "Idle air control circuit", "low", "engine", "idle")
+put("P0512", "Startanforderung - Fehler im Stromkreis", "Starter request circuit", "medium", "engine")
 put("P0513", "Ungültiger Schlüssel (Wegfahrsperre)", "Invalid immobilizer key", "medium", "security",
     "immobilizer")
 put("P0514", "Batterietemperatursensor - Signal unplausibel",
     "Battery temperature sensor circuit range/performance", "low", "charging")
 p(515, "Batterietemperatursensor", "Battery temperature sensor",
-  [("Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
+  [("Fehler im Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
   "low", "charging")
 put("P0518", "Leerlaufsteller - Signal setzt zeitweise aus", "Idle air control circuit intermittent",
     "low", "engine", "idle")
-put("P0519", "Leerlaufregelung - Funktion", "Idle air control system performance", "low", "engine", "idle")
+put("P0519", "Leerlaufregelung - arbeitet nicht wie vorgesehen", "Idle air control system performance", "low", "engine", "idle")
 p(520, "Öldrucksensor/-schalter", "Engine oil pressure sensor/switch",
-  [("Stromkreis", "circuit"), ("Signal unplausibel", "range/performance"),
+  [("Fehler im Stromkreis", "circuit"), ("Signal unplausibel", "range/performance"),
    ("Spannung zu niedrig", "low voltage"), ("Spannung zu hoch", "high voltage")],
   "high", "lubrication", "oil_pressure")
 put("P0524", "Öldruck zu niedrig", "Engine oil pressure too low", "critical", "lubrication", "oil_pressure")
-put("P0525", "Tempomat-Stellglied - Funktion", "Cruise control servo control circuit range/performance",
+put("P0525", "Tempomat-Stellglied - arbeitet nicht wie vorgesehen", "Cruise control servo control circuit range/performance",
     "low", "engine", "cruise")
 p(526, "Lüfterdrehzahlsensor", "Fan speed sensor", SPEED4, "medium", "cooling", "fan")
 p(530, "Kältemittel-Drucksensor A", "A/C refrigerant pressure sensor A", SENSOR5[:4], "low", "climate", "ac")
@@ -519,12 +519,12 @@ put("P0534", "Klimaanlage - Kältemittelverlust", "Air conditioner refrigerant c
     "climate", "ac")
 p(535, "Verdampfer-Temperatursensor", "A/C evaporator temperature sensor", SENSOR5, "low", "climate", "ac")
 p(540, "Ansaugluftheizung A", "Intake air heater A",
-  [("Stromkreis", "circuit"), ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high"),
+  [("Fehler im Stromkreis", "circuit"), ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high"),
    ("Unterbrechung", "circuit open")], "low", "diesel")
 for base, sensor_de, sensor_en in [(544, "Bank 1 Sensor 1", "bank 1 sensor 1"),
                                    (547, "Bank 2 Sensor 1", "bank 2 sensor 1")]:
     p(base, f"Abgastemperatursensor {sensor_de}", f"Exhaust gas temperature sensor {sensor_en}",
-      [("Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
+      [("Fehler im Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
       "medium", "exhaust", "egt_sensor")
 p(550, "Servolenkungs-Drucksensor/-schalter", "Power steering pressure sensor/switch", SENSOR5, "low",
   "steering")
@@ -535,7 +535,7 @@ put("P0562", "Bordnetzspannung zu niedrig (Batterie oder Lichtmaschine)", "Syste
     "medium", "charging", "battery_low")
 put("P0563", "Bordnetzspannung zu hoch", "System voltage high", "high", "charging", "voltage_high")
 for code, de, en in [
-    ("P0564", "Tempomat-Bedienhebel A - Stromkreis", "Cruise control multi-function input A circuit"),
+    ("P0564", "Tempomat-Bedienhebel A - Fehler im Stromkreis", "Cruise control multi-function input A circuit"),
     ("P0565", "Tempomat - Signal Ein", "Cruise control on signal"),
     ("P0566", "Tempomat - Signal Aus", "Cruise control off signal"),
     ("P0567", "Tempomat - Signal Wiederaufnahme", "Cruise control resume signal"),
@@ -554,7 +554,7 @@ for code, de, en in [
 ]:
     put(code, de, en, "low", "engine", "cruise")
 p(571, "Bremslichtschalter A", "Brake switch A",
-  [("Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
+  [("Fehler im Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
   "medium", "brakes", "brake_switch")
 p(597, "Thermostatheizung", "Thermostat heater", ACTUATOR3, "low", "cooling")
 
@@ -574,17 +574,17 @@ for code, de, en, sev in [
     ("P0605", "Steuergerät - Programmspeicher (ROM) fehlerhaft",
      "Internal control module read only memory (ROM) error", "high"),
     ("P0606", "Steuergerät - Prozessorfehler", "Control module processor", "high"),
-    ("P0607", "Steuergerät - Funktion", "Control module performance", "high"),
-    ("P060A", "Steuergerät - Überwachungsprozessor Funktion", "Internal control module monitoring processor performance",
+    ("P0607", "Steuergerät - arbeitet nicht wie vorgesehen", "Control module performance", "high"),
+    ("P060A", "Steuergerät - Überwachungsprozessor arbeitet nicht wie vorgesehen", "Internal control module monitoring processor performance",
      "high"),
-    ("P060B", "Steuergerät - Analog-Digital-Wandlung Funktion", "Internal control module A/D processing performance",
+    ("P060B", "Steuergerät - Analog-Digital-Wandlung arbeitet nicht wie vorgesehen", "Internal control module A/D processing performance",
      "high"),
-    ("P060C", "Steuergerät - Hauptprozessor Funktion", "Internal control module main processor performance", "high"),
-    ("P060D", "Steuergerät - Fahrpedalauswertung Funktion",
+    ("P060C", "Steuergerät - Hauptprozessor arbeitet nicht wie vorgesehen", "Internal control module main processor performance", "high"),
+    ("P060D", "Steuergerät - Fahrpedalauswertung arbeitet nicht wie vorgesehen",
      "Internal control module accelerator pedal position performance", "high"),
-    ("P061B", "Steuergerät - Drehmomentberechnung Funktion", "Internal control module torque calculation performance",
+    ("P061B", "Steuergerät - Drehmomentberechnung arbeitet nicht wie vorgesehen", "Internal control module torque calculation performance",
      "high"),
-    ("P061C", "Steuergerät - Motordrehzahlauswertung Funktion", "Internal control module engine RPM performance",
+    ("P061C", "Steuergerät - Motordrehzahlauswertung arbeitet nicht wie vorgesehen", "Internal control module engine RPM performance",
      "high"),
     ("P0610", "Steuergerät - Fahrzeugvarianten-Fehler (Codierung)", "Control module vehicle options error",
      "medium"),
@@ -592,23 +592,23 @@ for code, de, en, sev in [
     put(code, de, en, sev, "engine", "ecu_internal")
 put("P0608", "Steuergerät - Geschwindigkeitsausgang A", "Control module VSS output A", "low", "engine")
 put("P0609", "Steuergerät - Geschwindigkeitsausgang B", "Control module VSS output B", "low", "engine")
-put("P0611", "Einspritzsteuergerät - Funktion", "Fuel injector control module performance", "high", "injection")
+put("P0611", "Einspritzsteuergerät - arbeitet nicht wie vorgesehen", "Fuel injector control module performance", "high", "injection")
 put("P0612", "Einspritzsteuergerät - Relaisansteuerung", "Fuel injector control module relay control",
     "high", "injection")
 put("P0613", "Getriebesteuergerät - Prozessor", "TCM processor", "high", "transmission", "ecu_internal")
 put("P0614", "Motor- und Getriebesteuergerät passen nicht zusammen", "ECM/TCM incompatible", "medium", "engine")
 p(615, "Anlasserrelais", "Starter relay",
-  [("Stromkreis", "circuit"), ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high")],
+  [("Fehler im Stromkreis", "circuit"), ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high")],
   "medium", "engine")
 put("P0618", "Steuergerät Alternativkraftstoff - Dauerspeicher fehlerhaft",
     "Alternative fuel control module KAM error", "medium", "fuel")
 put("P0619", "Steuergerät Alternativkraftstoff - RAM/ROM fehlerhaft",
     "Alternative fuel control module RAM/ROM error", "medium", "fuel")
 for code, de, en, sev in [
-    ("P0620", "Lichtmaschine - Steuerkreis", "Generator control circuit", "high"),
-    ("P0621", "Lichtmaschine Ladekontrolle (Klemme L) - Steuerkreis", "Generator lamp/L terminal control circuit",
+    ("P0620", "Lichtmaschine - Fehler im Steuerkreis", "Generator control circuit", "high"),
+    ("P0621", "Lichtmaschine Ladekontrolle (Klemme L) - Fehler im Steuerkreis", "Generator lamp/L terminal control circuit",
      "high"),
-    ("P0622", "Lichtmaschine Erregung (Klemme F) - Steuerkreis", "Generator field/F terminal control circuit",
+    ("P0622", "Lichtmaschine Erregung (Klemme F) - Fehler im Steuerkreis", "Generator field/F terminal control circuit",
      "high"),
     ("P0625", "Lichtmaschine Erregung (Klemme F) - Spannung zu niedrig", "Generator field/F terminal circuit low",
      "high"),
@@ -616,8 +616,8 @@ for code, de, en, sev in [
      "high"),
 ]:
     put(code, de, en, sev, "charging", "alternator")
-put("P0623", "Ladekontrollleuchte - Steuerkreis", "Generator lamp control circuit", "medium", "charging")
-put("P0624", "Tankdeckel-Warnleuchte - Steuerkreis", "Fuel cap lamp control circuit", "low", "evap")
+put("P0623", "Ladekontrollleuchte - Fehler im Steuerkreis", "Generator lamp control circuit", "medium", "charging")
+put("P0624", "Tankdeckel-Warnleuchte - Fehler im Steuerkreis", "Fuel cap lamp control circuit", "low", "evap")
 p(627, "Kraftstoffpumpe A", "Fuel pump A", ACTUATOR3, "high", "fuel", "fuel_pump")
 put("P0630", "Fahrgestellnummer im Motorsteuergerät nicht programmiert oder falsch",
     "VIN not programmed or incompatible - ECM/PCM", "medium", "engine")
@@ -630,42 +630,42 @@ put("P0633", "Schlüssel im Motorsteuergerät nicht angelernt (Wegfahrsperre)",
 put("P0634", "Steuergerät - Innentemperatur zu hoch", "PCM/ECM/TCM internal temperature too high",
     "high", "engine")
 p(635, "Servolenkung", "Power steering",
-  [("Steuerkreis", "control circuit"), ("Steuerkreis Spannung zu niedrig", "control circuit low"),
-   ("Steuerkreis Spannung zu hoch", "control circuit high")], "medium", "steering")
-put("P0638", "Drosselklappensteller Bank 1 - Funktion (Anlernen fällig?)",
+  [("Fehler im Steuerkreis", "control circuit"), ("Spannung im Steuerkreis zu niedrig", "control circuit low"),
+   ("Spannung im Steuerkreis zu hoch", "control circuit high")], "medium", "steering")
+put("P0638", "Drosselklappensteller Bank 1 - arbeitet nicht wie vorgesehen (Anlernen fällig?)",
     "Throttle actuator control range/performance - bank 1", "high", "throttle", "throttle", True)
-put("P0639", "Drosselklappensteller Bank 2 - Funktion", "Throttle actuator control range/performance - bank 2",
+put("P0639", "Drosselklappensteller Bank 2 - arbeitet nicht wie vorgesehen", "Throttle actuator control range/performance - bank 2",
     "high", "throttle", "throttle", True)
-put("P0640", "Ansaugluftheizung - Steuerkreis", "Intake air heater control circuit", "low", "diesel")
+put("P0640", "Ansaugluftheizung - Fehler im Steuerkreis", "Intake air heater control circuit", "low", "diesel")
 for base, letter in [(641, "A"), (651, "B"), (697, "C")]:
     p(base, f"Sensor-Referenzspannung {letter}", f"Sensor reference voltage {letter}",
-      [("Stromkreis oder Unterbrechung", "circuit/open"), ("Spannung zu niedrig", "circuit low"),
+      [("Stromkreis gestört oder unterbrochen", "circuit/open"), ("Spannung zu niedrig", "circuit low"),
        ("Spannung zu hoch", "circuit high")], "high", "engine", "ref_voltage")
 put("P0644", "Fahrer-Display - serielle Verbindung", "Driver display serial communication circuit",
     "low", "network")
 p(645, "Klimakompressor-Relais", "A/C clutch relay",
-  [("Steuerkreis", "control circuit"), ("Steuerkreis Spannung zu niedrig", "control circuit low"),
-   ("Steuerkreis Spannung zu hoch", "control circuit high")], "low", "climate", "ac")
-put("P0648", "Wegfahrsperrenleuchte - Steuerkreis", "Immobilizer lamp control circuit", "low", "security")
-put("P0649", "Tempomatleuchte - Steuerkreis", "Speed control lamp control circuit", "low", "engine")
-put("P0650", "Motorkontrollleuchte (MIL) - Steuerkreis", "Malfunction indicator lamp (MIL) control circuit",
+  [("Fehler im Steuerkreis", "control circuit"), ("Spannung im Steuerkreis zu niedrig", "control circuit low"),
+   ("Spannung im Steuerkreis zu hoch", "control circuit high")], "low", "climate", "ac")
+put("P0648", "Wegfahrsperrenleuchte - Fehler im Steuerkreis", "Immobilizer lamp control circuit", "low", "security")
+put("P0649", "Tempomatleuchte - Fehler im Steuerkreis", "Speed control lamp control circuit", "low", "engine")
+put("P0650", "Motorkontrollleuchte (MIL) - Fehler im Steuerkreis", "Malfunction indicator lamp (MIL) control circuit",
     "medium", "engine", "mil_lamp")
-put("P0654", "Drehzahlausgang - Stromkreis", "Engine RPM output circuit", "low", "engine")
-put("P0655", "Warnleuchte Motortemperatur - Steuerkreis", "Engine hot lamp output control circuit",
+put("P0654", "Drehzahlausgang - Fehler im Stromkreis", "Engine RPM output circuit", "low", "engine")
+put("P0655", "Warnleuchte Motortemperatur - Fehler im Steuerkreis", "Engine hot lamp output control circuit",
     "medium", "cooling")
-put("P0656", "Tankanzeige-Ausgang - Stromkreis", "Fuel level output circuit", "low", "fuel")
+put("P0656", "Tankanzeige-Ausgang - Fehler im Stromkreis", "Fuel level output circuit", "low", "fuel")
 p(657, "Stellglied-Versorgungsspannung A", "Actuator supply voltage A",
-  [("Stromkreis oder Unterbrechung", "circuit/open"), ("Spannung zu niedrig", "circuit low"),
+  [("Stromkreis gestört oder unterbrochen", "circuit/open"), ("Spannung zu niedrig", "circuit low"),
    ("Spannung zu hoch", "circuit high")], "high", "engine", "ecu_power")
 for base, bank in [(660, 1), (663, 2)]:
     p(base, f"Saugrohrumschaltung Bank {bank}", f"Intake manifold tuning valve bank {bank}", ACTUATOR3,
       "low", "intake", "imrc")
 p(666, "Steuergerät-Innentemperatursensor A", "PCM/ECM/TCM internal temperature sensor A", SENSOR5[:4],
   "low", "engine")
-put("P0670", "Glühzeitsteuergerät - Steuerkreis", "Glow plug module control circuit", "medium", "diesel",
+put("P0670", "Glühzeitsteuergerät - Fehler im Steuerkreis", "Glow plug module control circuit", "medium", "diesel",
     "glow_module")
 for cyl in range(1, 13):
-    put(num("P", 670 + cyl), f"Glühkerze Zylinder {cyl} - Stromkreis", f"Cylinder {cyl} glow plug circuit",
+    put(num("P", 670 + cyl), f"Glühkerze Zylinder {cyl} - Fehler im Stromkreis", f"Cylinder {cyl} glow plug circuit",
         "low", "diesel", "glow_plug")
 put("P0683", "Glühzeitsteuergerät - Verbindung zum Motorsteuergerät",
     "Glow plug control module to PCM communication circuit", "medium", "diesel", "glow_module")
@@ -673,10 +673,10 @@ put("P0684", "Glühzeitsteuergerät - Verbindung zum Motorsteuergerät unplausib
     "Glow plug control module to PCM communication circuit range/performance", "medium", "diesel",
     "glow_module")
 p(685, "Hauptrelais Motorsteuergerät", "ECM/PCM power relay",
-  [("Steuerkreis oder Unterbrechung", "control circuit/open"),
-   ("Steuerkreis Spannung zu niedrig", "control circuit low"),
-   ("Steuerkreis Spannung zu hoch", "control circuit high"),
-   ("Rückmeldung, Stromkreis oder Unterbrechung", "sense circuit/open"),
+  [("Steuerkreis gestört oder unterbrochen", "control circuit/open"),
+   ("Spannung im Steuerkreis zu niedrig", "control circuit low"),
+   ("Spannung im Steuerkreis zu hoch", "control circuit high"),
+   ("Rückmeldung gestört oder unterbrochen", "sense circuit/open"),
    ("Rückmeldung Spannung zu niedrig", "sense circuit low"),
    ("Rückmeldung Spannung zu hoch", "sense circuit high")], "high", "engine", "ecu_power")
 
@@ -685,11 +685,11 @@ p(685, "Hauptrelais Motorsteuergerät", "ECM/PCM power relay",
 # ==========================================================================
 put("P0700", "Getriebesteuerung - Fehler gespeichert (Getriebespeicher auslesen)",
     "Transmission control system (MIL request)", "medium", "transmission", "trans_general")
-put("P0701", "Getriebesteuerung - Funktion", "Transmission control system range/performance",
+put("P0701", "Getriebesteuerung - arbeitet nicht wie vorgesehen", "Transmission control system range/performance",
     "medium", "transmission", "trans_general")
 put("P0702", "Getriebesteuerung - elektrischer Fehler", "Transmission control system electrical",
     "medium", "transmission", "trans_general")
-put("P0703", "Bremsschalter B - Stromkreis", "Brake switch B circuit", "medium", "brakes", "brake_switch")
+put("P0703", "Bremsschalter B - Fehler im Stromkreis", "Brake switch B circuit", "medium", "brakes", "brake_switch")
 put("P0704", "Kupplungsschalter - Eingangssignal", "Clutch switch input circuit malfunction",
     "low", "transmission")
 p(705, "Getriebebereichssensor A (Wählhebel)", "Transmission range sensor A (PRNDL input)", SENSOR5,
@@ -713,11 +713,11 @@ for gear in range(1, 6):
 put("P0736", "Rückwärtsgang - falsche Übersetzung", "Reverse incorrect ratio", "high", "transmission",
     "trans_ratio")
 p(737, "Getriebesteuergerät Drehzahlausgang", "TCM engine speed output",
-  [("Stromkreis", "circuit"), ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high")],
+  [("Fehler im Stromkreis", "circuit"), ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high")],
   "low", "transmission")
 p(740, "Wandlerüberbrückungskupplung", "Torque converter clutch",
-  [("Magnetventil Stromkreis oder Unterbrechung", "solenoid circuit/open"),
-   ("Funktion oder bleibt offen", "circuit performance/stuck off"),
+  [("Magnetventil gestört oder Leitung unterbrochen", "solenoid circuit/open"),
+   ("arbeitet nicht wie vorgesehen oder bleibt offen", "circuit performance/stuck off"),
    ("bleibt geschlossen", "circuit stuck on"), ("elektrischer Fehler", "circuit electrical"),
    ("Signal setzt zeitweise aus", "circuit intermittent")],
   ["medium", "medium", "high", "medium", "medium"], "transmission", "trans_solenoid")
@@ -732,29 +732,29 @@ for i, (a, b) in enumerate([(1, 2), (2, 3), (3, 4), (4, 5)]):
     put(num("P", 781 + i), f"Schaltung {a}-{b} fehlerhaft", f"{a}-{b} shift", "high", "transmission",
         "trans_ratio")
 p(785, "Schalt-/Zeitsteuerungs-Magnetventil", "Shift/timing solenoid",
-  [("Fehlfunktion", "malfunction"), ("Funktion", "range/performance"), ("Spannung zu niedrig", "low"),
+  [("Fehlfunktion", "malfunction"), ("arbeitet nicht wie vorgesehen", "range/performance"), ("Spannung zu niedrig", "low"),
    ("Spannung zu hoch", "high"), ("Signal setzt zeitweise aus", "intermittent")],
   "medium", "transmission", "trans_solenoid")
-put("P0790", "Schalter Normal/Sport - Stromkreis", "Normal/performance switch circuit", "low", "transmission")
+put("P0790", "Schalter Normal/Sport - Fehler im Stromkreis", "Normal/performance switch circuit", "low", "transmission")
 p(791, "Zwischenwellen-Drehzahlsensor A", "Intermediate shaft speed sensor A", SPEED4, "medium",
   "transmission", "trans_sensor")
 for code, de, en, sev in [
-    ("P0801", "Rückwärtsgangsperre - Steuerkreis", "Reverse inhibit control circuit", "low"),
-    ("P0803", "Gangsprung 1-4 Magnetventil - Steuerkreis", "1-4 upshift (skip shift) solenoid control circuit",
+    ("P0801", "Rückwärtsgangsperre - Fehler im Steuerkreis", "Reverse inhibit control circuit", "low"),
+    ("P0803", "Gangsprung 1-4 Magnetventil - Fehler im Steuerkreis", "1-4 upshift (skip shift) solenoid control circuit",
      "low"),
-    ("P0804", "Gangsprung 1-4 Kontrollleuchte - Steuerkreis", "1-4 upshift (skip shift) lamp control circuit",
+    ("P0804", "Gangsprung 1-4 Kontrollleuchte - Fehler im Steuerkreis", "1-4 upshift (skip shift) lamp control circuit",
      "low"),
     ("P0810", "Kupplungspositionsregelung - Fehler", "Clutch position control error", "medium"),
     ("P0811", "Kupplung rutscht zu stark", "Excessive clutch slippage", "high"),
-    ("P0812", "Rückwärtsgang-Eingang - Stromkreis", "Reverse input circuit", "low"),
-    ("P0813", "Rückwärtsgang-Ausgang - Stromkreis", "Reverse output circuit", "low"),
-    ("P0814", "Ganganzeige - Stromkreis", "Transmission range display circuit", "low"),
-    ("P0815", "Hochschaltschalter - Stromkreis", "Upshift switch circuit", "low"),
-    ("P0816", "Herunterschaltschalter - Stromkreis", "Downshift switch circuit", "low"),
-    ("P0817", "Anlasssperre - Stromkreis", "Starter disable circuit", "medium"),
+    ("P0812", "Rückwärtsgang-Eingang - Fehler im Stromkreis", "Reverse input circuit", "low"),
+    ("P0813", "Rückwärtsgang-Ausgang - Fehler im Stromkreis", "Reverse output circuit", "low"),
+    ("P0814", "Ganganzeige - Fehler im Stromkreis", "Transmission range display circuit", "low"),
+    ("P0815", "Hochschaltschalter - Fehler im Stromkreis", "Upshift switch circuit", "low"),
+    ("P0816", "Herunterschaltschalter - Fehler im Stromkreis", "Downshift switch circuit", "low"),
+    ("P0817", "Anlasssperre - Fehler im Stromkreis", "Starter disable circuit", "medium"),
     ("P0818", "Antriebsstrang-Trennschalter - Eingangssignal", "Driveline disconnect switch input circuit",
      "low"),
-    ("P0826", "Schalter Hoch-/Herunterschalten - Stromkreis", "Up and down shift switch circuit", "low"),
+    ("P0826", "Schalter Hoch-/Herunterschalten - Fehler im Stromkreis", "Up and down shift switch circuit", "low"),
     ("P0827", "Schalter Hoch-/Herunterschalten - Signal zu niedrig", "Up and down shift switch circuit low",
      "low"),
     ("P0828", "Schalter Hoch-/Herunterschalten - Signal zu hoch", "Up and down shift switch circuit high",
@@ -768,7 +768,7 @@ for code, de, en, sev in [
 p(805, "Kupplungspositionssensor", "Clutch position sensor", SENSOR5, "medium", "transmission")
 for base, letter in [(830, "A"), (833, "B")]:
     p(base, f"Kupplungspedalschalter {letter}", f"Clutch pedal switch {letter}",
-      [("Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
+      [("Fehler im Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
       "low", "transmission")
 p(836, "Allradschalter", "Four wheel drive (4WD) switch", SENSOR5[:4], "low", "transmission")
 p(840, "Getriebeöldrucksensor/-schalter A", "Transmission fluid pressure sensor/switch A", SENSOR5,
@@ -782,35 +782,35 @@ p(880, "Getriebesteuergerät - Spannungsversorgung", "TCM power input signal",
    ("Signal setzt zeitweise aus", "intermittent")], "medium", "transmission")
 p(885, "Hauptrelais Getriebesteuergerät", "TCM power relay", ACTUATOR3, "medium", "transmission")
 p(900, "Kupplungssteller", "Clutch actuator",
-  [("Stromkreis oder Unterbrechung", "circuit/open"), ("Funktion", "circuit range/performance"),
+  [("Stromkreis gestört oder unterbrochen", "circuit/open"), ("arbeitet nicht wie vorgesehen", "circuit range/performance"),
    ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high")], "medium", "transmission")
 for base, letter in [(960, "A"), (964, "B"), (968, "C")]:
     p(base, f"Druckregelventil {letter}", f"Pressure control solenoid {letter}", ACTUATOR4, "medium",
       "transmission", "trans_solenoid")
 for i, letter in enumerate("ABCDE"):
     p(972 + 3 * i, f"Schaltmagnetventil {letter}", f"Shift solenoid {letter}",
-      [("Steuerkreis Funktion", "control circuit range/performance"),
-       ("Steuerkreis Spannung zu niedrig", "control circuit low"),
-       ("Steuerkreis Spannung zu hoch", "control circuit high")], "medium", "transmission", "trans_solenoid")
+      [("Steuerkreis arbeitet nicht wie vorgesehen", "control circuit range/performance"),
+       ("Spannung im Steuerkreis zu niedrig", "control circuit low"),
+       ("Spannung im Steuerkreis zu hoch", "control circuit high")], "medium", "transmission", "trans_solenoid")
 
 # ==========================================================================
 # P0A00 and up: hybrid and electric propulsion
 # ==========================================================================
 for code, de, en, sev, detail in [
-    ("P0A0A", "Hochvolt-Sicherheitsschleife (Interlock) - Stromkreis", "High voltage system interlock circuit",
+    ("P0A0A", "Hochvolt-Sicherheitsschleife (Interlock) - Fehler im Stromkreis", "High voltage system interlock circuit",
      "high", "hybrid_system"),
     ("P0A0D", "Hochvolt-Sicherheitsschleife (Interlock) - Spannung zu hoch",
      "High voltage system interlock circuit high", "high", "hybrid_system"),
     ("P0A0F", "Verbrennungsmotor springt nicht an", "Engine failed to start", "high", "hybrid_system"),
-    ("P0A78", "Fahrmotor A - Wechselrichter Funktion", "Drive motor A inverter performance", "high",
+    ("P0A78", "Fahrmotor A - Wechselrichter arbeitet nicht wie vorgesehen", "Drive motor A inverter performance", "high",
      "hybrid_system"),
     ("P0A7E", "Hybridbatterie - Übertemperatur", "Hybrid battery pack over temperature", "high",
      "hybrid_battery"),
     ("P0A7F", "Hybridbatterie - Alterung", "Hybrid battery pack deterioration", "high", "hybrid_battery"),
     ("P0A80", "Hybridbatterie ersetzen", "Replace hybrid battery pack", "high", "hybrid_battery"),
-    ("P0A93", "Wechselrichter A - Kühlung Funktion", "Inverter A cooling system performance", "high",
+    ("P0A93", "Wechselrichter A - Kühlung arbeitet nicht wie vorgesehen", "Inverter A cooling system performance", "high",
      "hybrid_system"),
-    ("P0A94", "Gleichspannungswandler (DC/DC) - Funktion", "DC/DC converter performance", "high",
+    ("P0A94", "Gleichspannungswandler (DC/DC) - arbeitet nicht wie vorgesehen", "DC/DC converter performance", "high",
      "hybrid_system"),
     ("P0AA6", "Hybridbatterie - Isolationsfehler im Hochvoltsystem",
      "Hybrid battery voltage system isolation fault", "critical", "hv_isolation"),
@@ -842,17 +842,17 @@ for base, bank in [(2014, 1), (2019, 2)]:
       f"Intake manifold runner position sensor/switch bank {bank}", SENSOR5, "low", "intake", "imrc")
 p(2024, "Kraftstoffdampf-Temperatursensor", "EVAP fuel vapor temperature sensor", SENSOR5, "low", "evap")
 put("P2029", "Kraftstoffzuheizer abgeschaltet", "Fuel fired heater disabled", "low", "climate")
-put("P2030", "Kraftstoffzuheizer - Funktion", "Fuel fired heater performance", "low", "climate")
+put("P2030", "Kraftstoffzuheizer - arbeitet nicht wie vorgesehen", "Fuel fired heater performance", "low", "climate")
 for base, bank in [(2031, 1), (2034, 2)]:
     p(base, f"Abgastemperatursensor Bank {bank} Sensor 2", f"Exhaust gas temperature sensor bank {bank} sensor 2",
-      [("Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
+      [("Fehler im Stromkreis", "circuit"), ("Signal zu niedrig", "circuit low"), ("Signal zu hoch", "circuit high")],
       "medium", "exhaust", "egt_sensor")
 p(2047, "AdBlue-Dosierventil Bank 1 Einheit 1", "Reductant injector bank 1 unit 1", ACTUATOR3, "high",
   "diesel", "adblue_dosing")
-put("P203A", "AdBlue-Füllstandssensor - Stromkreis", "Reductant level sensor circuit", "medium", "diesel",
+put("P203A", "AdBlue-Füllstandssensor - Fehler im Stromkreis", "Reductant level sensor circuit", "medium", "diesel",
     "adblue_level")
 put("P203F", "AdBlue-Füllstand zu niedrig", "Reductant level too low", "high", "diesel", "adblue_level")
-put("P204F", "AdBlue-System - Funktion", "Reductant system performance", "high", "diesel", "scr")
+put("P204F", "AdBlue-System - arbeitet nicht wie vorgesehen", "Reductant system performance", "high", "diesel", "scr")
 put("P20E8", "AdBlue-Druck zu niedrig", "Reductant pressure too low", "high", "diesel", "adblue_dosing")
 put("P20E9", "AdBlue-Druck zu hoch", "Reductant pressure too high", "high", "diesel", "adblue_dosing")
 put("P20EE", "SCR-Katalysator Bank 1 - Wirkungsgrad zu gering",
@@ -878,7 +878,7 @@ for code, mix_de, mix_en, bank, detail in [("P2096", "mager", "lean", 1, "lean")
     put(code, f"Gemischkorrektur nach Katalysator Bank {bank} - zu {mix_de}",
         f"Post catalyst fuel trim system too {mix_en} - bank {bank}", "medium", "fuel", detail)
 p(2100, "Drosselklappensteller Motor", "Throttle actuator control motor",
-  [("Stromkreis oder Unterbrechung", "circuit/open"), ("Funktion", "circuit range/performance"),
+  [("Stromkreis gestört oder unterbrochen", "circuit/open"), ("arbeitet nicht wie vorgesehen", "circuit range/performance"),
    ("Stromkreis Spannung zu niedrig", "circuit low"), ("Stromkreis Spannung zu hoch", "circuit high")],
   "high", "throttle", "throttle", True)
 for code, de, en, sev in [
@@ -889,16 +889,16 @@ for code, de, en, sev in [
     ("P2106", "Drosselklappensteuerung - Leistung zwangsweise begrenzt",
      "Throttle actuator control system - forced limited power", "high"),
     ("P2107", "Drosselklappen-Steuermodul - Prozessor", "Throttle actuator control module processor", "high"),
-    ("P2108", "Drosselklappen-Steuermodul - Funktion", "Throttle actuator control module performance", "high"),
+    ("P2108", "Drosselklappen-Steuermodul - arbeitet nicht wie vorgesehen", "Throttle actuator control module performance", "high"),
     ("P2109", "Drosselklappen-/Fahrpedalgeber A - unterer Anschlag unplausibel",
      "Throttle/pedal position sensor A minimum stop performance", "high"),
     ("P2110", "Drosselklappensteuerung - Drehzahl zwangsweise begrenzt",
      "Throttle actuator control system - forced limited RPM", "high"),
     ("P2111", "Drosselklappe hängt offen", "Throttle actuator control system - stuck open", "high"),
     ("P2112", "Drosselklappe hängt geschlossen", "Throttle actuator control system - stuck closed", "high"),
-    ("P2118", "Drosselklappensteller Motorstrom - Funktion",
+    ("P2118", "Drosselklappensteller Motorstrom - arbeitet nicht wie vorgesehen",
      "Throttle actuator control motor current range/performance", "high"),
-    ("P2119", "Drosselklappengehäuse - Funktion", "Throttle actuator control throttle body range/performance",
+    ("P2119", "Drosselklappengehäuse - arbeitet nicht wie vorgesehen", "Throttle actuator control throttle body range/performance",
      "high"),
     ("P2135", "Drosselklappen-/Fahrpedalgeber A und B - Spannungen passen nicht zusammen",
      "Throttle/pedal position sensor A/B voltage correlation", "high"),
@@ -924,7 +924,7 @@ put("P2142", "AGR-Drosselklappe - Steuerkreis Spannung zu hoch",
 for i, group in enumerate("ABCD"):
     p(2146 + 3 * i, f"Einspritzventile Gruppe {group} - Versorgungsspannung",
       f"Fuel injector group {group} supply voltage",
-      [("Stromkreis oder Unterbrechung", "circuit/open"), ("Spannung zu niedrig", "circuit low"),
+      [("Stromkreis gestört oder unterbrochen", "circuit/open"), ("Spannung zu niedrig", "circuit low"),
        ("Spannung zu hoch", "circuit high")], "high", "injection", "injector_circuit")
 p(2158, "Geschwindigkeitssensor B", "Vehicle speed sensor B",
   [("Fehlfunktion", "malfunction"), ("Signal unplausibel", "range/performance"),
@@ -939,7 +939,7 @@ for start, where_de, where_en in [(2177, "außerhalb des Leerlaufs", "off idle")
                                                         (2, "mager", "lean", "lean"), (2, "fett", "rich", "rich")]):
         put(num("P", start + i), f"Gemisch {where_de} zu {mix_de}, Bank {bank}",
             f"System too {mix_en} {where_en} - bank {bank}", "medium", "fuel", detail)
-put("P2181", "Kühlsystem - Funktion", "Cooling system performance", "medium", "cooling", "thermostat")
+put("P2181", "Kühlsystem - arbeitet nicht wie vorgesehen", "Cooling system performance", "medium", "cooling", "thermostat")
 p(2182, "Kühlmitteltemperatursensor 2", "Engine coolant temperature sensor 2", SENSOR5, "medium", "cooling",
   "ect_sensor")
 for code, bank, sensor, mix_de, mix_en in [("P2195", 1, 1, "mager", "lean"), ("P2196", 1, 1, "fett", "rich"),
@@ -962,12 +962,12 @@ for base, kind_de, kind_en in [(2237, "Pumpstrom-Steuerkreis", "positive current
     for k, bank in enumerate([1, 2]):
         wd, we = bs(bank, 1)
         p(base + 3 * k, f"Lambdasonde {wd} - {kind_de}", f"O2 sensor {kind_en} - {we}",
-          [("Stromkreis oder Unterbrechung", "open"), ("Spannung zu niedrig", "low"),
+          [("Stromkreis gestört oder unterbrochen", "open"), ("Spannung zu niedrig", "low"),
            ("Spannung zu hoch", "high")], "medium", "exhaust", "o2_up")
 for k, bank in enumerate([1, 2]):
     wd, we = bs(bank, 1)
     p(2243 + 4 * k, f"Lambdasonde {wd} - Referenzspannung", f"O2 sensor reference voltage - {we}",
-      [("Stromkreis oder Unterbrechung", "circuit/open"), ("Funktion", "performance"),
+      [("Stromkreis gestört oder unterbrochen", "circuit/open"), ("arbeitet nicht wie vorgesehen", "performance"),
        ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high")],
       "medium", "exhaust", "o2_up")
 put("P2257", "Sekundärluftsystem Steuerung A - Spannung zu niedrig",
@@ -976,7 +976,7 @@ put("P2258", "Sekundärluftsystem Steuerung A - Spannung zu hoch",
     "Secondary air injection system control A circuit high", "low", "egr", "secondary_air")
 put("P2261", "Schubumluftventil (Turbo-Bypass) - mechanischer Fehler",
     "Turbo/super charger bypass valve - mechanical", "medium", "turbo", "underboost")
-put("P2263", "Turbolader - Ladedrucksystem Funktion", "Turbo/super charger boost system performance",
+put("P2263", "Turbolader - Ladedrucksystem arbeitet nicht wie vorgesehen", "Turbo/super charger boost system performance",
     "medium", "turbo", "underboost")
 p(2264, "Wasser-im-Kraftstoff-Sensor", "Water in fuel sensor", SENSOR5, "low", "diesel")
 put("P2269", "Wasser im Kraftstoff", "Water in fuel condition", "high", "diesel", "water_in_fuel")
@@ -987,11 +987,11 @@ put("P2281", "Falschluft zwischen Luftmassenmesser und Drosselklappe", "Air leak
     "medium", "intake", "lean")
 put("P2282", "Falschluft zwischen Drosselklappe und Einlassventilen",
     "Air leak between throttle body and intake valves", "medium", "intake", "lean")
-put("P2293", "Kraftstoffdruckregler 2 - Funktion", "Fuel pressure regulator 2 performance", "high", "fuel",
+put("P2293", "Kraftstoffdruckregler 2 - arbeitet nicht wie vorgesehen", "Fuel pressure regulator 2 performance", "high", "fuel",
     "fuel_pressure")
 p(2294, "Kraftstoffdruckregler 2", "Fuel pressure regulator 2",
-  [("Steuerkreis", "control circuit"), ("Steuerkreis Spannung zu niedrig", "control circuit low"),
-   ("Steuerkreis Spannung zu hoch", "control circuit high")], "high", "fuel", "fuel_pressure")
+  [("Fehler im Steuerkreis", "control circuit"), ("Spannung im Steuerkreis zu niedrig", "control circuit low"),
+   ("Spannung im Steuerkreis zu hoch", "control circuit high")], "high", "fuel", "fuel_pressure")
 put("P2299", "Bremspedal und Gaspedal gleichzeitig betätigt (unplausibel)",
     "Brake pedal position / accelerator pedal position incompatible", "medium", "throttle", "pedal")
 for i in range(12):
@@ -1008,10 +1008,10 @@ for cyl in range(1, 13):
     put(num("P", 2335 + cyl), f"Zylinder {cyl} - Klopfgrenze überschritten",
         f"Cylinder {cyl} above knock threshold", "medium", "ignition", "knock")
 p(2400, "Leckdiagnosepumpe Tankentlüftung", "EVAP system leak detection pump",
-  [("Steuerkreis oder Unterbrechung", "control circuit/open"),
-   ("Steuerkreis Spannung zu niedrig", "control circuit low"),
-   ("Steuerkreis Spannung zu hoch", "control circuit high"),
-   ("Rückmeldung, Stromkreis oder Unterbrechung", "sense circuit/open"),
+  [("Steuerkreis gestört oder unterbrochen", "control circuit/open"),
+   ("Spannung im Steuerkreis zu niedrig", "control circuit low"),
+   ("Spannung im Steuerkreis zu hoch", "control circuit high"),
+   ("Rückmeldung gestört oder unterbrochen", "sense circuit/open"),
    ("Rückmeldung unplausibel", "sense circuit range/performance"),
    ("Rückmeldung Spannung zu niedrig", "sense circuit low"),
    ("Rückmeldung Spannung zu hoch", "sense circuit high"),
@@ -1054,7 +1054,7 @@ put("P244D", "Abgastemperatur für die Partikelfilter-Regeneration zu hoch, Bank
     "Exhaust temperature too high for particulate filter regeneration - bank 1", "high", "diesel")
 p(2452, "Differenzdrucksensor Partikelfilter A", "Diesel particulate filter pressure sensor A", SENSOR5,
   "medium", "diesel", "dpf_sensor")
-put("P2457", "AGR-Kühlung - Funktion", "Exhaust gas recirculation cooling system performance", "medium", "egr",
+put("P2457", "AGR-Kühlung - arbeitet nicht wie vorgesehen", "Exhaust gas recirculation cooling system performance", "medium", "egr",
     "egr")
 put("P2458", "Partikelfilter - Regeneration dauert zu lange", "Diesel particulate filter regeneration duration",
     "high", "diesel", "dpf_soot")
@@ -1081,9 +1081,9 @@ p(2562, "Ladedrucksteller Positionssensor A", "Turbocharger boost control positi
 p(2600, "Kühlmittelpumpe A", "Coolant pump A", ACTUATOR4, "high", "cooling")
 put("P2610", "Steuergerät - Zeitmesser bei abgestelltem Motor fehlerhaft",
     "ECM/PCM internal engine off timer performance", "low", "engine")
-put("P2614", "Nockenwellensignal-Ausgang - Stromkreis oder Unterbrechung",
+put("P2614", "Nockenwellensignal-Ausgang - Stromkreis gestört oder unterbrochen",
     "Camshaft position signal output circuit/open", "medium", "engine")
-put("P2617", "Kurbelwellensignal-Ausgang - Stromkreis oder Unterbrechung",
+put("P2617", "Kurbelwellensignal-Ausgang - Stromkreis gestört oder unterbrochen",
     "Crankshaft position signal output circuit/open", "medium", "engine")
 put("P2BA7", "NOx-Grenzwert überschritten - AdBlue-Tank leer", "NOx exceedance - empty reagent tank",
     "high", "diesel", "adblue_level")
@@ -1102,7 +1102,7 @@ for cyl in range(1, 9):
     for i, (valve_de, valve_en) in enumerate([("Abschaltung/Einlassventilsteuerung", "deactivation/intake valve control"),
                                               ("Auslassventilsteuerung", "exhaust valve control")]):
         p(base + 4 * i, f"Zylinder {cyl} {valve_de}", f"Cylinder {cyl} {valve_en}",
-          [("Stromkreis oder Unterbrechung", "circuit/open"), ("Funktion", "performance"),
+          [("Stromkreis gestört oder unterbrochen", "circuit/open"), ("arbeitet nicht wie vorgesehen", "performance"),
            ("Spannung zu niedrig", "circuit low"), ("Spannung zu hoch", "circuit high")],
           "medium", "timing", "cyl_deactivation")
 put("P3497", "Zylinderabschaltung Bank 2 - Fehlfunktion", "Cylinder deactivation system - bank 2",
@@ -1112,7 +1112,7 @@ put("P3497", "Zylinderabschaltung Bank 2 - Fehlfunktion", "Cylinder deactivation
 # U0xxx: network
 # ==========================================================================
 _BUS_WIRES = [
-    ("Fehlfunktion", "communication bus"), ("Funktion", "communication bus performance"),
+    ("Fehlfunktion", "communication bus"), ("arbeitet nicht wie vorgesehen", "communication bus performance"),
     ("Leitung High - Unterbrechung", "bus (+) open"), ("Leitung High - Spannung zu niedrig", "bus (+) low"),
     ("Leitung High - Spannung zu hoch", "bus (+) high"), ("Leitung Low - Unterbrechung", "bus (-) open"),
     ("Leitung Low - Spannung zu niedrig", "bus (-) low"), ("Leitung Low - Spannung zu hoch", "bus (-) high"),
@@ -1207,8 +1207,8 @@ for code, de, en in [
 for code, where_de, where_en in [("C0035", "vorne links", "left front"), ("C0050", "hinten rechts", "right rear")]:
     put(code, f"Raddrehzahlsensor {where_de} - Stromkreis oder Signal",
         f"{where_en.capitalize()} wheel speed sensor - circuit or signal", "high", "brakes", "wheel_speed")
-put("C0110", "ABS-Pumpenmotor - Stromkreis", "ABS pump motor circuit", "high", "brakes", "abs_unit")
-put("C0121", "ABS-Ventilrelais - Stromkreis", "ABS valve relay circuit", "high", "brakes", "abs_unit")
+put("C0110", "ABS-Pumpenmotor - Fehler im Stromkreis", "ABS pump motor circuit", "high", "brakes", "abs_unit")
+put("C0121", "ABS-Ventilrelais - Fehler im Stromkreis", "ABS valve relay circuit", "high", "brakes", "abs_unit")
 put("C0161", "ABS/ASR - Bremslichtschalter Stromkreis", "ABS/TCS brake switch circuit", "medium", "brakes",
     "brake_switch")
 for code, de, en in [

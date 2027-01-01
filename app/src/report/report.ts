@@ -5,9 +5,8 @@
 import { carValue } from "../state/carAccess";
 import { savedTripTotals } from "../state/garageTotals";
 import { faultCode, faultDetails } from "../lib/faultDetails";
-import { codeForHelp, faultHelp } from "../lib/faultHelp";
+import { codeForHelp, faultHelp, faultText } from "../lib/faultHelp";
 import { unitOf } from "../lib/unitFaults";
-import { call } from "../api";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
 import { gradeOf } from "../lib/rating";
@@ -56,10 +55,9 @@ export interface ReportState {
   faultZones: Record<string, string>;
   // "Meaning from one source" for codes that only one source defines, by code.
   faultNotes: Record<string, string>;
-  // The meaning for the brand of the car, by code; empty where unknown.
+  // The meaning and what it can be, in one line: by code, and by "answer id|code"
+  // for the units of the scan, where the same number may mean something else.
   faultTexts: Record<string, string>;
-  // What it can be, in one line: by code, and by "answer id|code" for the
-  // units of the scan, where the same number may mean something else.
   faultCauses?: Record<string, string>;
   haveStatus: boolean;
   mil: boolean;
@@ -84,29 +82,21 @@ export async function collectReportState(): Promise<ReportState> {
         const { info, where } = await faultHelp(codeForHelp(f), brand, f.unit);
         zones[f.code] = where.name;
         causes[f.code] = info.causes.join("; ");
+        notes[f.code] = info.sourceNote;
+        texts[f.code] = faultText(info, f);
       } catch {
         zones[f.code] = "";
-      }
-    }),
-  );
-  // Each code once, also those of the control unit scan.
-  const codes = new Set([...s.faults, ...s.udsEcus.flatMap((e) => e.dtcs)].map((f) => f.code));
-  await Promise.all(
-    [...codes].map(async (code) => {
-      try {
-        const info = await call("lookup_dtc", { code, brand });
-        notes[code] = info.sourceNote ?? "";
-        texts[code] = info.known ? info.text : "";
-      } catch {
-        // The text that came with the code stays.
       }
     }),
   );
   await Promise.all(
     s.udsEcus.flatMap((unit) =>
       unit.dtcs.map(async (d) => {
-        const { info } = await faultHelp(codeForHelp(d), brand, unitOf(unit));
-        causes[`${unit.response}|${d.code}`] = info.causes.join("; ");
+        const from = unitOf(unit);
+        const { info } = await faultHelp(codeForHelp(d), brand, from);
+        const key = `${unit.response}|${d.code}`;
+        causes[key] = info.causes.join("; ");
+        texts[key] = faultText(info, { code: d.code, text: d.text, unit: from });
       }),
     ),
   );
@@ -265,7 +255,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
   if (extras.ecus.length > 0 || leftOut.length > 0) {
     h += `<h2>${esc(tr("Alle Steuergeräte"))}</h2><table><tr><th>${esc(tr("Steuergerät"))}</th><th>${esc(tr("Teilenummer"))}</th><th>${esc(tr("Fehler"))}</th></tr>`;
     for (const e of extras.ecus) {
-      const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(state.faultTexts[d.code] || d.text)}${couldBe(state.faultCauses?.[`${e.response}|${d.code}`])}`);
+      const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(state.faultTexts[`${e.response}|${d.code}`] || d.text)}${couldBe(state.faultCauses?.[`${e.response}|${d.code}`])}`);
       // An answer without the fault memory is not an empty fault memory.
       const none = e.dtcsRead ? tr("keine") : t("caruspex::DashboardPage", "Fehler nicht lesbar");
       h += `<tr><td>${esc(e.name)}</td><td class='muted'>${esc(e.partNumber)}</td><td>${codes.length === 0 ? esc(none) : codes.join("<br/>")}</td></tr>`;

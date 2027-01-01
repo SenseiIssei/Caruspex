@@ -112,7 +112,6 @@ pub(crate) const ADAPTER_DEVICE: &str = "adapter";
 /// The live loop sends its values at most this often.
 const LIVE_GAP: Duration = Duration::from_millis(100);
 
-/// The live loop sends its values at most this often.
 /// As many live values go to the window in one gap when the demo clock skips
 /// idle time; then the worker waits for the next one.
 const DEMO_MOST_ROWS: usize = 1000;

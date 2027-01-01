@@ -131,7 +131,7 @@
  },
  {
   "id": "c26",
-  "de": " Bytes",
+  "de": " Bytes ab",
   "en": " bytes"
  },
  {
@@ -306,12 +306,12 @@
  },
  {
   "id": "c61",
-  "de": "Gangsprung 1-4 Kontrollleuchte - Steuerkreis",
+  "de": "Gangsprung 1-4 Kontrollleuchte - Fehler im Steuerkreis",
   "en": "1-4 upshift (skip shift) lamp control circuit"
  },
  {
   "id": "c62",
-  "de": "Gangsprung 1-4 Magnetventil - Steuerkreis",
+  "de": "Gangsprung 1-4 Magnetventil - Fehler im Steuerkreis",
   "en": "1-4 upshift (skip shift) solenoid control circuit"
  },
  {
@@ -421,12 +421,12 @@
  },
  {
   "id": "c84",
-  "de": "Sensor-Referenzspannung 5 Volt Nr. 2 - Stromkreis",
+  "de": "Sensor-Referenzspannung 5 Volt Nr. 2 - Fehler im Stromkreis",
   "en": "5 volt reference 2 circuit"
  },
  {
   "id": "c85",
-  "de": "Sensor-Referenzspannung 5 Volt - Stromkreis",
+  "de": "Sensor-Referenzspannung 5 Volt - Fehler im Stromkreis",
   "en": "5 volt reference circuit"
  },
  {
@@ -476,13 +476,13 @@
  },
  {
   "id": "c95",
-  "de": "Nockenwellenversteller A (Einlass) Bank 1 - Stromkreis",
-  "en": "A camshaft position actuator (intake) bank 1 - circuit"
+  "de": "Nockenwellenversteller A (Einlass) Bank 1 - Fehler im Stromkreis",
+  "en": "A camshaft position actuator (intake) bank 1 - circuit fault"
  },
  {
   "id": "c96",
-  "de": "Nockenwellenversteller A (Einlass) Bank 2 - Stromkreis",
-  "en": "A camshaft position actuator (intake) bank 2 - circuit"
+  "de": "Nockenwellenversteller A (Einlass) Bank 2 - Fehler im Stromkreis",
+  "en": "A camshaft position actuator (intake) bank 2 - circuit fault"
  },
  {
   "id": "c97",
@@ -531,18 +531,18 @@
  },
  {
   "id": "c106",
-  "de": "Klimakompressor-Relais - Steuerkreis",
-  "en": "A/C clutch relay - control circuit"
+  "de": "Klimakompressor-Relais - Fehler im Steuerkreis",
+  "en": "A/C clutch relay - control circuit fault"
  },
  {
   "id": "c107",
-  "de": "Klimakompressor-Relais - Steuerkreis Spannung zu hoch",
-  "en": "A/C clutch relay - control circuit high"
+  "de": "Klimakompressor-Relais - Spannung im Steuerkreis zu hoch",
+  "en": "A/C clutch relay - control circuit voltage too high"
  },
  {
   "id": "c108",
-  "de": "Klimakompressor-Relais - Steuerkreis Spannung zu niedrig",
-  "en": "A/C clutch relay - control circuit low"
+  "de": "Klimakompressor-Relais - Spannung im Steuerkreis zu niedrig",
+  "en": "A/C clutch relay - control circuit voltage too low"
  },
  {
   "id": "c109",
@@ -551,28 +551,28 @@
  },
  {
   "id": "c110",
-  "de": "Verdampfer-Temperatursensor - Stromkreis",
-  "en": "A/C evaporator temperature sensor - circuit"
+  "de": "Verdampfer-Temperatursensor - Fehler im Stromkreis",
+  "en": "A/C evaporator temperature sensor - circuit fault"
  },
  {
   "id": "c111",
   "de": "Verdampfer-Temperatursensor - Signal zu hoch",
-  "en": "A/C evaporator temperature sensor - circuit high"
+  "en": "A/C evaporator temperature sensor - circuit voltage too high"
  },
  {
   "id": "c112",
   "de": "Verdampfer-Temperatursensor - Signal setzt zeitweise aus",
-  "en": "A/C evaporator temperature sensor - circuit intermittent"
+  "en": "A/C evaporator temperature sensor - circuit drops out at times"
  },
  {
   "id": "c113",
   "de": "Verdampfer-Temperatursensor - Signal zu niedrig",
-  "en": "A/C evaporator temperature sensor - circuit low"
+  "en": "A/C evaporator temperature sensor - circuit voltage too low"
  },
  {
   "id": "c114",
   "de": "Verdampfer-Temperatursensor - Signal unplausibel",
-  "en": "A/C evaporator temperature sensor - circuit range/performance"
+  "en": "A/C evaporator temperature sensor - implausible signal"
  },
  {
   "id": "c115",
@@ -586,23 +586,23 @@
  },
  {
   "id": "c117",
-  "de": "Kältemittel-Drucksensor A - Stromkreis",
-  "en": "A/C refrigerant pressure sensor A - circuit"
+  "de": "Kältemittel-Drucksensor A - Fehler im Stromkreis",
+  "en": "A/C refrigerant pressure sensor A - circuit fault"
  },
  {
   "id": "c118",
   "de": "Kältemittel-Drucksensor A - Signal zu hoch",
-  "en": "A/C refrigerant pressure sensor A - circuit high"
+  "en": "A/C refrigerant pressure sensor A - circuit voltage too high"
  },
  {
   "id": "c119",
   "de": "Kältemittel-Drucksensor A - Signal zu niedrig",
-  "en": "A/C refrigerant pressure sensor A - circuit low"
+  "en": "A/C refrigerant pressure sensor A - circuit voltage too low"
  },
  {
   "id": "c120",
   "de": "Kältemittel-Drucksensor A - Signal unplausibel",
-  "en": "A/C refrigerant pressure sensor A - circuit range/performance"
+  "en": "A/C refrigerant pressure sensor A - implausible signal"
  },
  {
   "id": "c121",
@@ -701,7 +701,7 @@
  },
  {
   "id": "c140",
-  "de": "ABS-Pumpenmotor - Stromkreis",
+  "de": "ABS-Pumpenmotor - Fehler im Stromkreis",
   "en": "ABS pump motor circuit"
  },
  {
@@ -711,7 +711,7 @@
  },
  {
   "id": "c142",
-  "de": "ABS-Ventilrelais - Stromkreis",
+  "de": "ABS-Ventilrelais - Fehler im Stromkreis",
   "en": "ABS valve relay circuit"
  },
  {
@@ -796,17 +796,17 @@
  },
  {
   "id": "c159",
-  "de": "Fahrpedalgeber 1 - Stromkreis",
+  "de": "Fahrpedalgeber 1 - Fehler im Stromkreis",
   "en": "Accelerator pedal position sensor 1 circuit"
  },
  {
   "id": "c160",
-  "de": "Fahrpedalgeber 2 - Stromkreis",
+  "de": "Fahrpedalgeber 2 - Fehler im Stromkreis",
   "en": "Accelerator pedal position sensor 2 circuit"
  },
  {
   "id": "c161",
-  "de": "Fahrpedalgeber - Stromkreis",
+  "de": "Fahrpedalgeber - Fehler im Stromkreis",
   "en": "Accelerator pedal position sensor circuit"
  },
  {
@@ -882,17 +882,17 @@
  {
   "id": "c176",
   "de": "Stellglied-Versorgungsspannung A - Spannung zu hoch",
-  "en": "Actuator supply voltage A - circuit high"
+  "en": "Actuator supply voltage A - circuit voltage too high"
  },
  {
   "id": "c177",
   "de": "Stellglied-Versorgungsspannung A - Spannung zu niedrig",
-  "en": "Actuator supply voltage A - circuit low"
+  "en": "Actuator supply voltage A - circuit voltage too low"
  },
  {
   "id": "c178",
-  "de": "Stellglied-Versorgungsspannung A - Stromkreis oder Unterbrechung",
-  "en": "Actuator supply voltage A - circuit/open"
+  "de": "Stellglied-Versorgungsspannung A - Stromkreis gestört oder unterbrochen",
+  "en": "Actuator supply voltage A - circuit faulty or interrupted"
  },
  {
   "id": "c179",
@@ -981,7 +981,7 @@
  },
  {
   "id": "c196",
-  "de": "Luftunterstützte Einspritzung - Funktion",
+  "de": "Luftunterstützte Einspritzung - arbeitet nicht wie vorgesehen",
   "en": "Air assisted injector control range/performance"
  },
  {
@@ -1086,28 +1086,28 @@
  },
  {
   "id": "c217",
-  "de": "Außenlufttemperatursensor - Stromkreis",
-  "en": "Ambient air temperature sensor - circuit"
+  "de": "Außenlufttemperatursensor - Fehler im Stromkreis",
+  "en": "Ambient air temperature sensor - circuit fault"
  },
  {
   "id": "c218",
   "de": "Außenlufttemperatursensor - Signal zu hoch",
-  "en": "Ambient air temperature sensor - circuit high"
+  "en": "Ambient air temperature sensor - circuit voltage too high"
  },
  {
   "id": "c219",
   "de": "Außenlufttemperatursensor - Signal setzt zeitweise aus",
-  "en": "Ambient air temperature sensor - circuit intermittent"
+  "en": "Ambient air temperature sensor - circuit drops out at times"
  },
  {
   "id": "c220",
   "de": "Außenlufttemperatursensor - Signal zu niedrig",
-  "en": "Ambient air temperature sensor - circuit low"
+  "en": "Ambient air temperature sensor - circuit voltage too low"
  },
  {
   "id": "c221",
   "de": "Außenlufttemperatursensor - Signal unplausibel",
-  "en": "Ambient air temperature sensor - circuit range/performance"
+  "en": "Ambient air temperature sensor - implausible signal"
  },
  {
   "id": "c222",

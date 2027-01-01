@@ -1,4 +1,4 @@
-<!-- en: 6c9c4500 -->
+<!-- en: 269796c5 -->
 # Perguntas frequentes
 
 ### O Caruspex custa alguma coisa?
@@ -33,7 +33,7 @@ Está em teste e ainda não está na App Store. Veja [Celulares e tablets](Phone
 ### Preciso de internet?
 
 Não. Os textos das falhas, o catálogo e os recalls já vêm embutidos. Só a verificação de atualizações usa a internet, e apenas
-depois de você dizer sim. Um relatório de problema só sai quando você o envia.
+depois de você dizer sim. Um relatório de problema só sai quando você o envia. O preço médio do combustível só é buscado se você escolher um país no computador de bordo.
 
 ### O Caruspex envia meus dados para algum lugar?
 

@@ -1,4 +1,4 @@
-<!-- en: 6c9c4500 -->
+<!-- en: 269796c5 -->
 # Häufige Fragen
 
 ### Kostet Caruspex etwas?
@@ -36,7 +36,7 @@ Sie ist im Test und noch nicht im App Store. Siehe [Handys und Tablets](Phones-a
 ### Brauche ich das Internet?
 
 Nein. Fehlertexte, Katalog und Rückrufe sind eingebaut. Nur die Update-Suche nutzt das Internet, und erst, nachdem du Ja
-gesagt hast. Ein Problembericht geht nur raus, wenn du ihn sendest.
+gesagt hast. Ein Problembericht geht nur raus, wenn du ihn sendest. Den Durchschnittspreis für Sprit holt Caruspex nur, wenn du im Bordcomputer ein Land wählst.
 
 ### Schickt Caruspex meine Daten irgendwohin?
 

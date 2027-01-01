@@ -1,4 +1,4 @@
-<!-- en: 9db27e02 -->
+<!-- en: 1b4bbed6 -->
 # Soukromí
 
 Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádné sledování.
@@ -20,6 +20,7 @@ Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádn
 
 - **Kontrola aktualizací**, jen po vašem souhlasu. Ptá se GitHubu na nejnovější verzi. Jako každý web i GitHub vidí
   vaši IP adresu. O vás ani o autě se nic neposílá.
+- Od verze 0.42 existuje ještě jeden požadavek, a to jen když si v palubním počítači vyberete zemi pro cenu paliva. Caruspex pak nejvýše jednou denně stáhne malý soubor s průměrnými cenami všech zemí ze svého webu, který běží na GitHubu. Vybraná země se neodesílá. GitHub vidí vaši IP adresu a verzi Caruspexu.
 - **Hlášení o problému nebo soubor z celé kontroly**, jen když stisknete **Odeslat anonymně** nebo **Odeslat soubor**. Jde na můj server v Německu a tam se smaže nejpozději po 30 dnech, kopie pro opravu chyby nejpozději po 180 dnech. Server vidí vaši IP adresu a neukládá ji.
 - **Nic dalšího samo od sebe.** Tlačítka jako *Nahlásit na GitHubu* jen otevřou váš prohlížeč.
 - **Co to nakonec bylo?** zůstává ve vašem zařízení. Když stisknete **Sdílet**, nejdřív uvidíte text. Pak ho anonymně pošlete na můj server, nebo otevřete GitHub či svůj poštovní program; tyto dvě cesty anonymní nejsou. VIN v něm není.
