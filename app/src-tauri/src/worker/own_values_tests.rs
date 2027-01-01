@@ -2762,3 +2762,141 @@ fn only_a_pack_of_a_traction_battery_gives_battery_values() {
     let readings = vec![reading; other.len()];
     assert!(worker.battery_rows_after(&other, &readings).is_empty());
 }
+
+#[test]
+fn switching_cars_saves_kept_state_and_resets_the_rest() {
+    const LOOSE: i32 = COUNT + 1;
+    let folder = Folder::new("switch-reset");
+    let (mut worker, sink) = started(&folder, "car-a", true, "RMAX(car{TankCapacity})");
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(LOOSE, "Loose", "", "RMAX(car{TankCapacity})"));
+    let car = |id: &str, tank: f64| OwnValues {
+        car: id.into(),
+        tank_litres: Some(tank),
+        keep: [COUNT].into(),
+        chains: with_chain(
+            "spn:96",
+            vec![
+                WorkerChainStage {
+                    keep_state: true,
+                    ..stage(0, "RMAX(INPUT())")
+                },
+                stage(1, "RMAX(INPUT())"),
+            ],
+        )
+        .chains,
+        ..OwnValues::default()
+    };
+    let values = |worker: &mut Worker| {
+        let (_, readings, _) = worker.ask_custom(&[COUNT, LOOSE]);
+        readings
+            .iter()
+            .map(|r| {
+                assert!(r.ok, "{}", r.error);
+                r.value.value
+            })
+            .collect::<Vec<_>>()
+    };
+    let chain = |worker: &mut Worker, input: f64| {
+        worker.run_spn_chains([(96, input)].into(), &[96])[&96]
+    };
+
+    worker.handle(Job::SetOwnValues(car("car-a", 30.0)));
+    worker.handle(Job::StartCustomPoll(vec![COUNT, LOOSE]));
+    assert_eq!(values(&mut worker), [30.0, 30.0]);
+    assert_eq!(chain(&mut worker, 9.0), Some(9.0));
+
+    // Changing settings of the same car keeps its state.
+    worker.handle(Job::SetOwnValues(car("car-a", 5.0)));
+    assert_eq!(values(&mut worker), [30.0, 30.0]);
+    assert_eq!(chain(&mut worker, 1.0), Some(9.0));
+
+    worker.runtime_derived_values.insert(1, 2.0);
+    worker.round_derived_values.insert(1, Some(2.0));
+    worker.uncalibrated.insert(OIL, 3.0);
+    worker.cluster_km = Some(123.0);
+    worker.live_waiting.push(crate::rows::LiveRow::default());
+    sink.take();
+
+    worker.handle(Job::SetOwnValues(car("car-b", 10.0)));
+    assert!(worker.equation_state.is_empty());
+    assert!(worker.runtime_derived_values.is_empty());
+    assert!(worker.round_derived_values.is_empty());
+    assert!(worker.uncalibrated.is_empty());
+    assert_eq!(worker.cluster_km, None);
+    assert!(worker.live_waiting.is_empty());
+    let saved: serde_json::Value = serde_json::from_str(&folder.text()).unwrap();
+    assert_eq!(saved["car-a"].as_array().unwrap().len(), 2, "{saved}");
+    assert!(saved.get("car-b").is_none());
+
+    assert_eq!(values(&mut worker), [10.0, 10.0]);
+    assert_eq!(chain(&mut worker, 2.0), Some(2.0));
+
+    worker.handle(Job::SetOwnValues(car("car-a", 5.0)));
+    assert_eq!(values(&mut worker), [30.0, 5.0]);
+    // The first stage is kept and goes on with 9; the second starts anew
+    // with that 9. Then a higher input shows both are working.
+    assert_eq!(chain(&mut worker, 1.0), Some(9.0));
+    worker.handle(Job::SetOwnValues(car("car-c", 1.0)));
+    assert_eq!(chain(&mut worker, 1.0), Some(1.0));
+}
+
+#[test]
+fn switching_cars_restores_the_fuel_totals_of_each_car() {
+    use caruspex_record::BuiltInDerived as D;
+    let folder = Folder::new("switch-fuel");
+    let (mut worker, _) = worker();
+    worker.route.kind = "serial".into();
+    worker.fuel_totals.keep_in(Some(&folder.0));
+
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    drive(&mut worker, &[(0x0D, 72.0)], 0.0, 100.0);
+    near(derived(&worker, D::DistanceAllTime), 2.0);
+
+    worker.handle(Job::SetOwnValues(of_car("car-b")));
+    near(derived(&worker, D::DistanceAllTime), 0.0);
+    drive(&mut worker, &[(0x0D, 36.0)], 200.0, 300.0);
+    near(derived(&worker, D::DistanceAllTime), 1.0);
+
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    near(derived(&worker, D::DistanceAllTime), 2.0);
+    worker.handle(Job::SetOwnValues(of_car("car-b")));
+    near(derived(&worker, D::DistanceAllTime), 1.0);
+}
+
+#[test]
+fn disconnecting_clears_what_is_held_for_the_car() {
+    let folder = Folder::new("switch-disconnect");
+    let (mut worker, sink) = started(&folder, "car-a", true, HIGHEST);
+    assert_eq!(read(&mut worker), 3.0);
+    worker.runtime_derived_values.insert(1, 2.0);
+    worker.uncalibrated.insert(OIL, 3.0);
+    worker.cluster_km = Some(123.0);
+
+    worker.end_connection();
+
+    assert!(worker.equation_state.is_empty());
+    assert!(worker.runtime_derived_values.is_empty());
+    assert!(worker.uncalibrated.is_empty());
+    assert_eq!(worker.cluster_km, None);
+    assert!(folder.text().contains("car-a"));
+    sink.take();
+}
+
+#[test]
+fn the_first_identification_keeps_what_the_connection_read() {
+    let (mut worker, _) = worker();
+    worker.runtime_derived_values.insert(1, 2.0);
+    worker.cluster_km = Some(123.0);
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.cluster_km, Some(123.0));
+
+    // Leaving the car for one outside the Garage clears it.
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    assert!(worker.runtime_derived_values.is_empty());
+    assert_eq!(worker.cluster_km, None);
+}
