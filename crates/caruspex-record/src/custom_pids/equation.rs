@@ -1532,14 +1532,42 @@ fn to_integer(v: f64) -> Option<i64> {
 /// value or stage formula that holds the call.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CurveSample {
+    /// The table name of a named curve; empty for an inline curve.
     pub name: String,
     pub x: f64,
     pub y: f64,
     pub pid_key: i32,
+    /// The standard PID whose chain stage holds the call (for example 0x2F
+    /// for [012F]), else `pid_key`.
+    pub owner: i32,
 }
 
 thread_local! {
     static CURVE_SAMPLES: RefCell<Option<Vec<CurveSample>>> = const { RefCell::new(None) };
+    static CURVE_OWNER: std::cell::Cell<Option<i32>> = const { std::cell::Cell::new(None) };
+}
+
+/// While the returned guard lives, noted curves belong to the standard PID
+/// `owner` (the target of the chain whose stage is evaluated).
+pub fn curve_owner(owner: i32) -> CurveOwner {
+    let was = CURVE_OWNER.with(|o| o.replace(Some(owner)));
+    CurveOwner { was }
+}
+
+pub struct CurveOwner {
+    was: Option<i32>,
+}
+
+impl Drop for CurveOwner {
+    fn drop(&mut self) {
+        let was = self.was;
+        CURVE_OWNER.with(|o| o.set(was));
+    }
+}
+
+/// The named curves noted since noting started, without stopping it.
+pub fn peek_curve_samples() -> Vec<CurveSample> {
+    CURVE_SAMPLES.with(|s| s.borrow().clone().unwrap_or_default())
 }
 
 /// Starts noting the named curves this thread evaluates. Samples noted
@@ -1583,11 +1611,13 @@ impl Drop for CurveSamplePause {
 fn note_curve_sample(name: &str, x: f64, y: f64, pid_key: i32) {
     CURVE_SAMPLES.with(|s| {
         if let Some(list) = s.borrow_mut().as_mut() {
+            let owner = CURVE_OWNER.with(|o| o.get()).unwrap_or(pid_key);
             list.push(CurveSample {
                 name: name.to_string(),
                 x,
                 y,
                 pid_key,
+                owner,
             });
         }
     });
@@ -2544,17 +2574,23 @@ impl Evaluator<'_> {
             }
             return out;
         }
-        if let Some(points) = &node.interp_const {
-            return Ok(EquationValue::Number(interpolate_sorted(x, points)));
+        // An inline curve notes its input and output under an empty name.
+        let out = if let Some(points) = &node.interp_const {
+            Ok(EquationValue::Number(interpolate_sorted(x, points)))
+        } else {
+            let mut points = Vec::with_capacity(node.interp.len());
+            for &(px, py) in &node.interp {
+                points.push([self.number(px)?, self.number(py)?]);
+            }
+            match prepare_points(points) {
+                Ok(sorted) => Ok(EquationValue::Number(interpolate_sorted(x, &sorted))),
+                Err((de, en)) => Err(EquationFault::Invalid(l(de, en).to_string())),
+            }
+        };
+        if let Ok(EquationValue::Number(y)) = &out {
+            note_curve_sample("", x, *y, self.pid_key);
         }
-        let mut points = Vec::with_capacity(node.interp.len());
-        for &(px, py) in &node.interp {
-            points.push([self.number(px)?, self.number(py)?]);
-        }
-        match prepare_points(points) {
-            Ok(sorted) => Ok(EquationValue::Number(interpolate_sorted(x, &sorted))),
-            Err((de, en)) => Err(EquationFault::Invalid(l(de, en).to_string())),
-        }
+        out
     }
 
     /// The result of a LOOKUP. A quoted text keeps the number of the input.

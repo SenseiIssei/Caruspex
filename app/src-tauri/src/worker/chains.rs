@@ -937,6 +937,11 @@ impl Worker {
         readings: &[CustomReading],
     ) -> Option<f64> {
         self.take_up();
+        // Curves a stage evaluates belong to the standard PID of this chain.
+        let _owner = match chain.target {
+            ChainTarget::StandardPid(pid) => Some(caruspex_record::curve_owner(pid)),
+            _ => None,
+        };
         let now = super::clock::sample_seconds();
         let unit = if chain.unit.is_empty() {
             unit
