@@ -736,6 +736,20 @@ struct Node {
 }
 
 impl Node {
+    /// The function name and the position of its start argument, for functions
+    /// that cannot produce their defined result without a start value.
+    /// Future functions with the same requirement belong here.
+    /// HOLD, LATCH, STATEPREV, RDLY and TDLY are not listed: they legitimately
+    /// have no value until data arrives.
+    fn required_start_argument(&self) -> Option<(&'static str, Option<usize>)> {
+        let (name, arg) = match self.op {
+            Op::Feedback => ("FEEDBACK", 1),
+            Op::State => ("STATE", 0),
+            _ => return None,
+        };
+        Some((name, self.args.get(arg).copied()))
+    }
+
     fn new(op: Op) -> Self {
         Self {
             op,
@@ -4151,60 +4165,23 @@ impl TorqueEquation {
         eq
     }
 
-    /// Whether the equation contains vehicle-only references (`[...]`, `A`..`ZZ`,
-    /// `BARO()`, `car{...}`) that have no meaning in a demo pack.
-    /// Names of stateful functions in this equation that have no start value
-    /// on the first step and are not wrapped in `COALESCE(...:start)` or `HAS(...)`.
-    /// (`FEEDBACK` and `STATE` already require a start value at parse time.)
+    /// Names of functions in this equation that need a start value to produce
+    /// their defined result and were written without one.
+    /// FEEDBACK and STATE already require a start value at parse time.
     pub fn missing_start_value_functions(&self) -> Vec<&'static str> {
         let Some(program) = &self.program else {
             return Vec::new();
         };
-        fn walk(nodes: &[Node], idx: usize, guarded: bool, out: &mut Vec<&'static str>) {
-            let n = &nodes[idx];
-            if !guarded {
-                let name = match n.op {
-                    Op::Hold => Some("HOLD"),
-                    Op::Latch => Some("LATCH"),
-                    Op::StatePrev => Some("STATEPREV"),
-                    Op::Rdly => Some("RDLY"),
-                    Op::Tdly => Some("TDLY"),
-                    _ => None,
-                };
-                if let Some(name) = name
-                    && !out.contains(&name)
-                {
-                    out.push(name);
-                }
-            }
-            match n.op {
-                Op::Has => {
-                    for &a in &n.args {
-                        walk(nodes, a, true, out);
-                    }
-                }
-                Op::Coalesce => {
-                    let last = n.args.len().saturating_sub(1);
-                    for (i, &a) in n.args.iter().enumerate() {
-                        walk(nodes, a, guarded || i < last, out);
-                    }
-                }
-                _ => {
-                    for &a in &n.args {
-                        walk(nodes, a, guarded, out);
-                    }
-                    for &(x, y) in &n.interp {
-                        walk(nodes, x, guarded, out);
-                        walk(nodes, y, guarded, out);
-                    }
-                    if let Some(PackCallSpec::Keep(KeepMode::Until(c))) = n.pack_call.as_deref() {
-                        walk(nodes, *c, guarded, out);
-                    }
-                }
+        let mut out = Vec::new();
+        // All nodes are checked, including those in branches that are not taken.
+        for n in &program.nodes {
+            if let Some((name, start)) = n.required_start_argument()
+                && start.is_none_or(|i| program.nodes.get(i).is_none())
+                && !out.contains(&name)
+            {
+                out.push(name);
             }
         }
-        let mut out = Vec::new();
-        walk(&program.nodes, program.root, false, &mut out);
         out
     }
 
@@ -4236,6 +4213,8 @@ impl TorqueEquation {
         out
     }
 
+    /// Whether the equation contains vehicle-only references (`[...]`, `A`..`ZZ`,
+    /// `BARO()`, `car{...}`) that have no meaning in a demo pack.
     pub fn has_disallowed_pack_refs(&self) -> bool {
         self.uses(|op| matches!(op, Op::Byte | Op::PidRef | Op::Baro | Op::Car))
     }
@@ -5304,6 +5283,79 @@ mod math_and_curve_tests {
                 .number(),
             Some(3.0)
         );
+    }
+}
+
+#[cfg(test)]
+mod start_value_lint_tests {
+    use super::*;
+
+    #[test]
+    fn functions_waiting_for_data_do_not_need_a_start_value() {
+        for text in [
+            "HOLD(val{x}:1)",
+            "LATCH(val{x}:0)",
+            "STATEPREV(val{x})",
+            "RDLY(1:val{x})",
+            "TDLY(1:val{x})",
+            "if val{x} then HOLD(val{x}:1) else LATCH(val{x}:0)",
+        ] {
+            let eq = TorqueEquation::new_for_pack(text);
+            assert!(eq.ok(), "{text}: {}", eq.error());
+            assert!(eq.missing_start_value_functions().is_empty(), "{text}");
+        }
+    }
+
+    #[test]
+    fn functions_that_require_a_start_value_are_reported_without_it() {
+        for (text, missing, op, name) in [
+            (
+                "FEEDBACK(val{x}:0)",
+                "FEEDBACK(val{x})",
+                Op::Feedback,
+                "FEEDBACK",
+            ),
+            ("STATE(0:val{x}=1)", "STATE()", Op::State, "STATE"),
+        ] {
+            assert!(!TorqueEquation::new_for_pack(missing).ok(), "{missing}");
+            let mut eq = TorqueEquation::new_for_pack(text);
+            assert!(eq.ok(), "{text}: {}", eq.error());
+            assert!(eq.missing_start_value_functions().is_empty(), "{text}");
+            let program = Arc::get_mut(eq.program.as_mut().unwrap()).unwrap();
+            let n = program.nodes.iter_mut().find(|n| n.op == op).unwrap();
+            match op {
+                Op::Feedback => {
+                    n.args.pop();
+                }
+                _ => n.args.clear(),
+            }
+            assert_eq!(eq.missing_start_value_functions(), vec![name], "{text}");
+        }
+    }
+
+    #[test]
+    fn required_start_is_checked_inside_every_branch() {
+        for text in [
+            "COALESCE(FEEDBACK(val{x}:0):1)",
+            "HAS(FEEDBACK(val{x}:0))",
+            "if val{x} then 1 else FEEDBACK(val{x}:0)",
+            "KEEP(val{x}:until=FEEDBACK(val{x}:0))",
+        ] {
+            let mut eq = TorqueEquation::new_for_pack(text);
+            assert!(eq.ok(), "{text}: {}", eq.error());
+            let program = Arc::get_mut(eq.program.as_mut().unwrap()).unwrap();
+            let n = program
+                .nodes
+                .iter_mut()
+                .find(|n| n.op == Op::Feedback)
+                .unwrap();
+            n.args.pop();
+            assert_eq!(
+                eq.missing_start_value_functions(),
+                vec!["FEEDBACK"],
+                "{text}"
+            );
+        }
     }
 }
 

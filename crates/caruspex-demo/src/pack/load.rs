@@ -5335,7 +5335,7 @@ fn check_signal_start_value_warning(sig: &Signal, path: &str, out: &mut Vec<Pack
                 out.push(PackProblem {
                     path: path.to_string(),
                     message: format!(
-                        "{fn_name} has no start value on the first step; wrap it in COALESCE(...:start) to provide one"
+                        "{fn_name} cannot produce its result without a start value; add one"
                     ),
                     repair: None,
                 });
@@ -5378,7 +5378,7 @@ fn start_value_warnings(
                 out.push(PackProblem {
                     path: format!("events[{i}].{field}"),
                     message: format!(
-                        "{fn_name} has no start value on the first step; wrap it in COALESCE(...:start) to provide one"
+                        "{fn_name} cannot produce its result without a start value; add one"
                     ),
                     repair: None,
                 });
@@ -6827,21 +6827,31 @@ mod tmp_warning_tests {
     }
 
     #[test]
-    fn missing_start_value_warns_unless_wrapped_in_coalesce() {
-        let bad = format!(
-            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 1}}, "y": {{"formula": "STATEPREV(val{{x}})"}}}}}}"#
-        );
-        let w = warnings(&bad);
-        assert_eq!(w.len(), 1, "{w:?}");
-        assert!(
-            w[0].starts_with("signals.y:") && w[0].contains("STATEPREV"),
-            "{w:?}"
-        );
-
-        let good = format!(
-            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 1}}, "y": {{"formula": "COALESCE(STATEPREV(val{{x}}):0)"}}}}}}"#
-        );
-        assert!(warnings(&good).is_empty(), "{:?}", warnings(&good));
+    fn start_value_lint_only_concerns_functions_that_need_a_start() {
+        let pack = |formula: &str| {
+            format!(
+                r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 1}}, "y": {{"formula": "{formula}"}}}}}}"#
+            )
+        };
+        for formula in [
+            "HOLD(val{x}:1)",
+            "LATCH(val{x}:0)",
+            "STATEPREV(val{x})",
+            "RDLY(1:val{x})",
+            "TDLY(1:val{x})",
+            "FEEDBACK(val{x}:0)",
+            "STATE(0:val{x}=1)",
+        ] {
+            let w = warnings(&pack(formula));
+            assert!(w.is_empty(), "{formula}: {w:?}");
+        }
+        for formula in ["FEEDBACK(val{x})", "STATE()"] {
+            let refused = match parse_pack_with(&pack(formula), false) {
+                Err(_) => true,
+                Ok(loaded) => !loaded.problems.is_empty(),
+            };
+            assert!(refused, "{formula} should be refused without a start value");
+        }
     }
 
     #[test]

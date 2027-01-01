@@ -462,6 +462,8 @@ The following functions are available only in vehicle pack formulas (they are re
 
 Stateful functions (`KEEP`, `FEEDBACK`, `STATE`, `STATETIME`, `STATEPREV`, `STATEENTERED`, `HOLD`, `LATCH`, `TOT`, `SLEW`, `TMED`, `INTEGRAL`, `AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`, `RATE`, `RMIN`, `RMAX`) advance **exactly once every step**, wherever they are written in an equation. `if`, `and`, `or`, `COALESCE` and `LOOKUP` only choose which result is used; an error in a branch that is not taken is ignored and does not fail the result. Reading `val{Name}` only reads that signal's current-step value and never advances anything.
 
+**Start values:** the pack loader warns about a function that cannot produce its defined result without a start value and is missing one. Today these functions are `FEEDBACK` and `STATE`, which already require a start value when the equation is parsed. The same lint covers any future function with that requirement. `HOLD`, `LATCH`, `STATEPREV`, `RDLY` and `TDLY` do not warn: they have no value until data arrives, and no value is invented for them.
+
 **`RESET` and loops:** a `RESET(expr:cond)` condition reads the current step and clears `expr`'s stored state before `expr` advances on that step. Because signals within a step run in dependency order, a cycle between signals is rejected unless it goes through an explicit one-step delay (`FEEDBACK(val{...}:start)`), the standard algebraic-loop rule.
 
 State machine rules:
