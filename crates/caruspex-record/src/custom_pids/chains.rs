@@ -289,40 +289,71 @@ impl fmt::Display for CycleError {
     }
 }
 
-fn find_custom_by_name<'a>(pool: &'a [CustomPid], name: &str) -> Option<&'a CustomPid> {
-    let wanted = name.trim();
-    pool.iter()
-        .find(|p| p.name.trim().eq_ignore_ascii_case(wanted))
-        .or_else(|| {
-            pool.iter()
-                .find(|p| p.short_name.trim().eq_ignore_ascii_case(wanted))
-        })
+/// The saved values by what a formula names them with. The first one of the
+/// list counts, and a full name before a short one.
+struct PoolIndex<'a> {
+    keys: HashMap<i32, &'a CustomPid>,
+    names: HashMap<String, &'a CustomPid>,
+    short_names: HashMap<String, &'a CustomPid>,
+    requests: HashMap<u64, &'a CustomPid>,
 }
 
-fn find_custom_by_request<'a>(pool: &'a [CustomPid], req: &str) -> Option<&'a CustomPid> {
-    let wanted = u64::from_str_radix(req, 16).ok()?;
-    pool.iter()
-        .find(|p| u64::from_str_radix(&p.request, 16).ok() == Some(wanted))
+impl<'a> PoolIndex<'a> {
+    fn new(pool: &'a [CustomPid]) -> Self {
+        let mut out = Self {
+            keys: HashMap::with_capacity(pool.len()),
+            names: HashMap::with_capacity(pool.len()),
+            short_names: HashMap::with_capacity(pool.len()),
+            requests: HashMap::with_capacity(pool.len()),
+        };
+        for p in pool {
+            out.keys.entry(p.key).or_insert(p);
+            out.names.entry(plain(&p.name)).or_insert(p);
+            out.short_names.entry(plain(&p.short_name)).or_insert(p);
+            if let Ok(request) = u64::from_str_radix(&p.request, 16) {
+                out.requests.entry(request).or_insert(p);
+            }
+        }
+        out
+    }
+
+    fn by_name(&self, name: &str) -> Option<&'a CustomPid> {
+        let wanted = plain(name);
+        self.names
+            .get(&wanted)
+            .or_else(|| self.short_names.get(&wanted))
+            .copied()
+    }
+
+    fn by_request(&self, request: &str) -> Option<&'a CustomPid> {
+        let wanted = u64::from_str_radix(request, 16).ok()?;
+        self.requests.get(&wanted).copied()
+    }
+
+    fn by_key(&self, key: i32) -> Option<&'a CustomPid> {
+        self.keys.get(&key).copied()
+    }
 }
 
-fn find_custom_by_key(pool: &[CustomPid], key: i32) -> Option<&CustomPid> {
-    pool.iter().find(|p| p.key == key)
+fn plain(name: &str) -> String {
+    name.trim().to_ascii_lowercase()
+}
+
+/// The names of the local helpers of a stage.
+fn helper_names(stage: &ChainStage) -> HashSet<String> {
+    stage.helpers.iter().map(|h| plain(&h.name)).collect()
 }
 
 /// Custom PID keys directly referenced by `equation` (outside quotes and
 /// `RAW(...)`, and excluding local helper names).
-fn direct_custom_refs(
-    equation: &str,
-    local_names: &HashSet<String>,
-    pool: &[CustomPid],
-) -> Vec<i32> {
+fn direct_custom_refs(equation: &str, local_names: &HashSet<String>, pool: &PoolIndex) -> Vec<i32> {
     let eq = TorqueEquation::new(equation);
     let mut keys = Vec::new();
     for name in eq.named_refs() {
         if local_names.contains(&name.to_ascii_lowercase()) {
             continue;
         }
-        if let Some(p) = find_custom_by_name(pool, &name)
+        if let Some(p) = pool.by_name(&name)
             && !keys.contains(&p.key)
         {
             keys.push(p.key);
@@ -332,7 +363,7 @@ fn direct_custom_refs(
         if standard_pid(&pid_ref).is_some() {
             continue;
         }
-        if let Some(p) = find_custom_by_request(pool, &pid_ref)
+        if let Some(p) = pool.by_request(&pid_ref)
             && !keys.contains(&p.key)
         {
             keys.push(p.key);
@@ -368,15 +399,19 @@ pub fn exclusive_helpers(
     pool: &[CustomPid],
     outside: &[OutsideConsumer],
 ) -> ExclusiveHelperMap {
+    exclusive_in(chains, &PoolIndex::new(pool), outside)
+}
+
+fn exclusive_in(
+    chains: &BTreeMap<ChainTarget, Vec<ChainStage>>,
+    pool: &PoolIndex,
+    outside: &[OutsideConsumer],
+) -> ExclusiveHelperMap {
     let mut reachable: BTreeMap<(String, String), BTreeSet<i32>> = BTreeMap::new();
     for (target, stages) in chains {
         let tkey = target.key();
         for stage in stages.iter().filter(|s| s.enabled) {
-            let local_names: HashSet<String> = stage
-                .helpers
-                .iter()
-                .map(|h| h.name.trim().to_ascii_lowercase())
-                .collect();
+            let local_names = helper_names(stage);
             let mut visited = BTreeSet::new();
             let mut stack: Vec<i32> = Vec::new();
             if let Some(k) = stage.source_key {
@@ -392,7 +427,7 @@ pub fn exclusive_helpers(
                 if !visited.insert(k) {
                     continue;
                 }
-                if let Some(p) = find_custom_by_key(pool, k) {
+                if let Some(p) = pool.by_key(k) {
                     let empty = HashSet::new();
                     for next in direct_custom_refs(&p.equation, &empty, pool) {
                         if !visited.contains(&next) {
@@ -422,7 +457,7 @@ pub fn exclusive_helpers(
     let mut propagate: Vec<i32> = non_exclusive.iter().copied().collect();
     let empty = HashSet::new();
     while let Some(k) = propagate.pop() {
-        if let Some(p) = find_custom_by_key(pool, k) {
+        if let Some(p) = pool.by_key(k) {
             for next in direct_custom_refs(&p.equation, &empty, pool) {
                 if non_exclusive.insert(next) {
                     propagate.push(next);
@@ -452,11 +487,7 @@ pub fn detect_legacy_self_refs(
     pool: &[CustomPid],
 ) -> Vec<LegacySelfRef> {
     let mut hits = Vec::new();
-    let local_names: HashSet<String> = stage
-        .helpers
-        .iter()
-        .map(|h| h.name.trim().to_ascii_lowercase())
-        .collect();
+    let local_names = helper_names(stage);
     if !stage.formula.is_empty() && formula_references_target(&stage.formula, target, &local_names)
     {
         hits.push(LegacySelfRef {
@@ -474,7 +505,7 @@ pub fn detect_legacy_self_refs(
     }
     let empty = HashSet::new();
     for &k in exclusive {
-        if let Some(p) = find_custom_by_key(pool, k)
+        if let Some(p) = pool.iter().find(|p| p.key == k)
             && formula_references_target(&p.equation, target, &empty)
         {
             hits.push(LegacySelfRef {
@@ -486,26 +517,226 @@ pub fn detect_legacy_self_refs(
     hits
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 enum GraphNode {
     Target(ChainTarget),
     Stage(ChainTarget, usize),
     Custom(i32),
 }
 
-impl GraphNode {
-    fn label(&self, pool: &[CustomPid]) -> String {
-        match self {
-            Self::Target(t) => t.display_name(),
-            Self::Stage(t, idx) => format!("{} stage {}", t.display_name(), idx + 1),
-            Self::Custom(k) => find_custom_by_key(pool, *k)
+/// What the chains depend on, node by node. Only what a chain reaches is
+/// looked at: imported formulas that name each other are no business of a
+/// chain that does not use them.
+struct Graph<'a> {
+    chains: &'a BTreeMap<ChainTarget, Vec<ChainStage>>,
+    pool: PoolIndex<'a>,
+    /// The stage an exclusive helper belongs to.
+    owner: HashMap<i32, (&'a ChainTarget, usize)>,
+}
+
+impl<'a> Graph<'a> {
+    fn label(&self, node: &GraphNode) -> String {
+        match node {
+            GraphNode::Target(t) => t.display_name(),
+            GraphNode::Stage(t, idx) => format!("{} stage {}", t.display_name(), idx + 1),
+            GraphNode::Custom(k) => self
+                .pool
+                .by_key(*k)
                 .map(|p| format!("val{{{}}}", p.name))
                 .unwrap_or_else(|| format!("custom#{k}")),
         }
     }
+
+    fn stages(&self, target: &ChainTarget) -> &'a [ChainStage] {
+        self.chains.get(target).map_or(&[], Vec::as_slice)
+    }
+
+    /// The enabled stage before this one.
+    fn before(&self, target: &ChainTarget, idx: usize) -> Option<GraphNode> {
+        self.stages(target)[..idx]
+            .iter()
+            .rposition(|s| s.enabled)
+            .map(|i| GraphNode::Stage(target.clone(), i))
+    }
+
+    fn next(&self, node: &GraphNode) -> Vec<GraphNode> {
+        let mut out = Vec::new();
+        match node {
+            GraphNode::Target(target) => {
+                let last = self.stages(target).iter().rposition(|s| s.enabled);
+                out.extend(last.map(|i| GraphNode::Stage(target.clone(), i)));
+            }
+            GraphNode::Stage(target, idx) => {
+                let stage = &self.stages(target)[*idx];
+                let before = self.before(target, *idx);
+                let local_names = helper_names(stage);
+                out.extend(stage.source_key.map(GraphNode::Custom));
+                let equations = std::iter::once(stage.formula.as_str())
+                    .chain(stage.helpers.iter().map(|h| h.equation.as_str()));
+                for equation in equations.filter(|e| !e.is_empty()) {
+                    self.add_references(
+                        &mut out,
+                        equation,
+                        &local_names,
+                        Some(target),
+                        before.as_ref(),
+                    );
+                }
+            }
+            GraphNode::Custom(key) => {
+                let Some(pid) = self.pool.by_key(*key) else {
+                    return out;
+                };
+                let owner = self.owner.get(key);
+                let before = owner.and_then(|(target, idx)| self.before(target, *idx));
+                self.add_references(
+                    &mut out,
+                    &pid.equation,
+                    &HashSet::new(),
+                    owner.map(|(target, _)| *target),
+                    before.as_ref(),
+                );
+            }
+        }
+        out
+    }
+
+    /// Inside a stage its own target means what the stage before gave.
+    fn add_references(
+        &self,
+        out: &mut Vec<GraphNode>,
+        equation: &str,
+        local_names: &HashSet<String>,
+        own: Option<&ChainTarget>,
+        before: Option<&GraphNode>,
+    ) {
+        let eq = TorqueEquation::new(equation);
+        if eq.uses_input() {
+            out.extend(before.cloned());
+        }
+        let node = |target: ChainTarget| {
+            if own == Some(&target) {
+                before.cloned()
+            } else {
+                Some(GraphNode::Target(target))
+            }
+        };
+        for spn in eq.spn_refs() {
+            out.extend(node(ChainTarget::J1939Spn(spn)));
+        }
+        for pid_ref in eq.pid_refs() {
+            if let Some(pid) = standard_pid(&pid_ref) {
+                out.extend(node(ChainTarget::StandardPid(i32::from(pid))));
+            } else if let Some(p) = self.pool.by_request(&pid_ref) {
+                out.push(GraphNode::Custom(p.key));
+            }
+        }
+        for name in eq.named_refs() {
+            if local_names.contains(&plain(&name)) {
+                continue;
+            }
+            if own.is_some_and(|t| t.matches_name(&name)) {
+                out.extend(before.cloned());
+                continue;
+            }
+            if let Some(target) = self.chains.keys().find(|k| k.matches_name(&name)) {
+                out.push(GraphNode::Target(target.clone()));
+            }
+            if let Some(p) = self.pool.by_name(&name) {
+                out.push(GraphNode::Custom(p.key));
+            }
+        }
+    }
+
+    /// The cycles met on the way through everything the chains reach, at
+    /// least one of each group of values that depend on each other. Not
+    /// recursive: a list of thousands of formulas that each name the next
+    /// one must not use up the stack.
+    fn cycles(&self) -> Vec<Vec<GraphNode>> {
+        struct Open {
+            node: GraphNode,
+            next: std::vec::IntoIter<GraphNode>,
+        }
+        let mut out = Vec::new();
+        // The place on the path while a node is open, None once it is done.
+        let mut seen: HashMap<GraphNode, Option<usize>> = HashMap::new();
+        for target in self.chains.keys() {
+            let start = GraphNode::Target(target.clone());
+            if seen.contains_key(&start) {
+                continue;
+            }
+            seen.insert(start.clone(), Some(0));
+            let mut path = vec![Open {
+                next: self.next(&start).into_iter(),
+                node: start,
+            }];
+            while let Some(open) = path.last_mut() {
+                let Some(node) = open.next.next() else {
+                    seen.insert(open.node.clone(), None);
+                    path.pop();
+                    continue;
+                };
+                match seen.get(&node) {
+                    Some(Some(at)) => {
+                        out.push(path[*at..].iter().map(|o| o.node.clone()).collect());
+                    }
+                    Some(None) => {}
+                    None => {
+                        seen.insert(node.clone(), Some(path.len()));
+                        path.push(Open {
+                            next: self.next(&node).into_iter(),
+                            node,
+                        });
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    fn error(&self, cycle: &[GraphNode], outside: &[OutsideConsumer]) -> CycleError {
+        let mut path: Vec<String> = cycle.iter().map(|n| self.label(n)).collect();
+        path.extend(cycle.first().map(|n| self.label(n)));
+        let outside_user = cycle.iter().find_map(|n| match n {
+            GraphNode::Custom(k) => outside
+                .iter()
+                .find(|c| c.key == *k)
+                .map(|c| c.label.clone()),
+            _ => None,
+        });
+        CycleError { path, outside_user }
+    }
 }
 
-/// Checks all enabled chains, helpers, and custom values for dependency cycles.
+/// The graph of these chains, and the exclusive helpers of their stages.
+fn graph<'a>(
+    chains: &'a BTreeMap<ChainTarget, Vec<ChainStage>>,
+    pool: &'a [CustomPid],
+    outside: &[OutsideConsumer],
+) -> (Graph<'a>, ExclusiveHelperMap) {
+    let pool = PoolIndex::new(pool);
+    let exclusive = exclusive_in(chains, &pool, outside);
+    let mut owner = HashMap::new();
+    for (target, stages) in chains {
+        for (idx, stage) in stages.iter().enumerate().filter(|(_, s)| s.enabled) {
+            for key in exclusive
+                .get(&(target.key(), stage.id.clone()))
+                .into_iter()
+                .flatten()
+            {
+                owner.insert(*key, (target, idx));
+            }
+        }
+    }
+    let graph = Graph {
+        chains,
+        pool,
+        owner,
+    };
+    (graph, exclusive)
+}
+
+/// Checks the enabled chains and everything they use for dependency cycles.
 /// Returns the exclusive helper map on success, or the complete cycle path on
 /// failure.
 pub fn check_cycles(
@@ -513,201 +744,48 @@ pub fn check_cycles(
     pool: &[CustomPid],
     outside: &[OutsideConsumer],
 ) -> Result<ExclusiveHelperMap, CycleError> {
-    let excl = exclusive_helpers(chains, pool, outside);
-    let outside_by_key: HashMap<i32, &str> =
-        outside.iter().map(|c| (c.key, c.label.as_str())).collect();
+    if chains.is_empty() {
+        return Ok(ExclusiveHelperMap::new());
+    }
+    let (graph, exclusive) = graph(chains, pool, outside);
+    match graph.cycles().first() {
+        Some(cycle) => Err(graph.error(cycle, outside)),
+        None => Ok(exclusive),
+    }
+}
 
-    let mut edges: BTreeMap<GraphNode, Vec<GraphNode>> = BTreeMap::new();
-
-    let add_formula_edges = |edges: &mut Vec<GraphNode>,
-                             equation: &str,
-                             local_names: &HashSet<String>,
-                             skip_target: Option<&ChainTarget>,
-                             prev_node: Option<&GraphNode>| {
-        let eq = TorqueEquation::new(equation);
-        if eq.uses_input()
-            && let Some(prev) = prev_node
-        {
-            edges.push(prev.clone());
+/// The chains that are part of a cycle and must not run, and the first cycle
+/// to tell the user about. The other chains go on.
+pub fn chains_in_cycles(
+    chains: &BTreeMap<ChainTarget, Vec<ChainStage>>,
+    pool: &[CustomPid],
+) -> (BTreeSet<ChainTarget>, Option<CycleError>) {
+    let mut blocked = BTreeSet::new();
+    let mut first = None;
+    let mut left = chains.clone();
+    // A second cycle can hide behind the first one.
+    while !left.is_empty() {
+        let (graph, _) = graph(&left, pool, &[]);
+        let cycles = graph.cycles();
+        if first.is_none() {
+            first = cycles.first().map(|c| graph.error(c, &[]));
         }
-        for pid_ref in eq.pid_refs() {
-            if let Some(pid) = standard_pid(&pid_ref) {
-                let target = ChainTarget::StandardPid(i32::from(pid));
-                if skip_target == Some(&target) {
-                    if let Some(prev) = prev_node {
-                        edges.push(prev.clone());
-                    }
-                } else {
-                    edges.push(GraphNode::Target(target));
-                }
-            } else if let Some(p) = find_custom_by_request(pool, &pid_ref) {
-                edges.push(GraphNode::Custom(p.key));
-            }
-        }
-        for spn in eq.spn_refs() {
-            let target = ChainTarget::J1939Spn(spn);
-            if skip_target == Some(&target) {
-                if let Some(prev) = prev_node {
-                    edges.push(prev.clone());
-                }
-            } else {
-                edges.push(GraphNode::Target(target));
-            }
-        }
-        for name in eq.named_refs() {
-            if local_names.contains(&name.to_ascii_lowercase()) {
-                continue;
-            }
-            let target = ChainTarget::Named(name.clone());
-            if skip_target.is_some_and(|st| st.matches_name(&name)) {
-                if let Some(prev) = prev_node {
-                    edges.push(prev.clone());
-                }
-            } else {
-                if chains.keys().any(|k| k.matches_name(&name)) {
-                    let canonical = chains
-                        .keys()
-                        .find(|k| k.matches_name(&name))
-                        .cloned()
-                        .unwrap_or(target);
-                    edges.push(GraphNode::Target(canonical));
-                }
-                if let Some(p) = find_custom_by_name(pool, &name) {
-                    edges.push(GraphNode::Custom(p.key));
-                }
-            }
-        }
-    };
-
-    // Map each exclusive helper key to its owning (target, stage_idx).
-    let mut exclusive_owner: HashMap<i32, (ChainTarget, usize)> = HashMap::new();
-
-    for (target, stages) in chains {
-        let enabled: Vec<(usize, &ChainStage)> = stages
+        let found: BTreeSet<ChainTarget> = cycles
             .iter()
-            .enumerate()
-            .filter(|(_, s)| s.enabled)
+            .flatten()
+            .filter_map(|n| match n {
+                GraphNode::Target(t) | GraphNode::Stage(t, _) => Some(t.clone()),
+                GraphNode::Custom(_) => None,
+            })
+            .filter(|t| left.contains_key(t))
             .collect();
-        if let Some(&(last_idx, _)) = enabled.last() {
-            edges
-                .entry(GraphNode::Target(target.clone()))
-                .or_default()
-                .push(GraphNode::Stage(target.clone(), last_idx));
+        if found.is_empty() {
+            break;
         }
-        let mut prev_enabled: Option<usize> = None;
-        for (idx, stage) in enabled {
-            let node = GraphNode::Stage(target.clone(), idx);
-            let prev_node = prev_enabled.map(|p| GraphNode::Stage(target.clone(), p));
-            let local_names: HashSet<String> = stage
-                .helpers
-                .iter()
-                .map(|h| h.name.trim().to_ascii_lowercase())
-                .collect();
-            let stage_excl = excl
-                .get(&(target.key(), stage.id.clone()))
-                .cloned()
-                .unwrap_or_default();
-            for &hk in &stage_excl {
-                exclusive_owner.insert(hk, (target.clone(), idx));
-            }
-            let list = edges.entry(node).or_default();
-            if let Some(k) = stage.source_key {
-                list.push(GraphNode::Custom(k));
-            }
-            if !stage.formula.is_empty() {
-                add_formula_edges(
-                    list,
-                    &stage.formula,
-                    &local_names,
-                    Some(target),
-                    prev_node.as_ref(),
-                );
-            }
-            for h in &stage.helpers {
-                add_formula_edges(
-                    list,
-                    &h.equation,
-                    &local_names,
-                    Some(target),
-                    prev_node.as_ref(),
-                );
-            }
-            prev_enabled = Some(idx);
-        }
+        left.retain(|t, _| !found.contains(t));
+        blocked.extend(found);
     }
-
-    let empty = HashSet::new();
-    for p in pool {
-        let node = GraphNode::Custom(p.key);
-        let list = edges.entry(node).or_default();
-        if let Some((owner_target, stage_idx)) = exclusive_owner.get(&p.key) {
-            let prev_node = chains.get(owner_target).and_then(|stages| {
-                stages[..*stage_idx]
-                    .iter()
-                    .enumerate()
-                    .rev()
-                    .find(|(_, s)| s.enabled)
-                    .map(|(i, _)| GraphNode::Stage(owner_target.clone(), i))
-            });
-            add_formula_edges(
-                list,
-                &p.equation,
-                &empty,
-                Some(owner_target),
-                prev_node.as_ref(),
-            );
-        } else {
-            add_formula_edges(list, &p.equation, &empty, None, None);
-        }
-    }
-
-    // DFS cycle detection.
-    let mut state: BTreeMap<GraphNode, u8> = BTreeMap::new(); // 0=unvisited, 1=visiting, 2=done
-    let mut stack: Vec<GraphNode> = Vec::new();
-    let nodes: Vec<GraphNode> = edges.keys().cloned().collect();
-
-    fn dfs(
-        u: &GraphNode,
-        edges: &BTreeMap<GraphNode, Vec<GraphNode>>,
-        state: &mut BTreeMap<GraphNode, u8>,
-        stack: &mut Vec<GraphNode>,
-        pool: &[CustomPid],
-        outside_by_key: &HashMap<i32, &str>,
-    ) -> Result<(), CycleError> {
-        state.insert(u.clone(), 1);
-        stack.push(u.clone());
-        if let Some(nexts) = edges.get(u) {
-            for v in nexts {
-                match state.get(v).copied().unwrap_or(0) {
-                    1 => {
-                        let start = stack.iter().position(|n| n == v).unwrap_or(0);
-                        let cycle_nodes = &stack[start..];
-                        let mut path: Vec<String> =
-                            cycle_nodes.iter().map(|n| n.label(pool)).collect();
-                        path.push(v.label(pool));
-                        let outside_user = cycle_nodes.iter().find_map(|n| match n {
-                            GraphNode::Custom(k) => outside_by_key.get(k).map(|s| (*s).to_string()),
-                            _ => None,
-                        });
-                        return Err(CycleError { path, outside_user });
-                    }
-                    0 => dfs(v, edges, state, stack, pool, outside_by_key)?,
-                    _ => {}
-                }
-            }
-        }
-        stack.pop();
-        state.insert(u.clone(), 2);
-        Ok(())
-    }
-
-    for n in &nodes {
-        if state.get(n).copied().unwrap_or(0) == 0 {
-            dfs(n, &edges, &mut state, &mut stack, pool, &outside_by_key)?;
-        }
-    }
-
-    Ok(excl)
+    (blocked, first)
 }
 
 /// Evaluates a stage (or its local/exclusive helper) with `INPUT()` and

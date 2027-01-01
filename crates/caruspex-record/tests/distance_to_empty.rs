@@ -1,7 +1,4 @@
-use caruspex_record::{
-    BuiltInDerived, compute_distance_to_empty, compute_fuel_remaining, normalize_distance_km,
-    normalize_fuel_remaining_litres,
-};
+use caruspex_record::{BuiltInDerived, compute_distance_to_empty, compute_fuel_remaining};
 
 #[test]
 fn fuel_remaining_validates_percent_without_clamping_and_requires_tank_capacity() {
@@ -58,18 +55,4 @@ fn distance_to_empty_handles_empty_tank_coasting_and_missing_inputs() {
     );
     assert!(BuiltInDerived::FuelRemaining.key() >= caruspex_record::BUILTIN_DERIVED_KEY_BASE);
     assert!(BuiltInDerived::DistanceToEmpty.key() >= caruspex_record::BUILTIN_DERIVED_KEY_BASE);
-}
-
-#[test]
-fn manufacturer_unit_conversions_for_fuel_remaining_and_distance() {
-    assert!((normalize_fuel_remaining_litres(10.0, "l").unwrap() - 10.0).abs() < 1e-9);
-    assert!((normalize_fuel_remaining_litres(10.0, "gal").unwrap() - 37.85411784).abs() < 1e-6);
-    assert!((normalize_fuel_remaining_litres(10.0, "imp gal").unwrap() - 45.4609).abs() < 1e-6);
-    assert_eq!(normalize_fuel_remaining_litres(-1.0, "l"), None);
-    assert_eq!(normalize_fuel_remaining_litres(10.0, "%"), None);
-
-    assert!((normalize_distance_km(100.0, "km").unwrap() - 100.0).abs() < 1e-9);
-    assert!((normalize_distance_km(100.0, "mi").unwrap() - 160.9344).abs() < 1e-6);
-    assert_eq!(normalize_distance_km(-5.0, "km"), None);
-    assert_eq!(normalize_distance_km(100.0, "ft"), None);
 }

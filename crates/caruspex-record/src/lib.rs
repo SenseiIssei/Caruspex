@@ -29,16 +29,16 @@ pub use custom_pids::{
     ChainTarget, CustomPid, CustomPidReader, CustomReading, CycleError, DirectAsk, EquationFault,
     EquationState, EquationValue, EquationValues, ExclusiveHelperMap, LegacySelfRef, LocalHelper,
     LookupTables, NoValue, OutsideConsumer, PACK_KEY_BASE, Sources, StageValues, TorqueEquation,
-    USER_KEY_BASE, UnitAnswer, ambiguities, check_cycles, convert_stage_unit,
+    USER_KEY_BASE, UnitAnswer, ambiguities, chains_in_cycles, check_cycles, convert_stage_unit,
     detect_legacy_self_refs, equation_sources, exclusive_helpers, is_custom_key, parse_request_hex,
     parse_torque_csv, read_custom, single_unit, standard_pid, values_by_unit, write_torque_csv,
 };
 pub use drive_log::read_drive;
 pub use fuel_economy::{
     BUILTIN_DERIVED_KEY_BASE, BuiltInDerived, FuelEconomyIntegrator, FuelRateInputs,
-    FuelRateReading, FuelRateSource, FuelTotalsSnapshot, RecentWindowConfig,
-    compute_distance_to_empty, compute_fuel_rate, compute_fuel_remaining, economy_km_per_l,
-    instant_cost_per_km, normalize_distance_km, normalize_fuel_remaining_litres, trip_cost_per_km,
+    FuelRateReading, FuelRateSource, FuelTotalsSnapshot, MAX_GAP_SECS, PairedTotals,
+    RecentWindowConfig, compute_distance_to_empty, compute_fuel_rate, compute_fuel_remaining,
+    economy_km_per_l, instant_cost_per_km, trip_cost_per_km,
 };
 pub use fuel_source::{
     FuelHit, FuelSearch, car_known, decide_fuel_answers, exact_fuel_candidates,

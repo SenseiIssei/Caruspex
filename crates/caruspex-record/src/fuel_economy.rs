@@ -19,8 +19,28 @@ pub const BUILTIN_DERIVED_KEY_BASE: i32 = 0x6000_0000;
 const DIST_STATE_KEY: i32 = 1;
 const FUEL_STATE_KEY: i32 = 2;
 
-/// Upper bound on stored recent-window segments to bound memory.
+/// The longest time between two readings of an input that still counts, in
+/// seconds. Same limit as the trip computer (`max_gap_seconds`), so both show
+/// the same after the computer slept with the connection open.
+pub const MAX_GAP_SECS: f64 = 5.0;
+
+/// The most segments a recent window keeps. About 25 KB.
 const MAX_RECENT_SEGMENTS: usize = 1024;
+/// The newest segments that are never merged: 85 minutes, longer than the
+/// time window.
+const FINE_SEGMENTS: usize = 512;
+/// Measured time in one segment of the long windows, in seconds.
+const RECENT_BUCKET_SECS: f64 = 10.0;
+/// Span and segment length of the five second window.
+const SHORT_WINDOW_SECS: f64 = 5.0;
+const SHORT_BUCKET_SECS: f64 = 0.1;
+
+/// Distance a long-term average needs before it says something, in km.
+const MIN_AVERAGE_KM: f64 = 5.0;
+/// From here on the saved total counts before the fuel log, in km.
+const GOOD_AVERAGE_KM: f64 = 50.0;
+/// Distance over which the recent economy takes over from the average.
+const TAKE_OVER_KM: f64 = 50.0;
 
 /// Shared economy calculation in km/l from distance (km) and fuel (l).
 ///
@@ -190,12 +210,35 @@ pub fn compute_fuel_rate(inputs: &FuelRateInputs, car: &CarSettings) -> Option<F
     Some(reading)
 }
 
-/// One integrated interval stored for rolling recent windows.
+/// Some integrated intervals in a row, for the recent windows.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 struct RecentSegment {
     dt_secs: f64,
     distance_km: f64,
     fuel_litres: f64,
+}
+
+impl RecentSegment {
+    fn add(&mut self, other: RecentSegment) {
+        self.dt_secs += other.dt_secs;
+        self.distance_km += other.distance_km;
+        self.fuel_litres += other.fuel_litres;
+    }
+}
+
+/// Distance and fuel counted while both were being read. An economy is only
+/// worked out from these: a board that shows nothing but the speed must not
+/// make the car look thriftier than it is.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PairedTotals {
+    pub distance_km: f64,
+    pub fuel_l: f64,
+}
+
+impl PairedTotals {
+    fn economy(self) -> Option<f64> {
+        economy_km_per_l(self.distance_km, self.fuel_l)
+    }
 }
 
 /// Configurable recent-window spans (per car).
@@ -235,6 +278,11 @@ pub struct FuelTotalsSnapshot {
     pub fuel_all_time_l: f64,
     pub counted_secs: f64,
     pub skipped_secs: f64,
+    pub paired_trip: PairedTotals,
+    pub paired_since_reset: PairedTotals,
+    pub paired_all_time: PairedTotals,
+    /// Price of the trip's fuel since `trip_fuel_before`, None without one.
+    pub trip_price: Option<f64>,
 }
 
 impl FuelTotalsSnapshot {
@@ -251,6 +299,13 @@ impl FuelTotalsSnapshot {
             self.fuel_all_time_l,
             self.counted_secs,
             self.skipped_secs,
+            self.paired_trip.distance_km,
+            self.paired_trip.fuel_l,
+            self.paired_since_reset.distance_km,
+            self.paired_since_reset.fuel_l,
+            self.paired_all_time.distance_km,
+            self.paired_all_time.fuel_l,
+            self.trip_price.unwrap_or_default(),
         ];
         vals.iter().all(|v| v.is_finite() && *v >= 0.0)
     }
@@ -276,7 +331,8 @@ impl EquationValues for SingleRate {
 /// Distance and fuel are two independent `INTEGRAL(x)` accumulators. Each
 /// counts only intervals between consecutive good readings of its own input
 /// and skips its own gap events (disconnect, pause, exclusive scan, failed or
-/// invalid reading, dropped from polling, explicit demo jump, backwards clock).
+/// invalid reading, dropped from polling, backwards clock) and every interval
+/// longer than [`MAX_GAP_SECS`].
 /// Totals accumulate continuously independent of whether a trip is running.
 pub struct FuelEconomyIntegrator {
     eq_integral: TorqueEquation,
@@ -287,8 +343,6 @@ pub struct FuelEconomyIntegrator {
     last_fuel_time: Option<f64>,
     speed_open: bool,
     fuel_open: bool,
-    pub has_speed_source: bool,
-    pub has_fuel_source: bool,
     pub last_speed_kmh: Option<f64>,
     pub last_fuel_rate_lph: Option<f64>,
     pub trip_running: bool,
@@ -316,8 +370,6 @@ impl FuelEconomyIntegrator {
             last_fuel_time: None,
             speed_open: false,
             fuel_open: false,
-            has_speed_source: false,
-            has_fuel_source: false,
             last_speed_kmh: None,
             last_fuel_rate_lph: None,
             trip_running: false,
@@ -333,13 +385,17 @@ impl FuelEconomyIntegrator {
         if !snap.is_valid() {
             return Err("damaged fuel economy totals");
         }
+        self.price_per_litre = snap.trip_price;
         self.totals = snap;
         self.on_disconnect();
         Ok(())
     }
 
     pub fn snapshot(&self) -> FuelTotalsSnapshot {
-        self.totals.clone()
+        FuelTotalsSnapshot {
+            trip_price: self.price_per_litre,
+            ..self.totals.clone()
+        }
     }
 
     /// Updates the active mixed-tank price per litre (reusing PR #578 semantics).
@@ -357,6 +413,15 @@ impl FuelEconomyIntegrator {
         self.price_per_litre = valid;
     }
 
+    /// Goes on with the trip of `other`: it began before the car was known.
+    pub fn take_trip_from(&mut self, other: &Self) {
+        self.totals.distance_trip_km = other.totals.distance_trip_km;
+        self.totals.fuel_trip_l = other.totals.fuel_trip_l;
+        self.totals.trip_cost_before = other.totals.trip_cost_before;
+        self.totals.trip_fuel_before = other.totals.trip_fuel_before;
+        self.totals.paired_trip = other.totals.paired_trip;
+    }
+
     pub fn start_trip(&mut self) {
         self.trip_running = true;
     }
@@ -370,16 +435,19 @@ impl FuelEconomyIntegrator {
         self.totals.fuel_trip_l = 0.0;
         self.totals.trip_cost_before = 0.0;
         self.totals.trip_fuel_before = 0.0;
+        self.totals.paired_trip = PairedTotals::default();
     }
 
     pub fn reset_since_reset(&mut self) {
         self.totals.distance_since_reset_km = 0.0;
         self.totals.fuel_since_reset_l = 0.0;
+        self.totals.paired_since_reset = PairedTotals::default();
     }
 
     pub fn reset_all_time(&mut self) {
         self.totals.distance_all_time_km = 0.0;
         self.totals.fuel_all_time_l = 0.0;
+        self.totals.paired_all_time = PairedTotals::default();
         self.totals.counted_secs = 0.0;
         self.totals.skipped_secs = 0.0;
     }
@@ -389,8 +457,7 @@ impl FuelEconomyIntegrator {
         self.recent.clear();
     }
 
-    /// Gap event affecting all inputs (disconnect, pause, exclusive scan,
-    /// explicit demo-clock jump).
+    /// Gap event affecting all inputs (disconnect, pause, exclusive scan).
     pub fn on_gap_all(&mut self) {
         self.state.mark_gap_all();
         self.speed_open = false;
@@ -408,10 +475,6 @@ impl FuelEconomyIntegrator {
     }
 
     pub fn on_exclusive_scan(&mut self) {
-        self.on_gap_all();
-    }
-
-    pub fn on_demo_jump(&mut self) {
         self.on_gap_all();
     }
 
@@ -436,12 +499,15 @@ impl FuelEconomyIntegrator {
             self.on_speed_gap();
             return;
         }
-        self.has_speed_source = true;
         self.last_speed_kmh = Some(speed_kmh);
         let dt = match self.last_speed_time {
             Some(prev) if now_secs > prev => now_secs - prev,
             _ => 0.0,
         };
+        if dt > MAX_GAP_SECS {
+            self.state.mark_gap(DIST_STATE_KEY);
+            self.speed_open = false;
+        }
         if !self.speed_open && dt > 0.0 {
             self.totals.skipped_secs += dt;
         }
@@ -467,11 +533,13 @@ impl FuelEconomyIntegrator {
             if self.trip_running {
                 self.totals.distance_trip_km += delta_km;
             }
-            self.push_recent(RecentSegment {
-                dt_secs: dt,
-                distance_km: delta_km,
-                fuel_litres: 0.0,
-            });
+            if self.fuel_open && Self::fresh(self.last_fuel_time, now_secs) {
+                self.add_paired(RecentSegment {
+                    dt_secs: dt,
+                    distance_km: delta_km,
+                    fuel_litres: 0.0,
+                });
+            }
         }
         self.last_speed_time = Some(now_secs);
         self.speed_open = true;
@@ -484,12 +552,15 @@ impl FuelEconomyIntegrator {
             self.on_fuel_gap();
             return;
         }
-        self.has_fuel_source = true;
         self.last_fuel_rate_lph = Some(fuel_rate_lph);
         let dt = match self.last_fuel_time {
             Some(prev) if now_secs > prev => now_secs - prev,
             _ => 0.0,
         };
+        if dt > MAX_GAP_SECS {
+            self.state.mark_gap(FUEL_STATE_KEY);
+            self.fuel_open = false;
+        }
         let rate_l_per_sec = fuel_rate_lph / 3600.0;
         let acc = self
             .eq_integral
@@ -511,26 +582,64 @@ impl FuelEconomyIntegrator {
             if self.trip_running {
                 self.totals.fuel_trip_l += delta_l;
             }
-            self.push_recent(RecentSegment {
-                dt_secs: 0.0,
-                distance_km: 0.0,
-                fuel_litres: delta_l,
-            });
+            if self.speed_open && Self::fresh(self.last_speed_time, now_secs) {
+                self.add_paired(RecentSegment {
+                    dt_secs: 0.0,
+                    distance_km: 0.0,
+                    fuel_litres: delta_l,
+                });
+            }
         }
         self.last_fuel_time = Some(now_secs);
         self.fuel_open = true;
     }
 
-    fn push_recent(&mut self, seg: RecentSegment) {
-        self.recent_5s.push_back(seg);
-        Self::trim_by_time(&mut self.recent_5s, 5.0);
-        self.recent.push_back(seg);
-        while self.recent.len() > MAX_RECENT_SEGMENTS {
-            if let (Some(a), Some(b)) = (self.recent.pop_front(), self.recent.front_mut()) {
-                b.dt_secs += a.dt_secs;
-                b.distance_km += a.distance_km;
-                b.fuel_litres += a.fuel_litres;
-            }
+    /// Whether the other input was read at most [`MAX_GAP_SECS`] ago.
+    fn fresh(last: Option<f64>, now_secs: f64) -> bool {
+        last.is_some_and(|t| (now_secs - t).abs() <= MAX_GAP_SECS)
+    }
+
+    /// Counts an interval of one input while the other one is read as well.
+    fn add_paired(&mut self, seg: RecentSegment) {
+        let add = |to: &mut PairedTotals| {
+            to.distance_km += seg.distance_km;
+            to.fuel_l += seg.fuel_litres;
+        };
+        add(&mut self.totals.paired_all_time);
+        add(&mut self.totals.paired_since_reset);
+        if self.trip_running {
+            add(&mut self.totals.paired_trip);
+        }
+        Self::push_segment(&mut self.recent_5s, seg, SHORT_BUCKET_SECS);
+        Self::trim_by_time(&mut self.recent_5s, SHORT_WINDOW_SECS);
+        Self::push_segment(&mut self.recent, seg, RECENT_BUCKET_SECS);
+        if self.recent.len() > MAX_RECENT_SEGMENTS {
+            Self::merge_shortest(&mut self.recent);
+        }
+    }
+
+    /// Adds to the newest segment until that one is long enough. Fuel has no
+    /// time of its own, so it never opens one and the list stays short.
+    fn push_segment(buf: &mut VecDeque<RecentSegment>, seg: RecentSegment, bucket_secs: f64) {
+        match buf.back_mut() {
+            Some(last) if seg.dt_secs <= 0.0 || last.dt_secs < bucket_secs => last.add(seg),
+            _ => buf.push_back(seg),
+        }
+    }
+
+    /// Makes room by merging the two neighbours with the least time in them,
+    /// but none of the newest [`FINE_SEGMENTS`]. What is old gets coarser
+    /// evenly that way instead of ending in one big block.
+    fn merge_shortest(buf: &mut VecDeque<RecentSegment>) {
+        let old = buf.len() - FINE_SEGMENTS;
+        let Some(at) = (1..old).min_by(|&a, &b| {
+            let time = |i: usize| buf[i - 1].dt_secs + buf[i].dt_secs;
+            time(a).total_cmp(&time(b))
+        }) else {
+            return;
+        };
+        if let Some(gone) = buf.remove(at) {
+            buf[at - 1].add(gone);
         }
     }
 
@@ -557,7 +666,7 @@ impl FuelEconomyIntegrator {
     }
 
     fn window_economy(&self, kind: WindowKind, limit: f64) -> Option<f64> {
-        if !self.has_speed_source || !self.has_fuel_source || limit <= 0.0 {
+        if limit <= 0.0 {
             return None;
         }
         let mut span = 0.0;
@@ -588,9 +697,6 @@ impl FuelEconomyIntegrator {
     }
 
     pub fn economy_recent_5s(&self) -> Option<f64> {
-        if !self.has_speed_source || !self.has_fuel_source {
-            return None;
-        }
         let dist: f64 = self.recent_5s.iter().map(|s| s.distance_km).sum();
         let fuel: f64 = self.recent_5s.iter().map(|s| s.fuel_litres).sum();
         economy_km_per_l(dist, fuel)
@@ -619,31 +725,45 @@ impl FuelEconomyIntegrator {
         }
     }
 
-    pub fn economy_trip(&self) -> Option<f64> {
-        if !self.has_speed_source || !self.has_fuel_source {
-            return None;
+    /// The best guess for the kilometres ahead. The recent windows are empty
+    /// after every start, and the first minutes of a cold engine would say
+    /// far too little, so the long-term average fills them up until the car
+    /// has driven [`TAKE_OVER_KM`]. Without an average there is no value
+    /// before [`MIN_AVERAGE_KM`].
+    pub fn economy_expected(
+        &self,
+        tank_litres: Option<f64>,
+        litres_per_100km: Option<f64>,
+    ) -> Option<f64> {
+        let saved = self.totals.paired_all_time;
+        let saved_after = |km: f64| {
+            (saved.distance_km >= km)
+                .then(|| saved.economy())
+                .flatten()
+                .filter(|e| e.is_finite() && *e > 0.0)
+        };
+        let average = saved_after(GOOD_AVERAGE_KM)
+            .or_else(|| Self::economy_fuel_log(litres_per_100km))
+            .or_else(|| saved_after(MIN_AVERAGE_KM));
+        let driven: f64 = self.recent.iter().map(|s| s.distance_km).sum();
+        if driven >= TAKE_OVER_KM {
+            return self.economy_recent(tank_litres);
         }
-        economy_km_per_l(self.totals.distance_trip_km, self.totals.fuel_trip_l)
+        let average = average?;
+        let fuel: f64 = self.recent.iter().map(|s| s.fuel_litres).sum();
+        economy_km_per_l(TAKE_OVER_KM, fuel + (TAKE_OVER_KM - driven) / average)
+    }
+
+    pub fn economy_trip(&self) -> Option<f64> {
+        self.totals.paired_trip.economy()
     }
 
     pub fn economy_since_reset(&self) -> Option<f64> {
-        if !self.has_speed_source || !self.has_fuel_source {
-            return None;
-        }
-        economy_km_per_l(
-            self.totals.distance_since_reset_km,
-            self.totals.fuel_since_reset_l,
-        )
+        self.totals.paired_since_reset.economy()
     }
 
     pub fn economy_all_time(&self) -> Option<f64> {
-        if !self.has_speed_source || !self.has_fuel_source {
-            return None;
-        }
-        economy_km_per_l(
-            self.totals.distance_all_time_km,
-            self.totals.fuel_all_time_l,
-        )
+        self.totals.paired_all_time.economy()
     }
 
     pub fn economy_fuel_log(litres_per_100km: Option<f64>) -> Option<f64> {
@@ -860,29 +980,29 @@ pub fn compute_distance_to_empty(
     dte.is_finite().then_some(dte)
 }
 
-/// Normalizes a manufacturer remaining-fuel reading into litres (`l`, `gal`,
-/// `imp gal`). Rejects negative, non-finite, or unknown units.
-pub fn normalize_fuel_remaining_litres(value: f64, unit: &str) -> Option<f64> {
-    if !value.is_finite() || value < 0.0 {
-        return None;
-    }
-    match unit.trim().to_ascii_lowercase().as_str() {
-        "l" | "litre" | "litres" | "liter" | "liters" => Some(value),
-        "gal" | "us gal" | "gallon" | "gallons" => Some(value * 3.785_411_784),
-        "imp gal" | "uk gal" => Some(value * 4.546_09),
-        _ => None,
-    }
-}
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-/// Normalizes a manufacturer distance-to-empty reading into km (`km`, `mi`).
-/// Rejects negative, non-finite, or unknown units.
-pub fn normalize_distance_km(value: f64, unit: &str) -> Option<f64> {
-    if !value.is_finite() || value < 0.0 {
-        return None;
-    }
-    match unit.trim().to_ascii_lowercase().as_str() {
-        "km" | "kilometer" | "kilometers" | "kilometre" | "kilometres" => Some(value),
-        "mi" | "mile" | "miles" => Some(value * 1.609_344),
-        _ => None,
+    /// The windows hold a bounded list whatever is read and however long.
+    #[test]
+    fn the_windows_stay_small() {
+        let mut ig = FuelEconomyIntegrator::new();
+        let at = |k: i32| f64::from(k) * 0.1;
+        // Two hours of fuel rates without a speed.
+        for k in 0..72_000 {
+            ig.feed_fuel_rate(6.0, at(k));
+        }
+        assert!(ig.recent_5s.len() <= 1 && ig.recent.len() <= 1);
+        // Six hours of both.
+        for k in 72_000..288_000 {
+            ig.feed_speed(80.0, at(k));
+            ig.feed_fuel_rate(6.0, at(k));
+        }
+        assert!(ig.recent_5s.len() <= 102, "{}", ig.recent_5s.len());
+        assert!(ig.recent.len() <= MAX_RECENT_SEGMENTS);
+        assert!(ig.recent.capacity() <= 2 * MAX_RECENT_SEGMENTS);
+        let all: f64 = ig.recent.iter().map(|s| s.distance_km).sum();
+        assert!((all - ig.totals.paired_all_time.distance_km).abs() < 1e-6);
     }
 }

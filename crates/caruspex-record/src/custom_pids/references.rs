@@ -214,15 +214,36 @@ impl Sources {
 }
 
 impl Sources {
+    /// The value this name means, after [`Self::of`] settled it.
+    pub fn by_name(&self, name: &str) -> Option<i32> {
+        self.names.get(&name.to_ascii_lowercase()).copied()
+    }
+
+    /// The value with this request, after [`Self::of`] settled it.
+    pub fn by_request(&self, request: &str) -> Option<i32> {
+        self.requests.get(&number(request)?).copied()
+    }
+
     /// Which of these values come from the garage: they show a setting of the
-    /// car or work with one, also through other values of the list.
-    pub fn from_garage(&self, pids: &[CustomPid]) -> Vec<bool> {
+    /// car or work with one, also through other values of the list, and with
+    /// or without RAW(). `chained` says whether a chain delivers a standard
+    /// PID, `also` which values count as well, both because a chain can read
+    /// the garage.
+    pub fn from_garage(
+        &self,
+        pids: &[CustomPid],
+        chained: impl Fn(u8) -> bool,
+        also: impl Fn(&CustomPid) -> bool,
+    ) -> Vec<bool> {
         let found: Vec<References> = pids.iter().map(|p| references(&p.equation)).collect();
         let mut out: Vec<bool> = pids
             .iter()
             .zip(&found)
             .map(|(p, r)| {
-                r.car || BuiltInDerived::from_key(p.key).is_some_and(BuiltInDerived::from_garage)
+                r.car
+                    || BuiltInDerived::from_key(p.key).is_some_and(BuiltInDerived::from_garage)
+                    || r.pids.iter().filter_map(|r| standard_pid(r)).any(&chained)
+                    || also(p)
             })
             .collect();
         if !out.contains(&true) {
@@ -238,7 +259,8 @@ impl Sources {
             for (i, found) in found.iter().enumerate() {
                 if !out[i] {
                     let by_request = found.pids.iter().filter_map(|r| round.by_request(r));
-                    let by_name = found.names.iter().filter_map(|n| round.by_name(n));
+                    let names = found.names.iter().chain(&found.raw_names);
+                    let by_name = names.filter_map(|n| round.by_name(n));
                     out[i] = by_request.chain(by_name).any(|source| out[source]);
                     more |= out[i];
                 }
@@ -248,33 +270,6 @@ impl Sources {
             }
         }
         out
-    }
-
-    /// Continues [`Self::from_garage`] after more values were marked as coming
-    /// from the garage, so formulas that read those values are marked too.
-    pub fn propagate_from_garage(&self, pids: &[CustomPid], out: &mut [bool]) {
-        if !out.contains(&true) {
-            return;
-        }
-        let found: Vec<References> = pids.iter().map(|p| references(&p.equation)).collect();
-        let round = Round {
-            pids,
-            sources: self,
-        };
-        for _ in 0..pids.len() {
-            let mut more = false;
-            for (i, found) in found.iter().enumerate() {
-                if !out[i] {
-                    let by_request = found.pids.iter().filter_map(|r| round.by_request(r));
-                    let by_name = found.names.iter().filter_map(|n| round.by_name(n));
-                    out[i] = by_request.chain(by_name).any(|source| out[source]);
-                    more |= out[i];
-                }
-            }
-            if !more {
-                break;
-            }
-        }
     }
 }
 

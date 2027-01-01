@@ -3542,10 +3542,27 @@ fn values_from_the_garage_are_found_through_others() {
     ];
     let sources = caruspex_record::Sources::default();
     assert_eq!(
-        sources.from_garage(&list),
+        sources.from_garage(&list, |_| false, |_| false),
         [true, true, false, false, false, true]
     );
-    assert_eq!(sources.from_garage(&list[2..5]), [false; 3]);
+    assert_eq!(
+        sources.from_garage(&list[2..5], |_| false, |_| false),
+        [false; 3]
+    );
+    // Also behind RAW(), behind a PID that a chain delivers, and behind a
+    // value with a chain of its own.
+    let list = [
+        value(1, "Raw", "", "RAW(val{Litres})"),
+        value(2, "Litres", "", "car{TankCapacity}"),
+        value(3, "Coolant", "", "[0105] + 1"),
+        value(4, "Level", "221001", "A"),
+        value(5, "Double", "", "RAW(val{Level}) * 2"),
+        value(6, "Air", "", "[010F]"),
+    ];
+    assert_eq!(
+        sources.from_garage(&list, |pid| pid == 0x05, |p| p.key == 4),
+        [true, true, true, true, true, false]
+    );
 }
 
 #[test]
