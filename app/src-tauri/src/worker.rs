@@ -51,6 +51,7 @@ mod ai;
 mod ble;
 mod bmw;
 mod car_values;
+pub(crate) mod chains;
 mod clock;
 mod connect;
 mod convert;
@@ -83,10 +84,9 @@ mod used_car;
 mod watch;
 mod whole_check;
 pub(crate) mod writes;
-pub(crate) use fuel_totals::only_cars as fuel_totals_only_cars;
+pub(crate) use fuel_totals::{only_cars as fuel_totals_only_cars, path as fuel_totals_path};
 pub(crate) use kept::{only_cars, path as kept_values_path};
 pub(crate) use own_values::OwnValues;
-use own_values::StandIn;
 use truck::TruckLink;
 use used_car::USED_CAR_LIVE_SECONDS;
 
@@ -312,6 +312,8 @@ pub enum Job {
         per_litre: Option<f64>,
         from_now: bool,
     },
+    /// The garage was saved with these cars, by id and VIN.
+    GarageCars(Vec<String>),
     /// Resets one fuel-economy total independently (trip, since-reset, all-time, recent).
     ResetFuelTotals {
         scope: FuelResetScope,
@@ -503,8 +505,8 @@ pub struct Worker {
     obd_ready: bool,
     batch_refused: BTreeSet<i32>,
     poll_timer: Timer,
-    /// What the pages asked for, and of it what is read as standard PIDs;
-    /// for the rest a value of `standing` is read.
+    /// What the pages asked for; `poll_pids` is what the car is asked for it,
+    /// the rest comes from chains.
     asked_pids: Vec<i32>,
     /// True while a page measurement is running (distinct from calibration-only polling).
     page_live: bool,
@@ -523,18 +525,10 @@ pub struct Worker {
     #[cfg(target_os = "android")]
     background_service: bool,
     poll_pids: Vec<i32>,
-    standing: Vec<StandIn>,
-    /// Resolved override chains for the connected car, keyed by target.
-    active_chains:
-        std::collections::BTreeMap<caruspex_record::ChainTarget, Vec<caruspex_record::ChainStage>>,
-    /// Targets whose saved chains contained a cycle and are held unavailable.
-    chain_blocked: BTreeSet<caruspex_record::ChainTarget>,
-    /// Last input and output of each enabled chain stage, by target key.
-    chain_traces: std::collections::BTreeMap<String, Vec<serde_json::Value>>,
-    /// Latest final output of each overridden standard Mode 01 PID.
-    chain_final_pids: std::collections::HashMap<u8, Option<f64>>,
-    /// Once-per-day legacy self-reference log guard: (car, target, stage, utc_day).
-    chain_legacy_logged: std::collections::HashSet<(String, String, String, u64)>,
+    /// The cars of the garage once it was saved, by id and VIN.
+    garage_cars: Option<Vec<String>>,
+    /// The override chains of the connected car (worker/chains.rs).
+    chains: chains::Chains,
     /// What the owner set for the own and manufacturer values of this car.
     own: OwnValues,
     /// The standard PIDs the car says it has, empty while unknown.
@@ -619,6 +613,9 @@ pub struct Worker {
     /// Built-in derived values of the current custom-value round, after override chains.
     /// Filled once so formulas and direct reads share one evaluation.
     round_derived_values: std::collections::BTreeMap<i32, Option<f64>>,
+    /// The last round of own values read something from the car, not only
+    /// calculated values.
+    round_asks_car: bool,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -830,12 +827,8 @@ impl Worker {
             #[cfg(target_os = "android")]
             background_service: false,
             poll_pids: Vec::new(),
-            standing: Vec::new(),
-            active_chains: std::collections::BTreeMap::new(),
-            chain_blocked: BTreeSet::new(),
-            chain_traces: std::collections::BTreeMap::new(),
-            chain_final_pids: std::collections::HashMap::new(),
-            chain_legacy_logged: std::collections::HashSet::new(),
+            garage_cars: None,
+            chains: chains::Chains::default(),
             own: OwnValues::default(),
             supported: BTreeSet::new(),
             poll_index: 0,
@@ -877,6 +870,7 @@ impl Worker {
             lookup_tables: caruspex_record::LookupTables::new(),
             car_settings: caruspex_record::CarSettings::default(),
             round_derived_values: std::collections::BTreeMap::new(),
+            round_asks_car: false,
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
             silence: silence::Silence::default(),
@@ -1439,6 +1433,7 @@ impl Worker {
                 // Disconnecting ends the trip, as on its page. After a lost
                 // link, which does not come through here, it goes on.
                 self.trip_running = false;
+                self.fuel_totals.integrator.trip_running = false;
                 self.calibration.borrow_mut().finish();
                 self.uncalibrated.clear();
                 self.close_adapter();
@@ -1544,6 +1539,7 @@ impl Worker {
                 self.ensure_fuel_totals_loaded();
                 self.fuel_totals.integrator.set_price(per_litre, from_now);
             }
+            Job::GarageCars(ids) => self.set_garage_cars(ids),
             Job::ResetFuelTotals { scope, car } => {
                 self.reset_fuel_totals(scope, car.as_deref());
             }

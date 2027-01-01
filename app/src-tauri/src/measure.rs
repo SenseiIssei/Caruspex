@@ -67,11 +67,14 @@ impl Trip {
     pub fn set_price(&mut self, per_litre: f64, from_now: bool) {
         self.computer.set_price(per_litre, from_now);
     }
-    pub fn start(&mut self) {
+    /// Starts or goes on. True for a new trip, one that counted nothing yet.
+    pub fn start(&mut self) -> bool {
         if !self.running {
             self.computer.take_up();
         }
         self.running = true;
+        let so_far = self.computer.summary();
+        so_far.driving_seconds + so_far.gap_seconds <= 0.0
     }
     pub fn stop(&mut self) -> Value {
         self.running = false;

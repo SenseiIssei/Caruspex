@@ -1174,3 +1174,27 @@ fn a_try_cut_short_by_another_job_is_the_end_of_trying() {
     assert!(handle.shutdown(Duration::from_secs(5)));
     mute.leaves();
 }
+
+#[test]
+fn a_calculated_value_does_not_keep_a_quiet_car_awake() {
+    let ignition_off = Arc::new(AtomicBool::new(false));
+    let (mut worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(SwitchedCar::new(&ignition_off, false)),
+        protocol_order: "6".into(),
+    });
+    worker.car_quiet_after = Duration::from_millis(200);
+    worker.handle(Job::StartLive(vec![0x0C, 0x0D]));
+    // The trip page reads one of these along on every trip.
+    let economy = caruspex_record::BuiltInDerived::FuelEconomyTimeWindow;
+    worker.handle(Job::StartCustomPoll(vec![economy.key()]));
+    (0..6).for_each(|_| worker.poll_tick());
+    assert!(!worker.car_is_quiet());
+    ignition_off.store(true, Ordering::SeqCst);
+    sink.take();
+    let until = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < until && !worker.car_is_quiet() {
+        worker.poll_tick();
+    }
+    assert!(worker.car_is_quiet());
+}

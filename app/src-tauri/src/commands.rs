@@ -885,6 +885,10 @@ pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> R
     crate::worker::fuel_totals_only_cars(&state.config_dir, |id| {
         cars.iter().any(|c| c.id == id || c.vin == id)
     });
+    let ids = cars.into_iter().flat_map(|c| [c.id, c.vin]);
+    state.worker.send(crate::worker::Job::GarageCars(
+        ids.filter(|id| !id.is_empty()).collect(),
+    ));
     Ok(())
 }
 
@@ -976,6 +980,10 @@ pub(crate) fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Res
         #[cfg(mobile)]
         ai: None,
     };
+    // What the worker holds of a car must not come back into a file.
+    state
+        .worker
+        .send(crate::worker::Job::GarageCars(Vec::new()));
     let left = state.problems.wipe(|| crate::wipe::delete_all(&places));
     let mut left: Vec<String> = left.iter().map(|p| p.display().to_string()).collect();
     // A run with a folder of its own does not touch those of the user.
@@ -1594,38 +1602,14 @@ pub(crate) fn check_override_chains(
     state: State<'_, AppState>,
     chains: std::collections::BTreeMap<String, Vec<crate::worker::own_values::WorkerChainStage>>,
 ) -> Option<String> {
-    use caruspex_record::{ChainStage, ChainTarget, LocalHelper, check_cycles};
-    let mut built = std::collections::BTreeMap::new();
-    for (raw_key, stages) in &chains {
-        let Some(target) = ChainTarget::from_key(raw_key) else {
-            continue;
-        };
-        built.insert(
-            target,
-            stages
-                .iter()
-                .map(|st| ChainStage {
-                    id: st.id.clone(),
-                    owner: st.owner.clone(),
-                    formula: st.formula.clone(),
-                    helpers: st
-                        .helpers
-                        .iter()
-                        .map(|h| LocalHelper {
-                            name: h.name.clone(),
-                            equation: h.equation.clone(),
-                            keep_state: h.keep_state,
-                        })
-                        .collect(),
-                    source_key: (st.key != 0).then_some(st.key),
-                    factor: st.factor,
-                    offset: st.offset,
-                    enabled: st.enabled,
-                    keep_state: st.keep_state,
-                })
-                .collect::<Vec<_>>(),
-        );
-    }
+    use caruspex_record::{ChainTarget, check_cycles};
+    let built = chains
+        .iter()
+        .filter_map(|(key, stages)| {
+            let stages = crate::worker::chains::stages_of(stages);
+            Some((ChainTarget::from_key(key)?, stages))
+        })
+        .collect();
     let mut pool = state
         .user_pids
         .lock()
@@ -1746,8 +1730,14 @@ pub(crate) fn fuel_economy_reset(state: State<'_, AppState>, scope: String, car:
 
 #[tauri::command]
 pub(crate) fn trip_start(state: State<'_, AppState>) {
-    if let Ok(mut trip) = state.trip.lock() {
-        trip.start();
+    let new = state.trip.lock().is_ok_and(|mut trip| trip.start());
+    // The trip values begin where the trip computer does, also when it was
+    // set to zero before the car was connected.
+    if new {
+        state.worker.send(crate::worker::Job::ResetFuelTotals {
+            scope: crate::worker::FuelResetScope::Trip,
+            car: None,
+        });
     }
     state.worker.send(crate::worker::Job::SetTripRunning(true));
 }

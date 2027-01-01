@@ -560,15 +560,26 @@ impl Worker {
         let mut rows = Vec::new();
         let mut live = Vec::new();
         let mut fuel_rows = Vec::new();
+        let mut spns: Vec<u32> = (values.iter())
+            .filter(|v| !matches!(v.reading, Reading::NotAvailable))
+            .map(|v| v.spn)
+            .collect();
+        spns.dedup();
+        // Of two units with the same value the lower address counts, the
+        // engine is 00.
+        let sent = values.iter().rev().filter_map(|v| match v.reading {
+            Reading::Value(x) => Some((v.spn, x)),
+            _ => None,
+        });
+        let chained = self.run_spn_chains(sent.collect(), &spns);
         for v in values {
             let (mut value, mut state) = match v.reading {
                 Reading::Value(x) => (x, "value"),
                 Reading::Error => (0.0, "error"),
                 Reading::NotAvailable => continue,
             };
-            if let Some(chained) = self.apply_spn_chain(v.spn, (state == "value").then_some(value))
-            {
-                match chained {
+            if let Some(chained) = chained.get(&v.spn) {
+                match *chained {
                     Some(x) => {
                         value = x;
                         state = "value";
