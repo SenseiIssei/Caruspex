@@ -114,7 +114,7 @@ pub struct BlockPoint {
     pub t_s: f64,
     /// Median x reading of the block, in native x units.
     pub x: f64,
-    /// Integrated amount since the first block of the snippet.
+    /// Integrated amount since the drive started.
     pub integral: f64,
     /// Noise estimate of the block median, in native x units.
     pub sd_x: f64,
@@ -883,7 +883,6 @@ pub fn collect(drives: &[Vec<DriveSample>], trusted: Option<TrustedRange>) -> Co
                     .map(|p| p.x)
                     .collect::<Vec<_>>(),
             );
-            let f0 = part[0].integral;
             let (starts_after_jump, gap) = if c > 0 {
                 (true, 0.0)
             } else {
@@ -893,10 +892,7 @@ pub fn collect(drives: &[Vec<DriveSample>], trusted: Option<TrustedRange>) -> Co
                     Some(_) => (false, 0.0),
                 }
             };
-            let mut points = part.to_vec();
-            for p in &mut points {
-                p.integral -= f0;
-            }
+            let points = part.to_vec();
             prev_tail = Some(median(
                 &points[points.len().saturating_sub(2)..]
                     .iter()

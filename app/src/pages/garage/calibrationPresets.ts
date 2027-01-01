@@ -155,19 +155,20 @@ export function isBatteryCurve(config: CalibrationCurveConfig): boolean {
 }
 
 export interface GroupedObservations {
-  driving: Extract<CalibrationObservation, { type: "driving_snippet" }>[];
-  stops: Extract<CalibrationObservation, { type: "settled_stop" }>[];
-  steps: Extract<CalibrationObservation, { type: "step" }>[];
-  anchors: Extract<CalibrationObservation, { type: "anchor" }>[];
+  /** Relative records of automatic drives. */
+  driving: Extract<CalibrationObservation, { type: "relative" }>[];
+  /** Relative records of measured steps. */
+  steps: Extract<CalibrationObservation, { type: "relative" }>[];
+  anchors: Extract<CalibrationObservation, { type: "absolute" }>[];
 }
 
 export function groupObservations(list: CalibrationObservation[]): GroupedObservations {
-  const out: GroupedObservations = { driving: [], stops: [], steps: [], anchors: [] };
+  const out: GroupedObservations = { driving: [], steps: [], anchors: [] };
   for (const obs of list) {
-    if (obs.type === "driving_snippet") out.driving.push(obs);
-    else if (obs.type === "settled_stop") out.stops.push(obs);
-    else if (obs.type === "step") out.steps.push(obs);
-    else out.anchors.push(obs);
+    if (obs.type === "relative") {
+      if ((obs.drive ?? 0) > 0) out.driving.push(obs);
+      else out.steps.push(obs);
+    } else out.anchors.push(obs);
   }
   return out;
 }

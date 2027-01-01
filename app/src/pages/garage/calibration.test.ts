@@ -64,38 +64,21 @@ describe("calibrationPresets", () => {
 
   it("groups observations by type and formats byte sizes", () => {
     const obs: CalibrationObservation[] = [
-      { id: "a1", excluded: false, type: "anchor", x: 0.5, yObs: 0, sigma: 0.05 },
-      { id: "s1", excluded: false, type: "step", xStart: 20, xEnd: 40, deltaObs: 15, sigma: 0.1 },
-      {
-        id: "st1",
-        excluded: false,
-        type: "settled_stop",
-        drive: 1,
-        tS: 100,
-        x: 50,
-        sdX: 0.2,
-        n: 10,
-        durationS: 15,
-        sRaw: 0.1,
-        mad: 0.05,
-        range: 0.3,
-      },
+      { id: "a1", excluded: false, type: "absolute", x: 0.5, yObs: 0, sigma: 0.05 },
+      { id: "s1", excluded: false, type: "relative", xStart: 20, xEnd: 40, deltaObs: 15, sigma: 0.1 },
       {
         id: "d1",
         excluded: false,
-        type: "driving_snippet",
+        type: "relative",
         drive: 1,
-        startsAfterJump: true,
-        gap: 0,
-        durationS: 200,
-        nTrusted: 60,
-        points: [],
+        xStart: 60,
+        xEnd: 55,
+        deltaObs: -1.5,
       },
     ];
     const g = groupObservations(obs);
     expect(g.anchors).toHaveLength(1);
     expect(g.steps).toHaveLength(1);
-    expect(g.stops).toHaveLength(1);
     expect(g.driving).toHaveLength(1);
     expect(formatBytes(512)).toBe("512 B");
     expect(formatBytes(2048)).toBe("2.0 KiB");
