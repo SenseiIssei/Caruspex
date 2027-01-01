@@ -22,7 +22,8 @@ pub(super) struct FormulaValues<'a> {
 }
 
 impl<'a> FormulaValues<'a> {
-    pub fn empty() -> Self {
+    #[cfg(test)]
+    pub(super) fn empty() -> Self {
         static EMPTY: std::sync::LazyLock<HashMap<String, usize>> =
             std::sync::LazyLock::new(HashMap::new);
         Self {
@@ -31,7 +32,7 @@ impl<'a> FormulaValues<'a> {
         }
     }
 
-    pub fn get(&self, name: &str) -> Option<Option<f64>> {
+    pub(super) fn get(&self, name: &str) -> Option<Option<f64>> {
         self.index.get(name).map(|&i| self.values[i])
     }
 }
