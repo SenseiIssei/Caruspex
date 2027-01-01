@@ -48,6 +48,11 @@ const tn = translator("caruspex::Units");
 // What the trip computer can use. The worker skips what the car lacks.
 const TRIP_PIDS = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04, 0x2f];
 
+// Through the list all pages share, also for the calculated value: asked for
+// by itself it ended the manufacturer values of the other pages, and the next
+// page that started or stopped ended it in turn.
+export const startTripValues = (): Promise<void> => startLive("trip", TRIP_PIDS, { custom: [FUEL_ECONOMY_TIME_WINDOW_KEY] });
+
 // The own country first, the others by name.
 function countryOptions() {
   const here = countryHere();
@@ -230,8 +235,7 @@ export default function TripPage() {
     // Pass TRIP_PIDS through the worker's resolver, which keeps overridden
     // PIDs (e.g. a Mode 22 [012F] chain) and skips unsupported native PIDs.
     await call("trip_start");
-    await startLive("trip", [...TRIP_PIDS]);
-    await call("start_custom_poll", { keys: [FUEL_ECONOMY_TIME_WINDOW_KEY] });
+    await startTripValues();
     setLabel("pause");
     setLocked(true);
   };
