@@ -5,7 +5,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use caruspex_data::ecu_addresses::alarm_units;
-use caruspex_data::pids::find_pid;
 use caruspex_i18n::l;
 use caruspex_record::{
     BuiltInDerived, ChainTarget, CustomPid, CustomReading, Sources, USER_KEY_BASE,
@@ -387,7 +386,6 @@ impl Worker {
                 }
             }
         }
-        let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
         if own == self.own {
             return;
         }
