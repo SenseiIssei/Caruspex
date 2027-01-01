@@ -652,6 +652,17 @@ impl Worker {
         ok
     }
 
+    /// The standard PIDs that a chain running now delivers from inputs that
+    /// are requested.
+    pub(super) fn chain_delivered_pids(&self) -> Vec<i32> {
+        self.chains
+            .runs
+            .iter()
+            .map(|r| r.pid)
+            .filter(|&pid| self.chain_delivers_requested(pid))
+            .collect()
+    }
+
     /// Whether a chain decides what this standard PID shows, also by showing
     /// nothing.
     pub(super) fn is_chained(&self, pid: i32) -> bool {

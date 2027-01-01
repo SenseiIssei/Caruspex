@@ -822,6 +822,8 @@ impl Worker {
         if self.plan_fuel_poll() || !self.chains.is_empty() {
             self.share_out();
         }
+        // A user formula can ask for the fuel source itself.
+        self.note_fuel_economy_plan();
         // The next rounds fill it again, without what was left out.
         #[cfg(desktop)]
         self.measured.clear();

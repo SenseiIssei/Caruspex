@@ -233,7 +233,7 @@ pub(super) struct FuelTotalsStore {
     /// Fuel-log consumption in l/100 km for `val{FuelEconomyFuelLog}`.
     pub(super) fuel_log_l_per_100km: Option<f64>,
     /// Whether speed and a fuel-rate input were in the polling plan last time
-    /// it was checked, to notice a value dropped from polling.
+    /// it was checked, to notice an input that is no longer requested.
     pub(super) speed_in_plan: bool,
     pub(super) fuel_in_plan: bool,
     plan_known: bool,
@@ -483,20 +483,14 @@ impl Worker {
         self.note_fuel_economy_gaps(&[], &[pid]);
     }
 
-    /// Whether this input is requested now: the car is asked for it, or a
-    /// running chain produces it from inputs that are requested.
-    fn input_requested(&self, pid: i32) -> bool {
-        self.poll_pids.contains(&pid) || self.chain_delivers_requested(pid)
-    }
-
     /// Whether fuel is requested now: the car's fuel source is requested, all
     /// of its inputs for speed density. A truck sends spn{183} by itself.
-    fn fuel_requested(&self) -> bool {
+    fn fuel_requested(&self, wanted: &[i32]) -> bool {
         if self.truck_connected() {
             return true;
         }
         let source = self.chosen_fuel_source_pids();
-        !source.is_empty() && source.iter().all(|&pid| self.input_requested(pid))
+        !source.is_empty() && source.iter().all(|pid| wanted.contains(pid))
     }
 
     /// An input that is no longer requested is not a gap: nobody asks for it
@@ -505,8 +499,9 @@ impl Worker {
     /// that depend on it are invalid while it is not requested. Checks the
     /// current polling plan against the previous one.
     pub(super) fn note_fuel_economy_plan(&mut self) {
-        let speed = self.input_requested(0x0D);
-        let fuel = self.fuel_requested();
+        let wanted = self.data_wanted();
+        let speed = wanted.contains(&0x0D);
+        let fuel = self.fuel_requested(&wanted);
         if self.fuel_totals.plan_known {
             if self.fuel_totals.speed_in_plan && !speed {
                 self.fuel_totals.integrator.on_speed_not_requested();

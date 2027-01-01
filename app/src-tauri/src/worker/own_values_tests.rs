@@ -2843,3 +2843,41 @@ fn a_running_trip_polls_019d_when_it_is_the_cars_fuel_source() {
     assert!(w.poll_pids.contains(&0x0D), "{:?}", w.poll_pids);
     assert!(w.fuel_totals.fuel_in_plan);
 }
+
+#[test]
+fn a_user_formula_that_reads_the_fuel_source_makes_fuel_requested() {
+    let (mut w, _) = worker();
+    // The car has [015E], so that is its fuel source.
+    w.supported = [0x0C, 0x0D, 0x5E].into();
+    let rate = USER_KEY_BASE + 40;
+    w.user_pids
+        .lock()
+        .unwrap()
+        .push(pid(rate, "Rate", "", "[015E]*2"));
+    w.handle(Job::StartLive(vec![0x0C]));
+    assert!(!w.fuel_totals.fuel_in_plan);
+
+    // The formula asks the car for [015E] in its own round.
+    w.handle(Job::StartCustomPoll(vec![rate]));
+    assert!(w.data_wanted().contains(&0x5E), "{:?}", w.data_wanted());
+    assert!(w.fuel_totals.fuel_in_plan);
+
+    w.handle(Job::StartCustomPoll(Vec::new()));
+    assert!(!w.fuel_totals.fuel_in_plan);
+}
+
+#[test]
+fn the_data_wanted_lookup_lists_what_the_plan_polls_and_chains_deliver() {
+    let (mut w, _) = worker();
+    w.supported = [0x0C, 0x0D, 0x5E, 0x9D].into();
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    let wanted = w.data_wanted();
+    assert!(
+        wanted.contains(&0x0D) && wanted.contains(&0x5E),
+        "{wanted:?}"
+    );
+    assert!(!wanted.contains(&0x9D), "{wanted:?}");
+    for &pid in &w.poll_pids {
+        assert!(wanted.contains(&pid), "{wanted:?}");
+    }
+}

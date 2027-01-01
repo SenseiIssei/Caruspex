@@ -492,16 +492,22 @@ impl FuelEconomyIntegrator {
         self.last_fuel_rate_lph = None;
     }
 
-    /// Speed is no longer requested: closes the open distance interval and
-    /// forgets the last speed, without this being a failed reading.
+    /// Speed is no longer requested, which is not a gap: closes the open
+    /// distance interval and forgets the last speed, so nothing is added
+    /// across the time it was not requested.
     pub fn on_speed_not_requested(&mut self) {
-        self.on_speed_gap();
+        self.state.mark_not_requested(DIST_STATE_KEY);
+        self.speed_open = false;
+        self.last_speed_kmh = None;
     }
 
-    /// Fuel is no longer requested: closes the open fuel interval and forgets
-    /// the last fuel rate, without this being a failed reading.
+    /// Fuel is no longer requested, which is not a gap: closes the open fuel
+    /// interval and forgets the last fuel rate, so nothing is added across
+    /// the time it was not requested and `val{FuelRate}` has no value.
     pub fn on_fuel_not_requested(&mut self) {
-        self.on_fuel_gap();
+        self.state.mark_not_requested(FUEL_STATE_KEY);
+        self.fuel_open = false;
+        self.last_fuel_rate_lph = None;
     }
 
     /// Feeds one speed reading (km/h) at `now_secs`. Rejects negative,
@@ -1255,5 +1261,40 @@ mod battery_values_tests {
             ("Cell V min", 0.0),
         ]));
         assert_eq!(v, [Some(91.0), None, None, None, None]);
+    }
+}
+
+#[cfg(test)]
+mod not_requested_tests {
+    use super::*;
+
+    /// An input that is no longer requested adds nothing across the time it
+    /// was not requested, and has no last value while it is not requested.
+    #[test]
+    fn an_input_no_longer_requested_adds_nothing_and_has_no_value() {
+        let mut ig = FuelEconomyIntegrator::new();
+        ig.feed_speed(36.0, 0.0);
+        ig.feed_fuel_rate(6.0, 0.0);
+        ig.feed_speed(36.0, 1.0);
+        ig.feed_fuel_rate(6.0, 1.0);
+        let before = ig.snapshot();
+        assert!(before.distance_all_time_km > 0.0 && before.fuel_all_time_l > 0.0);
+
+        ig.on_speed_not_requested();
+        ig.on_fuel_not_requested();
+        assert_eq!(ig.last_speed_kmh, None);
+        assert_eq!(ig.last_fuel_rate_lph, None);
+
+        // Back after 10 s: the first readings open new intervals.
+        ig.feed_speed(36.0, 11.0);
+        ig.feed_fuel_rate(6.0, 11.0);
+        let back = ig.snapshot();
+        assert_eq!(back.distance_all_time_km, before.distance_all_time_km);
+        assert_eq!(back.fuel_all_time_l, before.fuel_all_time_l);
+        ig.feed_speed(36.0, 12.0);
+        ig.feed_fuel_rate(6.0, 12.0);
+        let later = ig.snapshot();
+        assert!(later.distance_all_time_km > back.distance_all_time_km);
+        assert!(later.fuel_all_time_l > back.fuel_all_time_l);
     }
 }
