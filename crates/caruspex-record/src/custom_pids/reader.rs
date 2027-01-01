@@ -949,6 +949,7 @@ impl<'a> CustomPidReader<'a> {
         }
         let resolved = self.resolved(pid);
         let eq = self.equation(&resolved.equation);
+        let _not_a_new_reading = super::equation::pause_curve_samples();
         let passthrough = self.lookup_tables.passthrough();
         match eq.value_with_tables(data, values, None, resolved.key, now_secs, &passthrough) {
             Ok(EquationValue::Number(v)) if v.is_finite() => Some(v),

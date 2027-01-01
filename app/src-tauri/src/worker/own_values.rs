@@ -89,6 +89,8 @@ impl Default for OwnValues {
             lookup_tables: Default::default(),
             tank_litres: None,
             fuel_empty_reading_percent: None,
+            fuel_gauge_stops_at_percent: None,
+            fuel_reliable_from_percent: None,
             fuel_reserve_below_empty_litres: None,
             engine_fuel: None,
             displacement_litres: None,

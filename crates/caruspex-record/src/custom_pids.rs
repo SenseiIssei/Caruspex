@@ -74,8 +74,9 @@ pub use chains::{
 };
 pub use csv::{legacy_header_allowed, parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::{
-    CAR_KEY_BASE, CarSetting, CarSettings, CarValue, EquationFault, EquationState, EquationValue,
-    EquationValues, LookupTables, TorqueEquation,
+    CAR_KEY_BASE, CarSetting, CarSettings, CarValue, CurveSample, EquationFault, EquationState,
+    EquationValue, EquationValues, LookupTables, TorqueEquation, start_curve_samples,
+    take_curve_samples,
 };
 pub use reader::{
     CustomPidReader, CustomReading, DirectAsk, UnitAnswer, read_custom, single_unit, values_by_unit,

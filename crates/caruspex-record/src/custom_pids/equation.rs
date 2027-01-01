@@ -1,6 +1,7 @@
 //! Torque equations: the parser into a small tree and its evaluation on the
 //! bytes of an answer.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
@@ -1526,6 +1527,72 @@ fn to_integer(v: f64) -> Option<i64> {
     Some(v.trunc() as i64)
 }
 
+/// One evaluation of a named curve `INTERP(expr:'name')`: the curve name,
+/// the input x of the call, the output y of the call, and the key of the
+/// value or stage formula that holds the call.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CurveSample {
+    pub name: String,
+    pub x: f64,
+    pub y: f64,
+    pub pid_key: i32,
+}
+
+thread_local! {
+    static CURVE_SAMPLES: RefCell<Option<Vec<CurveSample>>> = const { RefCell::new(None) };
+}
+
+/// Starts noting the named curves this thread evaluates. Samples noted
+/// before and not taken are dropped.
+pub fn start_curve_samples() {
+    CURVE_SAMPLES.with(|s| *s.borrow_mut() = Some(Vec::new()));
+}
+
+/// Stops noting and gives the samples since [`start_curve_samples`].
+pub fn take_curve_samples() -> Vec<CurveSample> {
+    CURVE_SAMPLES
+        .with(|s| s.borrow_mut().take())
+        .unwrap_or_default()
+}
+
+/// Notes nothing until the returned guard is dropped: for evaluations that
+/// are not new readings, such as the pass-through re-evaluation.
+pub(super) fn pause_curve_samples() -> CurveSamplePause {
+    let was = CURVE_SAMPLES.with(|s| s.borrow_mut().take());
+    CurveSamplePause { was }
+}
+
+pub(super) struct CurveSamplePause {
+    was: Option<Vec<CurveSample>>,
+}
+
+impl Drop for CurveSamplePause {
+    fn drop(&mut self) {
+        let was = self.was.take();
+        CURVE_SAMPLES.with(|s| {
+            let mut slot = s.borrow_mut();
+            if let (Some(before), Some(during)) = (was.as_ref(), slot.as_ref()) {
+                let _ = during;
+                let _ = before;
+            }
+            *slot = was;
+        });
+    }
+}
+
+fn note_curve_sample(name: &str, x: f64, y: f64, pid_key: i32) {
+    CURVE_SAMPLES.with(|s| {
+        if let Some(list) = s.borrow_mut().as_mut() {
+            list.push(CurveSample {
+                name: name.to_string(),
+                x,
+                y,
+                pid_key,
+            });
+        }
+    });
+}
+
 struct Evaluator<'a> {
     program: &'a Program,
     data: &'a [u8],
@@ -2457,7 +2524,7 @@ impl Evaluator<'_> {
             return Err(not_finite());
         }
         if !node.text.is_empty() {
-            return match self.tables.get(&node.text) {
+            let out = match self.tables.get(&node.text) {
                 None => Err(EquationFault::Invalid(format!(
                     "{}: {}",
                     l("Unbekannte INTERP-Tabelle", "Unknown INTERP table"),
@@ -2472,6 +2539,10 @@ impl Evaluator<'_> {
                     Ok(EquationValue::Number(interpolate_sorted(x, points)))
                 }
             };
+            if let Ok(EquationValue::Number(y)) = &out {
+                note_curve_sample(&node.text, x, *y, self.pid_key);
+            }
+            return out;
         }
         if let Some(points) = &node.interp_const {
             return Ok(EquationValue::Number(interpolate_sorted(x, points)));

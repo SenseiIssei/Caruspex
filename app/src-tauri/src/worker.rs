@@ -1391,8 +1391,10 @@ impl Worker {
     /// the calibration collectors. This runs with every tick of a
     /// measurement: a car without a curve ends it at once.
     fn collect_calibration(&self, rows: &[LiveRow]) {
+        let samples = caruspex_record::take_curve_samples();
         let mut calibration = self.calibration.borrow_mut();
         if !calibration.follows(&self.own.car) {
+            caruspex_record::start_curve_samples();
             return;
         }
         for row in rows {
@@ -1404,8 +1406,9 @@ impl Worker {
                 .get(&row.pid)
                 .copied()
                 .unwrap_or(row.value);
-            calibration.take(row, raw);
+            calibration.take(row, raw, &samples);
         }
+        caruspex_record::start_curve_samples();
     }
 
     fn emit_live(&self, rows: &[LiveRow]) {
