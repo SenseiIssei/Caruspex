@@ -177,7 +177,7 @@
     },
     "tmp_tune_tank_l": {
       "const": 50,
-      "note": "Tank capacity in litres. Raise for a bigger tank; the fuel level is tmp_tank_l divided by this."
+      "note": "Tank capacity in litres. Raise for a bigger tank; the fuel level is tmp_tank_tank_l divided by this."
     },
     "run_time": {
       "formula": "if val{tmp_shared_mode} eq 1 then 0 else val{tmp_shared_run_time_total}"

@@ -260,6 +260,10 @@
   "events": [],
   "variants": {
     "low_noise": {
+      "name": {
+        "en": "Tank simulator van (J1850 PWM, low noise, from formulas)",
+        "de": "Transporter mit Tanksimulation (J1850 PWM, geringes Rauschen)"
+      },
       "signals": {
         "tmp_tune_noise_sensor": 0.05,
         "tmp_tune_noise_slosh": 0.05,

@@ -61,7 +61,7 @@ The same seed repeats a run.
 | `wrong-fuel-sender` | CAN, a fuel sender that reads 75 % at a true level of 50 %, with slosh, and the fuel rate at 015E |
 | `random-drive-car` | CAN, a car whose driving route and physics are random and written as formulas |
 | `tank-sim-random-van` | J1850 PWM, a van whose tank and refuelling are random, with realistic noise; fuel level only from 2216C1 |
-| `tank-sim-random-van-low-noise` | J1850 PWM, the same van with low noise |
+| `tank-sim-random-van-low-noise` | J1850 PWM, the same van with low noise: the `low_noise` variant of `tank-sim-random-van` |
 
 ### Starting a pack without the page
 

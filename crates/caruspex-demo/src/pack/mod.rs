@@ -155,8 +155,8 @@ const BUILTIN: &[BuiltinPack] = &[
     },
     BuiltinPack {
         id: "tank-sim-random-van-low-noise",
-        json: include_str!("../../packs/tank-sim-random-van-low-noise.json"),
-        variant: None,
+        json: include_str!("../../packs/tank-sim-random-van.json"),
+        variant: Some("low_noise"),
     },
 ];
 
