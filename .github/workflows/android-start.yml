@@ -102,22 +102,33 @@ jobs:
           [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]
 
       - name: First start
+        timeout-minutes: 8
         run: |
           adb install caruspex-x86_64.apk
-          adb logcat -c
+          # Android 8 cannot always do that, and then it does not matter.
+          adb logcat -c || true
           adb shell monkey -p dev.senseiissei.caruspex -c android.intent.category.LAUNCHER 1
           sleep 45
           # Under load adb sometimes hangs up.
-          again() { for _ in 1 2 3 4 5; do "$@" && return; sleep 5; adb wait-for-device; done; return 1; }
+          again() { for _ in 1 2 3 4 5; do timeout 30 "$@" && return; sleep 5; done; return 1; }
           again adb logcat -d > logcat.txt
           again adb shell screencap -p /data/local/tmp/first-start.png
           again adb pull /data/local/tmp/first-start.png first-start.png
-          adb shell dumpsys meminfo dev.senseiissei.caruspex | sed -n 1,40p
-          if grep -E 'UnsatisfiedLinkError|FATAL EXCEPTION|Fatal signal|CANNOT LINK' logcat.txt; then
+          timeout 30 adb shell dumpsys meminfo dev.senseiissei.caruspex | sed -n 1,40p
+          if grep -E 'UnsatisfiedLinkError|CANNOT LINK|AndroidRuntime: Process: dev.senseiissei.caruspex|>>> dev.senseiissei.caruspex' logcat.txt; then
             echo "::error::The app did not start." >&2
             exit 1
           fi
           again adb shell pidof dev.senseiissei.caruspex
+
+      - name: The emulator, when it went wrong
+        if: failure()
+        run: |
+          timeout 10 adb devices || true
+          pgrep -af qemu || echo "The emulator has ended."
+          free -m
+          sudo dmesg | tail -5
+          tail -20 emulator.log
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
