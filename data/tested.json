@@ -101,14 +101,14 @@
  {
   "car": "Opel Combo E, 2020",
   "interface": "adapter",
-  "adapter": "ELM327 v2.3, Bluetooth LE",
+  "adapter": "ELM327 v2.3, USB and Bluetooth LE",
   "version": "0.41.0",
   "date": "2027-01-01",
-  "works": [["obd"], ["faults", "engine"]],
-  "open": [["single"]],
-  "issues": [690],
+  "works": [["obd"], ["faults", "engine", "abs"]],
+  "open": [["sometimes", "abs"]],
+  "issues": [690, 692],
   "log": false,
-  "note": "Android app. Vauxhall Combo Life on the PSA platform K9. Engine (6A8) and front camera (74A) read over UDS, the brakes (6AD) answered but did not let their faults be read."
+  "note": "Vauxhall Combo Life on the PSA platform K9. Engine (6A8), brakes (6AD) and front camera (74A) read over UDS with the USB adapter on Windows. Over Bluetooth on Android the faults of the brakes could not be read once."
  },
  {
   "car": "Opel Zafira B, 2012",

@@ -16,7 +16,8 @@
 # Added 2026-12-23: 590, 6AD, 6B5 and 74A. They answered on a Mokka-e of 2023 in the car file
 #   cars/stellantis-ecmp.json of "Esco EV OBD Scanner car files by Esa Pelttari"
 #   (github.com/EsaHub/EscoEvObdScanner at 722f12c203, CC BY 4.0), and opendbc or evDash name them
-#   for PSA.
+#   for PSA. A Combo of 2020 answered at 6AD and 74A as well, and both gave their faults
+#   (github.com/SenseiIssei/Caruspex/issues/692).
 # Added 2026-12-31: 241, 242 and 243. They answered on an Astra of 2019 (tests/test_cases/2019 of
 #   github.com/OBDb/VauxhallOpel-Astra at bb9b9e29b8, CC BY-SA 4.0). 7E2, 7E4, 7E7, 257 and 258 are
 #   read by OVMS (github.com/openvehicles/Open-Vehicle-Monitoring-System-3 at 962227e04f, MIT),
@@ -30,9 +31,9 @@ OPEL,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,Corsa-e and Mokka;
 OPEL,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Corsa-e and Mokka; OBDb 2020 to 2023,
 OPEL,hybrid,6A6,686,11,Antriebsmotor,Drive motor,Corsa-e and Mokka; OBDb 2023,
 OPEL,charger,590,58F,11,Ladegerät,Charger,with DC/DC converter; Mokka-e 2023; Esco; evDash,
-OPEL,brakes,6AD,68D,11,Bremsen und ABS,Brakes and ABS,Mokka-e 2023; Esco; opendbc,
+OPEL,brakes,6AD,68D,11,Bremsen und ABS,Brakes and ABS,Mokka-e 2023; Combo 2020; Esco; opendbc,
 OPEL,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),Mokka-e 2023; Esco; opendbc,
-OPEL,other,74A,64A,11,Frontkamera,Front camera,Mokka-e 2023; Esco; opendbc,
+OPEL,other,74A,64A,11,Frontkamera,Front camera,Mokka-e 2023; Combo 2020; Esco; opendbc,
 OPEL,body,241,641,11,Bordnetzsteuergerät (BCM),Body control (BCM),Astra 2019; OBDb; Ampera in OVMS,
 OPEL,steering,242,642,11,Lenkhilfe (EPS),Power steering (EPS),Astra 2019; OBDb,
 OPEL,brakes,243,643,11,Bremsen und ABS,Brakes and ABS,Astra 2019; OBDb; a Zafira B of 2012 answers too (#687),
