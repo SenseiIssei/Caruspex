@@ -54,7 +54,7 @@ export function cleanBoards(raw: unknown): Board[] {
     .map((b) => ({
       name: typeof b.name === "string" ? b.name.slice(0, MAX_NAME) : "",
       tiles: (b.tiles as Partial<GarageBoardTile>[])
-        .filter((x) => typeof x?.value === "string" && /^(pid:\d+$|pack\||own\||tile:fuel-below-empty$|tile:dte-below-empty$)/.test(x.value))
+        .filter((x) => typeof x?.value === "string" && /^(pid:\d+$|pack\||own\||tile:fuel-below-empty$)/.test(x.value))
         .slice(0, MAX_TILES)
         .map((x) => ({ value: x.value!, form: pick(FORMS, x.form), size: pick(SIZES, x.size) })),
     }));

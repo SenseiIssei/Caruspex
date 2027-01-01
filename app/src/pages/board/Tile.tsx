@@ -10,14 +10,8 @@ import { outside, type Limit } from "../../lib/limits";
 import { NO_NUMBER, notANumber } from "../../lib/ownText";
 import { shownRange, shownText, shownUnit, tooMuch, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
-import {
-  DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY,
-  DISTANCE_TO_EMPTY_KEY,
-  FUEL_BELOW_EMPTY_KEY,
-  FUEL_BELOW_EMPTY_PERCENT_KEY,
-  isDerivedKey,
-} from "../../state/derivedValues";
-import { COMBINED_FUEL_REF, DTE_RESERVE_REF, FUEL_LEVEL_PID, evalCombinedFuelState, type FuelTrustedRange } from "./fuelTile";
+import { FUEL_BELOW_EMPTY_PERCENT_KEY, isDerivedKey } from "../../state/derivedValues";
+import { COMBINED_FUEL_REF, FUEL_LEVEL_PID, evalCombinedFuelState, type FuelTrustedRange } from "./fuelTile";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
 import { live, liveFrames } from "../../state/session";
@@ -107,19 +101,9 @@ export const Tile = memo(function Tile({ tile, value, missing, histories, waitin
   const limit = useLimits()[value?.key ?? -1];
   const range = value?.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
   const isCombinedFuel = tile.value === COMBINED_FUEL_REF;
-  const isDte = tile.value === DTE_RESERVE_REF;
-  const keys = isCombinedFuel
-    ? [FUEL_LEVEL_PID, FUEL_BELOW_EMPTY_PERCENT_KEY]
-    : isDte
-      ? [DISTANCE_TO_EMPTY_KEY, FUEL_BELOW_EMPTY_KEY, DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY]
-      : [value?.key ?? -1];
-  // The normal tiles draw again only when what they show changes, as before.
-  const special = isCombinedFuel || isDte;
-  const picked = useLive<string | LiveRow | undefined>(keys, (row) =>
-    special ? row : pictureOf(row, range, limit, tile.form !== "number"),
-  );
-  const rows = picked as readonly (LiveRow | undefined)[];
-  const picture = special ? pictureOf(rows[0], range, limit, tile.form !== "number") : (picked[0] as string);
+  const keys = isCombinedFuel ? [FUEL_LEVEL_PID, FUEL_BELOW_EMPTY_PERCENT_KEY] : [value?.key ?? -1];
+  const rows = useLive(keys, (row) => row);
+  const picture = pictureOf(rows[0], range, limit, tile.form !== "number");
   const name = value?.name ?? refName(tile.value);
   if (!value || missing) {
     return (
@@ -180,31 +164,6 @@ export const Tile = memo(function Tile({ tile, value, missing, histories, waitin
             <span>{`${localeNumber(shown, places)} ?`}</span>
             <small className="ltr">{unit}</small>
           </div>
-        </>
-      );
-    }
-  }
-  if (isDte) {
-    const belowRow = rows[1];
-    const reserveRow = rows[2];
-    const belowActive = Boolean(belowRow && !belowRow.text && Number.isFinite(belowRow.value) && belowRow.value < 0);
-    if (belowActive) {
-      const unit = shownUnit(value.unit, value.name);
-      const reservePic = pictureOf(reserveRow, range, limit, false);
-      const rText = reservePic.startsWith("t") ? reservePic.slice(1) : null;
-      const rRead = reservePic !== "" && reservePic !== "m" && rText === null;
-      const rPlaces = rRead ? Number(reservePic[1]) : 0;
-      const rNum = rRead ? Number(reservePic.slice(2)) : null;
-      // No reserve distance: blank, like the other calculated values.
-      const rFigures = rNum === null ? "" : localeNumber(rNum, rPlaces);
-      return (
-        <>
-          <div className="board-name">{name}</div>
-          <div className={`board-number num below-empty${rText !== null ? " text" : ""}`}>
-            <span>{rText ?? rFigures}</span>
-            {rText === null && rNum !== null ? <small className="ltr">{unit}</small> : null}
-          </div>
-          <div className="board-below-note">{tr("Nur Reserveschätzung. Kraftstoff kann jederzeit ausgehen.")}</div>
         </>
       );
     }
