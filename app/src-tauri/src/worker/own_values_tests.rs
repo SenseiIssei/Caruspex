@@ -1928,3 +1928,31 @@ fn raw_means_a_calculated_value_without_its_chain() {
     near(readings[0].value.value, 7.0);
     near(readings[1].value.value, 7025.0);
 }
+
+#[test]
+fn a_shown_calculated_value_asks_for_what_it_is_worked_out_from() {
+    use caruspex_record::BuiltInDerived;
+    let (mut w, _) = worker();
+    w.obd_ready = true;
+    w.supported = [0x0C, 0x0D, 0x10, 0x2F].into();
+
+    // Nobody shows one: nothing is asked for them.
+    w.start_live(vec![0x0C]);
+    assert_eq!(w.poll_pids, [0x0C]);
+
+    w.start_custom_poll(vec![BuiltInDerived::FuelRate.key()]);
+    assert_eq!(w.poll_pids, [0x0C, 0x10]);
+    w.start_custom_poll(vec![BuiltInDerived::DistanceTrip.key()]);
+    assert_eq!(w.poll_pids, [0x0C, 0x0D]);
+    w.start_custom_poll(vec![BuiltInDerived::DistanceToEmpty.key()]);
+    assert_eq!(w.poll_pids, [0x0C, 0x0D, 0x10, 0x2F]);
+
+    // Never what the car does not have.
+    w.supported = [0x0C, 0x0D].into();
+    w.start_custom_poll(vec![BuiltInDerived::FuelRemaining.key()]);
+    assert_eq!(w.poll_pids, [0x0C]);
+
+    // The page is closed: nothing goes on behind it.
+    w.stop_page_live();
+    assert!(w.fuel_poll_pids.is_empty() && !w.poll_timer.active);
+}

@@ -41,6 +41,7 @@ impl Worker {
             return;
         }
         self.asked_pids = pids;
+        self.plan_fuel_poll();
         self.share_out();
         if !self.obd_ready {
             let was_page = self.page_live;
@@ -114,6 +115,7 @@ impl Worker {
         let was_page = self.page_live;
         self.asked_pids.clear();
         self.custom_poll_keys.clear();
+        self.plan_fuel_poll();
         self.forget_chain_inputs();
         self.live_timing = false;
         self.page_live = false;
@@ -147,6 +149,7 @@ impl Worker {
         self.live_timing = false;
         self.asked_pids.clear();
         self.custom_poll_keys.clear();
+        self.plan_fuel_poll();
         self.forget_chain_inputs();
         // Nothing reads the session values any more: back to the default
         // session before the adapter does anything else.
@@ -175,24 +178,49 @@ impl Worker {
         self.has_cal_poll() || !self.trip_poll_pids.is_empty() || !self.fuel_poll_pids.is_empty()
     }
 
-    /// The standard PIDs "Collect fuel and distance data" polls in the
-    /// background: speed, the first supported fuel-rate source in the default
+    /// Settles anew what is read for the calculated values. Says whether that
+    /// changed something.
+    fn plan_fuel_poll(&mut self) -> bool {
+        let needs = self.fuel_poll_needs();
+        let changed = needs != self.fuel_poll_pids;
+        self.fuel_poll_pids = needs;
+        changed
+    }
+
+    /// Speed, fuel rate and fuel level: what of them the calculated values on
+    /// the open page are worked out from, by themselves or in a formula.
+    fn shown_fuel_inputs(&self) -> [bool; 3] {
+        let mut needs = [false; 3];
+        for pid in self.with_sources(&self.custom_poll_keys).list {
+            if let Some(derived) = BuiltInDerived::from_key(pid.key) {
+                for (need, more) in needs.iter_mut().zip(derived.inputs()) {
+                    *need |= more;
+                }
+            }
+        }
+        needs
+    }
+
+    /// The standard PIDs the calculated values on the page need, and those
+    /// "Collect fuel and distance data" polls in the background: speed, the first supported fuel-rate source in the default
     /// order ([015E], [0110], speed density), and fuel level, when the car
     /// supports them or a chain supplies them. Never an unsupported PID.
     pub(super) fn fuel_poll_needs(&self) -> Vec<i32> {
-        if !self.own.collect_fuel_data
-            || !self.own.integrator_on
-            || !self.obd_ready
-            || self.truck_connected()
-        {
+        if !self.own.integrator_on || !self.obd_ready || self.truck_connected() {
             return Vec::new();
         }
+        let [speed, fuel, level] = if self.own.collect_fuel_data {
+            [true; 3]
+        } else {
+            self.shown_fuel_inputs()
+        };
         let has = |pid: i32| self.car_has(pid) || self.pid_chain(pid).is_some();
         let mut out = Vec::new();
-        if has(0x0D) {
+        if speed && has(0x0D) {
             out.push(0x0D);
         }
-        if has(0x5E) {
+        if !fuel {
+        } else if has(0x5E) {
             out.push(0x5E);
         } else if has(0x10) {
             out.push(0x10);
@@ -205,7 +233,7 @@ impl Worker {
         } else if has(0x9D) {
             out.push(0x9D);
         }
-        if has(0x2F) {
+        if level && has(0x2F) {
             out.push(0x2F);
         }
         out
@@ -767,6 +795,9 @@ impl Worker {
         }
         let before = self.polled_with_sources();
         self.custom_poll_keys = keys;
+        if self.plan_fuel_poll() || !self.chains.is_empty() {
+            self.share_out();
+        }
         // The next rounds fill it again, without what was left out.
         #[cfg(desktop)]
         self.measured.clear();

@@ -3,6 +3,7 @@
 import type { BoardValue } from "../pages/board/values";
 import { createStore } from "../lib/store";
 import { isCarSettingKey } from "./carSettings";
+import { carCanHave, isDerivedKey } from "./derivedValues";
 
 // Whether the page fills the screen. The start page opens it that way.
 export const allValues = createStore<{ full: boolean }>({ full: false });
@@ -38,6 +39,7 @@ export function sectionsOf(values: Iterable<BoardValue>, supported: readonly num
       if (has.has(v.pid)) standard.values.push(v);
       continue;
     }
+    if (isDerivedKey(v.key) && !carCanHave(v.key, has)) continue;
     const [kind, pack] = v.ref.split("|");
     if (kind === "pack" && !forCar.has(pack!)) continue;
     let section = others.get(v.group);

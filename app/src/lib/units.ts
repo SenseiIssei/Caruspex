@@ -161,6 +161,11 @@ export function fromShown(value: number, unit: string, name?: string): number {
 // Rolling without using fuel is endless in km/l and nothing in l/100 km.
 export const shownText = (text: string, unit: string): string => (text === "∞" && turned(unit) ? "0" : text);
 
+// The first metres after the engine start make four digits of it, and they
+// tell nobody anything.
+const MUCH = 100;
+export const tooMuch = (value: number, unit: string): string | null => (turned(unit) && value < 100 / MUCH ? `> ${localeNumber(MUCH, 0)}` : null);
+
 // A gallon is a lot: without another digit the consumption at idle is 0.2 all
 // day. A millibar is tiny in psi and needs two.
 export function shownDigits(unit: string, decimals: number): number {

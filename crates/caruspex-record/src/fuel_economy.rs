@@ -914,6 +914,24 @@ impl BuiltInDerived {
     ///
     /// The built-in derived values stay withheld, as direct live reads already
     /// marked them.
+    /// What it is worked out from: speed, fuel rate and fuel level.
+    pub const fn inputs(self) -> [bool; 3] {
+        match self {
+            Self::DistanceTrip | Self::DistanceSinceReset | Self::DistanceAllTime => {
+                [true, false, false]
+            }
+            Self::FuelRate
+            | Self::FuelUsedTrip
+            | Self::FuelUsedSinceReset
+            | Self::FuelUsedAllTime
+            | Self::TripFuelCost => [false, true, false],
+            Self::FuelEconomyFuelLog | Self::FuelPrice => [false; 3],
+            Self::FuelRemaining => [false, false, true],
+            Self::DistanceToEmpty => [true; 3],
+            _ => [true, true, false],
+        }
+    }
+
     pub const fn from_garage(self) -> bool {
         let _ = self;
         true

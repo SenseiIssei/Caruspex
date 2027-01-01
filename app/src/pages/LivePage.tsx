@@ -23,7 +23,7 @@ import { pidListCsv } from "../lib/pidList";
 import { ReadingTime } from "../lib/readingTime";
 import { notANumber } from "../lib/ownText";
 import { SampleLog } from "../lib/sampleLog";
-import { fromShown, limitQuantity, shownText, shownUnit, toShown, turned, useUnits } from "../lib/units";
+import { fromShown, limitQuantity, shownText, shownUnit, tooMuch, toShown, turned, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { carSettingRows, isCarSettingKey } from "../state/carSettings";
 import { derivedRows, isDerivedKey } from "../state/derivedValues";
@@ -76,7 +76,7 @@ interface TableSource {
 }
 
 const shown = (value: number | undefined, row: LiveRow) =>
-  value === undefined ? "" : <span className="ltr live-value">{localeNumber(toShown(value, row.unit, row.name), 2)}</span>;
+  value === undefined ? "" : <span className="ltr live-value">{tooMuch(value, row.unit) ?? localeNumber(toShown(value, row.unit, row.name), 2)}</span>;
 
 // A limit is kept in the unit of the car and shown in the one of the user;
 // this is the text of its field, with a dot as the field reads it.
@@ -131,7 +131,7 @@ const LiveTableRow = memo(function LiveTableRow({
         {row.reason ? <div className="live-reason muted">{row.reason}</div> : null}
       </td>
       <td className={cx("num", (row.warn || over) && "warn")} title={row.reason || row.text || undefined}>
-        <span className="ltr live-value">{row.text ? shownText(row.text, row.unit) : localeNumber(toShown(row.value, row.unit, row.name), 2)}</span>
+        <span className="ltr live-value">{row.text ? shownText(row.text, row.unit) : tooMuch(row.value, row.unit) ?? localeNumber(toShown(row.value, row.unit, row.name), 2)}</span>
       </td>
       <td className="muted"><span className="ltr">{shownUnit(row.unit, row.name)}</span></td>
       <td className="num muted">{shown(min, row)}</td>

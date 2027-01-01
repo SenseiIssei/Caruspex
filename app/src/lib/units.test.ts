@@ -18,7 +18,7 @@ import {
   shownRange,
   shownText,
   shownUnit,
-  toShown,
+  tooMuch, toShown,
   turned,
 } from "./units";
 
@@ -97,6 +97,9 @@ describe("units", () => {
     expect(quantity(20, "km/l", 1)).toBe("5,0 l/100 km");
     expect(fromShown(5, "km/l")).toBe(20);
     expect(shownText("∞", "km/l")).toBe("0");
+    expect(tooMuch(0.08, "km/l")).toBe("> 100");
+    expect(tooMuch(5, "km/l")).toBeNull();
+    expect(tooMuch(0.08, "l")).toBeNull();
     expect(shownText("∞", "km")).toBe("∞");
     expect(turned("km/l")).toBe(true);
     setUnits({ units: "us", currency: "USD" });

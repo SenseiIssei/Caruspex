@@ -75,6 +75,12 @@
 }
 [dir="rtl"] .garage-trend-chart { transform: scaleX(-1); }
 
+.garage-stages { display: flex; flex-direction: column; gap: 10px; margin: 0; padding-inline-start: 22px; }
+.garage-stages > li { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-flat); }
+.garage-stages > li::marker { color: var(--text-muted); }
+.garage-stage-text { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.garage-chains h3 { margin: 6px 0 0; }
+.garage-fuel-data { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
 .garage-form { grid-template-columns: minmax(130px, 190px) minmax(0, 1fr); }
 .garage-form-control { display: flex; align-items: center; min-width: 0; }
 .garage-form-control .select, .garage-form-control .input { width: 100%; }

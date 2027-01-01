@@ -475,6 +475,12 @@ pub(crate) fn stages_of(stages: &[WorkerChainStage]) -> Vec<ChainStage> {
         .collect()
 }
 
+impl Chains {
+    pub(super) fn is_empty(&self) -> bool {
+        self.active.is_empty()
+    }
+}
+
 impl Worker {
     /// Builds the chains from what the owner set: the chains themselves, and
     /// every value that stands in for a standard PID as the first stage of
