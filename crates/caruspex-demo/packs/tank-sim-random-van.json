@@ -314,10 +314,10 @@
       "formula": "val{tmp_noise_sender_pct} * 328"
     },
     "fuel_rate_raw": {
-      "formula": "val{tmp_fuel_fuel_rate} * 20"
+      "formula": "val{tmp_fuel_rate} * 20"
     },
     "maf_raw": {
-      "formula": "val{tmp_fuel_fuel_rate} * 3.0420833 * 100"
+      "formula": "val{tmp_fuel_rate} * 3.0420833 * 100"
     },
     "rpm": {
       "formula": "if val{tmp_shared_phase} eq 0 then 0 else if val{speed} lt 0.5 then 720 + 30 * SIN(val{tmp_shared_t_s} * 0.7) else MIN(5200:MAX(720:1100 + val{speed} * 21 + MAX(0:val{tmp_drive_accel_mps2}) * 350))"
@@ -385,56 +385,56 @@
     "tmp_shared_prev_brake_s": {
       "formula": "FEEDBACK(val{tmp_drive_brake_s}:8)"
     },
-    "tmp_d_class": {
+    "tmp_trip_d_class": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_chain": {
+    "tmp_trip_d_chain": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_chain_n": {
+    "tmp_trip_d_chain_n": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_dist": {
+    "tmp_trip_d_dist": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_cruise": {
+    "tmp_trip_d_cruise": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_legs": {
+    "tmp_trip_d_legs": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_cons": {
+    "tmp_trip_d_cons": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_step": {
+    "tmp_trip_d_step": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_stepfrac": {
+    "tmp_trip_d_stepfrac": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_stepdir": {
+    "tmp_trip_d_stepdir": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_stepmag": {
+    "tmp_trip_d_stepmag": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
     "tmp_trip_class_chain": {
       "formula": "KEEP(val{tmp_shared_prev_chain_left} gt 0:until=val{tmp_shared_gap_over})"
     },
     "tmp_trip_u_class_eff": {
-      "formula": "if val{tmp_trip_class_chain} then 0.95 else val{tmp_d_class}"
+      "formula": "if val{tmp_trip_class_chain} then 0.95 else val{tmp_trip_d_class}"
     },
     "tmp_trip_chain_left": {
-      "formula": "KEEP(if val{tmp_shared_prev_chain_left} gt 0 then val{tmp_shared_prev_chain_left} - 1 else if val{tmp_d_class} ge 0.9 and val{tmp_d_chain} lt 0.45 then 1 + INT(val{tmp_d_chain_n} * 2) else 0:until=val{tmp_shared_gap_over})"
+      "formula": "KEEP(if val{tmp_shared_prev_chain_left} gt 0 then val{tmp_shared_prev_chain_left} - 1 else if val{tmp_trip_d_class} ge 0.9 and val{tmp_trip_d_chain} lt 0.45 then 1 + INT(val{tmp_trip_d_chain_n} * 2) else 0:until=val{tmp_shared_gap_over})"
     },
     "tmp_trip_cruise_kmh": {
-      "formula": "KEEP(INTERP(val{tmp_trip_u_class_eff}:'cruise_min_kmh') + INTERP(val{tmp_trip_u_class_eff}:'cruise_span_kmh') * val{tmp_d_cruise}:until=val{tmp_shared_gap_over})"
+      "formula": "KEEP(INTERP(val{tmp_trip_u_class_eff}:'cruise_min_kmh') + INTERP(val{tmp_trip_u_class_eff}:'cruise_span_kmh') * val{tmp_trip_d_cruise}:until=val{tmp_shared_gap_over})"
     },
     "tmp_trip_n_legs": {
-      "formula": "INTERP(val{tmp_trip_u_class_eff}:'legs_base') + INT(val{tmp_d_legs} * INTERP(val{tmp_trip_u_class_eff}:'legs_span'))"
+      "formula": "INTERP(val{tmp_trip_u_class_eff}:'legs_base') + INT(val{tmp_trip_d_legs} * INTERP(val{tmp_trip_u_class_eff}:'legs_span'))"
     },
     "tmp_trip_draw_km": {
-      "formula": "INTERP(val{tmp_trip_u_class_eff}:'dist_min_km') + INTERP(val{tmp_trip_u_class_eff}:'dist_span_km') * val{tmp_d_dist}"
+      "formula": "INTERP(val{tmp_trip_u_class_eff}:'dist_min_km') + INTERP(val{tmp_trip_u_class_eff}:'dist_span_km') * val{tmp_trip_d_dist}"
     },
     "tmp_trip_class_min_km": {
       "formula": "INTERP(val{tmp_trip_u_class_eff}:'dist_min_km')"
@@ -446,16 +446,16 @@
       "formula": "KEEP(val{tmp_trip_n_legs} - val{tmp_trip_legs_left}:until=val{tmp_shared_prep_leg})"
     },
     "tmp_trip_cons1": {
-      "formula": "21.6 * MAX(0.45:1 + val{tmp_tune_consumption_variation} * (-0.22 + 0.5 * val{tmp_d_cons}))"
+      "formula": "21.6 * MAX(0.45:1 + val{tmp_tune_consumption_variation} * (-0.22 + 0.5 * val{tmp_trip_d_cons}))"
     },
     "tmp_trip_has_step": {
-      "formula": "val{tmp_tune_consumption_variation} gt 0 and val{tmp_trip_u_class_eff} ge 0.35 and val{tmp_d_step} lt 0.65"
+      "formula": "val{tmp_tune_consumption_variation} gt 0 and val{tmp_trip_u_class_eff} ge 0.35 and val{tmp_trip_d_step} lt 0.65"
     },
     "tmp_trip_step_frac": {
-      "formula": "if val{tmp_trip_has_step} then 0.3 + 0.4 * val{tmp_d_stepfrac} else 1.1"
+      "formula": "if val{tmp_trip_has_step} then 0.3 + 0.4 * val{tmp_trip_d_stepfrac} else 1.1"
     },
     "tmp_trip_step_factor": {
-      "formula": "INTERP(val{tmp_d_stepdir}:'step':0=-0.25 + 0.11 * val{tmp_d_stepmag}:0.5=0.22 + 0.23 * val{tmp_d_stepmag}:1=0.22 + 0.23 * val{tmp_d_stepmag})"
+      "formula": "INTERP(val{tmp_trip_d_stepdir}:'step':0=-0.25 + 0.11 * val{tmp_trip_d_stepmag}:0.5=0.22 + 0.23 * val{tmp_trip_d_stepmag}:1=0.22 + 0.23 * val{tmp_trip_d_stepmag})"
     },
     "tmp_trip_cons2": {
       "formula": "if val{tmp_trip_has_step} then 21.6 * MAX(0.4:val{tmp_trip_cons1} / 21.6 * (1 + val{tmp_tune_consumption_variation} * val{tmp_trip_step_factor})) else val{tmp_trip_cons1}"
@@ -475,23 +475,23 @@
     "tmp_trip_drive_km": {
       "formula": "KEEP(if val{tmp_trip_fuel_needed_l} le val{tmp_trip_fuel_usable_l} or val{tmp_trip_draw_km} le val{tmp_trip_safe_km} then val{tmp_trip_draw_km} else MAX(val{tmp_trip_class_min_km}:val{tmp_trip_safe_km}):until=val{tmp_shared_gap_over})"
     },
-    "tmp_l_legcruise": {
+    "tmp_drive_l_legcruise": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_prep_leg})"
     },
-    "tmp_l_accel": {
+    "tmp_drive_l_accel": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_prep_leg})"
     },
-    "tmp_l_brake": {
+    "tmp_drive_l_brake": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_prep_leg})"
     },
     "tmp_drive_leg_cruise": {
-      "formula": "KEEP(MIN(140:MAX(20:val{tmp_trip_cruise_kmh} * (0.88 + 0.24 * val{tmp_l_legcruise}))):until=val{tmp_shared_prep_leg})"
+      "formula": "KEEP(MIN(140:MAX(20:val{tmp_trip_cruise_kmh} * (0.88 + 0.24 * val{tmp_drive_l_legcruise}))):until=val{tmp_shared_prep_leg})"
     },
     "tmp_drive_accel_s": {
-      "formula": "KEEP(MIN(22:MAX(5:val{tmp_drive_leg_cruise} / 3.6 / (1.4 + 1 * val{tmp_l_accel}))):until=val{tmp_shared_prep_leg})"
+      "formula": "KEEP(MIN(22:MAX(5:val{tmp_drive_leg_cruise} / 3.6 / (1.4 + 1 * val{tmp_drive_l_accel}))):until=val{tmp_shared_prep_leg})"
     },
     "tmp_drive_brake_s": {
-      "formula": "KEEP(MIN(18:MAX(4:val{tmp_drive_leg_cruise} / 3.6 / (1.8 + 1.4 * val{tmp_l_brake}))):until=val{tmp_shared_prep_leg})"
+      "formula": "KEEP(MIN(18:MAX(4:val{tmp_drive_leg_cruise} / 3.6 / (1.8 + 1.4 * val{tmp_drive_l_brake}))):until=val{tmp_shared_prep_leg})"
     },
     "tmp_drive_leg_km": {
       "formula": "val{tmp_trip_drive_km} / val{tmp_trip_n_legs}"
@@ -517,62 +517,62 @@
     "tmp_drive_accel_mps2": {
       "formula": "RATE(val{speed}) / 3.6"
     },
-    "tmp_d_warm": {
+    "tmp_stop_d_warm": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
     "tmp_stop_warm_len_s": {
-      "formula": "15 + 15 * val{tmp_d_warm}"
+      "formula": "15 + 15 * val{tmp_stop_d_warm}"
     },
     "tmp_stop_len_s": {
       "formula": "KEEP(18 + 20 * RANDOM():until=val{tmp_shared_leg_over})"
     },
-    "tmp_g_gap": {
+    "tmp_stop_g_gap": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
     "tmp_stop_gap_len_s": {
-      "formula": "if val{tmp_trip_chain_left} gt 0 then 900 + 1800 * val{tmp_g_gap} else 1800 + 106200 * val{tmp_g_gap}"
+      "formula": "if val{tmp_trip_chain_left} gt 0 then 900 + 1800 * val{tmp_stop_g_gap} else 1800 + 106200 * val{tmp_stop_g_gap}"
     },
-    "tmp_fuel_fuel_rate": {
+    "tmp_fuel_rate": {
       "formula": "if val{tmp_shared_phase} eq 0 then 0 else if val{tmp_shared_phase} ne 2 then val{tmp_tune_idle_fuel_lph} else if val{tmp_drive_leg_time} lt val{tmp_drive_accel_end_s} then MAX(val{tmp_tune_idle_fuel_lph}:0.5 * val{tmp_drive_leg_cruise} / 100 * val{tmp_trip_cons_now} * (1 + 0.35 * MAX(0:val{tmp_drive_accel_mps2}))) else if val{tmp_drive_leg_time} lt val{tmp_drive_cruise_end_s} then MAX(val{tmp_tune_idle_fuel_lph}:val{tmp_drive_leg_cruise} / 100 * val{tmp_trip_cons_now}) else if val{speed} gt 0 then MAX(0.7 * val{tmp_tune_idle_fuel_lph}:0.35 * val{tmp_drive_leg_cruise} / 100 * val{tmp_trip_cons_now}) else val{tmp_tune_idle_fuel_lph}"
     },
-    "tmp_g_gapany": {
+    "tmp_fill_g_gapany": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
-    "tmp_g_gapkind": {
+    "tmp_fill_g_gapkind": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
-    "tmp_g_gapidle": {
+    "tmp_fill_g_gapidle": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
-    "tmp_g_gaptrip": {
+    "tmp_fill_g_gaptrip": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
-    "tmp_g_fill": {
+    "tmp_fill_g_fill": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
-    "tmp_g_fill2": {
+    "tmp_fill_g_fill2": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
-    "tmp_g_add": {
+    "tmp_fill_g_add": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
-    "tmp_g_over": {
+    "tmp_fill_g_over": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
-    "tmp_g_overamt": {
+    "tmp_fill_g_overamt": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
-    "tmp_g_full": {
+    "tmp_fill_g_full": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_start_gap})"
     },
     "tmp_fill_gap_burn_l": {
-      "formula": "if val{tmp_shared_start_gap} and val{tmp_g_gapany} lt 0.55 then MIN(MAX(0:val{tmp_tank_prev_litres} - 6.25):val{tmp_tune_noise_gap_burn} * INTERP(val{tmp_g_gapkind}:'step':0=0.3 + 1.9 * val{tmp_g_gapidle}:0.45=1.2 + 8.8 * val{tmp_g_gaptrip}:1=1.2 + 8.8 * val{tmp_g_gaptrip})) else 0"
+      "formula": "if val{tmp_shared_start_gap} and val{tmp_fill_g_gapany} lt 0.55 then MIN(MAX(0:val{tmp_tank_prev_litres} - 6.25):val{tmp_tune_noise_gap_burn} * INTERP(val{tmp_fill_g_gapkind}:'step':0=0.3 + 1.9 * val{tmp_fill_g_gapidle}:0.45=1.2 + 8.8 * val{tmp_fill_g_gaptrip}:1=1.2 + 8.8 * val{tmp_fill_g_gaptrip})) else 0"
     },
     "tmp_fill_anchor_l": {
-      "formula": "KEEP(if val{tmp_fill_pre_fill} then MAX(val{tmp_tank_prev_litres}:val{tmp_fill_full_target_l}) else val{tmp_fill_fill_to_l}:until=(val{tmp_shared_start_gap} or val{tmp_fill_pre_fill}))"
+      "formula": "KEEP(if val{tmp_fill_pre_fill} then MAX(val{tmp_tank_prev_litres}:val{tmp_fill_full_target_l}) else val{tmp_fill_to_l}:until=(val{tmp_shared_start_gap} or val{tmp_fill_pre_fill}))"
     },
     "tmp_fill_fuel_since_gap_l": {
-      "formula": "RESET(INTEGRAL(val{tmp_fuel_fuel_rate} / 3600):val{tmp_shared_start_gap})"
+      "formula": "RESET(INTEGRAL(val{tmp_fuel_rate} / 3600):val{tmp_shared_start_gap})"
     },
     "tmp_fill_after_burn_l": {
       "formula": "MAX(0:val{tmp_tank_prev_litres} - val{tmp_fill_gap_burn_l})"
@@ -583,23 +583,23 @@
     "tmp_fill_low_total": {
       "formula": "0.43 + 0.27 * val{tmp_tune_noise_partial_fill}"
     },
-    "tmp_fill_fill_low": {
-      "formula": "INTERP(val{tmp_g_fill} * val{tmp_fill_low_total}:'step':0=1:0.43=2:0.43 + 0.12 * val{tmp_tune_noise_partial_fill}=3:1=3)"
+    "tmp_fill_low": {
+      "formula": "INTERP(val{tmp_fill_g_fill} * val{tmp_fill_low_total}:'step':0=1:0.43=2:0.43 + 0.12 * val{tmp_tune_noise_partial_fill}=3:1=3)"
     },
-    "tmp_fill_fill_mid": {
-      "formula": "INTERP(val{tmp_g_fill}:'step':0=INTERP(val{tmp_g_fill2}:'step':0=3:MIN(0.4:0.12 * val{tmp_tune_noise_partial_fill})=1:1=1):0.3208=0:1=0)"
+    "tmp_fill_mid": {
+      "formula": "INTERP(val{tmp_fill_g_fill}:'step':0=INTERP(val{tmp_fill_g_fill2}:'step':0=3:MIN(0.4:0.12 * val{tmp_tune_noise_partial_fill})=1:1=1):0.3208=0:1=0)"
     },
-    "tmp_fill_fill_high": {
-      "formula": "INTERP(val{tmp_g_fill}:'step':0=1:0.096=0:1=0)"
+    "tmp_fill_high": {
+      "formula": "INTERP(val{tmp_fill_g_fill}:'step':0=1:0.096=0:1=0)"
     },
-    "tmp_fill_fill_kind": {
-      "formula": "if val{tmp_fill_pre_fill} then 1 else if not val{tmp_shared_start_gap} then 0 else if val{tmp_fill_lvl_pct} lt 25 or (val{tmp_trip_chain_left} gt 0 and val{tmp_fill_lvl_pct} lt 45) then val{tmp_fill_fill_low} else if val{tmp_fill_lvl_pct} le 67 then val{tmp_fill_fill_mid} else if val{tmp_fill_lvl_pct} gt 75 and val{tmp_fill_lvl_pct} lt 96 then val{tmp_fill_fill_high} else 0"
+    "tmp_fill_kind": {
+      "formula": "if val{tmp_fill_pre_fill} then 1 else if not val{tmp_shared_start_gap} then 0 else if val{tmp_fill_lvl_pct} lt 25 or (val{tmp_trip_chain_left} gt 0 and val{tmp_fill_lvl_pct} lt 45) then val{tmp_fill_low} else if val{tmp_fill_lvl_pct} le 67 then val{tmp_fill_mid} else if val{tmp_fill_lvl_pct} gt 75 and val{tmp_fill_lvl_pct} lt 96 then val{tmp_fill_high} else 0"
     },
     "tmp_fill_full_target_l": {
-      "formula": "INTERP(val{tmp_g_over}:'step':0=val{tmp_tune_tank_l} + 13 * val{tmp_g_overamt}:0.25=val{tmp_tune_tank_l} * (0.985 + 0.015 * val{tmp_g_full}):1=val{tmp_tune_tank_l} * (0.985 + 0.015 * val{tmp_g_full}))"
+      "formula": "INTERP(val{tmp_fill_g_over}:'step':0=val{tmp_tune_tank_l} + 13 * val{tmp_fill_g_overamt}:0.25=val{tmp_tune_tank_l} * (0.985 + 0.015 * val{tmp_fill_g_full}):1=val{tmp_tune_tank_l} * (0.985 + 0.015 * val{tmp_fill_g_full}))"
     },
-    "tmp_fill_fill_to_l": {
-      "formula": "LOOKUP(val{tmp_fill_fill_kind}:val{tmp_fill_after_burn_l}:1=MAX(val{tmp_fill_after_burn_l}:MAX(val{tmp_fill_after_burn_l} + 1:val{tmp_fill_full_target_l})):2=MIN(0.95 * val{tmp_tune_tank_l}:val{tmp_fill_after_burn_l} + val{tmp_tune_tank_l} * (0.08 + 0.16 * val{tmp_g_add})):3=MIN(0.95 * val{tmp_tune_tank_l}:val{tmp_fill_after_burn_l} + 7.5708 + 11.3562 * val{tmp_g_add}))"
+    "tmp_fill_to_l": {
+      "formula": "LOOKUP(val{tmp_fill_kind}:val{tmp_fill_after_burn_l}:1=MAX(val{tmp_fill_after_burn_l}:MAX(val{tmp_fill_after_burn_l} + 1:val{tmp_fill_full_target_l})):2=MIN(0.95 * val{tmp_tune_tank_l}:val{tmp_fill_after_burn_l} + val{tmp_tune_tank_l} * (0.08 + 0.16 * val{tmp_fill_g_add})):3=MIN(0.95 * val{tmp_tune_tank_l}:val{tmp_fill_after_burn_l} + 7.5708 + 11.3562 * val{tmp_fill_g_add}))"
     },
     "tmp_fill_pre_fill": {
       "formula": "val{tmp_shared_gap_over} and val{tmp_trip_fuel_needed_l} gt val{tmp_trip_fuel_usable_l} and val{tmp_fill_full_target_l} gt val{tmp_tank_prev_litres}"
@@ -616,29 +616,29 @@
     "tmp_tank_prev_litres": {
       "formula": "FEEDBACK(val{tmp_tank_litres}:102.5)"
     },
-    "tmp_d_slosh": {
+    "tmp_noise_d_slosh": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_slope": {
+    "tmp_noise_d_slope": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_per1": {
+    "tmp_noise_d_per1": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_per2": {
+    "tmp_noise_d_per2": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_ph1": {
+    "tmp_noise_d_ph1": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
-    "tmp_d_ph2": {
+    "tmp_noise_d_ph2": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_gap_over})"
     },
     "tmp_noise_driving": {
       "formula": "val{tmp_shared_phase} ne 0"
     },
     "tmp_noise_slope_pct": {
-      "formula": "if val{tmp_noise_driving} then val{tmp_tune_noise_slope} * (-3.5 + 7 * val{tmp_d_slope}) else 0"
+      "formula": "if val{tmp_noise_driving} then val{tmp_tune_noise_slope} * (-3.5 + 7 * val{tmp_noise_d_slope}) else 0"
     },
     "tmp_noise_since_stop_s": {
       "formula": "RESET(TOT(0:val{speed} le 0.5):val{speed} gt 0.5)"
@@ -647,19 +647,19 @@
       "formula": "EXP(0 - val{tmp_noise_since_stop_s} / 2.5)"
     },
     "tmp_noise_slosh_wave1": {
-      "formula": "2.275 * SIN(6.283185307179586 * val{tmp_shared_t_s} / (2 + 1.6 * val{tmp_d_per1}) + 6.283185307179586 * val{tmp_d_ph1})"
+      "formula": "2.275 * SIN(6.283185307179586 * val{tmp_shared_t_s} / (2 + 1.6 * val{tmp_noise_d_per1}) + 6.283185307179586 * val{tmp_noise_d_ph1})"
     },
     "tmp_noise_slosh_wave2": {
-      "formula": "1.225 * SIN(6.283185307179586 * val{tmp_shared_t_s} / (5 + 4 * val{tmp_d_per2}) + 6.283185307179586 * val{tmp_d_ph2})"
+      "formula": "1.225 * SIN(6.283185307179586 * val{tmp_shared_t_s} / (5 + 4 * val{tmp_noise_d_per2}) + 6.283185307179586 * val{tmp_noise_d_ph2})"
     },
     "tmp_noise_slosh_pct": {
-      "formula": "if val{tmp_noise_driving} then val{tmp_tune_noise_slosh} * (0.25 + 1.55 * val{tmp_d_slosh}) * val{tmp_noise_slosh_damp} * (val{tmp_noise_slosh_wave1} + val{tmp_noise_slosh_wave2} - 1.8 * val{tmp_drive_accel_mps2}) else 0"
+      "formula": "if val{tmp_noise_driving} then val{tmp_tune_noise_slosh} * (0.25 + 1.55 * val{tmp_noise_d_slosh}) * val{tmp_noise_slosh_damp} * (val{tmp_noise_slosh_wave1} + val{tmp_noise_slosh_wave2} - 1.8 * val{tmp_drive_accel_mps2}) else 0"
     },
-    "tmp_sensor_noise": {
+    "tmp_noise_sensor": {
       "formula": "val{tmp_tune_noise_sensor} * (4 * RANDOM() - 2)"
     },
     "tmp_noise_sender_pct": {
-      "formula": "MIN(100:MAX(0:val{tmp_tank_curve_pct} + val{tmp_noise_slope_pct} + val{tmp_noise_slosh_pct} + val{tmp_sensor_noise}))"
+      "formula": "MIN(100:MAX(0:val{tmp_tank_curve_pct} + val{tmp_noise_slope_pct} + val{tmp_noise_slosh_pct} + val{tmp_noise_sensor}))"
     }
   }
 }
