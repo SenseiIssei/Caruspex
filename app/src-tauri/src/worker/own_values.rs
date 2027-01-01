@@ -437,7 +437,12 @@ impl Worker {
                 }
             }))
             .collect();
-        self.put_by();
+        let leaving = !self.own.car.is_empty() && self.own.car != own.car;
+        if leaving {
+            self.save_car_memory();
+        } else {
+            self.put_by();
+        }
         if own.lookup_tables != self.own.lookup_tables {
             self.lookup_tables = caruspex_record::LookupTables::from_raw(own.lookup_tables.clone());
         }
@@ -458,7 +463,11 @@ impl Worker {
         };
         // A stand-in that is gone leaves no raw value behind.
         self.uncalibrated.clear();
-        if was.car != self.own.car {
+        if leaving {
+            self.clear_car_memory();
+        } else if was.car != self.own.car {
+            // The car of this connection became known: what was read until
+            // now came from it. Only the chains start with its settings.
             self.forget_chain_states();
             self.forget_chain_inputs();
         }

@@ -51,6 +51,7 @@ mod battery_values;
 #[cfg(not(target_os = "android"))]
 mod ble;
 mod bmw;
+mod car_switch;
 mod car_values;
 pub(crate) mod chains;
 mod clock;
@@ -132,6 +133,8 @@ pub trait Sink: Send + Sync + 'static {
     /// A job begins or is done, for the problem report: when something
     /// hangs, it says what and for how long.
     fn work(&self, _name: &'static str, _begins: bool) {}
+    /// The car changed or the connection ended: the statistics start anew.
+    fn forget_car_statistics(&self) {}
     /// Idle, CO2 and speed results of the trip computer, as far as it has them.
     fn trip_metrics(&self) -> [Option<f64>; 8] {
         [None; 8]

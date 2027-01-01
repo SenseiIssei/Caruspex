@@ -256,6 +256,8 @@ impl Worker {
         self.trip_poll_pids.clear();
         self.sync_background_service();
         self.end_live();
+        self.clear_car_memory();
+        self.fuel_totals.integrator.reset_recent();
         self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();

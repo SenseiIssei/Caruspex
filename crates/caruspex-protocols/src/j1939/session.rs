@@ -442,6 +442,13 @@ impl J1939Session {
 
     /// The same without what is no longer true: a unit that stopped sending
     /// would keep its last engine speed for ever.
+    /// Forgets what the bus sent. The address of the tester stays claimed,
+    /// since the connection goes on.
+    pub fn forget_values(&mut self) {
+        self.latest.clear();
+        self.dm1.clear();
+    }
+
     pub fn fresh_values(&self) -> Vec<J1939Value> {
         self.values_where(|pgn, at| HOLDS.contains(&pgn) || at.elapsed() < self.fresh_for)
     }

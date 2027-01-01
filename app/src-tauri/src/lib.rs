@@ -162,6 +162,13 @@ impl Sink for TauriSink {
         }
     }
 
+    fn forget_car_statistics(&self) {
+        match self.statistics.lock() {
+            Ok(mut statistics) => statistics.reset(),
+            Err(e) => eprintln!("statistics: {e}"),
+        }
+    }
+
     fn trip_metrics(&self) -> [Option<f64>; 8] {
         self.trip.lock().map_or([None; 8], |trip| trip.metrics())
     }
