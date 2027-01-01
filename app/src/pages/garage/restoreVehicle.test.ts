@@ -231,6 +231,32 @@ describe("restoring the vehicle record from a backup", () => {
     expect(get(A).ownValues).toEqual({ off: [], along: ["own|a", "own|b", "own|c"], standIns: [{ pid: 0x2f, value: "own|b", always: false }] });
   });
 
+  it("keeps the chains and the fuel data of the car, and adds those of the backup", () => {
+    const stage = (id: string, factor = 1) => ({ id, owner: "user", formula: "INPUT()", factor, offset: 0, enabled: true });
+    const none = { off: [], along: [], standIns: [] };
+    const mine = { ...none, chains: { "pid:012F": [stage("a")], "pid:0105": [stage("b")] }, collectFuelData: true, integratorOff: true };
+    garageStore.set({ cars: [car(A, { ownValues: mine })], loaded: true, locked: false });
+    // An older backup knows nothing of them.
+    importGarage(serialiseGarage([car(A, { ownValues: { ...none, off: ["own|x"] } })]));
+    expect(get(A).ownValues).toMatchObject({ ...mine, off: ["own|x"] });
+    // A newer one brings more of them.
+    const more = { "pid:012F": [stage("a", 2)], "spn:96": [stage("c")] };
+    importGarage(serialiseGarage([car(A, { ownValues: { ...none, chains: more } })]));
+    const now = get(A).ownValues!;
+    expect(Object.keys(now.chains!).sort()).toEqual(["pid:0105", "pid:012F", "spn:96"]);
+    expect(now.collectFuelData).toBe(true);
+  });
+
+  it("leaves out a broken stage instead of the whole backup", () => {
+    const good = { id: "a", owner: "user", formula: "INPUT()", factor: 1, offset: 0, enabled: true };
+    const chains = { "pid:012F": [{ ...good, factor: null }, { id: "b", helpers: "x" }, 7, { formula: "1" }], "pid:0105": "x", "spn:96": [] };
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    importGarage(JSON.stringify({ version: 2, cars: [{ id: A, ownValues: { off: [], along: [], standIns: [], chains } }] }));
+    expect(get(A).ownValues?.chains).toEqual({ "pid:012F": [good, { id: "b", owner: "user", factor: 1, offset: 0, enabled: true }] });
+    importGarage(JSON.stringify({ version: 2, cars: [{ id: B, ownValues: { off: [], along: [], standIns: [], chains: [] } }] }));
+    expect(get(B).ownValues?.chains).toBeUndefined();
+  });
+
   it("adds items only in the backup without asking, and keeps items only on the car", async () => {
     garageStore.set({ cars: [car(A, { ...before, boards: [{ name: "Mine", tiles: [] }] })], loaded: true });
     await loadGarageBackup(serialiseGarage([car(A, { ...before, boards: [{ name: "Mine", tiles: [] }, { name: "Saved", tiles: [] }] })]));

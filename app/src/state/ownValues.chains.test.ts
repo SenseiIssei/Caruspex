@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { CustomRow } from "../api";
 import { cleanOwnValues } from "./ownValues";
-import { detectLegacySelfRefInFormula, moveChainStage, removeChainStage, toggleChainStage, upsertChainStage } from "./chainEditing";
+import { adoptStandIn, chainSources, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, standInOf, toggleChainStage, upsertChainStage } from "./chainEditing";
 
 describe("override chains state", () => {
   it("cleans, inserts, updates in place, reorders, toggles, and removes stages", () => {
@@ -104,5 +105,43 @@ describe("chain stage editor fields for documented smoothing example", () => {
     expect(stages[0]!.offset).toBeCloseTo(-2.5);
     expect(stages[1]!.keepState).toBe(true);
     expect(stages[1]!.helpers).toEqual([{ name: "smoothed", equation: "EWMAF(0.05:INPUT())", keepState: true }]);
+  });
+});
+
+describe("the old stand-in of a chained PID", () => {
+  const before = (always: boolean) => cleanOwnValues({ standIns: [{ pid: 0x2f, value: "own|22F1|Fuel", always }] });
+  const smooth = { id: "s", owner: "user", formula: "INPUT() * 2", factor: 1, offset: 0, enabled: true };
+
+  it("becomes the first stage and does not come back when that is removed", () => {
+    const both = upsertChainStage(adoptStandIn(before(true), "pid:012F", true), "pid:012F", smooth);
+    expect(both.chains["pid:012F"].map((s) => s.source ?? s.formula)).toEqual(["own|22F1|Fuel", "INPUT() * 2"]);
+    expect(both.chains["pid:012F"][0].enabled).toBe(true);
+    expect(both.standIns).toEqual([]);
+    const gone = removeChainStage(both, "pid:012F", both.chains["pid:012F"][0].id);
+    expect(standInOf(gone, "pid:012F")).toBeUndefined();
+  });
+
+  it("stays out of the way where it was only for a car without the PID", () => {
+    expect(adoptStandIn(before(false), "pid:012F", true).chains["pid:012F"][0].enabled).toBe(false);
+    expect(adoptStandIn(before(false), "pid:012F", false).chains["pid:012F"][0].enabled).toBe(true);
+  });
+
+  it("is only the one of this PID", () => {
+    for (const target of ["pid:0105", "spn:47", "val:FuelRemaining"]) expect(standInOf(before(true), target)).toBeUndefined();
+  });
+});
+
+describe("the source of a stage", () => {
+  it("is an own or a pack value", () => {
+    const stage = (source: string) => ({ id: source, owner: "user", source, factor: 1, offset: 0, enabled: true });
+    const { chains } = cleanOwnValues({ chains: { "pid:012F": [stage("own|a"), stage("pack|b"), stage("other|c")] } });
+    expect(chains["pid:012F"].map((s) => s.source)).toEqual(["own|a", "pack|b", undefined]);
+  });
+});
+
+describe("the choice of sources", () => {
+  it("has each value once and none of a unit that can set off the alarm", () => {
+    const row = (name: string, alarm = false) => ({ name, request: "22F1", header: "7E0", alarm }) as CustomRow;
+    expect(chainSources([row("a"), row("a"), row("b", true), row("c")]).map((r) => r.name)).toEqual(["a", "c"]);
   });
 });

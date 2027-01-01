@@ -17,7 +17,8 @@ import {
   type ChainStage,
   type OwnValues,
 } from "../../state/ownValues";
-import { detectLegacySelfRefInFormula, moveChainStage, removeChainStage, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
+import { adoptStandIn, chainSources, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, standInOf, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
+import { session } from "../../state/session";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -33,6 +34,17 @@ function targetLabel(target: string): string {
 const shown = (v: number | null | undefined) => (typeof v === "number" && Number.isFinite(v) ? String(Math.round(v * 1000) / 1000) : tr("keine Daten"));
 
 type Trace = { id: string; input: number | null; output: number | null };
+
+// The chains as the backend checks them.
+function forCheck(values: OwnValues, sources: CustomRow[]): Record<string, unknown[]> {
+  const byRef = new Map(sources.map((r) => [refOf(r), r.key]));
+  return Object.fromEntries(
+    Object.entries(values.chains).map(([target, list]) => [
+      target,
+      list.map((st) => ({ ...st, formula: st.formula ?? "", helpers: st.helpers ?? [], key: (st.source && byRef.get(st.source)) || 0 })),
+    ]),
+  );
+}
 
 export function ChainsTab({ car }: { car: GarageCar }) {
   const id = carKey(car);
@@ -51,6 +63,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   const [helperEq, setHelperEq] = useState("");
   const [helperKeep, setHelperKeep] = useState(false);
   const [cycle, setCycle] = useState("");
+  const [resting, setResting] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [traces, setTraces] = useState<Record<string, Trace[]>>({});
 
@@ -64,17 +77,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
     };
   }, [id]);
 
-  const allSources = useMemo(() => {
-    const seen = new Set<string>();
-    const out: CustomRow[] = [];
-    for (const r of [...imported, ...packSources]) {
-      const ref = refOf(r);
-      if (seen.has(ref)) continue;
-      seen.add(ref);
-      out.push(r);
-    }
-    return out;
-  }, [imported, packSources]);
+  const allSources = useMemo(() => chainSources([...imported, ...packSources]), [imported, packSources]);
 
   const resetEditor = () => {
     setFormula("");
@@ -104,24 +107,28 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   const stages = values.chains[target] ?? [];
   const trace = traces[target] ?? [];
 
+  const standIn = standInOf(values, target);
+  const standInName = standIn && (allSources.find((r) => refOf(r) === standIn.value)?.name ?? standIn.value);
+  const fuel = target === "pid:012F" && !standIn ? carValue("FuelSource", car) : undefined;
+  const before = standInName ?? (fuel?.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.pack ? fuel.name : undefined);
+
+  // Chains from an import or a backup can read each other as well.
+  useEffect(() => {
+    let alive = true;
+    void call("check_override_chains", { chains: forCheck(values, allSources) })
+      .catch(() => null)
+      .then((path) => {
+        if (alive) setResting(path ?? "");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [values, allSources]);
+
   // Saves only when the change creates no cycle; otherwise the previous
   // chains stay and the cycle path is shown.
   const save = async (next: OwnValues) => {
-    const chains: Record<string, unknown[]> = {};
-    const byRef = new Map(allSources.map((r) => [refOf(r), r]));
-    for (const [key, list] of Object.entries(next.chains)) {
-      chains[key] = list.map((st) => ({
-        id: st.id,
-        owner: st.owner,
-        formula: st.formula ?? "",
-        helpers: st.helpers ?? [],
-        key: (st.source && byRef.get(st.source)?.key) || 0,
-        factor: st.factor,
-        offset: st.offset,
-        enabled: st.enabled,
-        keepState: !!st.keepState,
-      }));
-    }
+    const chains = forCheck(next, allSources);
     let path: string | null;
     try {
       path = await call("check_override_chains", { chains });
@@ -173,7 +180,10 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       ...(allHelpers.length > 0 ? { helpers: allHelpers } : {}),
     };
     const usesInput = /INPUT\s*\(/i.test(text) || allHelpers.some((h) => /INPUT\s*\(/i.test(h.equation));
-    void save(upsertChainStage(values, target, stage, usesInput ? "end" : "start"));
+    // The old stand-in comes along as a stage, or the new one would push it out.
+    const connected = session.get();
+    const has = (connected.carId || connected.vin) === id && connected.carPids.includes(Number.parseInt(target.slice(6), 16));
+    void save(upsertChainStage(adoptStandIn(values, target, has), target, stage, usesInput || stages.length === 0 ? "end" : "start"));
     resetEditor();
   };
 
@@ -186,7 +196,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
 
   return (
     <div className="garage-chains">
-      <h3>{tr("Override-Ketten")}</h3>
+      <h3>{tr("Ersatzwert-Ketten")}</h3>
       <p>{tr("Jede Stufe liefert einen Wert oder verändert mit INPUT() den Wert der Stufe davor. Die Reihenfolge bestimmst du hier.")}</p>
       <label>
         {tr("Zielwert")}
@@ -206,6 +216,8 @@ export function ChainsTab({ car }: { car: GarageCar }) {
         {tr("Zielwert wählen")}
       </Button>
 
+      {before ? <Note>{tr("Bisheriger Ersatzwert, läuft vor der ersten Stufe: %1", before)}</Note> : null}
+      {resting && !cycle ? <Note tone="var(--warn)">{tr("Ketten, die sich im Kreis lesen, ruhen: %1", resting)}</Note> : null}
       {stages.length === 0 ? <p>{tr("Für diesen Wert gibt es noch keine Stufe.")}</p> : null}
       <ol>
         {stages.map((s, i) => {
@@ -342,7 +354,7 @@ export function FuelDataSettings({ car }: { car: GarageCar }) {
       </Check>
       <div>
         <Button small onClick={() => void call("fuel_economy_reset", { scope: "since_reset", car: id })}>
-          {tr("Seit dem letzten Zurücksetzen zurücksetzen")}
+          {tr("Zähler seit dem letzten Zurücksetzen auf null setzen")}
         </Button>
         <Button small onClick={() => void call("fuel_economy_reset", { scope: "all_time", car: id })}>
           {tr("Gesamtwerte zurücksetzen")}

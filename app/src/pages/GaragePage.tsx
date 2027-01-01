@@ -295,7 +295,7 @@ export default function GaragePage() {
                 { value: 6, label: tr("Bauteilprüfungen") },
                 { value: 4, label: tr("Notiz") },
                 { value: 7, label: tr("Kalibrierung") },
-                { value: 8, label: tr("Override-Ketten") },
+                { value: 8, label: tr("Ersatzwert-Ketten") },
               ]}
             />
             {tab === 0 ? <HistoryTab car={car} /> : null}
