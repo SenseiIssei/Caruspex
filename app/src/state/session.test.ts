@@ -136,7 +136,7 @@ describe("the check in the garage after a lost link", () => {
   const last = () => garageStore.get().cars[0]!.checks.at(-1)!;
   const read = (codes: string[], score: number) => {
     emit("connected", { adapter: "", transport: "", protocol: "", again: true });
-    session.set({ vin: VIN });
+    emit("vehicle_info", { vin: VIN, freezeCode: "", freezeRows: [] });
     emit("faults", { rows: codes.map(fault) });
     // The start page rates what was read.
     session.set({ score });
@@ -144,6 +144,7 @@ describe("the check in the garage after a lost link", () => {
   };
 
   beforeEach(() => {
+    emit("car_switched", { car: "", previous: "", trip: null });
     garageStore.set({ cars: [], loaded: true, locked: false });
     touchCar(VIN, "Golf", "", 0);
   });
@@ -168,7 +169,7 @@ describe("the check in the garage after a lost link", () => {
     read(["P0420"], 75);
     emit("closed", { lost: "out of range" });
     emit("connected", { adapter: "", transport: "", protocol: "", again: true });
-    session.set({ vin: VIN });
+    emit("vehicle_info", { vin: VIN, freezeCode: "", freezeRows: [] });
     emit("faults", { rows: [fault("P0420")] });
     // The score stays on screen through the break, as the other results.
     expect(session.get().score).toBe(75);
@@ -692,5 +693,69 @@ describe("displayed faults and checks when switching cars", () => {
     selectGarageCar(a);
     expect(session.get().haveFaults).toBe(true);
     expect(session.get().healthFindings).toHaveLength(1);
+  });
+});
+
+describe("storing results after an automatic reconnection", () => {
+  const A = "WVWZZZ1KZ6W000001";
+  const B = "WVWZZZ1KZ6W000002";
+  const link = { adapter: "ELM327", transport: "Wi-Fi", protocol: "CAN" };
+  const fault = (code: string) => ({ code, kind: "", text: "", stored: true, permanent: false, ecu: "" }) as FaultRow;
+  const monitor = { id: "21:80", name: "", component: "", value: 1, minimum: 0, maximum: 2, unit: "", hasMinimum: true, hasMaximum: true, passed: true };
+  const saved = () => structuredClone(garageStore.get().cars.map((c) => ({ checks: c.checks, limits: c.limits, cleared: c.cleared })));
+  const car = (vin: string) => garageStore.get().cars.find((c) => c.vin === vin)!;
+
+  beforeEach(() => {
+    emit("car_switched", { car: "", previous: "", trip: null });
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    touchCar(A, "First car", "", 0);
+    touchCar(B, "Second car", "", 0);
+    emit("connected", link);
+    selectGarageCar(carKey(car(A)));
+    emit("vehicle_info", { vin: A, freezeCode: "", freezeRows: [] });
+    emit("faults", { rows: [fault("P0171")] });
+    emit("closed", { lost: "out of range", reconnecting: true });
+  });
+
+  function arriveEarly() {
+    emit("connected", { ...link, again: true });
+    expect(session.get().faults.map((f) => f.code)).toEqual(["P0171"]);
+    const before = saved();
+    emit("faults", { rows: [fault("P0420")] });
+    emit("new_faults", { rows: [fault("P0300")], before: true });
+    emit("monitor_results", { rows: [monitor], note: "" });
+    emit("memory_cleared", {});
+    recordCheck();
+    // No VIN tells nothing about which car is there.
+    emit("vehicle_info", { vin: "", freezeCode: "", freezeRows: [] });
+    recordCheck();
+    expect(saved()).toEqual(before);
+    expect(session.get().carId).toBe(carKey(car(A)));
+  }
+
+  it("stores nothing until the same car is identified, then continues with it", () => {
+    arriveEarly();
+    emit("vehicle_info", { vin: A, freezeCode: "", freezeRows: [] });
+    emit("faults", { rows: [fault("P0420")] });
+    emit("monitor_results", { rows: [monitor], note: "" });
+    expect(car(A).checks.at(-1)!.codes).toEqual(["P0420"]);
+    expect(car(A).limits?.tests).toHaveLength(1);
+    expect(car(B).checks).toEqual([]);
+  });
+
+  it("keeps the results on screen until the reconnection identifies another car", () => {
+    arriveEarly();
+    const before = saved();
+    const shown = session.get().faults.map((f) => f.code);
+    emit("vehicle_info", { vin: B, freezeCode: "", freezeRows: [] });
+    expect(session.get().faults.map((f) => f.code)).toEqual(shown);
+    emit("faults", { rows: [fault("P0171")] });
+    emit("monitor_results", { rows: [monitor], note: "" });
+    expect(saved()).toEqual(before);
+    emit("car_switched", { car: carKey(car(B)), previous: carKey(car(A)), trip: null });
+    expect(session.get().faults).toEqual([]);
+    emit("faults", { rows: [fault("P0100")] });
+    expect(car(B).checks.at(-1)!.codes).toEqual(["P0100"]);
+    expect(saved()[0]).toEqual(before[0]);
   });
 });

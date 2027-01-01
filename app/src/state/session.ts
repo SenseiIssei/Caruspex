@@ -730,9 +730,10 @@ export function startSession(): void {
   on("connected", ({ adapter, transport, protocol, rawCan, olderVag, port, stnBuses, route, j1939, again }) => {
     const { newFaults } = session.get();
     if (!again) carBefore = null;
-    // The car of a new connection is not known yet: nothing is stored for a
-    // car until it is. What was read from the car before stays on screen.
-    if (!again) unsettled = true;
+    // The car of every connection is not known yet, also when a lost link
+    // came back by itself: nothing is stored for a car until it is known.
+    // What was read from the car before stays on screen.
+    unsettled = true;
     session.set({
       ...resetConnection(),
       // The car of a new connection is not known yet.
@@ -820,7 +821,7 @@ export function startSession(): void {
   // The list still shows what stood in the memory; the new one follows.
   on("memory_cleared", () => {
     const { faults } = session.get();
-    const carId = activeCarId();
+    const carId = settledCarId();
     if (carId) noteCleared(carId, faults);
     // The check from before names faults that are gone now.
     fullCheck = null;
