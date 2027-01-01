@@ -1297,7 +1297,7 @@ impl Worker {
                     };
                     let found = named.find(&name);
                     if found.len() > 1 {
-                        add(&mut duplicates, describe_duplicates(&name, &found));
+                        add(&mut duplicates, describe_duplicates(&found));
                         // Whether the name leads to a chain decides whether
                         // the ambiguity changes this value. Nothing is read
                         // from these candidates.
@@ -1428,7 +1428,7 @@ impl Worker {
         for (name, key) in &chain.names {
             let found = named.find(name);
             if found.len() > 1 {
-                add(duplicates, describe_duplicates(name, &found));
+                add(duplicates, describe_duplicates(&found));
                 let explicit = chain.requests.iter().any(|(_, k)| k == key)
                     || chain.stages.iter().any(|stage| {
                         stage.spec.formula.is_empty() && stage.spec.source_key == Some(*key)
@@ -1478,7 +1478,7 @@ impl<'a> NamedPool<'a> {
     }
 }
 
-fn describe_duplicates(name: &str, found: &[&CustomPid]) -> String {
+fn describe_duplicates(found: &[&CustomPid]) -> String {
     let values: Vec<String> = found
         .iter()
         .map(|p| {
@@ -1501,5 +1501,5 @@ fn describe_duplicates(name: &str, found: &[&CustomPid]) -> String {
             }
         })
         .collect();
-    format!("val{{{}}} = {}", name.trim(), values.join("; "))
+    values.join("; ")
 }
