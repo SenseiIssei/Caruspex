@@ -469,11 +469,16 @@ pub(crate) fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
             .map(|pack| {
                 let pids = obdb_pack_pids(&pack.id);
                 let twins = twin_keys(&ours, &pids);
+                let text: Vec<bool> = pids
+                    .iter()
+                    .map(|p| caruspex_record::custom_is_text(p, &pids))
+                    .collect();
                 let values: Vec<CustomRow> = pids
                     .into_iter()
-                    .map(|p| CustomRow {
+                    .zip(text)
+                    .map(|(p, is_text)| CustomRow {
                         twin: twins.contains(&p.key),
-                        is_text: caruspex_record::custom_is_text(&p, &pids),
+                        is_text,
                         alarm: p.asks_one_of(&alarm),
                         key: p.key,
                         name: p.name,
