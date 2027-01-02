@@ -3012,7 +3012,8 @@ mod formula_runtime_tests {
                     "steps": [{ "at_s": 1.0, "value": 50 }]
                 },
                 "downstream": { "formula": "val{in_math} + val{in_if} + val{in_steps}" }
-            }
+            },
+            "units": []
         }"#;
         let pack = Arc::new(parse_pack(json).expect("pack"));
         let mut rt = PackRuntime::new(pack, 42, 0.0);
@@ -3035,7 +3036,8 @@ mod formula_runtime_tests {
             "signals": {
                 "in_math": { "math": { "op": "add", "args": [1, { "formula": "2" }] } },
                 "sneaky": { "formula": "val{in_math#math.1}" }
-            }
+            },
+            "units": []
         }"#;
         let err = parse_pack(bad_ref).unwrap_err();
         assert!(err.contains("unknown signal"), "{err}");
@@ -3048,7 +3050,8 @@ mod formula_runtime_tests {
             "signals": {
                 "a": { "math": { "op": "add", "args": [1, { "formula": "val{b}" }] } },
                 "b": { "formula": "val{a} + 1" }
-            }
+            },
+            "units": []
         }"#;
         let err = parse_pack(loop_json).unwrap_err();
         assert!(err.contains("cycle"), "{err}");
@@ -3078,7 +3081,8 @@ mod formula_runtime_tests {
                         "args": [10, { "formula": "RAVG(val{rate})" }]
                     }
                 }
-            }
+            },
+            "units": []
         }"#;
         let pack = Arc::new(parse_pack(json).expect("pack"));
         let mut rt = PackRuntime::new(Arc::clone(&pack), 42, 0.0);
