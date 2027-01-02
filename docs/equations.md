@@ -468,6 +468,8 @@ Demo vehicle packs can use this formula language in `{"formula": "..."}` signals
 
 Formula signals advance once per fixed simulation step (`"step_s"`, default `0.1` s, range `0.01` to `1` s), with timed events interleaved in time order between steps. A `{"formula": "..."}` object may also appear inline inside `math`, `if` or `steps` signals: it gets an internal step slot (not readable with `val{...}`), runs in dependency order, and inside an `if` branch advances only when that branch is taken. Pack-level named curves live under `"curves"` (`{"points": [...], "interp": "linear" | "step"}`).
 
+Pack signals may attach ordered chain stages under `"then"` (or `"stages"`), using the same `ChainStage` model as Garage override chains: each stage receives the previous value as `INPUT()` and may write a formula directly (`{"formula": "...", "helpers": [...], "factor": 1, "offset": 0, "enabled": true}`) or use the legacy modifier keys (`curve`, `steps`, `noise`, `slosh`, `clamp`, `quantize`, `modulo`, plus top-level `clamp` and `quantize`), which load as formula stages. For any formula signal or chain with stateful or random stages, the chain-end value is stored once per simulation step so `val{...}`, `FEEDBACK(val{...}:start)`, events, replies, and logs all observe the same value.
+
 The following functions are available only in vehicle pack formulas (they are rejected in own values):
 
 | Written | Result |

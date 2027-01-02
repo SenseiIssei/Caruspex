@@ -4493,6 +4493,7 @@ impl TorqueEquation {
                         | Op::SmoothNoise
                         | Op::Feedback
                         | Op::Keep
+                        | Op::Time
                         | Op::State
                         | Op::StateTime
                         | Op::StatePrev
@@ -4881,6 +4882,16 @@ impl TorqueEquation {
     /// Whether the equation uses `TIME()`.
     pub fn uses_time(&self) -> bool {
         self.uses(|op| op == Op::Time)
+    }
+
+    /// Whether the equation uses any random-draw function.
+    pub fn uses_random(&self) -> bool {
+        self.uses(|op| {
+            matches!(
+                op,
+                Op::Random | Op::Poisson | Op::Binomial | Op::Gamma | Op::SmoothNoise
+            )
+        })
     }
 
     /// Whether the equation refers to other values (`val{...}`, `[pid]`,

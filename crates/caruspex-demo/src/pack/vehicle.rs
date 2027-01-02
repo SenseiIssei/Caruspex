@@ -9,7 +9,7 @@ use super::random::{derive, unit_at};
 use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
 use super::signal::{
     DiagClearState, FormulaValues, SignalCtx, encode_fields, encode_value, eval_cmp, eval_named,
-    nested_slot_name,
+    eval_signal_at, nested_slot_name,
 };
 use crate::codec::{put_dtc, range_reachable, support_mask};
 use crate::sim::CRANK_SECONDS;
@@ -138,11 +138,23 @@ struct IfGuard {
 
 /// Precomputed per-step evaluation entry for one active formula signal (named
 /// or nested inside an inline signal).
+/// One compiled chain stage owned by a stored `FormulaStep`.
+#[derive(Clone, Debug)]
+struct RuntimePackStage {
+    spec: caruspex_equation::ChainStage,
+    formula: caruspex_equation::chains::CompiledStageFormula,
+    helpers: Vec<(String, caruspex_equation::chains::CompiledStageFormula)>,
+    seed: u64,
+}
+
 #[derive(Clone, Debug)]
 struct FormulaStep {
+    name: String,
     pid_key: i32,
     seed: u64,
-    eq: caruspex_equation::TorqueEquation,
+    eq: Option<caruspex_equation::TorqueEquation>,
+    base_signal: Option<Signal>,
+    stages: Vec<RuntimePackStage>,
     skip: SkipKind,
     guards: Vec<IfGuard>,
 }
@@ -302,24 +314,72 @@ impl PackRuntime {
             .enumerate()
             .map(|(i, (name, _))| (name.clone(), i))
             .collect();
+        let mut next_stage_key: i32 = 1_000_000;
         let formula_steps: Vec<FormulaStep> = formula_order
             .into_iter()
             .filter_map(|(name, pid_key)| {
-                let eq = formula_eqs.remove(&name)?;
-                let seed = formula_seeds.get(&name).copied().unwrap_or(seed);
-                let guards = all_formulas
-                    .get(&name)
-                    .map(|f| f.guards.clone())
-                    .unwrap_or_default();
-                let skip = if guards.is_empty() {
-                    classify_skip(&eq, &formula_index)
+                let collected = all_formulas.get(&name)?;
+                let eq = formula_eqs.remove(&name);
+                let base_signal = collected.base_signal.cloned();
+                if eq.is_none() && base_signal.is_none() {
+                    return None;
+                }
+                let step_seed = formula_seeds.get(&name).copied().unwrap_or(seed);
+                let stages: Vec<RuntimePackStage> = collected
+                    .stages
+                    .iter()
+                    .enumerate()
+                    .map(|(s_idx, st)| {
+                        let f_key = next_stage_key;
+                        next_stage_key += 1;
+                        let helpers = st
+                            .helpers
+                            .iter()
+                            .map(|(h_name, h_eq)| {
+                                let h_key = next_stage_key;
+                                next_stage_key += 1;
+                                (
+                                    h_name.clone(),
+                                    caruspex_equation::chains::CompiledStageFormula {
+                                        equation: h_eq.clone(),
+                                        state_key: h_key,
+                                    },
+                                )
+                            })
+                            .collect();
+                        let st_seed = st.seed.unwrap_or_else(|| {
+                            derive(
+                                seed,
+                                "signal_stage",
+                                &format!("{}:{}:{}", pack.id, name, s_idx),
+                                s_idx,
+                            )
+                        });
+                        RuntimePackStage {
+                            spec: st.spec.clone(),
+                            formula: caruspex_equation::chains::CompiledStageFormula {
+                                equation: st.equation.clone(),
+                                state_key: f_key,
+                            },
+                            helpers,
+                            seed: st_seed,
+                        }
+                    })
+                    .collect();
+                let guards = collected.guards.clone();
+                let skip = if guards.is_empty() && stages.is_empty() {
+                    eq.as_ref()
+                        .map_or(SkipKind::Always, |e| classify_skip(e, &formula_index))
                 } else {
                     SkipKind::Always
                 };
                 Some(FormulaStep {
+                    name,
                     pid_key,
-                    seed,
+                    seed: step_seed,
                     eq,
+                    base_signal,
+                    stages,
                     skip,
                     guards,
                 })
@@ -384,6 +444,7 @@ impl PackRuntime {
                 index: &self.formula_index,
                 values: &self.formula_values,
             },
+            curves: &self.pack.curves,
             signals: &self.pack.signals,
             signal_sequences: &self.signal_sequences,
             schedule: self.schedule.as_ref(),
@@ -479,6 +540,7 @@ impl PackRuntime {
                         engine_start,
                         overrides,
                         formula_values,
+                        curves: &pack.curves,
                         signals: &pack.signals,
                         signal_sequences,
                         schedule,
@@ -969,14 +1031,12 @@ impl PackRuntime {
                         update_min(best, at_s, t, false);
                     }
                 }
-                Signal::Chain { base, then, .. } => {
+                Signal::Chain {
+                    base, step_times, ..
+                } => {
                     scan_steps(base, t, best);
-                    for m in then {
-                        if let Modifier::Steps { steps } = m {
-                            for &(at_s, _) in steps {
-                                update_min(best, at_s, t, false);
-                            }
-                        }
+                    for &at_s in step_times {
+                        update_min(best, at_s, t, false);
                     }
                 }
                 _ => {}
@@ -1160,25 +1220,62 @@ impl PackRuntime {
             let mut state = std::mem::take(&mut self.formula_state);
             let pid_key = self.formula_steps[idx].pid_key;
             let seed = self.formula_steps[idx].seed;
-            let adapter = PackEquationValues {
-                runtime: self,
-                cur_t: step_t,
-                prev_t,
-                has_prev: step > 0,
+            let counter = step.max(0) as u64;
+            let mut val = if let Some(eq) = &self.formula_steps[idx].eq {
+                let adapter = PackEquationValues {
+                    runtime: self,
+                    cur_t: step_t,
+                    prev_t,
+                    has_prev: step > 0,
+                };
+                let res = eq.value_for_pack(
+                    &adapter,
+                    Some(&mut state),
+                    pid_key,
+                    step_t,
+                    &self.pack.curves,
+                    caruspex_equation::PackEvalContext {
+                        stream_seed: seed,
+                        counter,
+                    },
+                );
+                res.ok().and_then(|v| v.number()).filter(|n| n.is_finite())
+            } else if let Some(base_sig) = &self.formula_steps[idx].base_signal {
+                let ctx = self.ctx(step_t);
+                let name = &self.formula_steps[idx].name;
+                let v = eval_signal_at(base_sig, name, name, 0, &ctx, 0);
+                v.is_finite().then_some(v)
+            } else {
+                None
             };
-            let res = self.formula_steps[idx].eq.value_for_pack(
-                &adapter,
-                Some(&mut state),
-                pid_key,
-                step_t,
-                &self.pack.curves,
-                caruspex_equation::PackEvalContext {
-                    stream_seed: seed,
-                    counter: step.max(0) as u64,
-                },
-            );
+            if !self.formula_steps[idx].stages.is_empty() {
+                let adapter = PackEquationValues {
+                    runtime: self,
+                    cur_t: step_t,
+                    prev_t,
+                    has_prev: step > 0,
+                };
+                for stage in &self.formula_steps[idx].stages {
+                    if !stage.spec.enabled {
+                        continue;
+                    }
+                    val = caruspex_equation::chains::eval_pack_formula_stage(
+                        &stage.spec,
+                        &stage.formula,
+                        &stage.helpers,
+                        val,
+                        &adapter,
+                        Some(&mut state),
+                        step_t,
+                        &self.pack.curves,
+                        caruspex_equation::PackEvalContext {
+                            stream_seed: stage.seed,
+                            counter,
+                        },
+                    );
+                }
+            }
             self.formula_state = state;
-            let val = res.ok().and_then(|v| v.number()).filter(|n| n.is_finite());
             self.formula_values[idx] = val;
             self.formula_changed[idx] = val.map(f64::to_bits) != prev_val.map(f64::to_bits);
         }
@@ -1325,6 +1422,7 @@ impl PackRuntime {
                         values: &this.formula_values,
                     },
                     signals: &this.pack.signals,
+                    curves: &self.pack.curves,
                     signal_sequences: &this.signal_sequences,
                     schedule: this.schedule.as_ref(),
                     units: &this.pack.units,
@@ -2431,13 +2529,26 @@ fn is_formula_signal(s: &Signal) -> Option<&caruspex_equation::TorqueEquation> {
     }
 }
 
+fn is_stored_signal(s: &Signal) -> bool {
+    match s {
+        Signal::Formula(_) => true,
+        Signal::Chain { base, stages, .. } => {
+            is_stored_signal(base) || stages.iter().any(PackChainStage::uses_state_or_random)
+        }
+        _ => false,
+    }
+}
+
 struct CollectedFormula<'a> {
-    eq: &'a caruspex_equation::TorqueEquation,
+    eq: Option<&'a caruspex_equation::TorqueEquation>,
+    base_signal: Option<&'a Signal>,
+    stages: &'a [PackChainStage],
     guards: Vec<IfGuard>,
 }
 
-/// Collects every named formula signal and every nested inline formula inside
-/// `math`, `if`, `steps`, and `chain`, keyed by its deterministic slot name.
+/// Collects every stored signal (named or nested inline formula, or chain
+/// wrapping a formula / stateful-or-random stage), keyed by its deterministic
+/// slot name.
 fn collect_all_formulas(
     signals: &BTreeMap<String, Signal>,
 ) -> BTreeMap<String, CollectedFormula<'_>> {
@@ -2447,15 +2558,46 @@ fn collect_all_formulas(
         guards: &mut Vec<IfGuard>,
         out: &mut BTreeMap<String, CollectedFormula<'a>>,
     ) {
-        if let Some(eq) = is_formula_signal(sig) {
-            out.insert(
-                slot.to_string(),
-                CollectedFormula {
-                    eq,
-                    guards: guards.clone(),
-                },
-            );
-            return;
+        match sig {
+            Signal::Formula(eq) => {
+                out.insert(
+                    slot.to_string(),
+                    CollectedFormula {
+                        eq: Some(eq),
+                        base_signal: None,
+                        stages: &[],
+                        guards: guards.clone(),
+                    },
+                );
+                return;
+            }
+            Signal::Chain { base, stages, .. } if is_stored_signal(sig) => {
+                if let Some(eq) = is_formula_signal(base) {
+                    out.insert(
+                        slot.to_string(),
+                        CollectedFormula {
+                            eq: Some(eq),
+                            base_signal: None,
+                            stages: stages.as_slice(),
+                            guards: guards.clone(),
+                        },
+                    );
+                } else {
+                    // Walk base first in case it contains nested inline formulas.
+                    walk(base, slot, guards, out);
+                    out.insert(
+                        slot.to_string(),
+                        CollectedFormula {
+                            eq: None,
+                            base_signal: Some(base.as_ref()),
+                            stages: stages.as_slice(),
+                            guards: guards.clone(),
+                        },
+                    );
+                }
+                return;
+            }
+            _ => {}
         }
         match sig {
             Signal::Chain { base, .. } => walk(base, slot, guards, out),
@@ -2550,7 +2692,7 @@ fn topological_formula_order(
                     SignalOrName::Name(n) => out.push(n.clone()),
                     SignalOrName::Signal(s) => {
                         let child = nested_slot_name(slot, "steps.base");
-                        if is_formula_signal(s).is_some() {
+                        if is_stored_signal(s) {
                             out.push(child);
                         } else {
                             signal_deps(s, &child, out);
@@ -2571,7 +2713,7 @@ fn topological_formula_order(
                             SignalOrName::Name(n) => out.push(n.clone()),
                             SignalOrName::Signal(s) => {
                                 let child = nested_slot_name(slot, seg);
-                                if is_formula_signal(s).is_some() {
+                                if is_stored_signal(s) {
                                     out.push(child);
                                 } else {
                                     signal_deps(s, &child, out);
@@ -2586,7 +2728,7 @@ fn topological_formula_order(
                             SignalOrName::Name(n) => out.push(n.clone()),
                             SignalOrName::Signal(s) => {
                                 let child = nested_slot_name(slot, &format!("math.{i}"));
-                                if is_formula_signal(s).is_some() {
+                                if is_stored_signal(s) {
                                     out.push(child);
                                 } else {
                                     signal_deps(s, &child, out);
@@ -2595,12 +2737,26 @@ fn topological_formula_order(
                         }
                     }
                 }
-                Signal::Chain { base, .. } => signal_deps(base, slot, out),
+                Signal::Chain { base, stages, .. } => {
+                    signal_deps(base, slot, out);
+                    for st in stages {
+                        out.extend(st.external_signal_refs());
+                    }
+                }
                 _ => {}
             }
         }
         if let Some(f) = formulas.get(name) {
-            let mut deps = f.eq.pack_signal_refs().0;
+            let mut deps = Vec::new();
+            if let Some(eq) = f.eq {
+                deps.extend(eq.pack_signal_refs().0);
+            }
+            if let Some(base_sig) = f.base_signal {
+                signal_deps(base_sig, name, &mut deps);
+            }
+            for st in f.stages {
+                deps.extend(st.external_signal_refs());
+            }
             for g in &f.guards {
                 deps.push(g.signal.clone());
             }
@@ -2680,8 +2836,11 @@ fn direct_signal_refs(sig: &Signal, out: &mut std::collections::BTreeSet<String>
                 arg(a, out);
             }
         }
-        Signal::Chain { base, .. } if is_formula_signal(base).is_none() => {
+        Signal::Chain { base, stages, .. } if !is_stored_signal(sig) => {
             direct_signal_refs(base, out);
+            for st in stages {
+                out.extend(st.external_signal_refs());
+            }
         }
         _ => {}
     }
@@ -2900,8 +3059,10 @@ fn build_formula_plan(
         .collect();
     let mut eqs: BTreeMap<String, caruspex_equation::TorqueEquation> = BTreeMap::new();
     for (name, _) in &active {
-        if let Some(f) = formulas.get(name) {
-            eqs.insert(name.clone(), f.eq.clone());
+        if let Some(f) = formulas.get(name)
+            && let Some(eq) = f.eq
+        {
+            eqs.insert(name.clone(), eq.clone());
         }
     }
     let mut folded: BTreeMap<String, FoldedFormula> = BTreeMap::new();
@@ -2982,6 +3143,127 @@ fn build_formula_plan(
 mod formula_runtime_tests {
     use super::*;
     use crate::pack::load::parse_pack;
+
+    #[test]
+    fn old_format_pack_modifiers_and_top_level_clamp_quantize_load_as_chain_stages() {
+        let json = r#"{
+            "format": 1,
+            "id": "compat-chain-pack",
+            "name": { "en": "Compat Chain Pack" },
+            "protocol": "6",
+            "step_s": 0.5,
+            "signals": {
+                "s_curve": {
+                    "const": 5.0,
+                    "then": [{ "curve": { "points": [[0, 0], [10, 100]] } }]
+                },
+                "s_step_curve": {
+                    "const": 7.0,
+                    "then": [{ "curve": { "points": [[0, 10], [5, 20], [10, 30]], "interp": "step" } }]
+                },
+                "s_mod": {
+                    "const": 23.0,
+                    "then": [{ "modulo": 10 }]
+                },
+                "s_steps": {
+                    "const": 1.0,
+                    "then": [{ "steps": [{ "at_s": 1.0, "value": 42.0 }, { "at_s": 3.0, "value": 99.0 }] }]
+                },
+                "s_noise": {
+                    "const": 50.0,
+                    "then": [{ "noise": { "amplitude": 2.0, "seed": 7 } }]
+                },
+                "s_slosh": {
+                    "const": 50.0,
+                    "then": [{ "slosh": { "amplitude": 5.0, "period_s": 4.0, "damping": 0.1, "seed": 9 } }]
+                },
+                "s_top": {
+                    "const": 105.4,
+                    "then": [{ "clamp": [0, 100] }, { "quantize": 0.5 }],
+                    "clamp": [10, 95],
+                    "quantize": 5
+                }
+            },
+            "units": []
+        }"#;
+        let pack = super::super::load::parse_pack(json).expect("old-format pack must load");
+        let mut rt = PackRuntime::new(Arc::new(pack), 123, 0.0);
+        rt.advance_time(0.0);
+        assert!((rt.signal("s_curve", 0.0) - 50.0).abs() < 1e-9);
+        assert!((rt.signal("s_step_curve", 0.0) - 20.0).abs() < 1e-9);
+        assert!((rt.signal("s_mod", 0.0) - 3.0).abs() < 1e-9);
+        assert!((rt.signal("s_steps", 0.0) - 1.0).abs() < 1e-9);
+        assert!((rt.signal("s_top", 0.0) - 95.0).abs() < 1e-9);
+        let n0 = rt.signal("s_noise", 0.0);
+        assert!((48.0..=52.0).contains(&n0), "noise out of range: {n0}");
+        // Noise advances once per simulation step, not per read.
+        assert_eq!(rt.signal("s_noise", 0.0), n0);
+        let sl0 = rt.signal("s_slosh", 0.0);
+        assert!((45.0..=55.0).contains(&sl0), "slosh out of range: {sl0}");
+        assert_eq!(rt.next_event_after(0.0), Some(1.0));
+        rt.advance_time(2.0);
+        assert!((rt.signal("s_steps", 2.0) - 42.0).abs() < 1e-9);
+        assert_eq!(rt.next_event_after(2.0), Some(3.0));
+    }
+
+    #[test]
+    fn direct_formula_stages_and_j8_chain_end_storage_match_across_all_readers() {
+        let json = r#"{
+            "format": 1,
+            "id": "j8-chain-end-pack",
+            "name": { "en": "J8 Chain End Pack" },
+            "protocol": "6",
+            "step_s": 1.0,
+            "signals": {
+                "raw": {
+                    "formula": "TIME() * 30.3 + 20",
+                    "then": [
+                        {
+                            "id": "boost",
+                            "helpers": [{ "name": "bonus", "equation": "INPUT() * 0.1" }],
+                            "formula": "INPUT() + val{bonus}",
+                            "factor": 1.0,
+                            "offset": 0.0
+                        },
+                        {
+                            "id": "disabled-stage",
+                            "formula": "9999",
+                            "enabled": false
+                        }
+                    ],
+                    "clamp": [0, 100],
+                    "quantize": 5
+                },
+                "reader": {
+                    "formula": "val{raw}"
+                },
+                "prev_reader": {
+                    "formula": "FEEDBACK(val{raw}:-1)"
+                }
+            },
+            "units": []
+        }"#;
+        let pack = super::super::load::parse_pack(json).expect("j8 pack");
+        let mut rt = PackRuntime::new(Arc::new(pack), 42, 0.0);
+        // t = 0: base = 20, boost = 22, clamp = 22, quantize(5) = 20.
+        rt.advance_time(0.0);
+        let gt0 = rt.ground_truth(0.0);
+        assert_eq!(gt0["raw"], 20.0);
+        assert_eq!(gt0["reader"], 20.0);
+        assert_eq!(gt0["prev_reader"], -1.0);
+        // t = 1: base = 50.3, boost = 55.33, clamp = 55.33, quantize(5) = 55.
+        rt.advance_time(1.0);
+        let gt1 = rt.ground_truth(1.0);
+        assert_eq!(gt1["raw"], 55.0);
+        assert_eq!(gt1["reader"], 55.0);
+        assert_eq!(gt1["prev_reader"], 20.0);
+        // t = 3: base = 110.9, boost = 121.99, clamp = 100, quantize(5) = 100.
+        rt.advance_time(3.0);
+        let gt3 = rt.ground_truth(3.0);
+        assert_eq!(gt3["raw"], 100.0);
+        assert_eq!(gt3["reader"], 100.0);
+        assert_eq!(gt3["prev_reader"], 90.0);
+    }
 
     #[test]
     fn nested_formulas_in_math_if_and_steps_are_evaluated_in_order() {

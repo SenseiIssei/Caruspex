@@ -1259,11 +1259,117 @@ fn opt_input(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<S
     }
 }
 
+const MODIFIER_FORM_KEYS: &[&str] = &[
+    "curve", "noise", "slosh", "steps", "clamp", "quantize", "modulo", "formula",
+];
 const MODIFIER_KEYS: &[&str] = &[
-    "curve", "noise", "slosh", "steps", "clamp", "quantize", "modulo",
+    "curve", "noise", "slosh", "steps", "clamp", "quantize", "modulo", "formula", "id", "helpers",
+    "factor", "offset", "enabled", "seed",
 ];
 
-fn parse_modifier(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
+fn clamp_stage(lo: f64, hi: f64) -> PackChainStage {
+    let (lo, hi) = if lo <= hi { (lo, hi) } else { (hi, lo) };
+    PackChainStage::from_formula("clamp", format!("CLAMP(INPUT():{lo:?}:{hi:?})"), None)
+}
+
+fn quantize_stage(step: f64) -> PackChainStage {
+    PackChainStage::from_formula(
+        "quantize",
+        format!("ROUND(INPUT() / {step:?}) * {step:?}"),
+        None,
+    )
+}
+
+fn curve_stage(points: &[(f64, f64)], step: bool) -> PackChainStage {
+    if points.len() == 1 {
+        return PackChainStage::from_formula("curve", format!("{:?}", points[0].1), None);
+    }
+    let mut expr = if step {
+        String::from("INTERP(INPUT():'step'")
+    } else {
+        String::from("INTERP(INPUT()")
+    };
+    for &(x, y) in points {
+        expr.push_str(&format!(":{x:?}={y:?}"));
+    }
+    expr.push(')');
+    PackChainStage::from_formula("curve", expr, None)
+}
+
+fn steps_stage(steps: &[(f64, f64)]) -> Option<(PackChainStage, Vec<f64>)> {
+    if steps.is_empty() {
+        return None;
+    }
+    // Collapse duplicate timestamps keeping the latest entry, matching old Modifier::Steps.
+    let mut dedup: Vec<(f64, f64)> = Vec::with_capacity(steps.len());
+    for &(at_s, val) in steps {
+        if let Some(last) = dedup.last_mut()
+            && (last.0 - at_s).abs() == 0.0
+        {
+            last.1 = val;
+        } else {
+            dedup.push((at_s, val));
+        }
+    }
+    let times: Vec<f64> = dedup.iter().map(|(t, _)| *t).collect();
+    let t0 = dedup[0].0;
+    let expr = if dedup.len() == 1 {
+        format!("if TIME() lt {t0:?} then INPUT() else {:?}", dedup[0].1)
+    } else {
+        let mut interp = String::from("INTERP(TIME():'step'");
+        for &(t, v) in &dedup {
+            interp.push_str(&format!(":{t:?}={v:?}"));
+        }
+        interp.push(')');
+        format!("if TIME() lt {t0:?} then INPUT() else {interp}")
+    };
+    Some((PackChainStage::from_formula("steps", expr, None), times))
+}
+
+fn parse_stage_helpers(
+    v: &Value,
+    path: &str,
+    p: &mut Problems,
+) -> (
+    Vec<caruspex_equation::LocalHelper>,
+    Vec<(String, caruspex_equation::TorqueEquation)>,
+) {
+    let mut specs = Vec::new();
+    let mut compiled = Vec::new();
+    let Some(arr) = v.as_array() else {
+        p.repairable(
+            path,
+            format!("helpers must be an array, found {}", kind(v)),
+            "ignore helpers",
+        );
+        return (specs, compiled);
+    };
+    for (i, item) in arr.iter().enumerate() {
+        let hpath = format!("{path}[{i}]");
+        let Some(hm) = object(item, &hpath, p) else {
+            continue;
+        };
+        known_keys(hm, &["name", "equation"], &hpath, p);
+        let Some(name) = req_string(hm, "name", &hpath, p) else {
+            continue;
+        };
+        let Some(eq_text) = req_string(hm, "equation", &hpath, p) else {
+            continue;
+        };
+        let Some(eq) = parse_pack_formula_str(&eq_text, &format!("{hpath}.equation"), p) else {
+            continue;
+        };
+        specs.push(caruspex_equation::LocalHelper {
+            name: name.clone(),
+            equation: eq_text,
+            keep_state: false,
+        });
+        compiled.push((name, eq));
+    }
+    (specs, compiled)
+}
+
+fn parse_modifier(v: &Value, path: &str, p: &mut Problems) -> Option<(PackChainStage, Vec<f64>)> {
     let before = p.list.len();
     let result = parse_modifier_inner(v, path, p);
     if result.is_none() {
@@ -1277,10 +1383,14 @@ fn parse_modifier(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
     result
 }
 
-fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
+fn parse_modifier_inner(
+    v: &Value,
+    path: &str,
+    p: &mut Problems,
+) -> Option<(PackChainStage, Vec<f64>)> {
     let map = object(v, path, p)?;
     known_keys(map, MODIFIER_KEYS, path, p);
-    let forms: Vec<&str> = MODIFIER_KEYS
+    let forms: Vec<&str> = MODIFIER_FORM_KEYS
         .iter()
         .copied()
         .filter(|k| map.contains_key(*k))
@@ -1297,6 +1407,60 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
         );
     }
     match forms[0] {
+        "formula" => {
+            let f = map.get("formula")?;
+            let fpath = format!("{path}.formula");
+            let Some(text) = f.as_str() else {
+                p.fatal(
+                    &fpath,
+                    format!("formula must be a string, found {}", kind(f)),
+                );
+                return None;
+            };
+            let equation = parse_pack_formula_str(text, &fpath, p)?;
+            let id = map
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let factor = match map.get("factor") {
+                Some(fv) => number(fv, &format!("{path}.factor"), p).unwrap_or(1.0),
+                None => 1.0,
+            };
+            let offset = match map.get("offset") {
+                Some(ov) => number(ov, &format!("{path}.offset"), p).unwrap_or(0.0),
+                None => 0.0,
+            };
+            let enabled = map
+                .get("enabled")
+                .and_then(|ev| ev.as_bool())
+                .unwrap_or(true);
+            let seed = map.get("seed").and_then(Value::as_u64);
+            let (helper_specs, helpers) = match map.get("helpers") {
+                Some(hv) => parse_stage_helpers(hv, &format!("{path}.helpers"), p),
+                None => (Vec::new(), Vec::new()),
+            };
+            let spec = caruspex_equation::ChainStage {
+                id,
+                owner: "pack".to_string(),
+                formula: text.to_string(),
+                helpers: helper_specs,
+                source_key: None,
+                factor,
+                offset,
+                enabled,
+                keep_state: false,
+            };
+            Some((
+                PackChainStage {
+                    spec,
+                    equation,
+                    helpers,
+                    seed,
+                },
+                Vec::new(),
+            ))
+        }
         "curve" => {
             let cpath = format!("{path}.curve");
             let cm = object(map.get("curve")?, &cpath, p)?;
@@ -1307,30 +1471,41 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
             };
             let points = parse_points(points_value, &format!("{cpath}.points"), p)?;
             let step = parse_interp(cm, &cpath, p);
-            Some(Modifier::Curve { points, step })
+            Some((curve_stage(&points, step), Vec::new()))
         }
         "noise" => {
             let npath = format!("{path}.noise");
-            parse_noise(map.get("noise")?, false, &npath, p)
-                .map(|(_, amplitude, seed)| Modifier::Noise { amplitude, seed })
+            parse_noise(map.get("noise")?, false, &npath, p).map(|(_, amplitude, seed)| {
+                let formula = format!("INPUT() + (RANDOM() * 2 - 1) * {amplitude:?}");
+                (
+                    PackChainStage::from_formula("noise", formula, seed),
+                    Vec::new(),
+                )
+            })
         }
         "slosh" => {
             let spath = format!("{path}.slosh");
             parse_slosh(map.get("slosh")?, false, &spath, p).map(
-                |(_, amplitude, period_s, seed, damping)| Modifier::Slosh {
-                    amplitude,
-                    period_s,
-                    seed,
-                    damping,
+                |(_, amplitude, period_s, seed, damping)| {
+                    let formula = if damping > 0.0 {
+                        format!(
+                            "INPUT() + {amplitude:?} * EXP(-{damping:?} * MAX(TIME():0)) * SIN(6.283185307179586 * TIME() / {period_s:?} + KEEP(RANDOM():'run') * 6.283185307179586)"
+                        )
+                    } else {
+                        format!(
+                            "INPUT() + {amplitude:?} * SIN(6.283185307179586 * TIME() / {period_s:?} + KEEP(RANDOM():'run') * 6.283185307179586)"
+                        )
+                    };
+                    (PackChainStage::from_formula("slosh", formula, seed), Vec::new())
                 },
             )
         }
         "steps" => {
             let spath = format!("{path}.steps");
-            parse_steps(map.get("steps")?, &spath, p).map(|steps| Modifier::Steps { steps })
+            parse_steps(map.get("steps")?, &spath, p).and_then(|steps| steps_stage(&steps))
         }
         "clamp" => parse_clamp(map.get("clamp")?, &format!("{path}.clamp"), p)
-            .map(|(lo, hi)| Modifier::Clamp(lo, hi)),
+            .map(|(lo, hi)| (clamp_stage(lo, hi), Vec::new())),
         "modulo" => {
             let m = number(map.get("modulo")?, &format!("{path}.modulo"), p)?;
             if m <= 0.0 || !m.is_finite() {
@@ -1341,17 +1516,20 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
                 );
                 None
             } else {
-                Some(Modifier::Modulo(m))
+                Some((
+                    PackChainStage::from_formula("modulo", format!("MOD(INPUT():{m:?})"), None),
+                    Vec::new(),
+                ))
             }
         }
         _ => parse_quantize(map.get("quantize")?, &format!("{path}.quantize"), p)
-            .map(Modifier::Quantize),
+            .map(|step| (quantize_stage(step), Vec::new())),
     }
 }
 
 const SIGNAL_KEYS: &[&str] = &[
     "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "base", "sequence", "repeat",
-    "hold", "diag", "if", "math", "j1939_dm", "formula", "then", "clamp", "quantize",
+    "hold", "diag", "if", "math", "j1939_dm", "formula", "then", "stages", "clamp", "quantize",
 ];
 const SIGNAL_FORMS: &[&str] = &[
     "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "sequence", "hold", "diag",
@@ -1741,37 +1919,48 @@ fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
         }
     };
 
-    let mut then = Vec::new();
-    if let Some(t) = map.get("then") {
-        match t.as_array() {
-            Some(arr) => {
-                for (i, item) in arr.iter().enumerate() {
-                    if let Some(m) = parse_modifier(item, &format!("{path}.then[{i}]"), p) {
-                        then.push(m);
+    let mut stages = Vec::new();
+    let mut step_times = Vec::new();
+    for key in ["then", "stages"] {
+        if let Some(t) = map.get(key) {
+            match t.as_array() {
+                Some(arr) => {
+                    for (i, item) in arr.iter().enumerate() {
+                        if let Some((st, times)) =
+                            parse_modifier(item, &format!("{path}.{key}[{i}]"), p)
+                        {
+                            stages.push(st);
+                            step_times.extend(times);
+                        }
                     }
                 }
-            }
-            None => {
-                p.repairable(
-                    &format!("{path}.then"),
-                    format!("then must be an array, found {}", kind(t)),
-                    "ignore then",
-                );
+                None => {
+                    p.repairable(
+                        &format!("{path}.{key}"),
+                        format!("{key} must be an array, found {}", kind(t)),
+                        format!("ignore {key}"),
+                    );
+                }
             }
         }
     }
-    let clamp = map
+    if let Some((lo, hi)) = map
         .get("clamp")
-        .and_then(|c| parse_clamp(c, &format!("{path}.clamp"), p));
-    let quantize = map
+        .and_then(|c| parse_clamp(c, &format!("{path}.clamp"), p))
+    {
+        stages.push(clamp_stage(lo, hi));
+    }
+    if let Some(step) = map
         .get("quantize")
-        .and_then(|q| parse_quantize(q, &format!("{path}.quantize"), p));
-    if !then.is_empty() || clamp.is_some() || quantize.is_some() {
+        .and_then(|q| parse_quantize(q, &format!("{path}.quantize"), p))
+    {
+        stages.push(quantize_stage(step));
+    }
+    if !stages.is_empty() {
         base = Signal::Chain {
             base: Box::new(base),
-            then,
-            clamp,
-            quantize,
+            stages,
+            step_times,
         };
     }
     Some(base)
@@ -3118,7 +3307,12 @@ fn collect_signal_refs(signal: &Signal, units: &[Unit], out: &mut Vec<String>) {
             }
         }
         Signal::Formula(eq) => out.extend(eq.pack_signal_refs().0),
-        Signal::Chain { base, .. } => collect_signal_refs(base, units, out),
+        Signal::Chain { base, stages, .. } => {
+            collect_signal_refs(base, units, out);
+            for st in stages {
+                out.extend(st.external_signal_refs());
+            }
+        }
         _ => {}
     }
 }
@@ -4302,7 +4496,9 @@ fn check_builtins(signal: &Signal, has_schedule: bool, path: &str, p: &mut Probl
 fn stored_formula_signal(signal: &Signal) -> bool {
     match signal {
         Signal::Formula(_) => true,
-        Signal::Chain { base, .. } => stored_formula_signal(base),
+        Signal::Chain { base, stages, .. } => {
+            stored_formula_signal(base) || stages.iter().any(PackChainStage::uses_state_or_random)
+        }
         _ => false,
     }
 }
@@ -5322,7 +5518,12 @@ const POWER_PRECEDENCE_WARNING: &str = "'^' binds more loosely than +, -, * and 
 fn visit_signal_formulas(sig: &Signal, f: &mut impl FnMut(&caruspex_equation::TorqueEquation)) {
     match sig {
         Signal::Formula(eq) => f(eq),
-        Signal::Chain { base, .. } => visit_signal_formulas(base, f),
+        Signal::Chain { base, stages, .. } => {
+            visit_signal_formulas(base, f);
+            for st in stages {
+                st.visit_equations(f);
+            }
+        }
         Signal::Math { args, .. } => {
             for arg in args {
                 if let SignalOrName::Signal(inner) = arg {
