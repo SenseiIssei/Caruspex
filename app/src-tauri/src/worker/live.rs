@@ -729,6 +729,9 @@ impl Worker {
             reader.set_supported_pids(supported_u8);
             reader.set_chain_overrides(chain_overrides);
             reader.set_stage_inputs(stage_inputs);
+            // The answered state of the calculated values is set below,
+            // with their chains (#681).
+            reader.set_answered_by_caller();
             reader.set_raw_derived(raw_derived);
             let readings =
                 reader.read_all_with_state(&list, Some(&mut sessions), Some(&mut equation_state));

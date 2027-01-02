@@ -417,6 +417,8 @@ pub struct CustomPidReader<'a> {
     /// Whether the last request of [`Self::ask`] or [`Self::ask_in_session`]
     /// went out to the car.
     sent: bool,
+    /// See [`Self::set_answered_by_caller`].
+    answered_by_caller: bool,
 }
 
 /// One question to a single unit on 29-bit CAN, and the time that had passed
@@ -496,7 +498,15 @@ impl<'a> CustomPidReader<'a> {
             direct: Vec::new(),
             asks: RoundAsks::default(),
             sent: false,
+            answered_by_caller: false,
         }
+    }
+
+    /// The caller sets the answered state of the calculated values itself,
+    /// with the chains, after the round (#681). Then the reader does not
+    /// work it out, so it is worked out once per round.
+    pub fn set_answered_by_caller(&mut self) {
+        self.answered_by_caller = true;
     }
 
     /// What the last round asked of the car.
@@ -1272,7 +1282,9 @@ impl<'a> CustomPidReader<'a> {
             self.finish_later(pids, &mut out, later.clone(), state, now_secs);
         }
         self.note_decoded(pids, &out);
-        self.mark_answered(pids, &mut out, &later);
+        if !self.answered_by_caller {
+            self.mark_answered(pids, &mut out, &later);
+        }
         out
     }
 
@@ -1315,7 +1327,7 @@ impl<'a> CustomPidReader<'a> {
             }
             let mut inputs = Vec::new();
             let mut seen = vec![i];
-            self.collect_inputs(i, round, out, &mut seen, &mut inputs);
+            self.collect_inputs(i, round, &mut seen, &mut inputs);
             if inputs.is_empty() {
                 if matches!(later[i], Some(Later::Derived)) {
                     out[i].answered = false;
@@ -1333,7 +1345,6 @@ impl<'a> CustomPidReader<'a> {
         &self,
         i: usize,
         round: Round<'_>,
-        out: &[CustomReading],
         seen: &mut Vec<usize>,
         inputs: &mut Vec<AskOutcome>,
     ) {
@@ -1346,7 +1357,7 @@ impl<'a> CustomPidReader<'a> {
         let follow = |j: usize, inputs: &mut Vec<AskOutcome>, seen: &mut Vec<usize>| {
             if !seen.contains(&j) {
                 seen.push(j);
-                self.collect_inputs(j, round, out, seen, inputs);
+                self.collect_inputs(j, round, seen, inputs);
             }
         };
         if eq.uses_baro()
@@ -1370,7 +1381,6 @@ impl<'a> CustomPidReader<'a> {
                 follow(j, inputs, seen);
             }
         }
-        let _ = out;
     }
 }
 

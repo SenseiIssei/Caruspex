@@ -1338,7 +1338,7 @@ impl Worker {
                 };
                 let chains_of_value = self.chains_of(p);
                 for chain in &chains_of_value {
-                    self.plan_chain(chain, list, sources, &mut inputs, &mut open, &mut seen);
+                    self.plan_chain(chain, list, &mut inputs, &mut open, &mut seen);
                 }
                 let eq = TorqueEquation::new(&p.equation);
                 if eq.uses_baro() {
@@ -1352,7 +1352,6 @@ impl Worker {
                             self.plan_chain(
                                 &chain,
                                 list,
-                                sources,
                                 &mut inputs,
                                 &mut open,
                                 &mut seen,
@@ -1402,12 +1401,10 @@ impl Worker {
         &self,
         chain: &Chain,
         list: &[CustomPid],
-        sources: &Sources,
         inputs: &mut Vec<Input>,
         open: &mut Vec<usize>,
         seen: &mut Vec<i32>,
     ) {
-        let _ = sources;
         let mut std_pids: Vec<i32> = chain.pids.clone();
         std_pids.extend(&chain.raw_pids);
         if chain.native
