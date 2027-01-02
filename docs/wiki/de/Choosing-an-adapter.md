@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # Adapter wählen
 
 Der Adapter ist der Stecker zwischen der Diagnosebuchse des Autos und deinem Computer oder Handy. Welcher passt, hängt vom
@@ -45,7 +45,7 @@ OBDLink-Adapter haben einen STN-Chip, der alles kann, was ein ELM327 kann, und m
 Live-Werte auf einmal ab statt 6, und manche Modelle erreichen die zusätzlichen Karosserienetze von Ford (MS-CAN) und
 General Motors (SW-CAN).
 
-> Am iPhone kann die Version aus TestFlight den **OBDLink MX+** nutzen, mit einem echten ist das aber noch nicht ausprobiert. Der **OBDLink LX funktioniert in Caruspex nicht mit einem iPhone**, weil er klassisches Bluetooth nutzt. Der OBDLink CX nutzt Bluetooth LE.
+> Am iPhone kann die Version aus TestFlight den **OBDLink MX+** nutzen. Der **OBDLink LX funktioniert in Caruspex nicht mit einem iPhone**, weil er klassisches Bluetooth nutzt. Der OBDLink CX nutzt Bluetooth LE.
 
 ## Was nicht geht
 

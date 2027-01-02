@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # アダプターの選び方
 
 アダプターは、車の診断コネクターに差し、パソコンやスマートフォンとつなぐための機器です。どれが合うかは **車** と、使いたい **端末** で決まります。
@@ -39,7 +39,7 @@
 
 OBDLink アダプターは、ELM327 の機能をすべて備え、さらに多くのことができる STN チップを積んでいます。Caruspex はライブデータを一度に 6 個ではなく最大 24 個まで問い合わせられます。一部のモデルでは、Ford (MS-CAN) や General Motors (SW-CAN) の追加のボディ系ネットワークとも通信できます。
 
-> iPhone では、TestFlight 版で **OBDLink MX+** を使えますが、実物ではまだ試していません。**OBDLink LX は、Caruspex の iPhone 版では使えません**。クラシック Bluetooth を使うためです。OBDLink CX は Bluetooth LE を使います。
+> iPhone では、TestFlight 版で **OBDLink MX+** を使えます。**OBDLink LX は、Caruspex の iPhone 版では使えません**。クラシック Bluetooth を使うためです。OBDLink CX は Bluetooth LE を使います。
 
 ## 使えないもの
 

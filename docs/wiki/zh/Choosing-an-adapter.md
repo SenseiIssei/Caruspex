@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # 选择适配器
 
 适配器是连接汽车诊断接口与你的电脑或手机的插头。哪一款合适，取决于你的**车**和你想用的**设备**。
@@ -39,7 +39,7 @@
 
 OBDLink 适配器带 STN 芯片，ELM327 会的它都会，还能做得更多。用它时 Caruspex 一次可以请求多达 24 项实时数据，而不是 6 项，部分型号还能访问 Ford（MS-CAN）和 General Motors（SW-CAN）的额外车身网络。
 
-> 在 iPhone 上，TestFlight 版本可以使用 **OBDLink MX+**，但尚未用真实设备试过。**OBDLink LX 在 iPhone 上无法配合 Caruspex 使用**，因为它用的是经典蓝牙。OBDLink CX 用的是低功耗蓝牙。
+> 在 iPhone 上，TestFlight 版本可以使用 **OBDLink MX+**。**OBDLink LX 在 iPhone 上无法配合 Caruspex 使用**，因为它用的是经典蓝牙。OBDLink CX 用的是低功耗蓝牙。
 
 ## 哪些用不了
 

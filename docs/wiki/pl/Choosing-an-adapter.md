@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # Wybór adaptera
 
 Adapter to wtyczka między gniazdem diagnostycznym auta a twoim komputerem lub telefonem. Który pasuje, zależy od
@@ -43,7 +43,7 @@ porównuje to, co adapter *podaje*, z tym, jak się *zachowuje*. Caruspex nigdy 
 Adaptery OBDLink mają układ STN, który umie wszystko to co ELM327 i więcej. Caruspex pyta nim o nawet 24 wartości na żywo naraz
 zamiast 6, a niektóre modele docierają do dodatkowych sieci nadwozia Forda (MS-CAN) i General Motors (SW-CAN).
 
-> Na iPhonie wersja z TestFlight może używać **OBDLink MX+**, ale nie sprawdzono tego jeszcze z prawdziwym. **OBDLink LX nie działa z iPhone'em w Caruspexie**, bo używa klasycznego Bluetooth. OBDLink CX używa Bluetooth LE.
+> Na iPhonie wersja z TestFlight może używać **OBDLink MX+**. **OBDLink LX nie działa z iPhone'em w Caruspexie**, bo używa klasycznego Bluetooth. OBDLink CX używa Bluetooth LE.
 
 ## Co nie działa
 

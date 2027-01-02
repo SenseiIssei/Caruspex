@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # 어댑터 고르기
 
 어댑터는 차의 진단 단자와 컴퓨터나 휴대폰 사이를 잇는 플러그입니다. 어떤 것이 맞는지는 **차**와 사용할 **기기**에 따라 다릅니다.
@@ -39,7 +39,7 @@
 
 OBDLink 어댑터에는 ELM327의 기능을 모두 갖추고 그 이상도 할 수 있는 STN 칩이 들어 있습니다. 이 칩이 있으면 Caruspex가 실시간 데이터를 한 번에 6개가 아니라 최대 24개까지 요청하며, 일부 모델은 Ford(MS-CAN)와 General Motors(SW-CAN)의 추가 차체 네트워크에도 접근합니다.
 
-> iPhone에서는 TestFlight 버전으로 **OBDLink MX+** 어댑터를 쓸 수 있지만, 실제 제품으로는 아직 테스트하지 않았습니다. **OBDLink LX는 iPhone의 Caruspex에서 작동하지 않습니다.** 클래식 Bluetooth를 쓰기 때문입니다. OBDLink CX는 Bluetooth LE를 씁니다.
+> iPhone에서는 TestFlight 버전으로 **OBDLink MX+** 어댑터를 쓸 수 있습니다. **OBDLink LX는 iPhone의 Caruspex에서 작동하지 않습니다.** 클래식 Bluetooth를 쓰기 때문입니다. OBDLink CX는 Bluetooth LE를 씁니다.
 
 ## 안 되는 것
 
