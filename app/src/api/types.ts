@@ -835,6 +835,10 @@ export interface CarFingerprint {
   ecuName?: string;
 }
 
+export type LookupTableEntry =
+  | [number, number][]
+  | { points: [number, number][]; interp?: "linear" | "step" };
+
 export interface GarageCar {
   // Stable key of the car: equal to `vin` for VIN cars, or a generated UUID
   // for cars without a VIN.
@@ -885,7 +889,7 @@ export interface GarageCar {
   fingerprint?: CarFingerprint;
   // Named tables of points [x, y] of this car, looked up by an equation
   // with INTERP(expr:'name'); absent without any.
-  lookupTables?: Record<string, [number, number][]>;
+  lookupTables?: Record<string, LookupTableEntry>;
   // Adapters bound as Dedicated ("stays in this vehicle") to this car.
   dedicatedAdapters?: AdapterKey[];
   // The fuel tank size in litres; absent while the owner left it undefined.

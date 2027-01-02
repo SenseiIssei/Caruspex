@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap};
 use caruspex_record::{
     ChainStage, ChainTarget, CustomPid, EquationState, EquationValue, EquationValues, LocalHelper,
     OutsideConsumer, StageValues, TorqueEquation, USER_KEY_BASE, chains_in_cycles, check_cycles,
-    detect_legacy_self_refs,
+    dependency_cycle, detect_legacy_self_refs, imported_formulas_in_or_reading_loops,
 };
 
 #[derive(Default)]
@@ -341,4 +341,84 @@ fn a_long_row_of_formulas_does_not_use_up_the_stack() {
     let mut chains = BTreeMap::new();
     chains.insert(ChainTarget::StandardPid(0x2F), formula_chain("val{v0}"));
     assert!(check_cycles(&chains, &pool, &[]).is_ok());
+}
+
+#[test]
+fn two_imported_formulas_that_name_each_other_are_a_loop() {
+    let pool = [
+        custom(USER_KEY_BASE, "Loop A", "val{Loop B}+1"),
+        custom(USER_KEY_BASE + 1, "Loop B", "val{Loop A}+1"),
+    ];
+    let chains = BTreeMap::new();
+    let cycle = dependency_cycle(&chains, &pool).expect("loop");
+    assert_eq!(
+        cycle.to_string(),
+        "val{Loop A} -> val{Loop B} -> val{Loop A}"
+    );
+    assert!(check_cycles(&chains, &pool, &[]).is_ok());
+}
+
+#[test]
+fn formulas_that_do_not_loop_are_accepted() {
+    let pool = [
+        custom(USER_KEY_BASE, "A", "val{B}+1"),
+        custom(USER_KEY_BASE + 1, "B", "[010C]"),
+    ];
+    assert!(dependency_cycle(&BTreeMap::new(), &pool).is_none());
+}
+
+#[test]
+fn an_unrelated_formula_loop_does_not_hide_a_loop_that_a_chain_uses() {
+    let pool = [
+        custom(USER_KEY_BASE, "A", "val{B}+1"),
+        custom(USER_KEY_BASE + 1, "B", "val{A}+1"),
+        custom(USER_KEY_BASE + 2, "C", "val{D}+1"),
+        custom(USER_KEY_BASE + 3, "D", "val{C}+1"),
+    ];
+    let mut chains = BTreeMap::new();
+    chains.insert(ChainTarget::StandardPid(0x2F), formula_chain("7"));
+    assert!(check_cycles(&chains, &pool, &[]).is_ok());
+    let (blocked, warning) = chains_in_cycles(&chains, &pool);
+    assert!(blocked.is_empty());
+    assert!(warning.is_none());
+    assert!(dependency_cycle(&chains, &pool).is_some());
+
+    // A chain that reads a formula loop still hears of it.
+    let speed = ChainTarget::StandardPid(0x0D);
+    chains.insert(speed.clone(), formula_chain("val{C}"));
+    let err = check_cycles(&chains, &pool, &[]).unwrap_err();
+    assert_eq!(err.to_string(), "val{C} -> val{D} -> val{C}");
+    let warning = chains_in_cycles(&chains, &pool).1.expect("chain warning");
+    assert_eq!(warning.to_string(), "val{C} -> val{D} -> val{C}");
+
+    let low = ChainTarget::StandardPid(0x05);
+    let high = ChainTarget::StandardPid(0x0F);
+    chains.insert(low.clone(), formula_chain("[010F]"));
+    chains.insert(high.clone(), formula_chain("[0105]"));
+    let (blocked, warning) = chains_in_cycles(&chains, &pool);
+    assert_eq!(blocked.into_iter().collect::<Vec<_>>(), vec![low, high]);
+    let warning = warning.expect("chain warning").to_string();
+    assert!(
+        !warning.contains("val{A}") && !warning.contains("val{B}"),
+        "{warning}"
+    );
+}
+
+#[test]
+fn imported_loop_members_and_their_readers_are_left_out() {
+    let mut pool = Vec::new();
+    for k in 0..200 {
+        pool.push(custom(USER_KEY_BASE + k, &format!("Good {k}"), "[010C]"));
+    }
+    pool.push(custom(USER_KEY_BASE + 200, "Loop A", "val{Loop B}+1"));
+    pool.push(custom(USER_KEY_BASE + 201, "Loop B", "val{Loop A}+1"));
+    pool.push(custom(USER_KEY_BASE + 202, "Reads Loop", "val{Loop A}+2"));
+    let imported: std::collections::BTreeSet<i32> = pool.iter().map(|p| p.key).collect();
+    let skipped = imported_formulas_in_or_reading_loops(&BTreeMap::new(), &pool, &imported);
+    let names: Vec<&str> = skipped.iter().map(|(_, name, _)| name.as_str()).collect();
+    assert_eq!(names, vec!["Loop A", "Loop B", "Reads Loop"], "{skipped:?}");
+    assert!(
+        skipped.iter().all(|(_, _, path)| !path.is_empty()),
+        "{skipped:?}"
+    );
 }

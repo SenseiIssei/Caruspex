@@ -143,5 +143,21 @@
  "c3603": "Sterowanie skrzynią biegów (adres PSA)",
  "c3604": "Numer ramy samochodu zbudowanego na rynek japoński. Część przed myślnikiem określa model: %1. Nie zawiera roku modelowego.",
  "c3605": "Katalog nie ma jeszcze modelu dla tego numeru ramy.",
- "c3606": "Adapter OpenDIAG nie ma portu danych (port 0)."
+ "c3606": "Adapter OpenDIAG nie ma portu danych (port 0).",
+ "c3607": "Oczekiwano krzywej",
+ "c3608": "Zduplikowany argument",
+ "c3609": "Funkcja jest dostępna tylko w pakietach pojazdów",
+ "c3610": "Dolna granica jest większa niż górna granica",
+ "c3611": "Oczekiwano nawiasu otwierającego",
+ "c3612": "Parametr poza zakresem",
+ "c3613": "Okres musi być większy niż 0",
+ "c3614": "Oczekiwano zakresu z '~'",
+ "c3615": "SMOOTHNOISE dopuszcza tylko losowania, stałe, matematykę i stałe krzywe",
+ "c3616": "Nieoczekiwany argument",
+ "c3617": "Nieznany tryb KEEP",
+ "c3618": "Nieznana krzywa",
+ "c3619": "Nieznany typ krzywej",
+ "c3620": "Nieznany typ losowy",
+ "c3621": "Brak poprzedniego stanu.",
+ "c3622": "Tekst jest za długi."
 }

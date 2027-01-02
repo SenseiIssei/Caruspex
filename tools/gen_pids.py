@@ -139,7 +139,7 @@ def check_bytes(equation: str) -> None:
                             "each one named")
 
 
-# What crates/caruspex-record/src/custom_pids/equation.rs understands.
+# What crates/caruspex-equation/src/lib.rs understands.
 FUNCTIONS = {"SIGNED": 1, "SIGNED8": 1, "SIGNED16": 1, "SIGNED24": 1, "SIGNED32": 1, "INT16": 2,
              "INT24": 3, "INT32": 4, "MIN": 2, "MAX": 2, "ABS": 1, "INT": 1, "BIT": 2}
 TOKEN = re.compile(r"\s*(?:(\d+\.?\d*|\.\d+)|([A-Za-z][A-Za-z0-9]*)|(\S))")

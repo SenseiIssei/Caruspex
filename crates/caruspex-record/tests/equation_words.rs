@@ -19,6 +19,7 @@ impl EquationValues for Car {
             "Gear" | "then" => Some(EquationValue::Text {
                 text: "P".into(),
                 number: None,
+                from_label: false,
             }),
             _ => None,
         }

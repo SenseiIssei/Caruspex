@@ -102,6 +102,8 @@ impl std::fmt::Display for PackErrors {
 pub struct LoadedPack {
     pub pack: VehiclePack,
     pub problems: Vec<PackProblem>,
+    /// Warnings about `tmp_` signals. A warning does not stop the pack.
+    pub warnings: Vec<PackProblem>,
 }
 
 #[derive(Default)]
@@ -148,9 +150,50 @@ fn kind(v: &Value) -> &'static str {
     }
 }
 
+/// Largest note, in bytes. The same limit as equation texts.
+const MAX_NOTE_BYTES: usize = 1024;
+
+fn check_note(value: &Value, path: &str, p: &mut Problems) {
+    let Some(text) = value.as_str() else {
+        p.repairable(
+            path,
+            format!("\"note\" must be a string, found {}", kind(value)),
+            "ignore the field",
+        );
+        return;
+    };
+    if text.len() > MAX_NOTE_BYTES {
+        p.repairable(
+            path,
+            format!(
+                "\"note\" must not be longer than {MAX_NOTE_BYTES} bytes, found {}",
+                text.len()
+            ),
+            "ignore the field",
+        );
+    }
+}
+
+fn reject_note_in_map(key: &str, path: &str, what: &str, p: &mut Problems) -> bool {
+    if key != "note" {
+        return false;
+    }
+    p.fatal(
+        path,
+        format!("\"note\" belongs inside a {what} definition, not directly in the {what}s map"),
+    );
+    true
+}
+
 /// Reports keys that the schema does not know. They are ignored.
 fn known_keys(map: &Map<String, Value>, allowed: &[&str], path: &str, p: &mut Problems) {
-    for key in map.keys() {
+    for (key, value) in map {
+        // A "note" is a comment for people who read the pack. It is not
+        // stored and changes nothing.
+        if key == "note" {
+            check_note(value, &format!("{path}.note"), p);
+            continue;
+        }
         if !allowed.contains(&key.as_str()) {
             p.repairable(
                 &format!("{path}.{key}"),
@@ -1245,11 +1288,117 @@ fn opt_input(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<S
     }
 }
 
+const MODIFIER_FORM_KEYS: &[&str] = &[
+    "curve", "noise", "slosh", "steps", "clamp", "quantize", "modulo", "formula",
+];
 const MODIFIER_KEYS: &[&str] = &[
-    "curve", "noise", "slosh", "steps", "clamp", "quantize", "modulo",
+    "curve", "noise", "slosh", "steps", "clamp", "quantize", "modulo", "formula", "id", "helpers",
+    "factor", "offset", "enabled", "seed",
 ];
 
-fn parse_modifier(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
+fn clamp_stage(lo: f64, hi: f64) -> PackChainStage {
+    let (lo, hi) = if lo <= hi { (lo, hi) } else { (hi, lo) };
+    PackChainStage::from_formula("clamp", format!("CLAMP(INPUT():{lo:?}:{hi:?})"), None)
+}
+
+fn quantize_stage(step: f64) -> PackChainStage {
+    PackChainStage::from_formula(
+        "quantize",
+        format!("ROUND(INPUT() / {step:?}) * {step:?}"),
+        None,
+    )
+}
+
+fn curve_stage(points: &[(f64, f64)], step: bool) -> PackChainStage {
+    if points.len() == 1 {
+        return PackChainStage::from_formula("curve", format!("{:?}", points[0].1), None);
+    }
+    let mut expr = if step {
+        String::from("INTERP(INPUT():'step'")
+    } else {
+        String::from("INTERP(INPUT()")
+    };
+    for &(x, y) in points {
+        expr.push_str(&format!(":{x:?}={y:?}"));
+    }
+    expr.push(')');
+    PackChainStage::from_formula("curve", expr, None)
+}
+
+fn steps_stage(steps: &[(f64, f64)]) -> Option<(PackChainStage, Vec<f64>)> {
+    if steps.is_empty() {
+        return None;
+    }
+    // Collapse duplicate timestamps keeping the latest entry, matching old Modifier::Steps.
+    let mut dedup: Vec<(f64, f64)> = Vec::with_capacity(steps.len());
+    for &(at_s, val) in steps {
+        if let Some(last) = dedup.last_mut()
+            && (last.0 - at_s).abs() == 0.0
+        {
+            last.1 = val;
+        } else {
+            dedup.push((at_s, val));
+        }
+    }
+    let times: Vec<f64> = dedup.iter().map(|(t, _)| *t).collect();
+    let t0 = dedup[0].0;
+    let expr = if dedup.len() == 1 {
+        format!("if TIME() lt {t0:?} then INPUT() else {:?}", dedup[0].1)
+    } else {
+        let mut interp = String::from("INTERP(TIME():'step'");
+        for &(t, v) in &dedup {
+            interp.push_str(&format!(":{t:?}={v:?}"));
+        }
+        interp.push(')');
+        format!("if TIME() lt {t0:?} then INPUT() else {interp}")
+    };
+    Some((PackChainStage::from_formula("steps", expr, None), times))
+}
+
+fn parse_stage_helpers(
+    v: &Value,
+    path: &str,
+    p: &mut Problems,
+) -> (
+    Vec<caruspex_equation::LocalHelper>,
+    Vec<(String, caruspex_equation::TorqueEquation)>,
+) {
+    let mut specs = Vec::new();
+    let mut compiled = Vec::new();
+    let Some(arr) = v.as_array() else {
+        p.repairable(
+            path,
+            format!("helpers must be an array, found {}", kind(v)),
+            "ignore helpers",
+        );
+        return (specs, compiled);
+    };
+    for (i, item) in arr.iter().enumerate() {
+        let hpath = format!("{path}[{i}]");
+        let Some(hm) = object(item, &hpath, p) else {
+            continue;
+        };
+        known_keys(hm, &["name", "equation"], &hpath, p);
+        let Some(name) = req_string(hm, "name", &hpath, p) else {
+            continue;
+        };
+        let Some(eq_text) = req_string(hm, "equation", &hpath, p) else {
+            continue;
+        };
+        let Some(eq) = parse_pack_formula_str(&eq_text, &format!("{hpath}.equation"), p) else {
+            continue;
+        };
+        specs.push(caruspex_equation::LocalHelper {
+            name: name.clone(),
+            equation: eq_text,
+            keep_state: false,
+        });
+        compiled.push((name, eq));
+    }
+    (specs, compiled)
+}
+
+fn parse_modifier(v: &Value, path: &str, p: &mut Problems) -> Option<(PackChainStage, Vec<f64>)> {
     let before = p.list.len();
     let result = parse_modifier_inner(v, path, p);
     if result.is_none() {
@@ -1263,10 +1412,14 @@ fn parse_modifier(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
     result
 }
 
-fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
+fn parse_modifier_inner(
+    v: &Value,
+    path: &str,
+    p: &mut Problems,
+) -> Option<(PackChainStage, Vec<f64>)> {
     let map = object(v, path, p)?;
     known_keys(map, MODIFIER_KEYS, path, p);
-    let forms: Vec<&str> = MODIFIER_KEYS
+    let forms: Vec<&str> = MODIFIER_FORM_KEYS
         .iter()
         .copied()
         .filter(|k| map.contains_key(*k))
@@ -1283,6 +1436,60 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
         );
     }
     match forms[0] {
+        "formula" => {
+            let f = map.get("formula")?;
+            let fpath = format!("{path}.formula");
+            let Some(text) = f.as_str() else {
+                p.fatal(
+                    &fpath,
+                    format!("formula must be a string, found {}", kind(f)),
+                );
+                return None;
+            };
+            let equation = parse_pack_formula_str(text, &fpath, p)?;
+            let id = map
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let factor = match map.get("factor") {
+                Some(fv) => number(fv, &format!("{path}.factor"), p).unwrap_or(1.0),
+                None => 1.0,
+            };
+            let offset = match map.get("offset") {
+                Some(ov) => number(ov, &format!("{path}.offset"), p).unwrap_or(0.0),
+                None => 0.0,
+            };
+            let enabled = map
+                .get("enabled")
+                .and_then(|ev| ev.as_bool())
+                .unwrap_or(true);
+            let seed = map.get("seed").and_then(Value::as_u64);
+            let (helper_specs, helpers) = match map.get("helpers") {
+                Some(hv) => parse_stage_helpers(hv, &format!("{path}.helpers"), p),
+                None => (Vec::new(), Vec::new()),
+            };
+            let spec = caruspex_equation::ChainStage {
+                id,
+                owner: "pack".to_string(),
+                formula: text.to_string(),
+                helpers: helper_specs,
+                source_key: None,
+                factor,
+                offset,
+                enabled,
+                keep_state: false,
+            };
+            Some((
+                PackChainStage {
+                    spec,
+                    equation,
+                    helpers,
+                    seed,
+                },
+                Vec::new(),
+            ))
+        }
         "curve" => {
             let cpath = format!("{path}.curve");
             let cm = object(map.get("curve")?, &cpath, p)?;
@@ -1293,30 +1500,41 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
             };
             let points = parse_points(points_value, &format!("{cpath}.points"), p)?;
             let step = parse_interp(cm, &cpath, p);
-            Some(Modifier::Curve { points, step })
+            Some((curve_stage(&points, step), Vec::new()))
         }
         "noise" => {
             let npath = format!("{path}.noise");
-            parse_noise(map.get("noise")?, false, &npath, p)
-                .map(|(_, amplitude, seed)| Modifier::Noise { amplitude, seed })
+            parse_noise(map.get("noise")?, false, &npath, p).map(|(_, amplitude, seed)| {
+                let formula = format!("INPUT() + (RANDOM() * 2 - 1) * {amplitude:?}");
+                (
+                    PackChainStage::from_formula("noise", formula, seed),
+                    Vec::new(),
+                )
+            })
         }
         "slosh" => {
             let spath = format!("{path}.slosh");
             parse_slosh(map.get("slosh")?, false, &spath, p).map(
-                |(_, amplitude, period_s, seed, damping)| Modifier::Slosh {
-                    amplitude,
-                    period_s,
-                    seed,
-                    damping,
+                |(_, amplitude, period_s, seed, damping)| {
+                    let formula = if damping > 0.0 {
+                        format!(
+                            "INPUT() + {amplitude:?} * EXP(-{damping:?} * MAX(TIME():0)) * SIN(6.283185307179586 * TIME() / {period_s:?} + KEEP(RANDOM():'run') * 6.283185307179586)"
+                        )
+                    } else {
+                        format!(
+                            "INPUT() + {amplitude:?} * SIN(6.283185307179586 * TIME() / {period_s:?} + KEEP(RANDOM():'run') * 6.283185307179586)"
+                        )
+                    };
+                    (PackChainStage::from_formula("slosh", formula, seed), Vec::new())
                 },
             )
         }
         "steps" => {
             let spath = format!("{path}.steps");
-            parse_steps(map.get("steps")?, &spath, p).map(|steps| Modifier::Steps { steps })
+            parse_steps(map.get("steps")?, &spath, p).and_then(|steps| steps_stage(&steps))
         }
         "clamp" => parse_clamp(map.get("clamp")?, &format!("{path}.clamp"), p)
-            .map(|(lo, hi)| Modifier::Clamp(lo, hi)),
+            .map(|(lo, hi)| (clamp_stage(lo, hi), Vec::new())),
         "modulo" => {
             let m = number(map.get("modulo")?, &format!("{path}.modulo"), p)?;
             if m <= 0.0 || !m.is_finite() {
@@ -1327,21 +1545,24 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
                 );
                 None
             } else {
-                Some(Modifier::Modulo(m))
+                Some((
+                    PackChainStage::from_formula("modulo", format!("MOD(INPUT():{m:?})"), None),
+                    Vec::new(),
+                ))
             }
         }
         _ => parse_quantize(map.get("quantize")?, &format!("{path}.quantize"), p)
-            .map(Modifier::Quantize),
+            .map(|step| (quantize_stage(step), Vec::new())),
     }
 }
 
 const SIGNAL_KEYS: &[&str] = &[
     "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "base", "sequence", "repeat",
-    "hold", "diag", "if", "math", "j1939_dm", "then", "clamp", "quantize",
+    "hold", "diag", "if", "math", "j1939_dm", "formula", "then", "stages", "clamp", "quantize",
 ];
 const SIGNAL_FORMS: &[&str] = &[
     "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "sequence", "hold", "diag",
-    "if", "math", "j1939_dm",
+    "if", "math", "j1939_dm", "formula",
 ];
 
 fn parse_signal_or_name(v: &Value, path: &str, p: &mut Problems) -> Option<SignalOrName> {
@@ -1692,6 +1913,30 @@ fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
                 step,
             }
         }
+        Some("formula") => {
+            let f = map.get("formula")?;
+            let fpath = format!("{path}.formula");
+            let Some(text) = f.as_str() else {
+                p.fatal(
+                    &fpath,
+                    format!("formula must be a string, found {}", kind(f)),
+                );
+                return None;
+            };
+            let eq = caruspex_equation::TorqueEquation::new_for_pack(text);
+            if !eq.ok() {
+                p.fatal(&fpath, format!("invalid formula: {}", eq.error()));
+                return None;
+            }
+            if eq.has_disallowed_pack_refs() {
+                p.fatal(
+                    &fpath,
+                    "pack formulas cannot read vehicle bytes, [pid], BARO() or car{...}",
+                );
+                return None;
+            }
+            Signal::Formula(eq)
+        }
         _ => {
             if map.contains_key("then") || map.contains_key("clamp") || map.contains_key("quantize")
             {
@@ -1703,37 +1948,48 @@ fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
         }
     };
 
-    let mut then = Vec::new();
-    if let Some(t) = map.get("then") {
-        match t.as_array() {
-            Some(arr) => {
-                for (i, item) in arr.iter().enumerate() {
-                    if let Some(m) = parse_modifier(item, &format!("{path}.then[{i}]"), p) {
-                        then.push(m);
+    let mut stages = Vec::new();
+    let mut step_times = Vec::new();
+    for key in ["then", "stages"] {
+        if let Some(t) = map.get(key) {
+            match t.as_array() {
+                Some(arr) => {
+                    for (i, item) in arr.iter().enumerate() {
+                        if let Some((st, times)) =
+                            parse_modifier(item, &format!("{path}.{key}[{i}]"), p)
+                        {
+                            stages.push(st);
+                            step_times.extend(times);
+                        }
                     }
                 }
-            }
-            None => {
-                p.repairable(
-                    &format!("{path}.then"),
-                    format!("then must be an array, found {}", kind(t)),
-                    "ignore then",
-                );
+                None => {
+                    p.repairable(
+                        &format!("{path}.{key}"),
+                        format!("{key} must be an array, found {}", kind(t)),
+                        format!("ignore {key}"),
+                    );
+                }
             }
         }
     }
-    let clamp = map
+    if let Some((lo, hi)) = map
         .get("clamp")
-        .and_then(|c| parse_clamp(c, &format!("{path}.clamp"), p));
-    let quantize = map
+        .and_then(|c| parse_clamp(c, &format!("{path}.clamp"), p))
+    {
+        stages.push(clamp_stage(lo, hi));
+    }
+    if let Some(step) = map
         .get("quantize")
-        .and_then(|q| parse_quantize(q, &format!("{path}.quantize"), p));
-    if !then.is_empty() || clamp.is_some() || quantize.is_some() {
+        .and_then(|q| parse_quantize(q, &format!("{path}.quantize"), p))
+    {
+        stages.push(quantize_stage(step));
+    }
+    if !stages.is_empty() {
         base = Signal::Chain {
             base: Box::new(base),
-            then,
-            clamp,
-            quantize,
+            stages,
+            step_times,
         };
     }
     Some(base)
@@ -3079,7 +3335,13 @@ fn collect_signal_refs(signal: &Signal, units: &[Unit], out: &mut Vec<String>) {
                 }
             }
         }
-        Signal::Chain { base, .. } => collect_signal_refs(base, units, out),
+        Signal::Formula(eq) => out.extend(eq.pack_signal_refs().0),
+        Signal::Chain { base, stages, .. } => {
+            collect_signal_refs(base, units, out);
+            for st in stages {
+                out.extend(st.external_signal_refs());
+            }
+        }
         _ => {}
     }
 }
@@ -3235,13 +3497,16 @@ fn parse_j1939_tools(v: &Value, tpath: &str, p: &mut Problems, tools: &mut Vec<J
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn parse_variants(
     v: &Value,
     units: &[Unit],
     unit_list: Option<&Value>,
     has_j1939: bool,
     has_schedule: bool,
+    allow_unknown_signals: bool,
     base_signals: &BTreeMap<String, Signal>,
+    events: &[Event],
     p: &mut Problems,
 ) -> BTreeMap<String, PackVariant> {
     let path = "variants";
@@ -3390,13 +3655,18 @@ fn parse_variants(
             if let Some(sm) = object(sigv, &spath, p) {
                 for (sname, sv) in sm {
                     let ipath = format!("{spath}.{sname}");
+                    if reject_note_in_map(sname, &ipath, "signal", p) {
+                        continue;
+                    }
                     if let Some(sig) = parse_signal(sv, &ipath, p) {
                         check_builtins(&sig, has_schedule, &ipath, p);
                         let mut srefs = Vec::new();
                         collect_signal_refs(&sig, units, &mut srefs);
-                        for r in srefs {
-                            if !base_signals.contains_key(&r) && !sm.contains_key(&r) {
-                                p.fatal(&ipath, format!("unknown signal \"{r}\""));
+                        if !allow_unknown_signals {
+                            for r in srefs {
+                                if !base_signals.contains_key(&r) && !sm.contains_key(&r) {
+                                    p.fatal(&ipath, format!("unknown signal \"{r}\""));
+                                }
                             }
                         }
                         variant.signals.insert(sname.clone(), sig);
@@ -3405,7 +3675,7 @@ fn parse_variants(
                 // The variant replaces signals the rest of the pack reads.
                 let mut merged = base_signals.clone();
                 merged.extend(variant.signals.iter().map(|(k, v)| (k.clone(), v.clone())));
-                if let Some(problem) = signal_graph_problem(&merged, units) {
+                if let Some(problem) = signal_graph_problem(&merged, units, events) {
                     p.fatal(&spath, problem);
                 }
             }
@@ -3781,6 +4051,7 @@ const EVENT_KEYS: &[&str] = &[
     "max_times",
     "after_s",
     "before_s",
+    "when",
     "disconnect",
     "cable_off",
     "dtc",
@@ -3800,7 +4071,7 @@ const EVENT_ACTIONS: &[&str] = &[
 ];
 
 /// Largest adapter delay an event may set, in milliseconds (one hour).
-const MAX_DELAY_MS: f64 = 3_600_000.0;
+pub(super) const MAX_DELAY_MS: f64 = 3_600_000.0;
 
 /// A seconds field of an event action: finite and not negative.
 fn event_seconds(map: &Map<String, Value>, key: &str, path: &str, p: &mut Problems) -> Option<f64> {
@@ -3819,6 +4090,39 @@ fn event_seconds(map: &Map<String, Value>, key: &str, path: &str, p: &mut Proble
 /// The optional "unit" of an event action.
 fn event_unit(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<String> {
     req_string(map, "unit", path, p)
+}
+
+fn parse_pack_formula_str(
+    text: &str,
+    path: &str,
+    p: &mut Problems,
+) -> Option<caruspex_equation::TorqueEquation> {
+    let eq = caruspex_equation::TorqueEquation::new_for_pack(text);
+    if !eq.ok() {
+        p.fatal(path, format!("invalid formula: {}", eq.error()));
+        return None;
+    }
+    if eq.has_disallowed_pack_refs() {
+        p.fatal(
+            path,
+            "pack formulas cannot read vehicle bytes, [pid], BARO() or car{...}",
+        );
+        return None;
+    }
+    Some(eq)
+}
+
+fn parse_event_seconds_or_formula(
+    map: &Map<String, Value>,
+    key: &str,
+    path: &str,
+    p: &mut Problems,
+) -> Option<ValueOrFormula> {
+    let fpath = format!("{path}.{key}");
+    if let Some(Value::String(text)) = map.get(key) {
+        return parse_pack_formula_str(text, &fpath, p).map(ValueOrFormula::Formula);
+    }
+    event_seconds(map, key, path, p).map(ValueOrFormula::Fixed)
 }
 
 fn parse_event(v: &Value, index: usize, p: &mut Problems) -> Option<Event> {
@@ -3840,19 +4144,25 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
     known_keys(map, EVENT_KEYS, path, p);
     let mut triggers = Vec::new();
     if let Some(v) = map.get("at_s") {
-        match number(v, &format!("{path}.at_s"), p) {
-            Some(t) if t < 0.0 => {
-                p.repairable(
-                    &format!("{path}.at_s"),
-                    format!("at_s must not be negative, found {t}"),
-                    "fire the event at the start",
-                );
-                triggers.push(Trigger::AtS(0.0));
-            }
-            Some(t) => triggers.push(Trigger::AtS(t)),
-            None => {
-                p.soften_last("drop the event");
-                return None;
+        let ap = format!("{path}.at_s");
+        if let Some(text) = v.as_str() {
+            let eq = parse_pack_formula_str(text, &ap, p)?;
+            triggers.push(Trigger::AtS(ValueOrFormula::Formula(eq)));
+        } else {
+            match number(v, &ap, p) {
+                Some(t) if t < 0.0 => {
+                    p.repairable(
+                        &ap,
+                        format!("at_s must not be negative, found {t}"),
+                        "fire the event at the start",
+                    );
+                    triggers.push(Trigger::AtS(ValueOrFormula::Fixed(0.0)));
+                }
+                Some(t) => triggers.push(Trigger::AtS(ValueOrFormula::Fixed(t))),
+                None => {
+                    p.soften_last("drop the event");
+                    return None;
+                }
             }
         }
     }
@@ -4004,6 +4314,21 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
         (cooldown_s, max_times, after_s, before_s)
     };
 
+    let when = match map.get("when") {
+        None => None,
+        Some(v) => {
+            let wpath = format!("{path}.when");
+            let Some(text) = v.as_str() else {
+                p.fatal(
+                    &wpath,
+                    format!("when must be a formula string, found {}", kind(v)),
+                );
+                return None;
+            };
+            Some(parse_pack_formula_str(text, &wpath, p)?)
+        }
+    };
+
     let actions: Vec<&str> = EVENT_ACTIONS
         .iter()
         .copied()
@@ -4028,7 +4353,7 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
             let dm = object(value, &apath, p)?;
             known_keys(dm, &["seconds"], &apath, p);
             Action::Disconnect {
-                seconds: event_seconds(dm, "seconds", &apath, p)?,
+                seconds: parse_event_seconds_or_formula(dm, "seconds", &apath, p)?,
             }
         }
         "cable_off" => {
@@ -4074,37 +4399,47 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
             known_keys(sm, &["unit", "seconds"], &apath, p);
             Action::Silence {
                 unit: event_unit(sm, &apath, p)?,
-                seconds: event_seconds(sm, "seconds", &apath, p)?,
+                seconds: parse_event_seconds_or_formula(sm, "seconds", &apath, p)?,
             }
         }
         "delay" => {
             let dm = object(value, &apath, p)?;
             known_keys(dm, &["unit", "ms"], &apath, p);
             let unit = event_unit(dm, &apath, p)?;
-            let mut ms = req_number(dm, "ms", &apath, p)?;
-            if ms < 0.0 {
-                p.repairable(
-                    &format!("{apath}.ms"),
-                    format!("ms must not be negative, found {ms}"),
-                    "use 0",
-                );
-                ms = 0.0;
-            } else if ms > MAX_DELAY_MS {
-                p.repairable(
-                    &format!("{apath}.ms"),
-                    format!("ms must not be greater than {MAX_DELAY_MS}, found {ms}"),
-                    format!("use {MAX_DELAY_MS}"),
-                );
-                ms = MAX_DELAY_MS;
-            }
+            let ms = if let Some(Value::String(text)) = dm.get("ms") {
+                ValueOrFormula::Formula(parse_pack_formula_str(text, &format!("{apath}.ms"), p)?)
+            } else {
+                let mut v = req_number(dm, "ms", &apath, p)?;
+                if v < 0.0 {
+                    p.repairable(
+                        &format!("{apath}.ms"),
+                        format!("ms must not be negative, found {v}"),
+                        "use 0",
+                    );
+                    v = 0.0;
+                } else if v > MAX_DELAY_MS {
+                    p.repairable(
+                        &format!("{apath}.ms"),
+                        format!("ms must not be greater than {MAX_DELAY_MS}, found {v}"),
+                        format!("use {MAX_DELAY_MS}"),
+                    );
+                    v = MAX_DELAY_MS;
+                }
+                ValueOrFormula::Fixed(v)
+            };
             Action::Delay { unit, ms }
         }
         "set_signal" => {
             let sm = object(value, &apath, p)?;
             known_keys(sm, &["signal", "value"], &apath, p);
+            let val = if let Some(Value::String(text)) = sm.get("value") {
+                ValueOrFormula::Formula(parse_pack_formula_str(text, &format!("{apath}.value"), p)?)
+            } else {
+                ValueOrFormula::Fixed(req_number(sm, "value", &apath, p)?)
+            };
             Action::SetSignal {
                 signal: req_string(sm, "signal", &apath, p)?,
-                value: req_number(sm, "value", &apath, p)?,
+                value: val,
             }
         }
         _ => {
@@ -4120,6 +4455,7 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
     };
     Some(Event {
         trigger,
+        when,
         action,
         cooldown_s,
         max_times,
@@ -4186,6 +4522,19 @@ fn check_builtins(signal: &Signal, has_schedule: bool, path: &str, p: &mut Probl
     }
 }
 
+/// A formula signal, or a chain whose base is one, is worked out once per
+/// simulation step and then read from the stored value. A reference to it
+/// therefore costs one evaluation and does not continue a chain.
+fn stored_formula_signal(signal: &Signal) -> bool {
+    match signal {
+        Signal::Formula(_) => true,
+        Signal::Chain { base, stages, .. } => {
+            stored_formula_signal(base) || stages.iter().any(PackChainStage::uses_state_or_random)
+        }
+        _ => false,
+    }
+}
+
 /// The most signals that one read of a signal may work out.
 const MAX_SIGNAL_COST: u64 = 4096;
 
@@ -4212,8 +4561,13 @@ fn find_costly_signal<'a>(
         }
         let mut total = 1u64;
         for r in &refs {
-            if let Some((key, _)) = signals.get_key_value(r) {
-                total = total.saturating_add(cost(key, signals, units, known));
+            if let Some((key, signal)) = signals.get_key_value(r) {
+                if stored_formula_signal(signal) {
+                    // Stored once per step: reading it costs one, not its own graph.
+                    total = total.saturating_add(1);
+                } else {
+                    total = total.saturating_add(cost(key, signals, units, known));
+                }
             }
         }
         known.insert(name, total);
@@ -4231,8 +4585,9 @@ fn find_costly_signal<'a>(
 pub(super) fn signal_graph_problem(
     signals: &BTreeMap<String, Signal>,
     units: &[Unit],
+    events: &[Event],
 ) -> Option<String> {
-    if let Some(cycle) = find_signal_cycle(signals, units) {
+    if let Some(cycle) = find_signal_cycle(signals, units, events) {
         return Some(format!("signals form a cycle: {cycle}"));
     }
     let depth = super::signal::MAX_SIGNAL_DEPTH;
@@ -4246,54 +4601,132 @@ pub(super) fn signal_graph_problem(
     })
 }
 
-/// Finds a cycle among named signals. The walk is iterative and visits each
-/// signal once, so a long chain cannot overflow the stack and a graph with
-/// shared parts (diamonds) is checked in linear time.
-fn find_signal_cycle(signals: &BTreeMap<String, Signal>, units: &[Unit]) -> Option<String> {
+/// A node of the pack dependency graph: a named signal, or an event that
+/// sets a signal.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum PackNode {
+    Signal(String),
+    Event(usize),
+}
+
+impl PackNode {
+    fn label(&self) -> String {
+        match self {
+            Self::Signal(name) => name.clone(),
+            Self::Event(index) => format!("events[{index}]"),
+        }
+    }
+}
+
+fn formula_current_refs(eq: &caruspex_equation::TorqueEquation, out: &mut Vec<String>) {
+    out.extend(eq.pack_signal_refs().0);
+}
+
+fn event_reads(event: &Event) -> Vec<String> {
+    let mut refs = Vec::new();
+    if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+        formula_current_refs(eq, &mut refs);
+    }
+    if let Some(eq) = &event.when {
+        formula_current_refs(eq, &mut refs);
+    }
+    let value = match &event.action {
+        Action::Disconnect { seconds }
+        | Action::Silence { seconds, .. }
+        | Action::Delay { ms: seconds, .. } => Some(seconds),
+        Action::SetSignal { value, .. } => Some(value),
+        Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+    };
+    if let Some(ValueOrFormula::Formula(eq)) = value {
+        formula_current_refs(eq, &mut refs);
+    }
+    refs
+}
+
+/// Finds a cycle among named signals and events that set signals.
+/// A read inside FEEDBACK is the previous step, so it is not an edge.
+/// The walk is iterative and visits each node once.
+fn find_signal_cycle(
+    signals: &BTreeMap<String, Signal>,
+    units: &[Unit],
+    events: &[Event],
+) -> Option<String> {
     #[derive(Clone, Copy, PartialEq)]
     enum State {
         Visiting,
         Done,
     }
-    let mut state: BTreeMap<&str, State> = BTreeMap::new();
-    for start in signals.keys() {
-        if state.get(start.as_str()) == Some(&State::Done) {
+    let mut writers: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+    for (index, event) in events.iter().enumerate() {
+        if let Action::SetSignal { signal, .. } = &event.action {
+            writers.entry(signal.clone()).or_default().push(index);
+        }
+    }
+    let next_of = |node: &PackNode| -> Vec<PackNode> {
+        let mut out = Vec::new();
+        match node {
+            PackNode::Signal(name) => {
+                let mut refs = Vec::new();
+                if let Some(signal) = signals.get(name) {
+                    collect_signal_refs(signal, units, &mut refs);
+                }
+                for r in refs {
+                    if signals.contains_key(&r) {
+                        out.push(PackNode::Signal(r));
+                    }
+                }
+                if let Some(list) = writers.get(name) {
+                    out.extend(list.iter().copied().map(PackNode::Event));
+                }
+            }
+            PackNode::Event(index) => {
+                for r in event_reads(&events[*index]) {
+                    if signals.contains_key(&r) {
+                        out.push(PackNode::Signal(r));
+                    }
+                }
+            }
+        }
+        out
+    };
+    let mut state: BTreeMap<PackNode, State> = BTreeMap::new();
+    let mut next_cache: BTreeMap<PackNode, Vec<PackNode>> = BTreeMap::new();
+    let starts = signals
+        .keys()
+        .cloned()
+        .map(PackNode::Signal)
+        .chain((0..events.len()).map(PackNode::Event));
+    for start in starts {
+        if state.get(&start) == Some(&State::Done) {
             continue;
         }
-        let mut stack: Vec<(&str, usize)> = vec![(start.as_str(), 0)];
-        let mut path: Vec<&str> = vec![start.as_str()];
-        state.insert(start.as_str(), State::Visiting);
-        while let Some((name, next)) = stack.last_mut() {
-            let mut refs = Vec::new();
-            if let Some(signal) = signals.get(*name) {
-                collect_signal_refs(signal, units, &mut refs);
-            }
+        let mut stack: Vec<(PackNode, usize)> = vec![(start.clone(), 0)];
+        let mut path: Vec<PackNode> = vec![start.clone()];
+        state.insert(start, State::Visiting);
+        while let Some((node, next)) = stack.last_mut() {
+            let refs = next_cache
+                .entry(node.clone())
+                .or_insert_with(|| next_of(node));
             if *next >= refs.len() {
-                state.insert(*name, State::Done);
+                state.insert(node.clone(), State::Done);
                 stack.pop();
                 path.pop();
                 continue;
             }
-            let target = refs[*next].as_str();
+            let target = refs[*next].clone();
             *next += 1;
-            let Some((key, _)) = signals.get_key_value(target) else {
-                continue;
-            };
-            match state.get(key.as_str()) {
+            match state.get(&target) {
                 Some(State::Done) => {}
                 Some(State::Visiting) => {
-                    let from = path
-                        .iter()
-                        .position(|seen| *seen == key.as_str())
-                        .unwrap_or(0);
-                    let mut cycle: Vec<&str> = path[from..].to_vec();
-                    cycle.push(key.as_str());
+                    let from = path.iter().position(|seen| seen == &target).unwrap_or(0);
+                    let mut cycle: Vec<String> = path[from..].iter().map(PackNode::label).collect();
+                    cycle.push(target.label());
                     return Some(cycle.join(" -> "));
                 }
                 None => {
-                    state.insert(key.as_str(), State::Visiting);
-                    stack.push((key.as_str(), 0));
-                    path.push(key.as_str());
+                    state.insert(target.clone(), State::Visiting);
+                    stack.push((target.clone(), 0));
+                    path.push(target);
                 }
             }
         }
@@ -4336,7 +4769,8 @@ fn find_deep_signal_chain(
             if *next < refs.len() {
                 let target = refs[*next];
                 *next += 1;
-                if !longest.contains_key(target) {
+                let stored = signals.get(target).is_some_and(stored_formula_signal);
+                if !stored && !longest.contains_key(target) {
                     stack.push((target, refs_of(target), 0));
                 }
                 continue;
@@ -4344,10 +4778,15 @@ fn find_deep_signal_chain(
             let name = *name;
             let mut best = (1usize, None);
             for target in refs {
-                if let Some((len, _)) = longest.get(target)
-                    && len + 1 > best.0
-                {
-                    best = (len + 1, Some(*target));
+                let stored = signals.get(*target).is_some_and(stored_formula_signal);
+                let len = if stored {
+                    1
+                } else {
+                    longest.get(target).map(|(len, _)| *len).unwrap_or(1)
+                };
+                if len + 1 > best.0 {
+                    // A stored formula signal ends the chain: do not follow it.
+                    best = (len + 1, if stored { None } else { Some(*target) });
                 }
             }
             longest.insert(name, best);
@@ -4932,6 +5371,395 @@ fn collect_diagnostics_refs(diag: &UnitDiagnostics, refs: &mut Vec<String>) {
     }
 }
 
+/// Signal names that a reply puts into an answer.
+fn reply_reads(reply: &Reply, out: &mut BTreeSet<String>) {
+    match reply {
+        Reply::Signal { signal, .. } => {
+            out.insert(signal.clone());
+        }
+        Reply::Fields { fields, .. } => {
+            for field in fields {
+                if let FieldSource::Signal(name) = &field.source {
+                    out.insert(name.clone());
+                }
+            }
+        }
+        Reply::Sequence { replies, .. } => {
+            for r in replies {
+                reply_reads(r, out);
+            }
+        }
+        Reply::Bytes(_) | Reply::Negative(_) | Reply::NoData | Reply::None | Reply::Lines(_) => {}
+    }
+}
+
+/// Warnings about `tmp_` signals: a `tmp_` signal that nothing reads, and a
+/// `tmp_` signal that a reply to a command or an event reads directly.
+/// Warnings do not stop the pack.
+fn tmp_warnings(
+    signals: &BTreeMap<String, Signal>,
+    units: &[Unit],
+    events: &[Event],
+    battery_volts: &BatteryVolts,
+    j1939: &Option<J1939Config>,
+    variants: &BTreeMap<String, PackVariant>,
+) -> Vec<PackProblem> {
+    let mut warnings = Vec::new();
+    let tmp: Vec<&String> = signals.keys().filter(|n| n.starts_with("tmp_")).collect();
+    if tmp.is_empty() {
+        return warnings;
+    }
+    // Readers that are signals, by the name of the reader.
+    let mut read_by_signal: BTreeSet<String> = BTreeSet::new();
+    for sig in signals.values() {
+        let mut refs = Vec::new();
+        collect_signal_refs(sig, units, &mut refs);
+        visit_signal_formulas(sig, &mut |eq| refs.extend(eq.pack_signal_refs().1));
+        read_by_signal.extend(refs);
+    }
+    for variant in variants.values() {
+        for sig in variant.signals.values() {
+            let mut refs = Vec::new();
+            collect_signal_refs(sig, units, &mut refs);
+            visit_signal_formulas(sig, &mut |eq| refs.extend(eq.pack_signal_refs().1));
+            read_by_signal.extend(refs);
+        }
+    }
+    // Replies answer commands.
+    let mut read_by_command: BTreeSet<String> = BTreeSet::new();
+    if let BatteryVolts::Signal { signal, .. } = battery_volts {
+        read_by_command.insert(signal.clone());
+    }
+    for unit in units {
+        for reply in unit.mode01.values.values() {
+            reply_reads(reply, &mut read_by_command);
+        }
+        for item in unit.mode09.iter().flat_map(|m| m.values()) {
+            reply_reads(&item.reply, &mut read_by_command);
+        }
+        for rule in &unit.requests {
+            reply_reads(&rule.reply, &mut read_by_command);
+        }
+        if let Some(uds) = &unit.uds {
+            for did in uds.dids.values() {
+                reply_reads(&did.reply, &mut read_by_command);
+            }
+        }
+        if let Some(diag) = &unit.diagnostics {
+            for name in [
+                &diag.clock,
+                &diag.distance_signal,
+                &diag.fuel_signal,
+                &diag.phase_signal,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                read_by_command.insert(name.clone());
+            }
+            for record in diag.mode06.iter().flat_map(|mid| &mid.records) {
+                match &record.value {
+                    Mode06Value::Const(_) => {}
+                    Mode06Value::Signal(s) => {
+                        read_by_command.insert(s.clone());
+                    }
+                    Mode06Value::Sum(list) => read_by_command.extend(list.iter().cloned()),
+                }
+            }
+            if let Some(frames) = &diag.freeze_frames {
+                for frame in &frames.frames {
+                    if let Some(before) = &frame.before_clear {
+                        read_by_command.extend(before.set.keys().cloned());
+                    }
+                    if let Some(after) = &frame.after_clear {
+                        read_by_command.extend(after.set.keys().cloned());
+                    }
+                }
+            }
+        }
+    }
+    if let Some(j) = j1939 {
+        for reply in j.nodes.iter().flat_map(|node| node.pgns.values()) {
+            reply_reads(reply, &mut read_by_command);
+        }
+        for reply in j.broadcasts.iter().filter_map(|b| b.reply.as_ref()) {
+            reply_reads(reply, &mut read_by_command);
+        }
+    }
+    let mut read_by_event: BTreeSet<String> = BTreeSet::new();
+    for event in events {
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+            let (a, b) = eq.pack_signal_refs();
+            read_by_event.extend(a);
+            read_by_event.extend(b);
+        }
+        if let Some(eq) = &event.when {
+            let (a, b) = eq.pack_signal_refs();
+            read_by_event.extend(a);
+            read_by_event.extend(b);
+        }
+        let value = match &event.action {
+            Action::Disconnect { seconds }
+            | Action::Silence { seconds, .. }
+            | Action::Delay { ms: seconds, .. } => Some(seconds),
+            Action::SetSignal { signal, value } => {
+                read_by_event.insert(signal.clone());
+                Some(value)
+            }
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some(ValueOrFormula::Formula(eq)) = value {
+            let (a, b) = eq.pack_signal_refs();
+            read_by_event.extend(a);
+            read_by_event.extend(b);
+        }
+    }
+    for name in tmp {
+        let path = format!("signals.{name}");
+        if read_by_command.contains(name) {
+            warnings.push(PackProblem {
+                path: path.clone(),
+                message: format!(
+                    "\"{name}\" is a tmp_ signal, but a reply to a command reads it directly"
+                ),
+                repair: None,
+            });
+        }
+        if read_by_event.contains(name) {
+            warnings.push(PackProblem {
+                path: path.clone(),
+                message: format!("\"{name}\" is a tmp_ signal, but an event reads it directly"),
+                repair: None,
+            });
+        }
+        if !read_by_signal.contains(name)
+            && !read_by_command.contains(name)
+            && !read_by_event.contains(name)
+        {
+            warnings.push(PackProblem {
+                path,
+                message: format!("\"{name}\" is a tmp_ signal, but nothing reads it"),
+                repair: None,
+            });
+        }
+    }
+    warnings
+}
+
+const POWER_PRECEDENCE_WARNING: &str = "'^' binds more loosely than +, -, * and / (Torque precedence, so 1 - x^2 means (1 - x)^2); add parentheses to make the grouping explicit";
+
+fn costly_distribution_warnings(
+    signals: &BTreeMap<String, Signal>,
+    events: &[Event],
+    variants: &BTreeMap<String, PackVariant>,
+) -> Vec<PackProblem> {
+    let mut warnings = Vec::new();
+    let mut add = |path: String, eq: &caruspex_equation::TorqueEquation| {
+        for message in eq.costly_constant_distribution_calls() {
+            warnings.push(PackProblem {
+                path: path.clone(),
+                message,
+                repair: None,
+            });
+        }
+    };
+    for (name, sig) in signals {
+        let path = format!("signals.{name}");
+        visit_signal_formulas(sig, &mut |eq| add(path.clone(), eq));
+    }
+    for (vname, variant) in variants {
+        for (name, sig) in &variant.signals {
+            let path = format!("variants.{vname}.signals.{name}");
+            visit_signal_formulas(sig, &mut |eq| add(path.clone(), eq));
+        }
+    }
+    for (i, event) in events.iter().enumerate() {
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+            add(format!("events[{i}].at_s"), eq);
+        }
+        if let Some(eq) = &event.when {
+            add(format!("events[{i}].when"), eq);
+        }
+        let action = match &event.action {
+            Action::Disconnect { seconds } => Some(("disconnect.seconds", seconds)),
+            Action::Silence { seconds, .. } => Some(("silence.seconds", seconds)),
+            Action::Delay { ms, .. } => Some(("delay.ms", ms)),
+            Action::SetSignal { value, .. } => Some(("set_signal.value", value)),
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some((field, ValueOrFormula::Formula(eq))) = action {
+            add(format!("events[{i}].{field}"), eq);
+        }
+    }
+    warnings
+}
+
+/// Visits every `Signal::Formula` inside `sig`, including formulas nested
+/// inside `math`, `if`, `steps`, and `chain`.
+fn visit_signal_formulas(sig: &Signal, f: &mut impl FnMut(&caruspex_equation::TorqueEquation)) {
+    match sig {
+        Signal::Formula(eq) => f(eq),
+        Signal::Chain { base, stages, .. } => {
+            visit_signal_formulas(base, f);
+            for st in stages {
+                st.visit_equations(f);
+            }
+        }
+        Signal::Math { args, .. } => {
+            for arg in args {
+                if let SignalOrName::Signal(inner) = arg {
+                    visit_signal_formulas(inner, f);
+                }
+            }
+        }
+        Signal::If {
+            then, otherwise, ..
+        } => {
+            if let SignalOrName::Signal(inner) = then.as_ref() {
+                visit_signal_formulas(inner, f);
+            }
+            if let SignalOrName::Signal(inner) = otherwise.as_ref() {
+                visit_signal_formulas(inner, f);
+            }
+        }
+        Signal::Steps { base: Some(b), .. } => {
+            if let SignalOrName::Signal(inner) = b.as_ref() {
+                visit_signal_formulas(inner, f);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn check_signal_power_warning(sig: &Signal, path: &str, out: &mut Vec<PackProblem>) {
+    visit_signal_formulas(sig, &mut |eq| {
+        if eq.has_ambiguous_power() {
+            out.push(PackProblem {
+                path: path.to_string(),
+                message: POWER_PRECEDENCE_WARNING.to_string(),
+                repair: None,
+            });
+        }
+    });
+}
+
+fn power_precedence_warnings(
+    signals: &BTreeMap<String, Signal>,
+    events: &[Event],
+    variants: &BTreeMap<String, PackVariant>,
+) -> Vec<PackProblem> {
+    let mut out = Vec::new();
+    for (name, sig) in signals {
+        check_signal_power_warning(sig, &format!("signals.{name}"), &mut out);
+    }
+    for (i, event) in events.iter().enumerate() {
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger
+            && eq.has_ambiguous_power()
+        {
+            out.push(PackProblem {
+                path: format!("events[{i}].at_s"),
+                message: POWER_PRECEDENCE_WARNING.to_string(),
+                repair: None,
+            });
+        }
+        if let Some(eq) = &event.when
+            && eq.has_ambiguous_power()
+        {
+            out.push(PackProblem {
+                path: format!("events[{i}].when"),
+                message: POWER_PRECEDENCE_WARNING.to_string(),
+                repair: None,
+            });
+        }
+        let action_eq = match &event.action {
+            Action::Disconnect { seconds } => Some(("disconnect.seconds", seconds)),
+            Action::Silence { seconds, .. } => Some(("silence.seconds", seconds)),
+            Action::Delay { ms, .. } => Some(("delay.ms", ms)),
+            Action::SetSignal { value, .. } => Some(("set_signal.value", value)),
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some((field, ValueOrFormula::Formula(eq))) = action_eq
+            && eq.has_ambiguous_power()
+        {
+            out.push(PackProblem {
+                path: format!("events[{i}].{field}"),
+                message: POWER_PRECEDENCE_WARNING.to_string(),
+                repair: None,
+            });
+        }
+    }
+    for (vname, variant) in variants {
+        for (name, sig) in &variant.signals {
+            check_signal_power_warning(sig, &format!("variants.{vname}.signals.{name}"), &mut out);
+        }
+    }
+    out
+}
+
+fn check_signal_start_value_warning(sig: &Signal, path: &str, out: &mut Vec<PackProblem>) {
+    visit_signal_formulas(sig, &mut |eq| {
+        for fn_name in eq.missing_start_value_functions() {
+            out.push(PackProblem {
+                path: path.to_string(),
+                message: format!(
+                    "{fn_name} cannot produce its result without a start value; add one"
+                ),
+                repair: None,
+            });
+        }
+    });
+}
+
+fn start_value_warnings(
+    signals: &BTreeMap<String, Signal>,
+    events: &[Event],
+    variants: &BTreeMap<String, PackVariant>,
+) -> Vec<PackProblem> {
+    let mut out = Vec::new();
+    for (name, sig) in signals {
+        check_signal_start_value_warning(sig, &format!("signals.{name}"), &mut out);
+    }
+    for (i, event) in events.iter().enumerate() {
+        let mut push_eq = |field: &str, eq: &caruspex_equation::TorqueEquation| {
+            for fn_name in eq.missing_start_value_functions() {
+                out.push(PackProblem {
+                    path: format!("events[{i}].{field}"),
+                    message: format!(
+                        "{fn_name} cannot produce its result without a start value; add one"
+                    ),
+                    repair: None,
+                });
+            }
+        };
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+            push_eq("at_s", eq);
+        }
+        if let Some(eq) = &event.when {
+            push_eq("when", eq);
+        }
+        let action_eq = match &event.action {
+            Action::Disconnect { seconds } => Some(("disconnect.seconds", seconds)),
+            Action::Silence { seconds, .. } => Some(("silence.seconds", seconds)),
+            Action::Delay { ms, .. } => Some(("delay.ms", ms)),
+            Action::SetSignal { value, .. } => Some(("set_signal.value", value)),
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some((field, ValueOrFormula::Formula(eq))) = action_eq {
+            push_eq(field, eq);
+        }
+    }
+    for (vname, variant) in variants {
+        for (name, sig) in &variant.signals {
+            check_signal_start_value_warning(
+                sig,
+                &format!("variants.{vname}.signals.{name}"),
+                &mut out,
+            );
+        }
+    }
+    out
+}
+
 /// Loads a pack from JSON text. Problems are collected; the pack is
 /// returned only when there are none, or when accept_problems is set and
 /// every problem has a repair.
@@ -4972,7 +5800,10 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "bus_init",
             "units",
             "j1939",
+            "step_s",
+            "curves",
             "signals",
+            "allow_unknown_signals",
             "events",
             "fuel_schedule",
             "variants",
@@ -4981,6 +5812,20 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         "pack",
         &mut p,
     );
+    let allow_unknown_signals = match map.get("allow_unknown_signals") {
+        None => false,
+        Some(Value::Bool(b)) => *b,
+        Some(other) => {
+            p.fatal(
+                "pack.allow_unknown_signals",
+                format!(
+                    "\"allow_unknown_signals\" must be true or false, found {}",
+                    kind(other)
+                ),
+            );
+            false
+        }
+    };
     match map.get("format") {
         Some(Value::Number(n)) if n.as_i64() == Some(1) => {}
         Some(_) => p.fatal("pack.format", "\"format\" must be 1"),
@@ -5133,6 +5978,9 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         match s.as_object() {
             Some(sm) => {
                 for (key, value) in sm {
+                    if reject_note_in_map(key, &format!("signals.{key}"), "signal", &mut p) {
+                        continue;
+                    }
                     let before = p.list.len();
                     match parse_signal(value, &format!("signals.{key}"), &mut p) {
                         Some(signal) => {
@@ -5187,11 +6035,12 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                     "the event does nothing",
                 );
             }
-            Action::SetSignal { signal, .. } if !signals.contains_key(signal) => {
-                p.repairable(
+            Action::SetSignal { signal, .. }
+                if !signals.contains_key(signal) && !allow_unknown_signals =>
+            {
+                p.fatal(
                     &format!("events[{i}].set_signal.signal"),
                     format!("event names unknown signal \"{signal}\""),
-                    "the event does nothing",
                 );
             }
             _ => {}
@@ -5280,11 +6129,159 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             }
         }
     }
-    for name in refs {
-        if !signals.contains_key(&name) {
-            p.fatal("signals", format!("unknown signal \"{name}\""));
+    if !allow_unknown_signals {
+        for name in refs {
+            if !signals.contains_key(&name) {
+                p.fatal("signals", format!("unknown signal \"{name}\""));
+            }
         }
     }
+    // Validate signal references inside event "when" and formula fields.
+    for (ei, ev) in events.iter().enumerate() {
+        let mut check_eq = |eq: &caruspex_equation::TorqueEquation, field: &str| {
+            if allow_unknown_signals {
+                return;
+            }
+            let (cur, fb) = eq.pack_signal_refs();
+            for r in cur.into_iter().chain(fb) {
+                if !signals.contains_key(&r) {
+                    p.fatal(
+                        &format!("events[{ei}].{field}"),
+                        format!("unknown signal \"{r}\""),
+                    );
+                }
+            }
+        };
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &ev.trigger {
+            check_eq(eq, "at_s");
+        }
+        if let Some(eq) = &ev.when {
+            check_eq(eq, "when");
+        }
+        match &ev.action {
+            Action::Disconnect {
+                seconds: ValueOrFormula::Formula(eq),
+            } => check_eq(eq, "disconnect.seconds"),
+            Action::Silence {
+                seconds: ValueOrFormula::Formula(eq),
+                ..
+            } => check_eq(eq, "silence.seconds"),
+            Action::Delay {
+                ms: ValueOrFormula::Formula(eq),
+                ..
+            } => check_eq(eq, "delay.ms"),
+            Action::SetSignal {
+                value: ValueOrFormula::Formula(eq),
+                ..
+            } => check_eq(eq, "set_signal.value"),
+            _ => {}
+        }
+    }
+
+    // Validate FEEDBACK signal references exist (FEEDBACK edges are excluded from
+    // collect_signal_refs so self-reference and previous-step loops are allowed).
+    if !allow_unknown_signals {
+        for (sig_name, signal) in &signals {
+            let spath = format!("signals.{sig_name}");
+            visit_signal_formulas(signal, &mut |eq| {
+                for fb in eq.pack_signal_refs().1 {
+                    if !signals.contains_key(&fb) {
+                        p.fatal(&spath, format!("unknown signal \"{fb}\""));
+                    }
+                }
+            });
+        }
+    }
+
+    let step_s = match map.get("step_s") {
+        None => 0.1,
+        Some(v) => match number(v, "pack.step_s", &mut p) {
+            Some(s) if (0.01..=1.0).contains(&s) => s,
+            Some(_) => {
+                p.fatal("pack.step_s", "\"step_s\" must be between 0.01 and 1");
+                0.1
+            }
+            None => 0.1,
+        },
+    };
+
+    let mut curves = caruspex_equation::LookupTables::new();
+    if let Some(cv) = map.get("curves")
+        && let Some(cmap) = object(cv, "pack.curves", &mut p)
+    {
+        for (cname, cval) in cmap {
+            let cpath = format!("pack.curves.{cname}");
+            if reject_note_in_map(cname, &cpath, "curve", &mut p) {
+                continue;
+            }
+            if let Some(cm) = object(cval, &cpath, &mut p) {
+                known_keys(cm, &["points", "interp"], &cpath, &mut p);
+                let Some(pts_val) = cm.get("points") else {
+                    p.fatal(&cpath, "curve needs points");
+                    continue;
+                };
+                if let Some(pts) = parse_points(pts_val, &format!("{cpath}.points"), &mut p) {
+                    let step = parse_interp(cm, &cpath, &mut p);
+                    let kind = if step {
+                        caruspex_equation::CurveKind::Step
+                    } else {
+                        caruspex_equation::CurveKind::Linear
+                    };
+                    let pairs: Vec<[f64; 2]> = pts.into_iter().map(|(x, y)| [x, y]).collect();
+                    curves.insert_with_kind(cname.clone(), pairs, kind);
+                }
+            }
+        }
+    }
+
+    // Validate curve names referenced by formula signals and event formulas.
+    for (sig_name, signal) in &signals {
+        let spath = format!("signals.{sig_name}");
+        visit_signal_formulas(signal, &mut |eq| {
+            for cname in eq.referenced_curves() {
+                if curves.points(&cname).is_none() {
+                    p.fatal(&spath, format!("unknown curve \"{cname}\""));
+                }
+            }
+        });
+    }
+    for (ei, ev) in events.iter().enumerate() {
+        let mut check_ev_curves = |eq: &caruspex_equation::TorqueEquation, field: &str| {
+            for cname in eq.referenced_curves() {
+                if curves.points(&cname).is_none() {
+                    p.fatal(
+                        &format!("events[{ei}].{field}"),
+                        format!("unknown curve \"{cname}\""),
+                    );
+                }
+            }
+        };
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &ev.trigger {
+            check_ev_curves(eq, "at_s");
+        }
+        if let Some(eq) = &ev.when {
+            check_ev_curves(eq, "when");
+        }
+        match &ev.action {
+            Action::Disconnect {
+                seconds: ValueOrFormula::Formula(eq),
+            } => check_ev_curves(eq, "disconnect.seconds"),
+            Action::Silence {
+                seconds: ValueOrFormula::Formula(eq),
+                ..
+            } => check_ev_curves(eq, "silence.seconds"),
+            Action::Delay {
+                ms: ValueOrFormula::Formula(eq),
+                ..
+            } => check_ev_curves(eq, "delay.ms"),
+            Action::SetSignal {
+                value: ValueOrFormula::Formula(eq),
+                ..
+            } => check_ev_curves(eq, "set_signal.value"),
+            _ => {}
+        }
+    }
+
     let fuel_schedule = match map.get("fuel_schedule") {
         None => None,
         Some(v) => parse_fuel_schedule(v, "pack.fuel_schedule", &mut p),
@@ -5297,7 +6294,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             &mut p,
         );
     }
-    if let Some(problem) = signal_graph_problem(&signals, &units) {
+    if let Some(problem) = signal_graph_problem(&signals, &units, &events) {
         p.fatal("signals", problem);
     }
 
@@ -5314,11 +6311,32 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                 map.get("units"),
                 j1939.is_some(),
                 fuel_schedule.is_some(),
+                allow_unknown_signals,
                 &signals,
+                &events,
                 &mut p,
             )
         })
         .unwrap_or_default();
+    for (vname, variant) in &variants {
+        for (sname, signal) in &variant.signals {
+            let vpath = format!("variants.{vname}.signals.{sname}");
+            visit_signal_formulas(signal, &mut |eq| {
+                if !allow_unknown_signals {
+                    for fb in eq.pack_signal_refs().1 {
+                        if !signals.contains_key(&fb) && !variant.signals.contains_key(&fb) {
+                            p.fatal(&vpath, format!("unknown signal \"{fb}\""));
+                        }
+                    }
+                }
+                for cname in eq.referenced_curves() {
+                    if curves.points(&cname).is_none() {
+                        p.fatal(&vpath, format!("unknown curve \"{cname}\""));
+                    }
+                }
+            });
+        }
+    }
 
     let fatal = p.list.iter().any(|problem| !problem.repairable());
     if fatal || (!p.list.is_empty() && !accept_problems) || protocols.is_empty() {
@@ -5327,7 +6345,12 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         }
         return Err(fail(p));
     }
+    let mut warnings = tmp_warnings(&signals, &units, &events, &battery_volts, &j1939, &variants);
+    warnings.extend(power_precedence_warnings(&signals, &events, &variants));
+    warnings.extend(start_value_warnings(&signals, &events, &variants));
+    warnings.extend(costly_distribution_warnings(&signals, &events, &variants));
     Ok(LoadedPack {
+        warnings,
         pack: VehiclePack {
             id,
             name,
@@ -5339,7 +6362,10 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             bus_init,
             units,
             j1939,
+            step_s,
+            curves,
             signals,
+            allow_unknown_signals,
             events,
             fuel_schedule,
             variants,
@@ -5592,5 +6618,731 @@ mod hardening_tests {
         let err = VehiclePack::from_json_with(&curve_chain(17), false).expect_err("problem");
         assert_eq!(err.problems.len(), 1, "{err:?}");
         assert!(err.to_string().contains("(cannot be repaired)"), "{err}");
+    }
+}
+
+#[cfg(test)]
+mod formula_loader_tests {
+    use super::*;
+
+    fn formula_chain(n: usize) -> String {
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 1 < n {
+                signals.push(format!(r#""f{i}":{{"formula":"val{{f{}}}"}}"#, i + 1));
+            } else {
+                signals.push(format!(r#""f{i}":{{"formula":"1"}}"#));
+            }
+        }
+        format!(
+            r#"{{"format":1,"id":"formula-chain","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        )
+    }
+
+    fn curve_chain_local(n: usize) -> String {
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 1 < n {
+                signals.push(format!(
+                    r#""s{i}":{{"curve":{{"input":"s{}","points":[[0,0],[1,1]]}}}}"#,
+                    i + 1
+                ));
+            } else {
+                signals.push(format!(r#""s{i}":{{"const":1}}"#));
+            }
+        }
+        format!(
+            r#"{{"format":1,"id":"curve-chain","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        )
+    }
+
+    #[test]
+    fn formula_to_formula_references_do_not_count_as_depth_or_reevaluation() {
+        // A chain of stored formula signals is longer than 16 and still loads,
+        // because each reference reads the value stored for this step.
+        assert!(
+            parse_pack(&formula_chain(20)).is_ok(),
+            "{:?}",
+            parse_pack(&formula_chain(20)).err()
+        );
+        assert!(parse_pack(&formula_chain(40)).is_ok());
+
+        // Non-formula chains keep the depth limit.
+        assert!(parse_pack(&curve_chain_local(16)).is_ok());
+        let err = parse_pack(&curve_chain_local(17)).expect_err("17 non-formula signals");
+        assert!(err.contains("chain of more than 16 named signals"), "{err}");
+
+        // 15 non-formula signals followed by a stored formula signal: length 16.
+        let mut signals = Vec::new();
+        for i in 0..15 {
+            signals.push(format!(
+                r#""s{i}":{{"curve":{{"input":"{}","points":[[0,0],[1,1]]}}}}"#,
+                if i + 1 < 15 {
+                    format!("s{}", i + 1)
+                } else {
+                    "s15".to_string()
+                }
+            ));
+        }
+        signals.push(r#""s15":{"formula":"val{f}"}"#.to_string());
+        signals.push(r#""f":{"formula":"1"}"#.to_string());
+        let text = format!(
+            r#"{{"format":1,"id":"curve-to-formula","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        );
+        assert!(parse_pack(&text).is_ok(), "{:?}", parse_pack(&text).err());
+    }
+
+    #[test]
+    fn formula_diamonds_stay_cheap_and_non_formula_diamonds_stay_limited() {
+        // Each formula reads the next two formulas. Stored reads cost 1, so a
+        // wide diamond of formulas stays under the cost limit.
+        let n = 24;
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 2 < n {
+                signals.push(format!(
+                    r#""f{i}":{{"formula":"val{{f{}}} + val{{f{}}}"}}"#,
+                    i + 1,
+                    i + 2
+                ));
+            } else {
+                signals.push(format!(r#""f{i}":{{"formula":"1"}}"#));
+            }
+        }
+        let text = format!(
+            r#"{{"format":1,"id":"formula-diamond","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        );
+        assert!(parse_pack(&text).is_ok(), "{:?}", parse_pack(&text).err());
+
+        // Each non-formula signal reads the next one twice, so the cost doubles
+        // at each level while the chain stays within the depth limit.
+        let n = 14;
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 1 < n {
+                signals.push(format!(
+                    r#""d{i}":{{"math":{{"op":"add","args":["d{}","d{}"]}}}}"#,
+                    i + 1,
+                    i + 1
+                ));
+            } else {
+                signals.push(format!(r#""d{i}":{{"const":1}}"#));
+            }
+        }
+        let text = format!(
+            r#"{{"format":1,"id":"math-diamond","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        );
+        let err = parse_pack(&text).expect_err("non-formula diamond is costly");
+        assert!(err.contains("more than 4096"), "{err}");
+    }
+
+    #[test]
+    fn formula_signals_step_s_curves_and_feedback_load_cleanly() {
+        let json = r#"{
+            "format": 1,
+            "id": "formula-test",
+            "protocol": 6,
+            "step_s": 0.2,
+            "curves": {
+                "faults": { "points": [[0, 0], [0.7, 1], [0.9, 2]], "interp": "step" }
+            },
+            "signals": {
+                "walk": { "formula": "FEEDBACK(val{walk}:0) + RANDOM(curve='faults')" }
+            },
+            "units": []
+        }"#;
+        let pack = parse_pack(json).expect("valid formula pack");
+        assert!((pack.step_s - 0.2).abs() < 1e-12);
+        assert_eq!(
+            pack.curves.curve("faults").map(|(_, k)| k),
+            Some(caruspex_equation::CurveKind::Step)
+        );
+    }
+
+    #[test]
+    fn formula_loader_validates_variant_formula_curves_and_feedback_refs() {
+        let bad_curve = r#"{
+            "format": 1,
+            "id": "var-curve",
+            "protocol": 6,
+            "signals": { "x": 1 },
+            "variants": {
+                "v1": {
+                    "signals": { "x": { "formula": "RANDOM(curve='missing')" } }
+                }
+            },
+            "units": []
+        }"#;
+        let err = parse_pack(bad_curve).unwrap_err();
+        assert!(err.contains("unknown curve"), "err={err}");
+
+        let bad_fb = r#"{
+            "format": 1,
+            "id": "var-fb",
+            "protocol": 6,
+            "signals": { "x": 1 },
+            "variants": {
+                "v1": {
+                    "signals": { "x": { "formula": "FEEDBACK(val{nope}:0)" } }
+                }
+            },
+            "units": []
+        }"#;
+        let err = parse_pack(bad_fb).unwrap_err();
+        assert!(err.contains("unknown signal"), "err={err}");
+    }
+
+    #[test]
+    fn formula_loader_rejects_bad_step_s_disallowed_refs_and_non_feedback_cycles() {
+        let bad_step = r#"{ "format": 1, "id": "a", "protocol": 6, "step_s": 2.0, "units": [] }"#;
+        assert!(parse_pack(bad_step).is_err());
+
+        let bad_ref = r#"{
+            "format": 1, "id": "b", "protocol": 6,
+            "signals": { "s": { "formula": "[012F] + 1" } },
+            "units": []
+        }"#;
+        assert!(parse_pack(bad_ref).is_err());
+
+        let self_cycle = r#"{
+            "format": 1, "id": "c", "protocol": 6,
+            "signals": { "s": { "formula": "val{s} + 1" } },
+            "units": []
+        }"#;
+        assert!(parse_pack(self_cycle).is_err());
+
+        let unknown_fb = r#"{
+            "format": 1, "id": "d", "protocol": 6,
+            "signals": { "s": { "formula": "FEEDBACK(val{missing}:0)" } },
+            "units": []
+        }"#;
+        assert!(parse_pack(unknown_fb).is_err());
+
+        let unknown_curve = r#"{
+            "format": 1, "id": "e", "protocol": 6,
+            "signals": { "s": { "formula": "RANDOM(curve='nope')" } },
+            "units": []
+        }"#;
+        assert!(parse_pack(unknown_curve).is_err());
+    }
+
+    #[test]
+    fn unknown_signals_rejected_by_default_and_allowed_with_override() {
+        let base = r#"{
+            "format": 1,
+            "id": "unk-test",
+            "protocol": "6",
+            "battery_volts": { "signal": "missing_batt" },
+            "units": [
+                {
+                    "name": "ECM",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "mode01": {
+                        "supported": ["0C"],
+                        "values": { "0C": { "signal": "missing_reply", "encode": "u16" } }
+                    },
+                    "diagnostics": {
+                        "freeze_frames": {
+                            "pids": ["0C"],
+                            "frames": [
+                                {
+                                    "frame": 0,
+                                    "before_clear": {
+                                        "at_run_s": 1.0,
+                                        "code": "P0171",
+                                        "set": { "missing_ff": 1.0 }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "signals": {
+                "f": { "formula": "val{missing_formula} + 1" },
+                "fb": { "formula": "FEEDBACK(val{missing_fb}:5)" }
+            },
+            "events": [
+                { "at_s": 1, "set_signal": { "signal": "missing_ev", "value": 5 } }
+            ]
+        }"#;
+        // Rejected by default, even when accept_problems is true.
+        let err = VehiclePack::from_json_with(base, true).unwrap_err();
+        let msg = err.to_string();
+        for name in [
+            "missing_batt",
+            "missing_reply",
+            "missing_ff",
+            "missing_formula",
+            "missing_fb",
+            "missing_ev",
+        ] {
+            assert!(msg.contains(name), "expected {name} in error: {msg}");
+        }
+
+        // Allowed when allow_unknown_signals is true, and runtime still gives no value.
+        let with_override = base.replacen(
+            r#""id": "unk-test","#,
+            r#""id": "unk-test", "allow_unknown_signals": true,"#,
+            1,
+        );
+        let pack = std::sync::Arc::new(
+            VehiclePack::from_json(&with_override).expect("pack with override loads"),
+        );
+        assert!(pack.allow_unknown_signals);
+        assert!(pack.check_signals(&["missing_outside"]).is_ok());
+
+        let mut rt = crate::pack::PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(2.0);
+        assert!(rt.signal("f", 2.0).is_nan());
+        assert_eq!(rt.signal("fb", 2.0), 5.0);
+        assert!(rt.signal("missing_ev", 2.0).is_nan());
+        assert!(
+            rt.request(
+                crate::pack::Protocol::Can11_500,
+                &[0x07, 0xE0],
+                &[0x01, 0x0C],
+                2.0
+            )
+            .is_empty()
+        );
+
+        // Non-boolean allow_unknown_signals is a fatal error.
+        let bad = base.replacen(
+            r#""id": "unk-test","#,
+            r#""id": "unk-test", "allow_unknown_signals": "yes","#,
+            1,
+        );
+        let err = VehiclePack::from_json_with(&bad, true).unwrap_err();
+        assert!(
+            err.to_string().contains("allow_unknown_signals"),
+            "unexpected error: {err}"
+        );
+    }
+
+    #[test]
+    fn all_shipped_packs_load_with_unknown_signal_rejection() {
+        for bp in crate::pack::builtin_packs() {
+            let loaded = VehiclePack::from_json_with(bp.json, false)
+                .unwrap_or_else(|e| panic!("built-in pack {} failed: {e}", bp.id));
+            assert!(
+                loaded.problems.is_empty(),
+                "built-in pack {} had problems: {:?}",
+                bp.id,
+                loaded.problems
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod note_tests {
+    use super::*;
+    use crate::pack::PackRuntime;
+    use std::sync::Arc;
+
+    /// A pack with a "note" on the pack, a unit, a reply, a field, a curve,
+    /// signals, a constant, an event, an event action and a variant.
+    const WITH_NOTES: &str = r#"{
+      "format": 1, "id": "notes", "protocol": "6", "note": "the pack",
+      "curves": {"c": {"points": [[0, 0], [1, 10]], "note": "a curve"}},
+      "signals": {
+        "k": {"const": 3, "note": "a constant"},
+        "a": {"formula": "val{k} + RANDOM()", "note": "a formula signal"},
+        "b": {"formula": "val{a} * 2 + SMOOTHNOISE(RANDOM():2)"},
+        "n": {"noise": {"amplitude": 1, "note": "noise"}, "note": "a noise signal"}
+      },
+      "events": [
+        {"at_s": 1, "note": "an event", "set_signal": {"signal": "k", "value": 4, "note": "an action"}}
+      ],
+      "variants": {"v": {"note": "a variant", "signals": {"k": {"const": 5, "note": "variant constant"}}}},
+      "units": [{"name": "ECM", "request_header": "7E0", "response_header": "7E8", "note": "a unit",
+        "mode01": {"supported": ["0C"], "note": "mode 01",
+          "values": {"0C": {"fields": [{"bytes": 2, "signal": "b", "note": "a field"}], "note": "a reply"}}}}]
+    }"#;
+
+    fn without_notes(text: &str) -> String {
+        fn strip(v: &mut serde_json::Value) {
+            match v {
+                serde_json::Value::Object(m) => {
+                    m.remove("note");
+                    for x in m.values_mut() {
+                        strip(x);
+                    }
+                }
+                serde_json::Value::Array(a) => a.iter_mut().for_each(strip),
+                _ => {}
+            }
+        }
+        let mut v: serde_json::Value = serde_json::from_str(text).expect("json");
+        strip(&mut v);
+        v.to_string()
+    }
+
+    fn run(pack: &VehiclePack) -> Vec<u64> {
+        let pack = Arc::new(pack.clone());
+        let mut rt = PackRuntime::new(Arc::clone(&pack), 42, 0.0);
+        let names: Vec<String> = pack.signals.keys().cloned().collect();
+        let mut out = Vec::new();
+        for k in 0..=40 {
+            let t = k as f64 * pack.step_s;
+            rt.advance_time(t);
+            for name in &names {
+                out.push(rt.signal(name, t).to_bits());
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn note_is_accepted_on_every_pack_object() {
+        let loaded = VehiclePack::from_json_with(WITH_NOTES, false)
+            .unwrap_or_else(|e| panic!("notes refused: {e}"));
+        assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
+    }
+
+    #[test]
+    fn note_does_not_change_seed_42_output() {
+        let with = VehiclePack::from_json(WITH_NOTES).expect("with notes");
+        let without = VehiclePack::from_json(&without_notes(WITH_NOTES)).expect("without notes");
+        let a = run(&with);
+        assert!(a.iter().any(|b| *b != 0), "no values");
+        assert_eq!(a, run(&without));
+        let with_v = with.with_variant("v").expect("variant");
+        let without_v = without.with_variant("v").expect("variant");
+        assert_eq!(run(&with_v), run(&without_v));
+    }
+
+    #[test]
+    fn a_note_that_is_not_a_string_and_other_unknown_fields_are_reported() {
+        let text = r#"{"format":1,"id":"x","protocol":"6","units":[],
+            "signals":{"a":{"const":1,"note":5},"b":{"const":1,"notes":"x"}}}"#;
+        let err = VehiclePack::from_json_with(text, false).expect_err("problems");
+        let found = &err.problems;
+        assert!(
+            found
+                .iter()
+                .any(|p| p.path == "signals.a.note" && p.message.contains("must be a string")),
+            "{found:?}"
+        );
+        assert!(
+            found
+                .iter()
+                .any(|p| p.path == "signals.b.notes" && p.message.contains("unknown field")),
+            "{found:?}"
+        );
+    }
+}
+
+#[test]
+fn note_in_the_middle_of_a_signals_or_curves_map_is_a_clear_error() {
+    let cases = [
+        (
+            r#"{"format":1,"id":"x","protocol":"6","units":[],
+                "signals":{"a":{"const":1},"note":"misplaced","b":{"const":2}}}"#,
+            "signals.note",
+            "signal",
+        ),
+        (
+            r#"{"format":1,"id":"x","protocol":"6","units":[],
+                "signals":{"a":{"const":1}},
+                "variants":{"v":{"signals":{"note":"misplaced","a":{"const":2}}}}}"#,
+            "variants.v.signals.note",
+            "signal",
+        ),
+        (
+            r#"{"format":1,"id":"x","protocol":"6","units":[],
+                "curves":{"c":{"points":[[0,0],[1,1]]},"note":"misplaced"}}"#,
+            "pack.curves.note",
+            "curve",
+        ),
+    ];
+    for (text, path, what) in cases {
+        let err = VehiclePack::from_json_with(text, false).expect_err("misplaced note");
+        let found = &err.problems;
+        assert!(
+            found.iter().any(|p| p.path == path
+                && p.message
+                    .contains(&format!("\"note\" belongs inside a {what} definition"))
+                && !p.message.contains("expected")),
+            "{path}: {found:?}"
+        );
+        assert!(
+            !found
+                .iter()
+                .any(|p| p.path == path && p.message.contains("must be")),
+            "{path}: {found:?}"
+        );
+    }
+}
+
+#[test]
+fn note_longer_than_1024_bytes_is_reported() {
+    let long = "n".repeat(1025);
+    let text = format!(
+        r#"{{"format":1,"id":"x","protocol":"6","units":[],
+            "signals":{{"a":{{"const":1,"note":"{long}"}}}}}}"#
+    );
+    let err = VehiclePack::from_json_with(&text, false).expect_err("long note");
+    assert!(
+        err.problems.iter().any(|p| p.path == "signals.a.note"
+            && p.message.contains("must not be longer than 1024 bytes")),
+        "{:?}",
+        err.problems
+    );
+    let ok = "n".repeat(1024);
+    let text = format!(
+        r#"{{"format":1,"id":"x","protocol":"6","units":[],
+            "signals":{{"a":{{"const":1,"note":"{ok}"}}}}}}"#
+    );
+    let loaded = VehiclePack::from_json_with(&text, false)
+        .unwrap_or_else(|e| panic!("1024 byte note refused: {e}"));
+    assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
+}
+
+#[cfg(test)]
+mod tmp_warning_tests {
+    use super::*;
+
+    fn warnings(text: &str) -> Vec<String> {
+        let loaded = parse_pack_with(text, false).unwrap_or_else(|e| panic!("refused: {e}"));
+        assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
+        loaded
+            .warnings
+            .iter()
+            .map(|w| format!("{}: {}", w.path, w.message))
+            .collect()
+    }
+
+    const HEAD: &str = r#""format": 1, "id": "w", "protocol": "6",
+        "units": [{"name": "ecu", "request_header": "7E0", "response_header": "7E8",
+          "mode01": {"values": {"0C": {"fields": [{"bytes": 2, "signal": "rpm"}]}}}}],"#;
+
+    #[test]
+    fn a_tmp_signal_that_nothing_reads_is_a_warning() {
+        let text = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "tmp_unused": {{"const": 1}}}}}}"#
+        );
+        let w = warnings(&text);
+        assert_eq!(w.len(), 1, "{w:?}");
+        assert!(w[0].starts_with("signals.tmp_unused:"), "{w:?}");
+        assert!(w[0].contains("nothing reads it"), "{w:?}");
+    }
+
+    #[test]
+    fn a_tmp_signal_read_by_a_formula_or_a_variant_is_no_warning() {
+        let text = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"formula": "val{{tmp_a}} + val{{tmp_v}}"}},
+              "tmp_a": {{"const": 1}}, "tmp_v": {{"const": 2}}}},
+              "variants": {{"v": {{"signals": {{"rpm": {{"formula": "val{{tmp_v}}"}}}}}}}}}}"#
+        );
+        assert!(warnings(&text).is_empty(), "{:?}", warnings(&text));
+    }
+
+    #[test]
+    fn a_command_or_an_event_that_reads_a_tmp_signal_directly_is_a_warning() {
+        let text = r#"{"format": 1, "id": "w", "protocol": "6",
+          "units": [{"name": "ecu", "request_header": "7E0", "response_header": "7E8",
+            "mode01": {"values": {"0C": {"fields": [{"bytes": 2, "signal": "tmp_rpm"}]}}}}],
+          "signals": {"tmp_rpm": {"const": 800}, "tmp_flag": {"const": 1}},
+          "events": [{"at_s": 1, "set_signal": {"signal": "tmp_flag", "value": 2}}]}"#;
+        let w = warnings(text);
+        assert_eq!(w.len(), 2, "{w:?}");
+        assert!(
+            w.iter()
+                .any(|x| x.contains("\"tmp_rpm\"") && x.contains("command")),
+            "{w:?}"
+        );
+        assert!(
+            w.iter()
+                .any(|x| x.contains("\"tmp_flag\"") && x.contains("event")),
+            "{w:?}"
+        );
+    }
+
+    #[test]
+    fn a_warning_does_not_stop_the_pack() {
+        let text = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "tmp_unused": {{"const": 1}}}}}}"#
+        );
+        assert!(VehiclePack::from_json(&text).is_ok());
+    }
+
+    #[test]
+    fn ambiguous_power_in_pack_formula_warns_but_parenthesized_does_not() {
+        let bad = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 3}}, "y": {{"formula": "1 - val{{x}}^2"}}}}}}"#
+        );
+        let w = warnings(&bad);
+        assert_eq!(w.len(), 1, "{w:?}");
+        assert!(
+            w[0].starts_with("signals.y:") && w[0].contains("Torque precedence"),
+            "{w:?}"
+        );
+        assert!(parse_pack_with(&bad, false).is_ok());
+
+        let good = format!(
+            r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 3}}, "y": {{"formula": "1 - (val{{x}}^2)"}}}}}}"#
+        );
+        assert!(warnings(&good).is_empty(), "{:?}", warnings(&good));
+    }
+
+    #[test]
+    fn start_value_lint_only_concerns_functions_that_need_a_start() {
+        let pack = |formula: &str| {
+            format!(
+                r#"{{{HEAD} "signals": {{"rpm": {{"const": 800}}, "x": {{"const": 1}}, "y": {{"formula": "{formula}"}}}}}}"#
+            )
+        };
+        for formula in [
+            "HOLD(val{x}:1)",
+            "LATCH(val{x}:0)",
+            "STATEPREV(val{x})",
+            "RDLY(1:val{x})",
+            "TDLY(1:val{x})",
+            "FEEDBACK(val{x}:0)",
+            "STATE(0:val{x}=1)",
+        ] {
+            let w = warnings(&pack(formula));
+            assert!(w.is_empty(), "{formula}: {w:?}");
+        }
+        for formula in ["FEEDBACK(val{x})", "STATE()"] {
+            let refused = match parse_pack_with(&pack(formula), false) {
+                Err(_) => true,
+                Ok(loaded) => !loaded.problems.is_empty(),
+            };
+            assert!(refused, "{formula} should be refused without a start value");
+        }
+    }
+
+    #[test]
+    fn the_shipped_packs_produce_no_tmp_warnings() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("packs");
+        let mut seen = 0;
+        for entry in std::fs::read_dir(&dir).expect("packs dir") {
+            let path = entry.expect("entry").path();
+            if path.extension().is_some_and(|e| e == "json") {
+                let text = std::fs::read_to_string(&path).expect("pack");
+                let w = warnings(&text);
+                assert!(w.is_empty(), "{}: {w:?}", path.display());
+                seen += 1;
+            }
+        }
+        assert!(seen >= 13, "{seen} packs");
+    }
+    #[test]
+    fn a_loop_through_an_event_is_refused_and_feedback_breaks_it() {
+        let looped = r#"{
+            "format": 1, "id": "event-loop", "protocol": 6,
+            "signals": {
+                "a": { "formula": "val{b} + 1" },
+                "b": { "formula": "1" }
+            },
+            "events": [
+                { "at_s": 1, "set_signal": { "signal": "b", "value": "val{a}" } }
+            ],
+            "units": []
+        }"#;
+        let err = parse_pack(looped).unwrap_err();
+        assert!(err.contains("cycle"), "{err}");
+        assert!(err.contains("events[0]"), "{err}");
+        assert!(err.contains("a") && err.contains("b"), "{err}");
+
+        let delayed = r#"{
+            "format": 1, "id": "event-feedback", "protocol": 6,
+            "signals": {
+                "a": { "formula": "val{b} + 1" },
+                "b": { "formula": "1" }
+            },
+            "events": [
+                { "at_s": 1, "set_signal": { "signal": "b", "value": "FEEDBACK(val{a}:0)" } }
+            ],
+            "units": []
+        }"#;
+        parse_pack(delayed).expect("FEEDBACK breaks the event loop");
+    }
+
+    #[test]
+    fn a_loop_through_diagnostics_is_refused() {
+        let pack = r#"{
+            "format": 1, "id": "diag-loop", "protocol": 6,
+            "signals": {
+                "clock": { "formula": "val{since} + 1" },
+                "since": { "diag": { "unit": "ECM", "metric": "time_since_clear" } }
+            },
+            "units": [
+                {
+                    "name": "ECM",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "diagnostics": { "clock": "clock" }
+                }
+            ]
+        }"#;
+        let err = parse_pack(pack).unwrap_err();
+        assert!(err.contains("cycle"), "{err}");
+    }
+
+    #[test]
+    fn a_feedback_loop_between_formula_signals_is_accepted() {
+        let pack = r#"{
+            "format": 1, "id": "fb", "protocol": 6,
+            "signals": {
+                "a": { "formula": "FEEDBACK(val{b}:0) + 1" },
+                "b": { "formula": "val{a} + 1" }
+            },
+            "units": []
+        }"#;
+        parse_pack(pack).expect("FEEDBACK breaks the loop");
+    }
+}
+
+#[cfg(test)]
+mod costly_distribution_tests {
+    use super::*;
+
+    fn warnings(text: &str) -> Vec<String> {
+        parse_pack_with(text, false)
+            .unwrap_or_else(|e| panic!("refused: {e}"))
+            .warnings
+            .into_iter()
+            .map(|w| format!("{}: {}", w.path, w.message))
+            .collect()
+    }
+
+    #[test]
+    fn constant_costly_distribution_calls_warn_at_load() {
+        let text = r#"{"format":1,"id":"cost","protocol":"6","units":[],
+          "signals":{
+            "a":{"formula":"POISSON(100000)"},
+            "b":{"formula":"GAMMA(20000:1)"},
+            "c":{"formula":"BINOMIAL(50000:0.5)"},
+            "d":{"formula":"POISSON(3)"},
+            "e":{"formula":"POISSON(val{d})"}
+          }}"#;
+        let w = warnings(text);
+        assert!(
+            w.iter()
+                .any(|m| m.starts_with("signals.a:") && m.contains("POISSON")),
+            "{w:?}"
+        );
+        assert!(
+            w.iter()
+                .any(|m| m.starts_with("signals.b:") && m.contains("GAMMA")),
+            "{w:?}"
+        );
+        assert!(
+            w.iter()
+                .any(|m| m.starts_with("signals.c:") && m.contains("BINOMIAL")),
+            "{w:?}"
+        );
+        assert!(!w.iter().any(|m| m.starts_with("signals.d:")), "{w:?}");
+        assert!(!w.iter().any(|m| m.starts_with("signals.e:")), "{w:?}");
     }
 }

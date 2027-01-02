@@ -81,66 +81,8 @@ impl fmt::Display for ChainTarget {
     }
 }
 
-/// A named helper expression scoped to a single override stage.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct LocalHelper {
-    pub name: String,
-    pub equation: String,
-    pub keep_state: bool,
-}
-
-/// One ordered stage in a target's override chain.
-#[derive(Clone, Debug, PartialEq)]
-pub struct ChainStage {
-    pub id: String,
-    pub owner: String,
-    /// Inline formula. Empty when the stage directly delivers `source_key`.
-    pub formula: String,
-    /// Local helper expressions evaluated before `formula` inside this stage.
-    pub helpers: Vec<LocalHelper>,
-    /// Optional resolved key of an own/pack/built-in value when this stage
-    /// references a stored value rather than an inline formula.
-    pub source_key: Option<i32>,
-    /// Linear unit conversion applied once to the stage output.
-    pub factor: f64,
-    pub offset: f64,
-    pub enabled: bool,
-    pub keep_state: bool,
-}
-
-impl Default for ChainStage {
-    fn default() -> Self {
-        Self {
-            id: String::new(),
-            owner: "user".to_string(),
-            formula: String::new(),
-            helpers: Vec::new(),
-            source_key: None,
-            factor: 1.0,
-            offset: 0.0,
-            enabled: true,
-            keep_state: false,
-        }
-    }
-}
-
-impl ChainStage {
-    /// Whether this stage reads `INPUT()` in its formula or any local helper.
-    pub fn uses_input(&self) -> bool {
-        if !self.formula.is_empty() && TorqueEquation::new(&self.formula).uses_input() {
-            return true;
-        }
-        self.helpers
-            .iter()
-            .any(|h| TorqueEquation::new(&h.equation).uses_input())
-    }
-
-    /// Applies the stage's linear unit conversion once.
-    pub fn scale(&self, value: f64) -> Option<f64> {
-        let out = value * self.factor + self.offset;
-        out.is_finite().then_some(out)
-    }
-}
+pub use caruspex_equation::chains::eval_formula_stage_with;
+pub use caruspex_equation::{ChainStage, LocalHelper};
 
 fn plain_unit(unit: &str) -> String {
     let text = unit
@@ -658,10 +600,11 @@ impl<'a> Graph<'a> {
     }
 
     /// The cycles met on the way through everything the chains reach, at
-    /// least one of each group of values that depend on each other. Not
+    /// least one of each group of values that depend on each other. With
+    /// `all_formulas`, formulas that no chain reaches are searched too. Not
     /// recursive: a list of thousands of formulas that each name the next
     /// one must not use up the stack.
-    fn cycles(&self) -> Vec<Vec<GraphNode>> {
+    fn cycles(&self, all_formulas: bool) -> Vec<Vec<GraphNode>> {
         struct Open {
             node: GraphNode,
             next: std::vec::IntoIter<GraphNode>,
@@ -669,8 +612,14 @@ impl<'a> Graph<'a> {
         let mut out = Vec::new();
         // The place on the path while a node is open, None once it is done.
         let mut seen: HashMap<GraphNode, Option<usize>> = HashMap::new();
-        for target in self.chains.keys() {
-            let start = GraphNode::Target(target.clone());
+        let mut starts: Vec<GraphNode> =
+            self.chains.keys().cloned().map(GraphNode::Target).collect();
+        if all_formulas {
+            let mut formulas: Vec<i32> = self.pool.keys.keys().copied().collect();
+            formulas.sort_unstable();
+            starts.extend(formulas.into_iter().map(GraphNode::Custom));
+        }
+        for start in starts {
             if seen.contains_key(&start) {
                 continue;
             }
@@ -770,6 +719,104 @@ fn graph<'a>(
     (graph, exclusive)
 }
 
+/// A dependency cycle among the saved formulas and the chains, wherever it
+/// starts. Unlike check_cycles, this also looks at formulas that no chain
+/// uses.
+pub fn dependency_cycle(
+    chains: &BTreeMap<ChainTarget, Vec<ChainStage>>,
+    pool: &[CustomPid],
+) -> Option<CycleError> {
+    let (graph, _) = graph(chains, pool, &[]);
+    graph
+        .cycles(true)
+        .first()
+        .map(|cycle| graph.error(cycle, &[]))
+}
+
+/// Imported formulas that are in a loop, or that read a formula in a loop,
+/// with the loop path that caused each one to be left out.
+pub fn imported_formulas_in_or_reading_loops(
+    chains: &BTreeMap<ChainTarget, Vec<ChainStage>>,
+    pool: &[CustomPid],
+    imported_keys: &BTreeSet<i32>,
+) -> Vec<(i32, String, Vec<String>)> {
+    let (graph, _) = graph(chains, pool, &[]);
+    let mut nodes: Vec<GraphNode> = graph
+        .chains
+        .keys()
+        .cloned()
+        .map(GraphNode::Target)
+        .collect();
+    nodes.extend(graph.pool.keys.keys().copied().map(GraphNode::Custom));
+    for (target, stages) in graph.chains {
+        for idx in 0..stages.len() {
+            nodes.push(GraphNode::Stage(target.clone(), idx));
+        }
+    }
+    let mut edges: HashMap<GraphNode, Vec<GraphNode>> = HashMap::new();
+    for node in &nodes {
+        edges.insert(node.clone(), graph.next(node));
+    }
+    let mut loop_nodes: HashSet<GraphNode> = HashSet::new();
+    for start in &nodes {
+        let mut stack = edges.get(start).cloned().unwrap_or_default();
+        let mut seen = HashSet::new();
+        let mut reaches_self = false;
+        while let Some(node) = stack.pop() {
+            if &node == start {
+                reaches_self = true;
+                break;
+            }
+            if !seen.insert(node.clone()) {
+                continue;
+            }
+            if let Some(next) = edges.get(&node) {
+                stack.extend(next.iter().cloned());
+            }
+        }
+        if reaches_self {
+            loop_nodes.insert(start.clone());
+        }
+    }
+    let mut readers: HashMap<GraphNode, Vec<GraphNode>> = HashMap::new();
+    for (from, next) in &edges {
+        for to in next {
+            readers.entry(to.clone()).or_default().push(from.clone());
+        }
+    }
+    let mut blocked = loop_nodes.clone();
+    let mut stack: Vec<GraphNode> = loop_nodes.iter().cloned().collect();
+    while let Some(node) = stack.pop() {
+        if let Some(list) = readers.get(&node) {
+            for reader in list {
+                if blocked.insert(reader.clone()) {
+                    stack.push(reader.clone());
+                }
+            }
+        }
+    }
+    let cycles = graph.cycles(true);
+    let mut out = Vec::new();
+    for key in imported_keys {
+        let node = GraphNode::Custom(*key);
+        if !blocked.contains(&node) {
+            continue;
+        }
+        let name = graph
+            .pool
+            .by_key(*key)
+            .map(|p| p.name.clone())
+            .unwrap_or_else(|| format!("custom#{key}"));
+        let path = cycles
+            .iter()
+            .find(|cycle| cycle.contains(&node) || cycle.iter().any(|n| blocked.contains(n)))
+            .map(|cycle| graph.error(cycle, &[]).path)
+            .unwrap_or_default();
+        out.push((*key, name, path));
+    }
+    out
+}
+
 /// Checks the enabled chains and everything they use for dependency cycles.
 /// Returns the exclusive helper map on success, or the complete cycle path on
 /// failure.
@@ -782,7 +829,7 @@ pub fn check_cycles(
         return Ok(ExclusiveHelperMap::new());
     }
     let (graph, exclusive) = graph(chains, pool, outside);
-    match graph.cycles().first() {
+    match graph.cycles(false).first() {
         Some(cycle) => Err(graph.error(cycle, outside)),
         None => Ok(exclusive),
     }
@@ -800,7 +847,7 @@ pub fn chains_in_cycles(
     // A second cycle can hide behind the first one.
     while !left.is_empty() {
         let (graph, _) = graph(&left, pool, &[]);
-        let cycles = graph.cycles();
+        let cycles = graph.cycles(false);
         if first.is_none() {
             first = cycles.first().map(|c| graph.error(c, &[]));
         }

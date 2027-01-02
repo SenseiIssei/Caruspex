@@ -1,13 +1,21 @@
 //! The runtime of a vehicle pack: requests, signals and events.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use super::j1939::J1939Runtime;
 use super::model::*;
+
+fn eq_cost_key(eq: &caruspex_equation::TorqueEquation) -> String {
+    format!("formula {}", eq.text())
+}
+
 use super::random::{derive, unit_at};
 use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
-use super::signal::{DiagClearState, SignalCtx, encode_fields, encode_value, eval_named};
+use super::signal::{
+    DiagClearState, FormulaValues, SignalCtx, encode_fields, encode_value, eval_cmp, eval_named,
+    eval_signal_at, nested_slot_name,
+};
 use crate::codec::{put_dtc, range_reachable, support_mask};
 use crate::sim::CRANK_SECONDS;
 use crate::truck::TimedFrame;
@@ -66,6 +74,11 @@ struct EventState {
     done: bool,
     draws: u64,
     seed: u64,
+    when_occurrences: u64,
+    when_seed: u64,
+    action_seed: u64,
+    at_s: Option<f64>,
+    reported_invalid: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -82,12 +95,31 @@ pub struct PackRuntime {
     signal_sequences: std::cell::RefCell<BTreeMap<String, usize>>,
     schedule: Option<std::cell::RefCell<FuelScheduleRuntime>>,
     processed_second: i64,
+    /// Formula signals evaluated every step, each with the `pid_key` it has
+    /// without folding, so over-time state and draws keep their keys.
+    formula_steps: Vec<FormulaStep>,
+    formula_index: HashMap<String, usize>,
+    /// Formula signals folded into their readers. They are not evaluated every
+    /// step; a direct read evaluates them for the last evaluated step.
+    folded_formulas: BTreeMap<String, FoldedFormula>,
+    formula_state: caruspex_equation::EquationState,
+    formula_values: Vec<Option<f64>>,
+    formula_prev_values: Vec<Option<f64>>,
+    formula_changed: Vec<bool>,
+    last_step: Option<i64>,
+    /// Set when a simulation step starts, so readers during that step see
+    /// its stored chain-end values, including missing values.
+    chain_sample_step: Option<i64>,
     pub disconnected_until: f64,
     pub cable_off: bool,
     /// The connection saw the pack disconnect, so the run may continue after
     /// the reconnect.
     pub ended_by_pack_disconnect: bool,
     pub pending_raw: Vec<String>,
+    pub runtime_problems: std::cell::RefCell<Vec<String>>,
+    /// Formulas that already reported a costly distribution call at run time.
+    cost_warned: std::cell::RefCell<std::collections::BTreeSet<String>>,
+    pending_cost_warnings: std::cell::RefCell<Vec<String>>,
     pub opened_protocol: Option<Protocol>,
     pub bus_init_sent: bool,
     held_extended: Vec<[u8; 8]>,
@@ -96,8 +128,100 @@ pub struct PackRuntime {
     engine_start: f64,
 }
 
+/// When a formula signal can reuse its previous step value unchanged.
+#[derive(Clone, Debug)]
+enum SkipKind {
+    Always,
+    Pure { deps: Vec<usize> },
+    KeepRun,
+    KeepUntilSignals { conds: Vec<usize> },
+    FeedbackSignal { src: usize },
+}
+
+/// An enclosing `if` signal condition guarding a nested inline formula.
+#[derive(Clone, Debug)]
+struct IfGuard {
+    signal: String,
+    op: CmpOp,
+    value: f64,
+    expect_true: bool,
+}
+
+/// Precomputed per-step evaluation entry for one active formula signal (named
+/// or nested inside an inline signal).
+/// One compiled chain stage owned by a stored `FormulaStep`.
+#[derive(Clone, Debug)]
+struct RuntimePackStage {
+    spec: caruspex_equation::ChainStage,
+    formula: caruspex_equation::chains::CompiledStageFormula,
+    helpers: Vec<(String, caruspex_equation::chains::CompiledStageFormula)>,
+    seed: u64,
+}
+
+#[derive(Clone, Debug)]
+struct FormulaStep {
+    name: String,
+    pid_key: i32,
+    seed: u64,
+    eq: Option<caruspex_equation::TorqueEquation>,
+    base_signal: Option<Signal>,
+    stages: Vec<RuntimePackStage>,
+    skip: SkipKind,
+    guards: Vec<IfGuard>,
+}
+
+/// A formula signal folded into its single reader.
+#[derive(Clone, Debug)]
+struct FoldedFormula {
+    eq: caruspex_equation::TorqueEquation,
+    seed: u64,
+    pid_key: i32,
+}
+
+/// Reads `CARUSPEX_DEMO_FOLDING`: unset, empty or `1` folds single-use
+/// formula signals into their readers, `0` keeps every formula signal.
+pub fn folding_enabled_from_env() -> Result<bool, String> {
+    parse_folding_env(std::env::var("CARUSPEX_DEMO_FOLDING"))
+}
+
+/// Parses the value of `CARUSPEX_DEMO_FOLDING`.
+fn parse_folding_env(val: Result<String, std::env::VarError>) -> Result<bool, String> {
+    match val {
+        Err(std::env::VarError::NotPresent) => Ok(true),
+        Err(std::env::VarError::NotUnicode(_)) => {
+            Err("CARUSPEX_DEMO_FOLDING is not valid UTF-8; expected 0 or 1".to_string())
+        }
+        Ok(s) => match s.trim() {
+            "" | "1" => Ok(true),
+            "0" => Ok(false),
+            other => Err(format!(
+                "invalid CARUSPEX_DEMO_FOLDING value {other:?}; expected 0 or 1"
+            )),
+        },
+    }
+}
+
 impl PackRuntime {
     pub fn new(pack: Arc<VehiclePack>, seed: u64, engine_start: f64) -> Self {
+        let (fold, problem) = match folding_enabled_from_env() {
+            Ok(fold) => (fold, None),
+            Err(problem) => (true, Some(problem)),
+        };
+        let rt = Self::new_with_folding(pack, seed, engine_start, fold);
+        if let Some(problem) = problem {
+            rt.runtime_problems.borrow_mut().push(problem);
+        }
+        rt
+    }
+
+    /// Like [`PackRuntime::new`], with folding chosen by the caller instead of
+    /// by `CARUSPEX_DEMO_FOLDING`.
+    pub fn new_with_folding(
+        pack: Arc<VehiclePack>,
+        seed: u64,
+        engine_start: f64,
+        fold: bool,
+    ) -> Self {
         let units = pack
             .units
             .iter()
@@ -127,16 +251,55 @@ impl PackRuntime {
                     .unwrap_or_default(),
             })
             .collect();
+        let mut runtime_problems = Vec::new();
         let events = pack
             .events
             .iter()
             .enumerate()
-            .map(|(i, _)| EventState {
-                fired: 0,
-                last_fire: f64::NEG_INFINITY,
-                done: false,
-                draws: 0,
-                seed: derive(seed, "event", &pack.id, i),
+            .map(|(i, ev)| {
+                let at_s = match &ev.trigger {
+                    Trigger::AtS(ValueOrFormula::Fixed(t)) => Some(*t),
+                    Trigger::AtS(ValueOrFormula::Formula(eq)) => {
+                        let at_seed = derive(seed, "event_at_s", &pack.id, i);
+                        let res = eq.value_for_pack(
+                            &caruspex_equation::NoValues,
+                            None,
+                            0,
+                            0.0,
+                            &pack.curves,
+                            caruspex_equation::PackEvalContext {
+                                stream_seed: at_seed,
+                                counter: 0,
+                            },
+                        );
+                        match res
+                            .ok()
+                            .and_then(|v| v.number())
+                            .filter(|n| n.is_finite() && *n >= 0.0)
+                        {
+                            Some(t) => Some(t),
+                            None => {
+                                runtime_problems.push(format!(
+                                    "events[{i}].at_s: formula produced no valid time"
+                                ));
+                                None
+                            }
+                        }
+                    }
+                    _ => None,
+                };
+                EventState {
+                    fired: 0,
+                    last_fire: f64::NEG_INFINITY,
+                    done: false,
+                    draws: 0,
+                    seed: derive(seed, "event", &pack.id, i),
+                    when_occurrences: 0,
+                    when_seed: derive(seed, "event_when", &pack.id, i),
+                    action_seed: derive(seed, "event_action", &pack.id, i),
+                    at_s,
+                    reported_invalid: at_s.is_none() && matches!(ev.trigger, Trigger::AtS(_)),
+                }
             })
             .collect();
         let schedule = pack.fuel_schedule.as_ref().map(|cfg| {
@@ -144,6 +307,96 @@ impl PackRuntime {
         });
         let diag_clear = vec![DiagClearState::default(); pack.units.len()];
         let j1939 = pack.j1939.as_ref().map(J1939Runtime::new);
+        let all_formulas = collect_all_formulas(&pack.signals);
+        let unfolded_order = topological_formula_order(&pack.signals, &all_formulas);
+        let formula_seeds: BTreeMap<String, u64> = unfolded_order
+            .iter()
+            .map(|name| {
+                (
+                    name.clone(),
+                    derive(seed, "signal", &format!("{}:{}", pack.id, name), 0),
+                )
+            })
+            .collect();
+        let (formula_order, mut formula_eqs, folded_formulas) =
+            build_formula_plan(&pack, &all_formulas, &unfolded_order, &formula_seeds, fold);
+        let formula_index: HashMap<String, usize> = formula_order
+            .iter()
+            .enumerate()
+            .map(|(i, (name, _))| (name.clone(), i))
+            .collect();
+        let mut next_stage_key: i32 = 1_000_000;
+        let formula_steps: Vec<FormulaStep> = formula_order
+            .into_iter()
+            .filter_map(|(name, pid_key)| {
+                let collected = all_formulas.get(&name)?;
+                let eq = formula_eqs.remove(&name);
+                let base_signal = collected.base_signal.cloned();
+                if eq.is_none() && base_signal.is_none() {
+                    return None;
+                }
+                let step_seed = formula_seeds.get(&name).copied().unwrap_or(seed);
+                let stages: Vec<RuntimePackStage> = collected
+                    .stages
+                    .iter()
+                    .enumerate()
+                    .map(|(s_idx, st)| {
+                        let f_key = next_stage_key;
+                        next_stage_key += 1;
+                        let helpers = st
+                            .helpers
+                            .iter()
+                            .map(|(h_name, h_eq)| {
+                                let h_key = next_stage_key;
+                                next_stage_key += 1;
+                                (
+                                    h_name.clone(),
+                                    caruspex_equation::chains::CompiledStageFormula {
+                                        equation: h_eq.clone(),
+                                        state_key: h_key,
+                                    },
+                                )
+                            })
+                            .collect();
+                        let st_seed = st.seed.unwrap_or_else(|| {
+                            derive(
+                                seed,
+                                "signal_stage",
+                                &format!("{}:{}:{}", pack.id, name, s_idx),
+                                s_idx,
+                            )
+                        });
+                        RuntimePackStage {
+                            spec: st.spec.clone(),
+                            formula: caruspex_equation::chains::CompiledStageFormula {
+                                equation: st.equation.clone(),
+                                state_key: f_key,
+                            },
+                            helpers,
+                            seed: st_seed,
+                        }
+                    })
+                    .collect();
+                let guards = collected.guards.clone();
+                let skip = if guards.is_empty() && stages.is_empty() {
+                    eq.as_ref()
+                        .map_or(SkipKind::Always, |e| classify_skip(e, &formula_index))
+                } else {
+                    SkipKind::Always
+                };
+                Some(FormulaStep {
+                    name,
+                    pid_key,
+                    seed: step_seed,
+                    eq,
+                    base_signal,
+                    stages,
+                    skip,
+                    guards,
+                })
+            })
+            .collect();
+        let n_steps = formula_steps.len();
         PackRuntime {
             pack,
             seed,
@@ -156,10 +409,22 @@ impl PackRuntime {
             signal_sequences: std::cell::RefCell::new(BTreeMap::new()),
             schedule,
             processed_second: 0,
+            formula_steps,
+            formula_index,
+            folded_formulas,
+            formula_state: caruspex_equation::EquationState::new(),
+            formula_values: vec![None; n_steps],
+            formula_prev_values: vec![None; n_steps],
+            formula_changed: vec![true; n_steps],
+            last_step: None,
+            chain_sample_step: None,
             disconnected_until: f64::NEG_INFINITY,
             cable_off: false,
             ended_by_pack_disconnect: false,
             pending_raw: Vec::new(),
+            runtime_problems: std::cell::RefCell::new(runtime_problems),
+            cost_warned: std::cell::RefCell::new(std::collections::BTreeSet::new()),
+            pending_cost_warnings: std::cell::RefCell::new(Vec::new()),
             opened_protocol: None,
             bus_init_sent: false,
             held_extended: Vec::new(),
@@ -189,6 +454,16 @@ impl PackRuntime {
             seed: self.seed,
             engine_start: self.engine_start,
             overrides: &self.overrides,
+            formula_values: FormulaValues {
+                index: &self.formula_index,
+                values: &self.formula_values,
+                sampling: Some(super::signal::ChainSampling {
+                    pack_id: &self.pack.id,
+                    step_s: self.pack.step_s,
+                    step: self.chain_sample_step,
+                }),
+            },
+            curves: &self.pack.curves,
             signals: &self.pack.signals,
             signal_sequences: &self.signal_sequences,
             schedule: self.schedule.as_ref(),
@@ -213,13 +488,28 @@ impl PackRuntime {
                 signal,
                 encode,
             } => {
+                let value = self.signal(signal, t);
+                if !value.is_finite() {
+                    return None;
+                }
                 let mut out = prefix.clone();
-                out.extend(encode_value(self.signal(signal, t), *encode));
+                out.extend(encode_value(value, *encode));
                 Some(out)
             }
             Reply::Fields { prefix, fields } => {
+                let mut missing = false;
+                let bytes = encode_fields(fields, |name| {
+                    let v = self.signal(name, t);
+                    if !v.is_finite() {
+                        missing = true;
+                    }
+                    v
+                });
+                if missing {
+                    return None;
+                }
                 let mut out = prefix.clone();
-                out.extend(encode_fields(fields, |name| self.signal(name, t)));
+                out.extend(bytes);
                 Some(out)
             }
             Reply::Sequence { replies, .. } => {
@@ -252,6 +542,15 @@ impl PackRuntime {
             let request_count = self.request_count;
             let engine_start = self.engine_start;
             let overrides = &self.overrides;
+            let formula_values = FormulaValues {
+                index: &self.formula_index,
+                values: &self.formula_values,
+                sampling: Some(super::signal::ChainSampling {
+                    pack_id: &self.pack.id,
+                    step_s: self.pack.step_s,
+                    step: self.chain_sample_step,
+                }),
+            };
             let signal_sequences = &self.signal_sequences;
             let diag_clear = &self.diag_clear;
             let schedule = self.schedule.as_ref();
@@ -264,6 +563,8 @@ impl PackRuntime {
                         seed,
                         engine_start,
                         overrides,
+                        formula_values,
+                        curves: &pack.curves,
                         signals: &pack.signals,
                         signal_sequences,
                         schedule,
@@ -275,33 +576,65 @@ impl PackRuntime {
                     };
                     eval_named(name, &ctx, 0)
                 };
-                match reply {
-                    Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
-                    Reply::NoData | Reply::None | Reply::Lines(_) => None,
-                    Reply::Signal {
-                        prefix,
-                        signal,
-                        encode,
-                    } => {
-                        let mut out = prefix.clone();
-                        out.extend(encode_value(eval(signal), *encode));
-                        Some(out)
-                    }
-                    Reply::Fields { prefix, fields } => {
-                        let mut out = prefix.clone();
-                        out.extend(encode_fields(fields, eval));
-                        Some(out)
-                    }
-                    Reply::Sequence { replies, .. } => replies.first().and_then(|r| match r {
+                fn render_j1939_with(
+                    reply: &Reply,
+                    eval: &impl Fn(&str) -> f64,
+                ) -> Option<Vec<u8>> {
+                    match reply {
                         Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
-                        Reply::Fields { prefix, fields } => {
+                        Reply::NoData | Reply::None | Reply::Lines(_) => None,
+                        Reply::Signal {
+                            prefix,
+                            signal,
+                            encode,
+                        } => {
+                            let value = eval(signal);
+                            if !value.is_finite() {
+                                return None;
+                            }
                             let mut out = prefix.clone();
-                            out.extend(encode_fields(fields, eval));
+                            out.extend(encode_value(value, *encode));
                             Some(out)
                         }
-                        _ => None,
-                    }),
+                        Reply::Fields { prefix, fields } => {
+                            let mut missing = false;
+                            let bytes = encode_fields(fields, |name| {
+                                let v = eval(name);
+                                if !v.is_finite() {
+                                    missing = true;
+                                }
+                                v
+                            });
+                            if missing {
+                                return None;
+                            }
+                            let mut out = prefix.clone();
+                            out.extend(bytes);
+                            Some(out)
+                        }
+                        Reply::Sequence { replies, .. } => replies.first().and_then(|r| match r {
+                            Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
+                            Reply::Fields { prefix, fields } => {
+                                let mut missing = false;
+                                let bytes = encode_fields(fields, |name| {
+                                    let v = eval(name);
+                                    if !v.is_finite() {
+                                        missing = true;
+                                    }
+                                    v
+                                });
+                                if missing {
+                                    return None;
+                                }
+                                let mut out = prefix.clone();
+                                out.extend(bytes);
+                                Some(out)
+                            }
+                            _ => None,
+                        }),
+                    }
                 }
+                render_j1939_with(reply, &eval)
             })
         };
         self.j1939 = Some(rt);
@@ -320,7 +653,12 @@ impl PackRuntime {
         if !st.cleared {
             return 1e18;
         }
-        (self.diag_clock_at(diag, t) - st.clear_clock).max(0.0)
+        let diff = self.diag_clock_at(diag, t) - st.clear_clock;
+        if diff.is_finite() {
+            diff.max(0.0)
+        } else {
+            f64::NAN
+        }
     }
 
     pub(crate) fn clear_unit(&mut self, index: usize, t: f64) {
@@ -416,11 +754,12 @@ impl PackRuntime {
         codes
     }
 
-    pub(crate) fn battery_volts(&self, t: f64) -> f64 {
+    pub(crate) fn battery_volts(&self, t: f64) -> Option<f64> {
         match &self.pack.battery_volts {
-            BatteryVolts::Fixed(v) => *v,
+            BatteryVolts::Fixed(v) => Some(*v),
             BatteryVolts::Signal { signal, offset } => {
-                (self.signal(signal, t) + offset).clamp(0.0, 100.0)
+                let v = self.signal(signal, t) + offset;
+                v.is_finite().then(|| v.clamp(0.0, 100.0))
             }
         }
     }
@@ -429,7 +768,48 @@ impl PackRuntime {
         self.pack.condition
     }
 
+    /// Number of formula signals folded into their readers.
+    pub fn folded_signal_count(&self) -> usize {
+        self.folded_formulas.len()
+    }
+
+    /// Value of a folded formula signal for the last evaluated step, as if it
+    /// had been stored then. `None` when it had no value, or before step 0.
+    fn folded_value(&self, name: &str) -> Option<f64> {
+        let folded = self.folded_formulas.get(name)?;
+        let step = self.last_step?;
+        let step_t = step as f64 * self.pack.step_s;
+        let prev_t = ((step - 1).max(0) as f64) * self.pack.step_s;
+        let adapter = PackEquationValues {
+            runtime: self,
+            cur_t: step_t,
+            prev_t,
+            has_prev: step > 0,
+        };
+        let value = folded
+            .eq
+            .value_for_pack(
+                &adapter,
+                None,
+                folded.pid_key,
+                step_t,
+                &self.pack.curves,
+                caruspex_equation::PackEvalContext {
+                    stream_seed: folded.seed,
+                    counter: step.max(0) as u64,
+                },
+            )
+            .ok()
+            .and_then(|v| v.number())
+            .filter(|n| n.is_finite());
+        self.note_cost_warnings(name);
+        value
+    }
+
     pub fn signal(&self, name: &str, t: f64) -> f64 {
+        if self.folded_formulas.contains_key(name) && !self.overrides.contains_key(name) {
+            return self.folded_value(name).unwrap_or(f64::NAN);
+        }
         eval_named(name, &self.ctx(t), 0)
     }
 
@@ -449,11 +829,120 @@ impl PackRuntime {
         self.pack.units.iter().position(|u| u.name == name)
     }
 
+    fn eval_event_formula(
+        &self,
+        eq: &caruspex_equation::TorqueEquation,
+        stream_seed: u64,
+        counter: u64,
+        t: f64,
+    ) -> Option<f64> {
+        let adapter = PackEquationValues {
+            runtime: self,
+            cur_t: t,
+            prev_t: t,
+            has_prev: false,
+        };
+        let value = eq
+            .value_for_pack(
+                &adapter,
+                None,
+                0,
+                t,
+                &self.pack.curves,
+                caruspex_equation::PackEvalContext {
+                    stream_seed,
+                    counter,
+                },
+            )
+            .ok()
+            .and_then(|v| v.number())
+            .filter(|n| n.is_finite());
+        self.note_cost_warnings(&eq_cost_key(eq));
+        value
+    }
+
+    fn note_cost_warnings(&self, formula: &str) {
+        let hits = caruspex_equation::take_pack_cost_warnings();
+        if hits.is_empty() {
+            return;
+        }
+        let mut warned = self.cost_warned.borrow_mut();
+        if !warned.insert(formula.to_string()) {
+            return;
+        }
+        let mut pending = self.pending_cost_warnings.borrow_mut();
+        for hit in hits {
+            pending.push(format!("{formula}: {hit}"));
+        }
+        drop(pending);
+        drop(warned);
+        self.flush_cost_warnings();
+    }
+
+    fn flush_cost_warnings(&self) {
+        let pending = std::mem::take(&mut *self.pending_cost_warnings.borrow_mut());
+        self.runtime_problems.borrow_mut().extend(pending);
+    }
+
+    fn report_event_problem_once(&mut self, index: usize, field: &str) {
+        if !self.events[index].reported_invalid {
+            self.events[index].reported_invalid = true;
+            self.runtime_problems.borrow_mut().push(format!(
+                "events[{index}].{field}: formula produced no valid result"
+            ));
+        }
+    }
+
+    /// Check optional "when" condition for a trigger occurrence. Always increments
+    /// the occurrence counter (including skipped occurrences and cooldowns).
+    fn check_when(&mut self, index: usize, t: f64) -> bool {
+        let occ = self.events[index].when_occurrences;
+        self.events[index].when_occurrences += 1;
+        let Some(eq) = self.pack.events[index].when.clone() else {
+            return true;
+        };
+        let seed = self.events[index].when_seed;
+        match self.eval_event_formula(&eq, seed, occ, t) {
+            Some(v) => v != 0.0,
+            None => {
+                self.report_event_problem_once(index, "when");
+                false
+            }
+        }
+    }
+
+    fn resolve_action_value(
+        &mut self,
+        index: usize,
+        field: &str,
+        vof: &ValueOrFormula,
+        t: f64,
+    ) -> Option<f64> {
+        match vof {
+            ValueOrFormula::Fixed(v) => Some(*v),
+            ValueOrFormula::Formula(eq) => {
+                let seed = self.events[index].action_seed;
+                let counter = self.events[index].fired as u64;
+                match self.eval_event_formula(eq, seed, counter, t) {
+                    Some(v) => Some(v),
+                    None => {
+                        self.report_event_problem_once(index, field);
+                        None
+                    }
+                }
+            }
+        }
+    }
+
     fn apply(&mut self, index: usize, t: f64) {
         let action = self.pack.events[index].action.clone();
         match action {
             Action::Disconnect { seconds } => {
-                self.disconnected_until = t + seconds;
+                let Some(s) = self.resolve_action_value(index, "disconnect.seconds", &seconds, t)
+                else {
+                    return;
+                };
+                self.disconnected_until = t + s.max(0.0);
             }
             Action::CableOff => self.cable_off = true,
             Action::Dtc {
@@ -484,17 +973,32 @@ impl PackRuntime {
                 }
             }
             Action::Silence { unit, seconds } => {
+                let Some(s) = self.resolve_action_value(index, "silence.seconds", &seconds, t)
+                else {
+                    return;
+                };
                 if let Some(i) = self.unit_index(&unit) {
-                    self.units[i].silent_until = t + seconds;
+                    self.units[i].silent_until = t + s.max(0.0);
                 }
             }
             Action::Delay { unit, ms } => {
+                let Some(m) = self.resolve_action_value(index, "delay.ms", &ms, t) else {
+                    return;
+                };
                 if let Some(i) = self.unit_index(&unit) {
-                    self.units[i].delay_ms = ms;
+                    self.units[i].delay_ms = m.clamp(0.0, super::load::MAX_DELAY_MS);
                 }
             }
             Action::SetSignal { signal, value } => {
-                self.overrides.insert(signal, value);
+                if !self.pack.signals.contains_key(&signal) {
+                    self.report_event_problem_once(index, "set_signal.signal");
+                    return;
+                }
+                let Some(v) = self.resolve_action_value(index, "set_signal.value", &value, t)
+                else {
+                    return;
+                };
+                self.overrides.insert(signal, v);
             }
             Action::RawLine(line) => self.pending_raw.push(line),
         }
@@ -548,7 +1052,11 @@ impl PackRuntime {
                 continue;
             }
             match event.trigger {
-                Trigger::AtS(at) => update_min(&mut best, at, t, true),
+                Trigger::AtS(_) => {
+                    if let Some(at) = self.events[i].at_s {
+                        update_min(&mut best, at, t, true);
+                    }
+                }
                 Trigger::RatePerMinute(_) => {
                     let next_tick = ((self.processed_second + 1) as f64).max(event.after_s);
                     if next_tick < event.before_s {
@@ -575,14 +1083,12 @@ impl PackRuntime {
                         update_min(best, at_s, t, false);
                     }
                 }
-                Signal::Chain { base, then, .. } => {
+                Signal::Chain {
+                    base, step_times, ..
+                } => {
                     scan_steps(base, t, best);
-                    for m in then {
-                        if let Modifier::Steps { steps } = m {
-                            for &(at_s, _) in steps {
-                                update_min(best, at_s, t, false);
-                            }
-                        }
+                    for &at_s in step_times {
+                        update_min(best, at_s, t, false);
                     }
                 }
                 _ => {}
@@ -612,42 +1118,277 @@ impl PackRuntime {
         self.overrides.insert(signal, value);
     }
 
-    /// Process one-second ticks up to time `t`.
-    pub fn advance_time(&mut self, t: f64) {
+    /// Saves the over-time equation state of every active formula slot (named
+    /// and nested), keyed by its stable slot name.
+    pub fn save_formula_state(&self, now: f64) -> BTreeMap<String, String> {
+        let mut out = BTreeMap::new();
+        for (name, &idx) in &self.formula_index {
+            if let Some(saved) = self
+                .formula_state
+                .save(self.formula_steps[idx].pid_key, now)
+            {
+                out.insert(name.clone(), saved);
+            }
+        }
+        out
+    }
+
+    /// Restores saved equation state produced by [`Self::save_formula_state`]
+    /// into matching formula slots. Returns false if any entry fails to
+    /// restore.
+    pub fn restore_formula_state(
+        &mut self,
+        saved: &BTreeMap<String, String>,
+        now: f64,
+        gap: f64,
+    ) -> bool {
+        let mut ok = true;
+        for (name, text) in saved {
+            let Some(&idx) = self.formula_index.get(name) else {
+                ok = false;
+                continue;
+            };
+            if !self
+                .formula_state
+                .restore(self.formula_steps[idx].pid_key, text, now, gap)
+            {
+                ok = false;
+            }
+        }
+        ok
+    }
+
+    /// Process timed events (one-second RatePerMinute ticks and AtS events)
+    /// in time order up to t, without advancing formula steps.
+    fn advance_timed_events_to(&mut self, t: f64) {
         let target = t.floor() as i64;
         while self.processed_second < target {
             self.processed_second += 1;
             let tick_t = self.processed_second as f64;
-            self.fire_deterministic_time(tick_t);
+            // Fire strictly earlier AtS events first.
+            self.fire_deterministic_time_before(tick_t);
+            // At tick_t, process AtS(at == tick_t) and RatePerMinute in pack order.
             for i in 0..self.pack.events.len() {
-                if let Trigger::RatePerMinute(rate) = self.pack.events[i].trigger {
-                    let p = 1.0 - (-rate / 60.0).exp();
-                    let roll = self.draw(i);
-                    if roll < p && self.eligible(i, tick_t) {
-                        self.apply(i, tick_t);
+                match self.pack.events[i].trigger {
+                    Trigger::AtS(_) => {
+                        if !self.events[i].done
+                            && let Some(at) = self.events[i].at_s
+                            && at <= tick_t
+                        {
+                            self.events[i].done = true;
+                            if self.check_when(i, at) {
+                                self.apply(i, at);
+                            }
+                        }
                     }
+                    Trigger::RatePerMinute(rate) => {
+                        let p = 1.0 - (-rate / 60.0).exp();
+                        let roll = self.draw(i);
+                        if roll < p {
+                            let ok = self.check_when(i, tick_t);
+                            if ok && self.eligible(i, tick_t) {
+                                self.apply(i, tick_t);
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
         }
         self.fire_deterministic_time(t);
     }
 
-    fn fire_deterministic_time(&mut self, t: f64) {
+    fn fire_deterministic_time_before(&mut self, limit_t: f64) {
+        let mut due: Vec<(f64, usize)> = Vec::new();
         for i in 0..self.pack.events.len() {
-            if let Trigger::AtS(at) = self.pack.events[i].trigger
+            if matches!(self.pack.events[i].trigger, Trigger::AtS(_))
                 && !self.events[i].done
-                && t >= at
+                && let Some(at) = self.events[i].at_s
+                && at < limit_t
             {
-                self.apply(i, t);
-                self.events[i].done = true;
+                due.push((at, i));
             }
         }
-        for i in 0..self.pack.events.len() {
-            if let Trigger::ChancePerRequest(p) = self.pack.events[i].trigger {
-                let roll = self.draw(i);
-                if roll < p && self.eligible(i, t) {
-                    self.apply(i, t);
+        due.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        for (at, i) in due {
+            self.events[i].done = true;
+            if self.check_when(i, at) {
+                self.apply(i, at);
+            }
+        }
+    }
+
+    /// Evaluate every formula signal for simulation step k at step_t = k * step_s.
+    /// Signals whose inputs and trigger conditions are bit-identical to the
+    /// previous step reuse their previous value without re-evaluating.
+    fn eval_formula_step(&mut self, step: i64, step_t: f64) {
+        self.chain_sample_step = Some(step);
+        std::mem::swap(&mut self.formula_prev_values, &mut self.formula_values);
+        let prev_t = ((step - 1).max(0) as f64) * self.pack.step_s;
+        let no_overrides = self.overrides.is_empty();
+        for idx in 0..self.formula_steps.len() {
+            let prev_val = self.formula_prev_values[idx];
+            // J1 untaken-branch rule for nested formulas inside `if` signals:
+            // when any enclosing `if` does not select this branch, do not
+            // evaluate or advance the formula's state on this step.
+            if !self.formula_steps[idx].guards.is_empty() {
+                let ctx = self.ctx(step_t);
+                let taken = self.formula_steps[idx].guards.iter().all(|g| {
+                    let lhs = eval_named(&g.signal, &ctx, 0);
+                    lhs.is_finite() && eval_cmp(lhs, g.op, g.value) == g.expect_true
+                });
+                if !taken {
+                    self.formula_values[idx] = None;
+                    self.formula_changed[idx] = prev_val.is_some();
+                    continue;
                 }
+            }
+            let can_skip = no_overrides
+                && match &self.formula_steps[idx].skip {
+                    SkipKind::Always => false,
+                    SkipKind::Pure { deps } => {
+                        step >= 2 && !deps.iter().any(|&d| self.formula_changed[d])
+                    }
+                    SkipKind::KeepRun => step >= 1 && prev_val.is_some(),
+                    SkipKind::KeepUntilSignals { conds } => {
+                        step >= 2
+                            && prev_val.is_some()
+                            && conds.iter().all(|&c| {
+                                self.formula_prev_values[c] == Some(0.0)
+                                    && self.formula_values[c] == Some(0.0)
+                            })
+                    }
+                    SkipKind::FeedbackSignal { src } => {
+                        step >= 2
+                            && self.formula_prev_values[*src].is_some()
+                            && prev_val.map(f64::to_bits)
+                                == self.formula_prev_values[*src].map(f64::to_bits)
+                    }
+                };
+            if can_skip {
+                self.formula_values[idx] = prev_val;
+                self.formula_changed[idx] = false;
+                continue;
+            }
+            let mut state = std::mem::take(&mut self.formula_state);
+            let pid_key = self.formula_steps[idx].pid_key;
+            let seed = self.formula_steps[idx].seed;
+            let counter = step.max(0) as u64;
+            let mut val = if let Some(eq) = &self.formula_steps[idx].eq {
+                let adapter = PackEquationValues {
+                    runtime: self,
+                    cur_t: step_t,
+                    prev_t,
+                    has_prev: step > 0,
+                };
+                let res = eq.value_for_pack(
+                    &adapter,
+                    Some(&mut state),
+                    pid_key,
+                    step_t,
+                    &self.pack.curves,
+                    caruspex_equation::PackEvalContext {
+                        stream_seed: seed,
+                        counter,
+                    },
+                );
+                res.ok().and_then(|v| v.number()).filter(|n| n.is_finite())
+            } else if let Some(base_sig) = &self.formula_steps[idx].base_signal {
+                let ctx = self.ctx(step_t);
+                let name = &self.formula_steps[idx].name;
+                let v = eval_signal_at(base_sig, name, name, 0, &ctx, 0);
+                v.is_finite().then_some(v)
+            } else {
+                None
+            };
+            if !self.formula_steps[idx].stages.is_empty() {
+                let adapter = PackEquationValues {
+                    runtime: self,
+                    cur_t: step_t,
+                    prev_t,
+                    has_prev: step > 0,
+                };
+                for stage in &self.formula_steps[idx].stages {
+                    if !stage.spec.enabled {
+                        continue;
+                    }
+                    val = caruspex_equation::chains::eval_pack_formula_stage(
+                        &stage.spec,
+                        &stage.formula,
+                        &stage.helpers,
+                        val,
+                        &adapter,
+                        Some(&mut state),
+                        step_t,
+                        &self.pack.curves,
+                        caruspex_equation::PackEvalContext {
+                            stream_seed: stage.seed,
+                            counter,
+                        },
+                    );
+                }
+            }
+            let formula_name = self.formula_steps[idx].name.clone();
+            self.note_cost_warnings(&formula_name);
+            self.formula_state = state;
+            self.formula_values[idx] = val;
+            self.formula_changed[idx] = val.map(f64::to_bits) != prev_val.map(f64::to_bits);
+        }
+    }
+
+    /// Advance run time to t, interleaving timed events in time order between
+    /// fixed simulation steps.
+    pub fn advance_time(&mut self, t: f64) {
+        if self.formula_steps.is_empty() {
+            self.advance_timed_events_to(t);
+            return;
+        }
+        let target_step = ((t / self.pack.step_s) + 1e-9).floor().max(0.0) as i64;
+        let start_step = self.last_step.map_or(0, |k| k + 1);
+        for k in start_step..=target_step {
+            let step_t = k as f64 * self.pack.step_s;
+            self.advance_timed_events_to(step_t);
+            self.eval_formula_step(k, step_t);
+            self.last_step = Some(k);
+        }
+        self.advance_timed_events_to(t);
+    }
+
+    /// Advance run time across a demo-clock jump without firing events in the
+    /// skipped span; formula steps in the span are still evaluated in order.
+    pub fn advance_time_jump(&mut self, t: f64) {
+        let target_sec = t.floor() as i64;
+        if target_sec > self.processed_second {
+            self.processed_second = target_sec;
+        }
+        if self.formula_steps.is_empty() {
+            return;
+        }
+        let target_step = ((t / self.pack.step_s) + 1e-9).floor().max(0.0) as i64;
+        let start_step = self.last_step.map_or(0, |k| k + 1);
+        for k in start_step..=target_step {
+            let step_t = k as f64 * self.pack.step_s;
+            self.eval_formula_step(k, step_t);
+            self.last_step = Some(k);
+        }
+    }
+
+    fn fire_deterministic_time(&mut self, t: f64) {
+        let mut due: Vec<(f64, usize)> = Vec::new();
+        for i in 0..self.pack.events.len() {
+            if matches!(self.pack.events[i].trigger, Trigger::AtS(_))
+                && !self.events[i].done
+                && let Some(at) = self.events[i].at_s
+                && t >= at
+            {
+                due.push((at, i));
+            }
+        }
+        due.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        for (at, i) in due {
+            self.events[i].done = true;
+            if self.check_when(i, at) {
+                self.apply(i, at);
             }
         }
     }
@@ -661,8 +1402,23 @@ impl PackRuntime {
                 && !self.events[i].done
                 && count >= at
             {
-                self.apply(i, t);
                 self.events[i].done = true;
+                if self.check_when(i, t) {
+                    self.apply(i, t);
+                }
+            }
+        }
+        for i in 0..self.pack.events.len() {
+            if let Trigger::ChancePerRequest(p) = self.pack.events[i].trigger
+                && !self.events[i].done
+            {
+                let roll = self.draw(i);
+                if roll < p {
+                    let ok = self.check_when(i, t);
+                    if ok && self.eligible(i, t) {
+                        self.apply(i, t);
+                    }
+                }
             }
         }
     }
@@ -699,6 +1455,9 @@ impl PackRuntime {
         extra: Option<&BTreeMap<String, f64>>,
     ) -> Option<Rendered> {
         let eval_at = |this: &Self, name: &str| -> f64 {
+            if !this.pack.signals.contains_key(name) {
+                return f64::NAN;
+            }
             if let Some(ov) = extra {
                 if let Some(&v) = ov.get(name) {
                     return v;
@@ -713,7 +1472,17 @@ impl PackRuntime {
                     seed: this.seed,
                     engine_start: this.engine_start,
                     overrides: &merged,
+                    formula_values: FormulaValues {
+                        index: &this.formula_index,
+                        values: &this.formula_values,
+                        sampling: Some(super::signal::ChainSampling {
+                            pack_id: &this.pack.id,
+                            step_s: this.pack.step_s,
+                            step: this.chain_sample_step,
+                        }),
+                    },
                     signals: &this.pack.signals,
+                    curves: &self.pack.curves,
                     signal_sequences: &this.signal_sequences,
                     schedule: this.schedule.as_ref(),
                     units: &this.pack.units,
@@ -743,13 +1512,27 @@ impl PackRuntime {
                 encode,
             } => {
                 let value = eval_at(self, signal);
+                if !value.is_finite() {
+                    return None;
+                }
                 let mut out = prefix.clone();
                 out.extend(encode_value(value, *encode));
                 Some(Rendered::Payload(out))
             }
             Reply::Fields { prefix, fields } => {
+                let mut missing = false;
+                let bytes = encode_fields(fields, |name| {
+                    let v = eval_at(self, name);
+                    if !v.is_finite() {
+                        missing = true;
+                    }
+                    v
+                });
+                if missing {
+                    return None;
+                }
                 let mut out = prefix.clone();
-                out.extend(encode_fields(fields, |name| eval_at(self, name)));
+                out.extend(bytes);
                 Some(Rendered::Payload(out))
             }
             Reply::Sequence { replies, repeat } => {
@@ -1286,6 +2069,9 @@ impl PackRuntime {
                     .and_then(|f| f.pending_after_s.or(f.stored_after_s))
             });
             let r = self.diag_run_since_clear(index, diag, t);
+            if !r.is_finite() {
+                return None;
+            }
             trigger_s.filter(|&at| r >= at).map(|at| {
                 (
                     self.engine_start + CRANK_SECONDS + self.diag_clear[index].clear_clock + at,
@@ -1370,6 +2156,9 @@ impl PackRuntime {
                     true
                 } else {
                     let r = self.diag_run_since_clear(index, diag, t);
+                    if !r.is_finite() {
+                        return None;
+                    }
                     rd.complete_after_s
                         .iter()
                         .find(|&&(b, _)| b == bit)
@@ -1386,13 +2175,24 @@ impl PackRuntime {
             let (val, min, max) = if done {
                 let raw = match &rec.value {
                     Mode06Value::Const(v) => *v,
-                    Mode06Value::Signal(s) => self.signal(s, t).clamp(0.0, 65535.0).round() as u16,
-                    Mode06Value::Sum(list) => list
-                        .iter()
-                        .map(|s| self.signal(s, t).max(0.0))
-                        .sum::<f64>()
-                        .clamp(0.0, 65535.0)
-                        .round() as u16,
+                    Mode06Value::Signal(s) => {
+                        let v = self.signal(s, t);
+                        if !v.is_finite() {
+                            return None;
+                        }
+                        v.clamp(0.0, 65535.0).round() as u16
+                    }
+                    Mode06Value::Sum(list) => {
+                        let mut total = 0.0;
+                        for s in list {
+                            let v = self.signal(s, t);
+                            if !v.is_finite() {
+                                return None;
+                            }
+                            total += v.max(0.0);
+                        }
+                        total.clamp(0.0, 65535.0).round() as u16
+                    }
                 };
                 (raw, rec.min, rec.max)
             } else {
@@ -1517,13 +2317,17 @@ impl PackRuntime {
                     d
                 };
                 if pid == 0x01 {
-                    let stored = self.unit_stored_codes(index, t);
-                    let mil = if stored.is_empty() { 0 } else { 0x80 };
                     let d = if !cleared {
                         rd.incomplete_before_clear
                     } else {
-                        incomplete_at(self.diag_run_since_clear(index, diag, t))
+                        let r = self.diag_run_since_clear(index, diag, t);
+                        if !r.is_finite() {
+                            return None;
+                        }
+                        incomplete_at(r)
                     };
+                    let stored = self.unit_stored_codes(index, t);
+                    let mil = if stored.is_empty() { 0 } else { 0x80 };
                     return Some(vec![
                         0x01,
                         mil | (stored.len().min(0x7F) as u8),
@@ -1533,8 +2337,17 @@ impl PackRuntime {
                     ]);
                 } else {
                     let run = self.diag_clock_at(diag, t);
+                    if !run.is_finite() {
+                        return None;
+                    }
                     let phase_off_or_crank = match &diag.phase_signal {
-                        Some(sig) => self.signal(sig, t) < 1.5,
+                        Some(sig) => {
+                            let p = self.signal(sig, t);
+                            if !p.is_finite() {
+                                return None;
+                            }
+                            p < 1.5
+                        }
                         None => run <= 0.0,
                     };
                     let mut d = if phase_off_or_crank {
@@ -1624,4 +2437,1696 @@ fn code_list(sid: u8, codes: &[String], with_count: bool) -> Vec<u8> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod chance_per_request_tests {
+    use super::*;
+
+    fn pack_with_chance(prob: f64) -> Arc<VehiclePack> {
+        let json = format!(
+            r#"{{
+                "format": 1,
+                "id": "chance-unit",
+                "seed": 11,
+                "protocol": "6",
+                "units": [{{
+                    "name": "ECM",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "functional": true,
+                    "mode01": {{ "supported": ["00", "0C"], "values": {{ "0C": {{ "bytes": "0FA0" }} }} }}
+                }}],
+                "events": [
+                    {{ "chance_per_request": {prob}, "raw_line": "EVT" }}
+                ]
+            }}"#
+        );
+        Arc::new(VehiclePack::from_json(&json).expect("valid pack"))
+    }
+
+    #[test]
+    fn advancing_time_and_lost_checks_do_not_draw() {
+        let mut rt = PackRuntime::new(pack_with_chance(1.0), 11, 0.0);
+        rt.advance_time(5.0);
+        rt.advance_time(12.5);
+        assert!(!rt.lost(20.0));
+        assert!(!rt.lost(45.0));
+        assert_eq!(rt.events[0].draws, 0);
+        assert_eq!(rt.events[0].fired, 0);
+        assert!(rt.pending_raw.is_empty());
+    }
+
+    #[test]
+    fn draws_exactly_once_per_request_regardless_of_time_span() {
+        let mut rt = PackRuntime::new(pack_with_chance(0.5), 11, 0.0);
+        // Same timestamp, multiple requests: one draw each.
+        rt.on_request(1.0);
+        rt.on_request(1.0);
+        rt.on_request(1.0);
+        assert_eq!(rt.events[0].draws, 3);
+        // Jumping across many whole seconds in a single request: still one draw.
+        rt.on_request(25.0);
+        assert_eq!(rt.events[0].draws, 4);
+        // Interleaved lost() checks still draw nothing.
+        assert!(!rt.lost(40.0));
+        assert_eq!(rt.events[0].draws, 4);
+    }
+
+    #[test]
+    fn probability_zero_never_fires_and_one_fires_every_eligible_request() {
+        let mut rt0 = PackRuntime::new(pack_with_chance(0.0), 11, 0.0);
+        for k in 0..20 {
+            rt0.on_request(k as f64);
+        }
+        assert_eq!(rt0.events[0].draws, 20);
+        assert_eq!(rt0.events[0].fired, 0);
+
+        let mut rt1 = PackRuntime::new(pack_with_chance(1.0), 11, 0.0);
+        for k in 0..10 {
+            rt1.on_request(k as f64 * 3.0);
+        }
+        assert_eq!(rt1.events[0].draws, 10);
+        assert_eq!(rt1.events[0].fired, 10);
+    }
+}
+
+struct PackEquationValues<'a> {
+    runtime: &'a PackRuntime,
+    cur_t: f64,
+    prev_t: f64,
+    has_prev: bool,
+}
+
+impl caruspex_equation::EquationValues for PackEquationValues<'_> {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+
+    fn named(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
+        if !self.runtime.pack.signals.contains_key(name) {
+            return None;
+        }
+        if let Some(&v) = self.runtime.overrides.get(name) {
+            return v
+                .is_finite()
+                .then_some(caruspex_equation::EquationValue::Number(v));
+        }
+        if let Some(&idx) = self.runtime.formula_index.get(name) {
+            if let Some(sig) = self.runtime.pack.signals.get(name) {
+                let ctx = self.runtime.ctx(self.cur_t);
+                if super::signal::chain_reads_at_other_time(
+                    ctx.formula_values.sampling,
+                    self.cur_t,
+                    sig,
+                ) {
+                    let value = eval_named(name, &ctx, 0);
+                    return value
+                        .is_finite()
+                        .then_some(caruspex_equation::EquationValue::Number(value));
+                }
+            }
+            return self.runtime.formula_values[idx].map(caruspex_equation::EquationValue::Number);
+        }
+        if self.runtime.folded_formulas.contains_key(name) {
+            return self
+                .runtime
+                .folded_value(name)
+                .map(caruspex_equation::EquationValue::Number);
+        }
+        if self.runtime.pack.signals.contains_key(name) {
+            let v = eval_named(name, &self.runtime.ctx(self.cur_t), 0);
+            return v
+                .is_finite()
+                .then_some(caruspex_equation::EquationValue::Number(v));
+        }
+        None
+    }
+
+    fn previous_named(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
+        if !self.has_prev || !self.runtime.pack.signals.contains_key(name) {
+            return None;
+        }
+        if let Some(&v) = self.runtime.overrides.get(name) {
+            return v
+                .is_finite()
+                .then_some(caruspex_equation::EquationValue::Number(v));
+        }
+        if let Some(&idx) = self.runtime.formula_index.get(name) {
+            return self.runtime.formula_prev_values[idx]
+                .map(caruspex_equation::EquationValue::Number);
+        }
+        if self.runtime.pack.signals.contains_key(name) {
+            let v = eval_named(name, &self.runtime.ctx(self.prev_t), 0);
+            return v
+                .is_finite()
+                .then_some(caruspex_equation::EquationValue::Number(v));
+        }
+        None
+    }
+
+    fn by_pid(&self, _pid: &str) -> Option<caruspex_equation::EquationValue> {
+        None
+    }
+
+    fn knows(&self, name: &str) -> bool {
+        self.runtime.pack.signals.contains_key(name)
+    }
+}
+
+fn is_formula_signal(s: &Signal) -> Option<&caruspex_equation::TorqueEquation> {
+    match s {
+        Signal::Formula(eq) => Some(eq),
+        Signal::Chain { base, .. } => is_formula_signal(base),
+        _ => None,
+    }
+}
+
+fn is_stored_signal(s: &Signal) -> bool {
+    match s {
+        Signal::Formula(_) => true,
+        Signal::Chain { base, stages, .. } => {
+            is_stored_signal(base) || stages.iter().any(PackChainStage::uses_state_or_random)
+        }
+        _ => false,
+    }
+}
+
+struct CollectedFormula<'a> {
+    eq: Option<&'a caruspex_equation::TorqueEquation>,
+    base_signal: Option<&'a Signal>,
+    stages: &'a [PackChainStage],
+    guards: Vec<IfGuard>,
+}
+
+/// Collects every stored signal (named or nested inline formula, or chain
+/// wrapping a formula / stateful-or-random stage), keyed by its deterministic
+/// slot name.
+fn collect_all_formulas(
+    signals: &BTreeMap<String, Signal>,
+) -> BTreeMap<String, CollectedFormula<'_>> {
+    fn walk<'a>(
+        sig: &'a Signal,
+        slot: &str,
+        guards: &mut Vec<IfGuard>,
+        out: &mut BTreeMap<String, CollectedFormula<'a>>,
+    ) {
+        match sig {
+            Signal::Formula(eq) => {
+                out.insert(
+                    slot.to_string(),
+                    CollectedFormula {
+                        eq: Some(eq),
+                        base_signal: None,
+                        stages: &[],
+                        guards: guards.clone(),
+                    },
+                );
+                return;
+            }
+            Signal::Chain { base, stages, .. } if is_stored_signal(sig) => {
+                if let Some(eq) = is_formula_signal(base) {
+                    out.insert(
+                        slot.to_string(),
+                        CollectedFormula {
+                            eq: Some(eq),
+                            base_signal: None,
+                            stages: stages.as_slice(),
+                            guards: guards.clone(),
+                        },
+                    );
+                } else {
+                    // Walk base first in case it contains nested inline formulas.
+                    walk(base, slot, guards, out);
+                    out.insert(
+                        slot.to_string(),
+                        CollectedFormula {
+                            eq: None,
+                            base_signal: Some(base.as_ref()),
+                            stages: stages.as_slice(),
+                            guards: guards.clone(),
+                        },
+                    );
+                }
+                return;
+            }
+            _ => {}
+        }
+        match sig {
+            Signal::Chain { base, .. } => walk(base, slot, guards, out),
+            Signal::Steps { base: Some(b), .. } => {
+                if let SignalOrName::Signal(inner) = b.as_ref() {
+                    let child = nested_slot_name(slot, "steps.base");
+                    walk(inner, &child, guards, out);
+                }
+            }
+            Signal::If {
+                signal,
+                op,
+                value,
+                then,
+                otherwise,
+            } => {
+                if let SignalOrName::Signal(inner) = then.as_ref() {
+                    guards.push(IfGuard {
+                        signal: signal.clone(),
+                        op: *op,
+                        value: *value,
+                        expect_true: true,
+                    });
+                    let child = nested_slot_name(slot, "if.then");
+                    walk(inner, &child, guards, out);
+                    guards.pop();
+                }
+                if let SignalOrName::Signal(inner) = otherwise.as_ref() {
+                    guards.push(IfGuard {
+                        signal: signal.clone(),
+                        op: *op,
+                        value: *value,
+                        expect_true: false,
+                    });
+                    let child = nested_slot_name(slot, "if.else");
+                    walk(inner, &child, guards, out);
+                    guards.pop();
+                }
+            }
+            Signal::Math { args, .. } => {
+                for (i, arg) in args.iter().enumerate() {
+                    if let SignalOrName::Signal(inner) = arg {
+                        let child = nested_slot_name(slot, &format!("math.{i}"));
+                        walk(inner, &child, guards, out);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut out = BTreeMap::new();
+    let mut guards = Vec::new();
+    for (name, sig) in signals {
+        walk(sig, name, &mut guards, &mut out);
+    }
+    out
+}
+
+fn signal_deps(sig: &Signal, slot: &str, out: &mut Vec<String>) {
+    match sig {
+        Signal::Formula(eq) => out.extend(eq.pack_signal_refs().0),
+        Signal::Curve { input, .. } => out.push(input.clone()),
+        Signal::Noise { input: Some(n), .. } | Signal::Slosh { input: Some(n), .. } => {
+            out.push(n.clone())
+        }
+        Signal::Hold { signal, .. } => out.push(signal.clone()),
+        Signal::Steps {
+            base: Some(base), ..
+        } => match base.as_ref() {
+            SignalOrName::Name(n) => out.push(n.clone()),
+            SignalOrName::Signal(s) => {
+                let child = nested_slot_name(slot, "steps.base");
+                if is_stored_signal(s) {
+                    out.push(child);
+                } else {
+                    signal_deps(s, &child, out);
+                }
+            }
+        },
+        Signal::If {
+            signal,
+            then,
+            otherwise,
+            ..
+        } => {
+            out.push(signal.clone());
+            for (branch, seg) in [(then.as_ref(), "if.then"), (otherwise.as_ref(), "if.else")] {
+                match branch {
+                    SignalOrName::Name(n) => out.push(n.clone()),
+                    SignalOrName::Signal(s) => {
+                        let child = nested_slot_name(slot, seg);
+                        if is_stored_signal(s) {
+                            out.push(child);
+                        } else {
+                            signal_deps(s, &child, out);
+                        }
+                    }
+                }
+            }
+        }
+        Signal::Math { args, .. } => {
+            for (i, a) in args.iter().enumerate() {
+                match a {
+                    SignalOrName::Name(n) => out.push(n.clone()),
+                    SignalOrName::Signal(s) => {
+                        let child = nested_slot_name(slot, &format!("math.{i}"));
+                        if is_stored_signal(s) {
+                            out.push(child);
+                        } else {
+                            signal_deps(s, &child, out);
+                        }
+                    }
+                }
+            }
+        }
+        Signal::Chain { base, stages, .. } => {
+            signal_deps(base, slot, out);
+            for st in stages {
+                out.extend(st.external_signal_refs());
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Topological order of formula signals (named and nested) by their
+/// current-step val references and enclosing if guard dependencies (ignoring
+/// FEEDBACK previous-step references). The walk is iterative, so a long
+/// chain does not grow the call stack.
+fn topological_formula_order(
+    signals: &BTreeMap<String, Signal>,
+    formulas: &BTreeMap<String, CollectedFormula<'_>>,
+) -> Vec<String> {
+    if formulas.is_empty() {
+        return Vec::new();
+    }
+    fn deps_of(
+        name: &str,
+        signals: &BTreeMap<String, Signal>,
+        formulas: &BTreeMap<String, CollectedFormula<'_>>,
+    ) -> Vec<String> {
+        let mut deps = Vec::new();
+        if let Some(f) = formulas.get(name) {
+            if let Some(eq) = f.eq {
+                deps.extend(eq.pack_signal_refs().0);
+            }
+            if let Some(base_sig) = f.base_signal {
+                signal_deps(base_sig, name, &mut deps);
+            }
+            for st in f.stages {
+                deps.extend(st.external_signal_refs());
+            }
+            for g in &f.guards {
+                deps.push(g.signal.clone());
+            }
+        } else if let Some(sig) = signals.get(name) {
+            signal_deps(sig, name, &mut deps);
+        }
+        deps
+    }
+    let mut visited = std::collections::BTreeSet::new();
+    let mut order = Vec::with_capacity(formulas.len());
+    for start in formulas.keys() {
+        if visited.contains(start) {
+            continue;
+        }
+        let mut stack: Vec<(String, bool)> = vec![(start.clone(), false)];
+        while let Some((name, expanded)) = stack.pop() {
+            if expanded {
+                if formulas.contains_key(&name) {
+                    order.push(name);
+                }
+                continue;
+            }
+            if !visited.insert(name.clone()) {
+                continue;
+            }
+            stack.push((name.clone(), true));
+            let deps = deps_of(&name, signals, formulas);
+            for dep in deps.into_iter().rev() {
+                if !visited.contains(&dep) {
+                    stack.push((dep, false));
+                }
+            }
+        }
+    }
+    order
+}
+
+/// Signal names a reply reads.
+fn reply_signal_names(reply: &Reply, out: &mut std::collections::BTreeSet<String>) {
+    match reply {
+        Reply::Signal { signal, .. } => {
+            out.insert(signal.clone());
+        }
+        Reply::Fields { fields, .. } => {
+            for field in fields {
+                if let FieldSource::Signal(name) = &field.source {
+                    out.insert(name.clone());
+                }
+            }
+        }
+        Reply::Sequence { replies, .. } => {
+            for r in replies {
+                reply_signal_names(r, out);
+            }
+        }
+        Reply::Bytes(_) | Reply::Negative(_) | Reply::NoData | Reply::None | Reply::Lines(_) => {}
+    }
+}
+
+/// Signal names that a signal which is not a formula reads directly. A chain
+/// around a formula reads the stored formula value, so it is not followed.
+fn direct_signal_refs(sig: &Signal, out: &mut std::collections::BTreeSet<String>) {
+    fn arg(a: &SignalOrName, out: &mut std::collections::BTreeSet<String>) {
+        match a {
+            SignalOrName::Name(n) => {
+                out.insert(n.clone());
+            }
+            SignalOrName::Signal(s) => direct_signal_refs(s, out),
+        }
+    }
+    match sig {
+        Signal::Curve { input, .. } | Signal::Hold { signal: input, .. } => {
+            out.insert(input.clone());
+        }
+        Signal::Noise { input, .. } | Signal::Slosh { input, .. } => {
+            out.extend(input.iter().cloned());
+        }
+        Signal::Steps {
+            base: Some(base), ..
+        } => arg(base, out),
+        Signal::If {
+            signal,
+            then,
+            otherwise,
+            ..
+        } => {
+            out.insert(signal.clone());
+            arg(then, out);
+            arg(otherwise, out);
+        }
+        Signal::Math { args, .. } => {
+            for a in args {
+                arg(a, out);
+            }
+        }
+        Signal::Chain { base, stages, .. } if !is_stored_signal(sig) => {
+            direct_signal_refs(base, out);
+            for st in stages {
+                out.extend(st.external_signal_refs());
+            }
+        }
+        _ => {}
+    }
+}
+
+/// True when reading `name` can read a sequence signal, which counts its
+/// reads. A formula signal (also under a chain) gives its stored value, so it
+/// is not followed.
+fn reads_sequence(
+    name: &str,
+    signals: &BTreeMap<String, Signal>,
+    seen: &mut std::collections::BTreeSet<String>,
+) -> bool {
+    if !seen.insert(name.to_string()) {
+        return false;
+    }
+    let Some(sig) = signals.get(name) else {
+        return false;
+    };
+    if matches!(sig, Signal::Sequence { .. }) {
+        return true;
+    }
+    if is_formula_signal(sig).is_some() {
+        return false;
+    }
+    let mut refs = std::collections::BTreeSet::new();
+    direct_signal_refs(sig, &mut refs);
+    refs.iter().any(|r| reads_sequence(r, signals, seen))
+}
+
+/// Adds the signal names read by `eq` to `pinned`.
+fn pin_formula_reads(
+    eq: &caruspex_equation::TorqueEquation,
+    pinned: &mut std::collections::BTreeSet<String>,
+) {
+    let (current, feedback) = eq.pack_signal_refs();
+    pinned.extend(current);
+    pinned.extend(feedback);
+}
+
+/// Signal names that something other than a plain formula signal reads, or
+/// that an event can override. These stay evaluated every step.
+fn pinned_signals(pack: &VehiclePack) -> std::collections::BTreeSet<String> {
+    let mut pinned = std::collections::BTreeSet::new();
+    if let BatteryVolts::Signal { signal, .. } = &pack.battery_volts {
+        pinned.insert(signal.clone());
+    }
+    for unit in &pack.units {
+        for reply in unit.mode01.values.values() {
+            reply_signal_names(reply, &mut pinned);
+        }
+        for item in unit.mode09.iter().flat_map(|m| m.values()) {
+            reply_signal_names(&item.reply, &mut pinned);
+        }
+        if let Some(diag) = &unit.diagnostics {
+            for name in [
+                &diag.clock,
+                &diag.distance_signal,
+                &diag.fuel_signal,
+                &diag.phase_signal,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                pinned.insert(name.clone());
+            }
+            for record in diag.mode06.iter().flat_map(|mid| &mid.records) {
+                match &record.value {
+                    Mode06Value::Const(_) => {}
+                    Mode06Value::Signal(s) => {
+                        pinned.insert(s.clone());
+                    }
+                    Mode06Value::Sum(list) => pinned.extend(list.iter().cloned()),
+                }
+            }
+            if let Some(frames) = &diag.freeze_frames {
+                for frame in &frames.frames {
+                    if let Some(before) = &frame.before_clear {
+                        pinned.extend(before.set.keys().cloned());
+                    }
+                    if let Some(after) = &frame.after_clear {
+                        pinned.extend(after.set.keys().cloned());
+                    }
+                }
+            }
+        }
+        if let Some(uds) = &unit.uds {
+            for did in uds.dids.values() {
+                reply_signal_names(&did.reply, &mut pinned);
+            }
+        }
+        for rule in &unit.requests {
+            reply_signal_names(&rule.reply, &mut pinned);
+        }
+    }
+    if let Some(j1939) = &pack.j1939 {
+        for reply in j1939.nodes.iter().flat_map(|node| node.pgns.values()) {
+            reply_signal_names(reply, &mut pinned);
+        }
+        for reply in j1939.broadcasts.iter().filter_map(|b| b.reply.as_ref()) {
+            reply_signal_names(reply, &mut pinned);
+        }
+    }
+    for event in &pack.events {
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+            pin_formula_reads(eq, &mut pinned);
+        }
+        if let Some(eq) = &event.when {
+            pin_formula_reads(eq, &mut pinned);
+        }
+        let action_value = match &event.action {
+            Action::Disconnect { seconds }
+            | Action::Silence { seconds, .. }
+            | Action::Delay { ms: seconds, .. } => Some(seconds),
+            Action::SetSignal { signal, value } => {
+                pinned.insert(signal.clone());
+                Some(value)
+            }
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some(ValueOrFormula::Formula(eq)) = action_value {
+            pin_formula_reads(eq, &mut pinned);
+        }
+    }
+    for (name, sig) in &pack.signals {
+        if !matches!(sig, Signal::Formula(_)) {
+            pinned.insert(name.clone());
+            direct_signal_refs(sig, &mut pinned);
+        }
+    }
+    pinned
+}
+
+/// The formula signals evaluated every step with their `pid_key`, their
+/// equations, and the folded formula signals.
+type FormulaPlan = (
+    Vec<(String, i32)>,
+    BTreeMap<String, caruspex_equation::TorqueEquation>,
+    BTreeMap<String, FoldedFormula>,
+);
+
+fn classify_skip(
+    eq: &caruspex_equation::TorqueEquation,
+    formula_index: &HashMap<String, usize>,
+) -> SkipKind {
+    if eq.is_foldable_candidate() {
+        let (cur_refs, fb_refs) = eq.pack_signal_refs();
+        if fb_refs.is_empty() {
+            let mut deps = Vec::with_capacity(cur_refs.len());
+            let mut all_formula = true;
+            for name in cur_refs {
+                if let Some(&idx) = formula_index.get(&name) {
+                    if !deps.contains(&idx) {
+                        deps.push(idx);
+                    }
+                } else {
+                    all_formula = false;
+                    break;
+                }
+            }
+            if all_formula {
+                return SkipKind::Pure { deps };
+            }
+        }
+    }
+    if eq.is_top_level_keep_run() {
+        return SkipKind::KeepRun;
+    }
+    if let Some(cond_names) = eq.top_level_keep_until_signals() {
+        let mut conds = Vec::with_capacity(cond_names.len());
+        let mut all_formula = true;
+        for name in cond_names {
+            if let Some(&idx) = formula_index.get(&name) {
+                if !conds.contains(&idx) {
+                    conds.push(idx);
+                }
+            } else {
+                all_formula = false;
+                break;
+            }
+        }
+        if all_formula {
+            return SkipKind::KeepUntilSignals { conds };
+        }
+    }
+    if let Some(src_name) = eq.top_level_feedback_signal()
+        && let Some(&src) = formula_index.get(src_name)
+    {
+        return SkipKind::FeedbackSignal { src };
+    }
+    SkipKind::Always
+}
+
+/// Plans formula evaluation. With `fold`, a plain formula signal is folded
+/// into its reader when all of these hold:
+/// - nothing outside formula signals reads it, and no event overrides it;
+/// - exactly one formula signal reads it, once, in the current step, and
+///   that read is always evaluated;
+/// - it has no draws and no state over time;
+/// - it does not read a sequence signal, whose reads are counted.
+///
+/// Folding repeats until nothing more can be folded, so chains of single-use
+/// signals fold too. Each remaining signal keeps its `pid_key` from the
+/// unfolded order.
+fn build_formula_plan(
+    pack: &VehiclePack,
+    formulas: &BTreeMap<String, CollectedFormula<'_>>,
+    unfolded_order: &[String],
+    seeds: &BTreeMap<String, u64>,
+    fold: bool,
+) -> FormulaPlan {
+    let mut active: Vec<(String, i32)> = unfolded_order
+        .iter()
+        .enumerate()
+        .map(|(idx, name)| (name.clone(), idx as i32 + 1))
+        .collect();
+    let mut eqs: BTreeMap<String, caruspex_equation::TorqueEquation> = BTreeMap::new();
+    for (name, _) in &active {
+        if let Some(f) = formulas.get(name)
+            && let Some(eq) = f.eq
+        {
+            eqs.insert(name.clone(), eq.clone());
+        }
+    }
+    let mut folded: BTreeMap<String, FoldedFormula> = BTreeMap::new();
+    if !fold || active.len() < 2 {
+        return (active, eqs, folded);
+    }
+    let pinned = pinned_signals(pack);
+    let plain_formula = |name: &str| matches!(pack.signals.get(name), Some(Signal::Formula(_)));
+
+    let mut readers: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut feedback_counts: BTreeMap<String, usize> = BTreeMap::new();
+    for (reader, _) in &active {
+        if let Some(eq) = eqs.get(reader) {
+            let (current, feedback) = eq.pack_signal_refs();
+            for r in current {
+                readers.entry(r).or_default().push(reader.clone());
+            }
+            for r in feedback {
+                *feedback_counts.entry(r).or_default() += 1;
+            }
+        }
+    }
+    loop {
+        let mut folded_one = false;
+        for idx in 0..active.len() {
+            let (cand, cand_key) = active[idx].clone();
+            if pinned.contains(&cand)
+                || !plain_formula(&cand)
+                || feedback_counts.get(&cand).copied().unwrap_or(0) > 0
+            {
+                continue;
+            }
+            let Some(cand_readers) = readers.get(&cand) else {
+                continue;
+            };
+            let [consumer] = cand_readers.as_slice() else {
+                continue;
+            };
+            if *consumer == cand {
+                continue;
+            }
+            let (Some(cand_eq), Some(cons_eq)) = (eqs.get(&cand), eqs.get(consumer)) else {
+                continue;
+            };
+            if !cand_eq.is_foldable_candidate()
+                || !cons_eq.unconditional_pack_reads().contains(&cand)
+            {
+                continue;
+            }
+            let (cand_refs, _) = cand_eq.pack_signal_refs();
+            if cand_refs
+                .iter()
+                .any(|r| reads_sequence(r, &pack.signals, &mut std::collections::BTreeSet::new()))
+            {
+                continue;
+            }
+            let Some(inlined) = cons_eq.inline_pack_signal(&cand, cand_eq) else {
+                continue;
+            };
+            let (old_current, old_feedback) = cons_eq.pack_signal_refs();
+            let consumer = consumer.clone();
+            eqs.insert(consumer.clone(), inlined);
+            let (new_current, new_feedback) =
+                eqs.get(&consumer).expect("consumer").pack_signal_refs();
+            for r in old_current {
+                if let Some(list) = readers.get_mut(&r)
+                    && let Some(pos) = list.iter().position(|name| name == &consumer)
+                {
+                    list.remove(pos);
+                }
+            }
+            for r in new_current {
+                readers.entry(r).or_default().push(consumer.clone());
+            }
+            for r in old_feedback {
+                if let Some(count) = feedback_counts.get_mut(&r) {
+                    *count = count.saturating_sub(1);
+                }
+            }
+            for r in new_feedback {
+                *feedback_counts.entry(r).or_default() += 1;
+            }
+            if let Some(eq) = eqs.remove(&cand) {
+                folded.insert(
+                    cand.clone(),
+                    FoldedFormula {
+                        eq,
+                        seed: seeds.get(&cand).copied().unwrap_or(0),
+                        pid_key: cand_key,
+                    },
+                );
+            }
+            active.remove(idx);
+            folded_one = true;
+            break;
+        }
+        if !folded_one {
+            return (active, eqs, folded);
+        }
+    }
+}
+
+#[cfg(test)]
+mod formula_runtime_tests {
+    use super::*;
+    use crate::pack::load::parse_pack;
+
+    #[test]
+    fn old_format_pack_modifiers_and_top_level_clamp_quantize_load_as_chain_stages() {
+        let json = r#"{
+            "format": 1,
+            "id": "compat-chain-pack",
+            "name": { "en": "Compat Chain Pack" },
+            "protocol": "6",
+            "step_s": 0.5,
+            "signals": {
+                "s_curve": {
+                    "const": 5.0,
+                    "then": [{ "curve": { "points": [[0, 0], [10, 100]] } }]
+                },
+                "s_step_curve": {
+                    "const": 7.0,
+                    "then": [{ "curve": { "points": [[0, 10], [5, 20], [10, 30]], "interp": "step" } }]
+                },
+                "s_mod": {
+                    "const": 23.0,
+                    "then": [{ "modulo": 10 }]
+                },
+                "s_steps": {
+                    "const": 1.0,
+                    "then": [{ "steps": [{ "at_s": 1.0, "value": 42.0 }, { "at_s": 3.0, "value": 99.0 }] }]
+                },
+                "s_noise": {
+                    "const": 50.0,
+                    "then": [{ "noise": { "amplitude": 2.0, "seed": 7 } }]
+                },
+                "s_slosh": {
+                    "const": 50.0,
+                    "then": [{ "slosh": { "amplitude": 5.0, "period_s": 4.0, "damping": 0.1, "seed": 9 } }]
+                },
+                "s_top": {
+                    "const": 105.4,
+                    "then": [{ "clamp": [0, 100] }, { "quantize": 0.5 }],
+                    "clamp": [10, 95],
+                    "quantize": 5
+                }
+            },
+            "units": []
+        }"#;
+        let pack = super::super::load::parse_pack(json).expect("old-format pack must load");
+        let mut rt = PackRuntime::new(Arc::new(pack), 123, 0.0);
+        rt.advance_time(0.0);
+        assert!((rt.signal("s_curve", 0.0) - 50.0).abs() < 1e-9);
+        assert!((rt.signal("s_step_curve", 0.0) - 20.0).abs() < 1e-9);
+        assert!((rt.signal("s_mod", 0.0) - 3.0).abs() < 1e-9);
+        assert!((rt.signal("s_steps", 0.0) - 1.0).abs() < 1e-9);
+        assert!((rt.signal("s_top", 0.0) - 95.0).abs() < 1e-9);
+        let n0 = rt.signal("s_noise", 0.0);
+        assert!((48.0..=52.0).contains(&n0), "noise out of range: {n0}");
+        // Noise advances once per simulation step, not per read.
+        assert_eq!(rt.signal("s_noise", 0.0), n0);
+        let sl0 = rt.signal("s_slosh", 0.0);
+        assert!((45.0..=55.0).contains(&sl0), "slosh out of range: {sl0}");
+        assert_eq!(rt.next_event_after(0.0), Some(1.0));
+        rt.advance_time(2.0);
+        assert!((rt.signal("s_steps", 2.0) - 42.0).abs() < 1e-9);
+        assert_eq!(rt.next_event_after(2.0), Some(3.0));
+    }
+
+    #[test]
+    fn direct_formula_stages_and_j8_chain_end_storage_match_across_all_readers() {
+        let json = r#"{
+            "format": 1,
+            "id": "j8-chain-end-pack",
+            "name": { "en": "J8 Chain End Pack" },
+            "protocol": "6",
+            "step_s": 1.0,
+            "signals": {
+                "raw": {
+                    "formula": "TIME() * 30.3 + 20",
+                    "then": [
+                        {
+                            "id": "boost",
+                            "helpers": [{ "name": "bonus", "equation": "INPUT() * 0.1" }],
+                            "formula": "INPUT() + val{bonus}",
+                            "factor": 1.0,
+                            "offset": 0.0
+                        },
+                        {
+                            "id": "disabled-stage",
+                            "formula": "9999",
+                            "enabled": false
+                        }
+                    ],
+                    "clamp": [0, 100],
+                    "quantize": 5
+                },
+                "reader": {
+                    "formula": "val{raw}"
+                },
+                "prev_reader": {
+                    "formula": "FEEDBACK(val{raw}:-1)"
+                }
+            },
+            "units": []
+        }"#;
+        let pack = super::super::load::parse_pack(json).expect("j8 pack");
+        let mut rt = PackRuntime::new(Arc::new(pack), 42, 0.0);
+        // t = 0: base = 20, boost = 22, clamp = 22, quantize(5) = 20.
+        rt.advance_time(0.0);
+        let gt0 = rt.ground_truth(0.0);
+        assert_eq!(gt0["raw"], 20.0);
+        assert_eq!(gt0["reader"], 20.0);
+        assert_eq!(gt0["prev_reader"], -1.0);
+        // t = 1: base = 50.3, boost = 55.33, clamp = 55.33, quantize(5) = 55.
+        rt.advance_time(1.0);
+        let gt1 = rt.ground_truth(1.0);
+        assert_eq!(gt1["raw"], 55.0);
+        assert_eq!(gt1["reader"], 55.0);
+        assert_eq!(gt1["prev_reader"], 20.0);
+        // t = 3: base = 110.9, boost = 121.99, clamp = 100, quantize(5) = 100.
+        rt.advance_time(3.0);
+        let gt3 = rt.ground_truth(3.0);
+        assert_eq!(gt3["raw"], 100.0);
+        assert_eq!(gt3["reader"], 100.0);
+        assert_eq!(gt3["prev_reader"], 90.0);
+    }
+
+    #[test]
+    fn non_formula_chains_can_be_read_before_start_and_at_other_times() {
+        let json = r#"{
+            "format": 1,
+            "id": "unstarted-chain-pack",
+            "name": { "en": "Unstarted Chain Pack" },
+            "protocol": "6",
+            "step_s": 1.0,
+            "signals": {
+                "level": { "ramp": { "from": 0, "to": 100, "seconds": 100 } },
+                "noisy": {
+                    "curve": { "input": "level", "points": [[0, 0], [100, 100]] },
+                    "then": [{ "noise": { "amplitude": 2, "seed": 7 } }]
+                },
+                "sloshing": {
+                    "curve": { "input": "level", "points": [[0, 0], [100, 100]] },
+                    "then": [{ "slosh": { "amplitude": 3, "period_s": 4, "seed": 9 } }]
+                },
+                "kept": {
+                    "const": 10,
+                    "then": [{ "formula": "KEEP(INPUT() + TIME():'run')" }]
+                },
+                "held": {
+                    "hold": { "signal": "noisy", "seconds": 5 }
+                }
+            },
+            "units": []
+        }"#;
+        let pack = parse_pack(json).expect("unstarted chain pack");
+        let mut rt = PackRuntime::new(Arc::new(pack), 11, 0.0);
+        for t in [0.0, 10.0, 50.0, 80.0] {
+            let noisy = rt.signal("noisy", t);
+            let sloshing = rt.signal("sloshing", t);
+            assert!((noisy - t).abs() <= 2.0 + 1e-9, "noisy at {t}: {noisy}");
+            assert!(
+                (sloshing - t).abs() <= 3.0 + 1e-9,
+                "sloshing at {t}: {sloshing}"
+            );
+            assert_eq!(rt.signal("noisy", t), noisy);
+            let held = rt.signal("held", t);
+            assert!(
+                held.is_finite() && (held - t).abs() <= 2.0 + 1e-9,
+                "held at {t}: {held}"
+            );
+            let adapter = PackEquationValues {
+                runtime: &rt,
+                cur_t: t,
+                prev_t: t,
+                has_prev: false,
+            };
+            assert_eq!(
+                caruspex_equation::EquationValues::named(&adapter, "noisy"),
+                Some(caruspex_equation::EquationValue::Number(noisy))
+            );
+        }
+        rt.advance_time(2.0);
+        let current = rt.signal("noisy", 2.0);
+        assert!((current - 2.0).abs() <= 2.0 + 1e-9);
+        assert_eq!(rt.signal("noisy", 2.5), current);
+        assert!((rt.signal("noisy", 50.0) - 50.0).abs() <= 2.0 + 1e-9);
+        assert_eq!(rt.signal("noisy", 2.0), current);
+        rt.advance_time(7.0);
+        assert_eq!(rt.signal("held", 7.0), rt.signal("noisy", 5.0));
+        // A pack-only KEEP stage on a non-formula signal is stored once per step.
+        assert_eq!(rt.signal("kept", 7.0), 10.0);
+    }
+
+    #[test]
+    fn nested_formulas_in_math_if_and_steps_are_evaluated_in_order() {
+        let json = r#"{
+            "format": 1,
+            "id": "nested-formulas",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "base": { "formula": "10" },
+                "flag": { "formula": "1" },
+                "in_math": {
+                    "math": {
+                        "op": "add",
+                        "args": [5, { "formula": "val{base} * 2" }]
+                    }
+                },
+                "in_if": {
+                    "if": {
+                        "signal": "flag",
+                        "gt": 0,
+                        "then": { "formula": "val{in_math} + 1" },
+                        "else": { "formula": "999" }
+                    }
+                },
+                "in_steps": {
+                    "base": { "formula": "val{base} + 3" },
+                    "steps": [{ "at_s": 1.0, "value": 50 }]
+                },
+                "downstream": { "formula": "val{in_math} + val{in_if} + val{in_steps}" }
+            },
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 42, 0.0);
+
+        let gt0 = rt.ground_truth(0.0);
+        assert_eq!(gt0["in_math"], 25.0);
+        assert_eq!(gt0["in_if"], 26.0);
+        assert_eq!(gt0["in_steps"], 13.0);
+        assert_eq!(gt0["downstream"], 64.0);
+
+        let gt1 = rt.ground_truth(1.0);
+        assert_eq!(gt1["in_steps"], 50.0);
+        assert_eq!(gt1["downstream"], 101.0);
+
+        // Internal slot names are not readable via val{...}.
+        let bad_ref = r#"{
+            "format": 1,
+            "id": "nested-private",
+            "protocol": 6,
+            "signals": {
+                "in_math": { "math": { "op": "add", "args": [1, { "formula": "2" }] } },
+                "sneaky": { "formula": "val{in_math#math.1}" }
+            },
+            "units": []
+        }"#;
+        let err = parse_pack(bad_ref).unwrap_err();
+        assert!(err.contains("unknown signal"), "{err}");
+
+        // A loop through a nested formula is rejected by the loader.
+        let loop_json = r#"{
+            "format": 1,
+            "id": "nested-loop",
+            "protocol": 6,
+            "signals": {
+                "a": { "math": { "op": "add", "args": [1, { "formula": "val{b}" }] } },
+                "b": { "formula": "val{a} + 1" }
+            },
+            "units": []
+        }"#;
+        let err = parse_pack(loop_json).unwrap_err();
+        assert!(err.contains("cycle"), "{err}");
+    }
+
+    #[test]
+    fn nested_stateful_formula_respects_untaken_if_branch_and_survives_save_restore() {
+        let json = r#"{
+            "format": 1,
+            "id": "nested-stateful",
+            "protocol": 6,
+            "step_s": 1.0,
+            "signals": {
+                "driving": { "steps": [{ "at_s": 0, "value": 0 }, { "at_s": 3, "value": 1 }] },
+                "rate": { "steps": [{ "at_s": 0, "value": 1 }, { "at_s": 3, "value": 5 }] },
+                "avg_driving": {
+                    "if": {
+                        "signal": "driving",
+                        "gt": 0,
+                        "then": { "formula": "RAVG(val{rate})" },
+                        "else": 0
+                    }
+                },
+                "math_avg": {
+                    "math": {
+                        "op": "add",
+                        "args": [10, { "formula": "RAVG(val{rate})" }]
+                    }
+                }
+            },
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(Arc::clone(&pack), 42, 0.0);
+
+        // Steps t = 0, 1, 2: driving = 0, rate = 1. Untaken `then` branch must
+        // not collect samples into RAVG(val{rate}).
+        assert_eq!(rt.ground_truth(2.0)["avg_driving"], 0.0);
+        // Steps t = 3, 4: driving = 1, rate = 5. Only driving samples (5, 5)
+        // were collected, so RAVG is 5.0 (not diluted by the 3 idling steps).
+        let gt4 = rt.ground_truth(4.0);
+        assert!(
+            (gt4["avg_driving"] - 5.0).abs() < 1e-12,
+            "{}",
+            gt4["avg_driving"]
+        );
+        // math_avg ran on all 5 steps: (1 + 1 + 1 + 5 + 5) / 5 = 2.6, plus 10 = 12.6.
+        assert!(
+            (gt4["math_avg"] - 12.6).abs() < 1e-12,
+            "{}",
+            gt4["math_avg"]
+        );
+
+        // Save state and restore into a fresh runtime: internal slot names keep
+        // the RAVG state across restore.
+        let saved = rt.save_formula_state(4.0);
+        assert!(saved.contains_key("avg_driving#if.then"), "{saved:?}");
+        assert!(saved.contains_key("math_avg#math.1"), "{saved:?}");
+
+        let mut rt2 = PackRuntime::new(pack, 42, 0.0);
+        assert!(rt2.restore_formula_state(&saved, 4.0, 0.0));
+        // Advance rt2 from step 0 with rate overridden to 9 and driving = 1:
+        // restored avg_driving#if.then had mean 5.0 over 2 samples, so adding
+        // one sample of 9 gives (5 + 5 + 9) / 3 = 19/3.
+        rt2.set_signal_override("driving".to_string(), 1.0);
+        rt2.set_signal_override("rate".to_string(), 9.0);
+        let gt_after = rt2.ground_truth(0.0);
+        assert!(
+            (gt_after["avg_driving"] - 19.0 / 3.0).abs() < 1e-9,
+            "{}",
+            gt_after["avg_driving"]
+        );
+    }
+
+    #[test]
+    fn formula_steps_are_independent_of_polling_rate() {
+        let json = r#"{
+            "format": 1,
+            "id": "poll-indep",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "walk": { "formula": "FEEDBACK(val{walk}:10) + RANDOM('normal')" }
+            },
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut fast = PackRuntime::new(pack.clone(), 42, 0.0);
+        for i in 0..=10 {
+            fast.advance_time(i as f64 * 0.1);
+        }
+        let mut slow = PackRuntime::new(pack, 42, 0.0);
+        slow.advance_time(1.0);
+        assert!((fast.signal("walk", 1.0) - slow.signal("walk", 1.0)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn timed_events_interleave_between_steps_and_invalid_gives_no_data() {
+        let json = r#"{
+            "format": 1,
+            "id": "interleave",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "flag": 0,
+                "sum": { "formula": "FEEDBACK(val{sum}:0) + val{flag}" },
+                "bad": { "formula": "LN(-1)" }
+            },
+            "events": [
+                { "at_s": 0.25, "set_signal": { "signal": "flag", "value": 1 } }
+            ],
+            "units": [
+                {
+                    "name": "ecm",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "mode01": {
+                        "supported": ["00", "0C"],
+                        "values": { "0C": { "signal": "bad", "encode": "u8" } }
+                    }
+                }
+            ]
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 7, 0.0);
+        rt.advance_time(0.4);
+        assert_eq!(rt.signal("sum", 0.4), 2.0);
+        let replies = rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x01, 0x0C], 0.4);
+        assert!(replies.is_empty(), "expected NO DATA, got {replies:?}");
+    }
+    #[test]
+    fn transitive_formula_dependency_through_math_and_feedback_step0() {
+        let json = r#"{
+            "format": 1,
+            "id": "topo-fb",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "c": 5,
+                "z_first": { "formula": "val{mid} + 1" },
+                "mid": { "math": { "op": "add", "args": ["a_leaf", 10] } },
+                "a_leaf": { "formula": "FEEDBACK(val{a_leaf}:1) + 1" },
+                "fb_const": { "formula": "FEEDBACK(val{c}:99)" }
+            },
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(0.0);
+        // Step 0: a_leaf = 1 + 1 = 2, mid = 12, z_first = 13 (not stale!).
+        assert_eq!(rt.signal("a_leaf", 0.0), 2.0);
+        assert_eq!(rt.signal("z_first", 0.0), 13.0);
+        // Step 0: FEEDBACK on non-formula signal c still uses start=99.
+        assert_eq!(rt.signal("fb_const", 0.0), 99.0);
+        rt.advance_time(0.1);
+        // Step 1: a_leaf = 2 + 1 = 3, mid = 13, z_first = 14, fb_const = 5.
+        assert_eq!(rt.signal("a_leaf", 0.1), 3.0);
+        assert_eq!(rt.signal("z_first", 0.1), 14.0);
+        assert_eq!(rt.signal("fb_const", 0.1), 5.0);
+    }
+}
+
+#[cfg(test)]
+mod event_formula_tests {
+    use super::*;
+    use crate::pack::load::parse_pack;
+
+    #[test]
+    fn event_when_skips_without_consuming_max_times_and_formula_action_evaluates() {
+        let json = r#"{
+            "format": 1,
+            "id": "ev-when",
+            "protocol": 6,
+            "signals": {
+                "gate": 0,
+                "out": 0
+            },
+            "events": [
+                {
+                    "chance_per_request": 1.0,
+                    "when": "val{gate} > 0",
+                    "max_times": 1,
+                    "set_signal": { "signal": "out", "value": "10 + RANDOM()" }
+                },
+                {
+                    "at_s": "0.5 + 0.5",
+                    "set_signal": { "signal": "gate", "value": 1 }
+                }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 123, 0.0);
+
+        // Request at t=0.2: gate=0, so when is false; skipped and max_times not consumed.
+        rt.on_request(0.2);
+        assert_eq!(rt.signal("out", 0.2), 0.0);
+
+        // Request at t=1.2: at_s="0.5 + 0.5" fired at 1.0 -> gate=1 -> when is true -> out in [10, 11).
+        rt.on_request(1.2);
+        let v = rt.signal("out", 1.2);
+        assert!((10.0..11.0).contains(&v), "out={v}");
+        assert!(rt.runtime_problems.borrow().is_empty());
+    }
+
+    #[test]
+    fn invalid_event_formula_skips_action_and_reports_once() {
+        let json = r#"{
+            "format": 1,
+            "id": "ev-invalid",
+            "protocol": 6,
+            "signals": { "out": 5 },
+            "events": [
+                {
+                    "chance_per_request": 1.0,
+                    "set_signal": { "signal": "out", "value": "LN(-1)" }
+                }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.on_request(0.1);
+        rt.on_request(0.2);
+        assert_eq!(rt.signal("out", 0.2), 5.0);
+        assert_eq!(rt.runtime_problems.borrow().len(), 1);
+    }
+
+    #[test]
+    fn at_s_events_fire_in_scheduled_time_order_and_keep_pack_order_on_ties() {
+        let json = r#"{
+            "format": 1,
+            "id": "at-order",
+            "protocol": 6,
+            "step_s": 0.5,
+            "signals": { "x": 0 },
+            "events": [
+                { "at_s": 0.3, "set_signal": { "signal": "x", "value": 2 } },
+                { "at_s": 0.1, "set_signal": { "signal": "x", "value": 1 } }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(0.5);
+        assert_eq!(rt.signal("x", 0.5), 2.0);
+    }
+
+    #[test]
+    fn two_random_calls_in_same_formula_have_independent_streams_and_keep_until_works() {
+        let json = r#"{
+            "format": 1,
+            "id": "streams-keep",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "trig": 0,
+                "diff": { "formula": "RANDOM() - RANDOM()" },
+                "held": { "formula": "KEEP(RANDOM():until=val{trig})" }
+            },
+            "events": [
+                { "at_s": 0.25, "set_signal": { "signal": "trig", "value": 1 } }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 99, 0.0);
+        rt.advance_time(0.1);
+        assert_ne!(rt.signal("diff", 0.1), 0.0);
+        let h1 = rt.signal("held", 0.1);
+        rt.advance_time(0.2);
+        assert_eq!(rt.signal("held", 0.2), h1);
+        rt.advance_time(0.3);
+        let h3 = rt.signal("held", 0.3);
+        assert_ne!(h3, h1);
+    }
+
+    #[test]
+    fn rate_per_minute_with_when_and_disconnect_continuation() {
+        let json = r#"{
+            "format": 1,
+            "id": "rpm-when",
+            "protocol": 6,
+            "step_s": 0.5,
+            "signals": {
+                "allow": 1,
+                "walk": { "formula": "FEEDBACK(val{walk}:0) + 1" }
+            },
+            "events": [
+                {
+                    "rate_per_minute": 6000,
+                    "when": "val{allow} > 0",
+                    "max_times": 1,
+                    "disconnect": { "seconds": "2 + RANDOM()" }
+                }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 7, 0.0);
+        assert!(rt.lost(1.0));
+        assert!(!rt.lost(5.0));
+        assert_eq!(rt.signal("walk", 5.0), 11.0);
+    }
+
+    #[test]
+    fn missing_signal_returns_no_value_across_runtime_call_sites() {
+        let json = r#"{
+            "format": 1,
+            "id": "no-val-sites",
+            "protocol": 6,
+            "battery_volts": { "signal": "missing_batt", "offset": 0.0 },
+            "signals": {
+                "missing_batt": { "formula": "LN(-1)" },
+                "missing_m06": { "formula": "LN(-1)" },
+                "missing_phase": { "formula": "LN(-1)" },
+                "missing_clock": { "formula": "LN(-1)" }
+            },
+            "units": [
+                {
+                    "name": "ECM",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "mode01": {
+                        "supported": ["01", "41"],
+                        "values": {}
+                    },
+                    "diagnostics": {
+                        "clock": "missing_clock",
+                        "phase_signal": "missing_phase",
+                        "readiness": {
+                            "supported": "07FF",
+                            "incomplete_before_clear": "00",
+                            "drive_cycle_supported": "FF",
+                            "drive_cycle_incomplete_before_clear": "00",
+                            "complete_after_s": { "catalyst": 10.0 }
+                        },
+                        "mode06": [
+                            {
+                                "mid": "01",
+                                "records": [
+                                    { "tid": "01", "uas": "01", "value": "missing_m06", "min": 0, "max": 100 }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ],
+            "j1939": {
+                "bitrate_kbit": 250,
+                "nodes": [
+                    {
+                        "name": "ECU",
+                        "address": "00",
+                        "identity": "000000003E042000",
+                        "pgns": {
+                            "FEE5": {
+                                "fields": [
+                                    { "signal": "missing_m06", "bytes": 4, "scale": 0.05, "offset": 0.0, "endian": "little" }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(1.0);
+
+        // Unknown signal returns NaN, never 0.
+        assert!(rt.signal("does_not_exist", 1.0).is_nan());
+        // Battery voltage with missing signal returns None (ATRV answers "?").
+        assert_eq!(rt.battery_volts(1.0), None);
+        // Mode 06 with missing signal returns no data.
+        assert!(
+            rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x06, 0x01], 1.0)
+                .is_empty()
+        );
+        // Mode 01 [0141] with missing clock/phase returns no data.
+        assert!(
+            rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x01, 0x41], 1.0)
+                .is_empty()
+        );
+        // After clear, Mode 01 [0101] with missing clock returns no data.
+        rt.clear_unit(0, 1.0);
+        assert!(
+            rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x01, 0x01], 2.0)
+                .is_empty()
+        );
+        // J1939 request for PGN FEE5 whose field has no value is answered the
+        // way a real ECU answers a PGN it cannot supply: one Acknowledgment
+        // (PGN E800) with control byte 1 (NACK), group function 0xFF, the
+        // requester address and the requested PGN (SAE J1939-21), and no data
+        // frame carrying a made-up value.
+        let req_id = 0x18EA00F9u32;
+        let frames = rt.j1939_on_frame(req_id, &[0xE5, 0xFE, 0x00], 1000);
+        assert_eq!(frames.len(), 1, "expected one NACK frame, got {frames:?}");
+        assert_eq!(
+            frames[0].id & 0x00FF_FF00,
+            0x00E8_FF00,
+            "not a global Acknowledgment: {frames:?}"
+        );
+        assert_eq!(
+            frames[0].data,
+            [0x01, 0xFF, 0xFF, 0xFF, 0xF9, 0xE5, 0xFE, 0x00]
+        );
+    }
+
+    fn mix_bits(h: &mut u64, v: f64) {
+        let bits = if v.is_nan() {
+            0x7ff8_0000_0000_0001
+        } else {
+            v.to_bits()
+        };
+        *h ^= bits;
+        *h = h.wrapping_mul(0x100000001b3);
+    }
+
+    /// Checksum of every signal read through `PackRuntime::signal` and through
+    /// bus replies at each step, and the number of folded signals.
+    fn pack_checksum(pack: &Arc<VehiclePack>, seed: u64, steps: usize, fold: bool) -> (u64, usize) {
+        let mut rt = PackRuntime::new_with_folding(Arc::clone(pack), seed, 0.0, fold);
+        let mut h = 0xcbf29ce484222325u64;
+        let names: Vec<String> = pack.signals.keys().cloned().collect();
+        for k in 0..=steps {
+            let t = k as f64 * pack.step_s;
+            rt.advance_time(t);
+            for name in &names {
+                mix_bits(&mut h, rt.signal(name, t));
+            }
+        }
+        (h, rt.folded_signal_count())
+    }
+
+    #[test]
+    fn folding_preserves_boundary_draws_reset_conditional_and_sequences() {
+        let json = r#"{
+            "format": 1,
+            "id": "fold-edge",
+            "protocol": 6,
+            "step_s": 0.5,
+            "signals": {
+                "zero": 0,
+                "seq": { "sequence": [1, 2, 3], "repeat": true },
+                "ov_target": { "formula": "10 + 5" },
+                "ov_user": { "formula": "val{ov_target} * 2" },
+                "div_zero": { "formula": "1 / val{zero}" },
+                "catch_div": { "formula": "COALESCE(val{div_zero}:42)" },
+                "div_zero_has": { "formula": "1 / val{zero}" },
+                "has_div": { "formula": "HAS(val{div_zero_has})" },
+                "txt_mid": { "formula": "'b'" },
+                "txt_user": { "formula": "COALESCE(val{txt_mid}:7)" },
+                "lookup_mid": { "formula": "LOOKUP(1:'a':1='b')" },
+                "lookup_user": { "formula": "COALESCE(val{lookup_mid}:7)" },
+                "a": { "formula": "2 + 3" },
+                "b": { "formula": "val{a} * 4" },
+                "c": { "formula": "val{b} + RANDOM()" },
+                "cond_src": { "formula": "1 + 2" },
+                "cond_user": { "formula": "if val{zero} then val{cond_src} else 9" },
+                "seq_mid": { "formula": "val{seq} + 10" },
+                "seq_user": { "formula": "val{seq_mid} * 2" },
+                "reset_mid": { "formula": "3 + 4" },
+                "reset_user": { "formula": "RESET(TOT(0:val{reset_mid}):val{zero})" }
+            },
+            "events": [
+                { "at_s": 1.0, "set_signal": { "signal": "ov_target", "value": 99 } }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let (h_off, f_off) = pack_checksum(&pack, 42, 10, false);
+        let (h_on, f_on) = pack_checksum(&pack, 42, 10, true);
+        assert_eq!(f_off, 0);
+        assert!(f_on >= 5, "expected at least 5 folded signals, got {f_on}");
+        assert_eq!(h_on, h_off, "folding changed simulation bits");
+
+        let mut rt = PackRuntime::new_with_folding(Arc::clone(&pack), 42, 0.0, true);
+        rt.advance_time(1.5);
+        assert_eq!(rt.signal("catch_div", 1.5), 42.0);
+        assert_eq!(rt.signal("has_div", 1.5), 0.0);
+        assert!(rt.signal("txt_mid", 1.5).is_nan());
+        assert_eq!(rt.signal("txt_user", 1.5), 7.0);
+        // A quoted LOOKUP result keeps the input as its number, as in Torque.
+        assert_eq!(rt.signal("lookup_user", 1.5), 1.0);
+        for folded in ["div_zero", "div_zero_has", "txt_mid", "lookup_mid"] {
+            assert!(
+                rt.folded_formulas.contains_key(folded),
+                "{folded} was not folded"
+            );
+        }
+        assert_eq!(rt.signal("ov_user", 1.5), 198.0);
+        assert!(rt.signal("div_zero", 1.5).is_nan());
+    }
+
+    #[test]
+    fn folding_env_parser_accepts_0_1_and_unset_and_rejects_other() {
+        assert_eq!(
+            parse_folding_env(Err(std::env::VarError::NotPresent)),
+            Ok(true)
+        );
+        assert_eq!(parse_folding_env(Ok("1".to_string())), Ok(true));
+        assert_eq!(parse_folding_env(Ok("0".to_string())), Ok(false));
+        assert!(parse_folding_env(Ok("maybe".to_string())).is_err());
+    }
+
+    #[test]
+    fn all_shipped_packs_bit_identical_with_folding_on_and_off() {
+        for bp in crate::pack::builtin_packs() {
+            let pack = Arc::new(
+                VehiclePack::from_json(bp.json)
+                    .unwrap_or_else(|e| panic!("built-in pack {} failed: {e}", bp.id)),
+            );
+            let (h_off, _) = pack_checksum(&pack, 42, 20, false);
+            let (h_on, _) = pack_checksum(&pack, 42, 20, true);
+            assert_eq!(
+                h_on, h_off,
+                "built-in pack {} differed between folding on and off",
+                bp.id
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod delay_cap_tests {
+    use super::*;
+    use crate::pack::Protocol;
+    use crate::pack::load::parse_pack;
+
+    fn reply_delay(json: &str, t: f64) -> f64 {
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(t);
+        let replies = rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x01, 0x00], t);
+        assert!(!replies.is_empty(), "no reply");
+        replies[0].delay_ms
+    }
+
+    const UNIT: &str = r#""units":[{"name":"ECM","request_header":"7E0","response_header":"7E8","mode01":{"supported":["00"],"values":{"00":{"bytes":"BE1FA813"}}}}]"#;
+
+    #[test]
+    fn delay_above_60_seconds_is_kept_up_to_one_hour() {
+        let fixed = format!(
+            r#"{{"format":1,"id":"delay-fixed","protocol":"6","signals":{{}},
+            "events":[{{"at_s":0.1,"delay":{{"unit":"ECM","ms":120000}}}}],{UNIT}}}"#
+        );
+        let before = reply_delay(&fixed, 0.0);
+        let after = reply_delay(&fixed, 0.2);
+        assert!(
+            (after - before - 120_000.0).abs() < 1.0,
+            "fixed delay before {before} after {after}"
+        );
+
+        let formula = format!(
+            r#"{{"format":1,"id":"delay-formula","protocol":"6","signals":{{}},
+            "events":[{{"at_s":0.1,"delay":{{"unit":"ECM","ms":"7200000"}}}}],{UNIT}}}"#
+        );
+        let before = reply_delay(&formula, 0.0);
+        let after = reply_delay(&formula, 0.2);
+        assert!(
+            (after - before - 3_600_000.0).abs() < 1.0,
+            "formula delay before {before} after {after}"
+        );
+    }
+}
+
+#[cfg(test)]
+mod costly_runtime_tests {
+    use super::*;
+    use crate::pack::load::parse_pack;
+
+    #[test]
+    fn variable_costly_distribution_warns_once_per_formula() {
+        let json = r#"{
+            "format": 1,
+            "id": "cost-runtime",
+            "protocol": "6",
+            "step_s": 0.1,
+            "signals": {
+                "mean": 20000,
+                "a": {"formula": "POISSON(val{mean})"},
+                "b": {"formula": "POISSON(3)"}
+            },
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(0.3);
+        let problems = rt.runtime_problems.borrow().clone();
+        let costly: Vec<_> = problems.iter().filter(|p| p.contains("costly")).collect();
+        assert_eq!(costly.len(), 1, "{problems:?}");
+        assert!(costly[0].contains("POISSON"), "{problems:?}");
+        assert!(costly[0].starts_with("a:"), "{problems:?}");
+    }
+}
+
+#[cfg(test)]
+mod long_formula_chain_tests {
+    use super::*;
+    use crate::pack::load::parse_pack;
+
+    #[test]
+    fn a_chain_of_several_thousand_formula_signals_loads_and_runs() {
+        let n = 4000;
+        let mut signals = String::from("\"f0\": {\"formula\": \"1\"}");
+        for i in 1..n {
+            signals.push_str(&format!(
+                ",\"f{i}\": {{\"formula\": \"val{{f{}}}\" }}",
+                i - 1
+            ));
+        }
+        let json = format!(
+            "{{\"format\":1,\"id\":\"long-chain\",\"protocol\":\"6\",\"signals\":{{{signals}}},\"units\":[]}}"
+        );
+        let pack = Arc::new(parse_pack(&json).expect("long chain"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(0.1);
+        assert_eq!(rt.signal(&format!("f{}", n - 1), 0.1), 1.0);
+    }
 }

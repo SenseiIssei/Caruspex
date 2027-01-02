@@ -50,12 +50,16 @@ Aynı tohum bir çalıştırmayı tekrarlar.
 | `refuel-and-disconnect` | belirli bir anda depo doldurulur ve bağlantı kopar |
 | `intermittent-faults` | rastgele gelen arızalar ve sessizlikler |
 | `wrong-fuel-sender` | CAN, gerçek seviye %50 iken %75 gösteren bir yakıt sensörü, çalkalanma ile, ve 015E altında yakıt tüketimi |
+| `random-drive-car` | CAN, sürüş rotası ve fiziği rastgele olan ve formüllerle yazılmış bir otomobil |
+| `tank-sim-random-van` | J1850 PWM, deposu ve yakıt alımları rastgele olan bir minibüs, gerçekçi gürültüyle; yakıt seviyesi yalnızca 2216C1 üzerinden |
+| `tank-sim-random-van-low-noise` | J1850 PWM, aynı minibüs, düşük gürültüyle |
 
 ### Sayfayı kullanmadan paket başlatmak
 
 | Komut satırı | Uygulama | Ne yapar |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | yerleşik bir paketi veya bir dosyayı yükler |
+| `--demo-variant <name>` | | paketin adlandırılmış bir varyantını uygular (tekrarlanabilir) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | tohumu ayarlar |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | paketteki küçük hataları onarır ve listeler |
 
@@ -79,5 +83,8 @@ araç gibi yanıt veren bir pakete dönüştürür.
 - **Bir olayın yol açtığı kesintiden sonra** yeniden bağlanmak aynı çalıştırmayla devam eder. Bağlantıyı kendiniz keserseniz veya
   başka bir paket ya da tohum seçerseniz baştan başlar.
 - **Bir çalıştırmayı tekrarlamak**: zamana bağlı olaylar, daha yavaş bir bilgisayarda başka bir isteğe denk gelebilir.
+- **Notlar (`note`)**: bir paketteki her nesne, paketi okuyanlar için bir yorum olan `"note"` dizesini içerebilir. Kaydedilmez, paket çalışırken hiçbir şeyi değiştirmez, uygulamada gösterilmez ve çevrilmez. Diğer bilinmeyen alanlar yine bildirilir.
+- Kural olarak, aracın bildirdiği değerlere ait olmayan ara sinyaller `tmp_<bölüm>_...` olarak adlandırılır; `<bölüm>` ait oldukları paket bölümünü belirtir, örneğin `tmp_trip_`, `tmp_tank_` veya `tmp_noise_`, ve her bölümün sinyalleri dosyada bir arada durur. Yalnızca bir formül tarafından okunan bir ara sinyal, paket yüklenirken o formülün içine yerleştirilir.
+- `random-drive-car` içindeki `starts` (şu ana kadarki motor çalıştırma sayısı) ve `litres_used` (çalıştırmanın başından beri kullanılan yakıt, litre) test sırasında bakmak içindir; pakette hiçbir şey bunları okumaz.
 - **Sınırlar**: bir dosya en fazla 1 MB olabilir. Bilinmeyen alanlar, birbirine döngü halinde başvuran değerler ve 16 değerden
   uzun zincirler reddedilir. Her hata yeriyle birlikte belirtilir, örneğin `signals.fuel.then[1].clamp`.

@@ -143,5 +143,21 @@
  "c3603": "Comando del cambio (indirizzo PSA)",
  "c3604": "Numero di telaio di un'auto costruita per il Giappone. La parte prima del trattino indica il modello: %1. Non contiene l'anno modello.",
  "c3605": "Il catalogo non ha ancora il modello di questo numero di telaio.",
- "c3606": "L'adattatore OpenDIAG non ha una porta dati (porta 0)."
+ "c3606": "L'adattatore OpenDIAG non ha una porta dati (porta 0).",
+ "c3607": "Curva prevista",
+ "c3608": "Argomento duplicato",
+ "c3609": "Funzione disponibile solo nei pacchetti veicolo",
+ "c3610": "Il limite inferiore è maggiore del limite superiore",
+ "c3611": "Parentesi tonda di apertura prevista",
+ "c3612": "Parametro fuori campo",
+ "c3613": "Il periodo deve essere maggiore di 0",
+ "c3614": "Intervallo con '~' previsto",
+ "c3615": "SMOOTHNOISE consente solo estrazioni casuali, costanti, matematica e curve fisse",
+ "c3616": "Argomento imprevisto",
+ "c3617": "Modalità KEEP sconosciuta",
+ "c3618": "Curva sconosciuta",
+ "c3619": "Tipo di curva sconosciuto",
+ "c3620": "Tipo casuale sconosciuto",
+ "c3621": "Nessuno stato precedente.",
+ "c3622": "Il testo è troppo lungo."
 }

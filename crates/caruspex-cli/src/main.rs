@@ -497,11 +497,17 @@ fn run(argv: &[String]) -> i32 {
                     for problem in &loaded.problems {
                         eprintln!("demo pack repaired: {problem}");
                     }
+                    for warning in &loaded.warnings {
+                        eprintln!("demo pack warning: {}: {}", warning.path, warning.message);
+                    }
                     protocol_order = loaded.pack.protocol().number().to_string();
                     options.pack = Some(std::sync::Arc::new(loaded.pack));
                 }
                 Err(error) => return fail(&error, 2),
             }
+        }
+        if !opt.demo_variants.is_empty() {
+            options.variants = opt.demo_variants.clone();
         }
         if !opt.demo_seed.is_empty() {
             match caruspex_demo::DemoSeed::parse(&opt.demo_seed) {

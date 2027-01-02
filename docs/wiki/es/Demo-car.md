@@ -48,12 +48,16 @@ La misma semilla repite una ejecución.
 | `refuel-and-disconnect` | se llena el depósito y la conexión se corta, en un momento fijo |
 | `intermittent-faults` | averías y silencios que llegan al azar |
 | `wrong-fuel-sender` | CAN, un sensor de combustible que marca 75 % con un nivel real de 50 %, con oleaje, y el consumo en 015E |
+| `random-drive-car` | CAN, un coche cuya ruta de conducción y física son aleatorias y están escritas como fórmulas |
+| `tank-sim-random-van` | J1850 PWM, una furgoneta cuyo depósito y repostajes son aleatorios, con ruido realista; nivel de combustible solo mediante 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, la misma furgoneta con poco ruido |
 
 ### Arrancar un paquete sin la página
 
 | Línea de comandos | Aplicación | Qué hace |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | carga un paquete integrado o un archivo |
+| `--demo-variant <name>` | | aplica una variante con nombre del paquete (repetible) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | fija la semilla |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | repara errores pequeños del paquete y los enumera |
 
@@ -77,5 +81,8 @@ paquete que responde como el coche grabado.
 - **Tras un corte** causado por un evento, al volver a conectar continúa la misma ejecución. Si desconectas tú o eliges otro
   paquete u otra semilla, empieza de nuevo.
 - **Repetir una ejecución**: los eventos que van por tiempo pueden caer en otra petición en un ordenador más lento.
+- **Notas (`note`)**: cada objeto de un paquete puede tener una cadena `"note"`, un comentario para quien lee el paquete. No se guarda, no cambia nada mientras el paquete se ejecuta, no se muestra en la aplicación y no se traduce. Los demás campos desconocidos se siguen indicando.
+- Por convención, las señales intermedias que no forman parte de lo que informa el coche se llaman `tmp_<parte>_...`, donde `<parte>` nombra la parte del paquete a la que pertenecen, como `tmp_trip_`, `tmp_tank_` o `tmp_noise_`, y las señales de cada parte van juntas en el archivo. Una señal intermedia que solo lee una fórmula se inserta en esa fórmula al cargar el paquete.
+- En `random-drive-car`, `starts` (arranques del motor hasta ahora) y `litres_used` (combustible usado desde el inicio de la ejecución) están para mirarlos durante las pruebas; nada en el paquete los lee.
 - **Límites**: un archivo tiene como máximo 1 MB. Se rechazan los campos desconocidos, los valores que se refieren unos a otros en círculo y las cadenas de más de 16
   valores. Cada error se indica con su lugar, por ejemplo `signals.fuel.then[1].clamp`.

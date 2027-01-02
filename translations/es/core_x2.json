@@ -143,5 +143,21 @@
  "c3603": "Control de la transmisión (dirección PSA)",
  "c3604": "Número de bastidor de un coche fabricado para Japón. La parte anterior al guion indica el modelo: %1. No contiene el año del modelo.",
  "c3605": "El catálogo aún no tiene el modelo de este número de bastidor.",
- "c3606": "El adaptador OpenDIAG no tiene puerto de datos (puerto 0)."
+ "c3606": "El adaptador OpenDIAG no tiene puerto de datos (puerto 0).",
+ "c3607": "Se esperaba una curva",
+ "c3608": "Argumento duplicado",
+ "c3609": "La función solo está disponible en paquetes de vehículos",
+ "c3610": "El límite inferior es mayor que el límite superior",
+ "c3611": "Se esperaba un paréntesis de apertura",
+ "c3612": "Parámetro fuera de rango",
+ "c3613": "El periodo debe ser mayor que 0",
+ "c3614": "Se esperaba un rango con '~'",
+ "c3615": "SMOOTHNOISE solo permite números aleatorios, constantes, matemáticas y curvas fijas",
+ "c3616": "Argumento inesperado",
+ "c3617": "Modo KEEP desconocido",
+ "c3618": "Curva desconocida",
+ "c3619": "Tipo de curva desconocido",
+ "c3620": "Tipo aleatorio desconocido",
+ "c3621": "No hay estado anterior.",
+ "c3622": "El texto es demasiado largo."
 }

@@ -596,7 +596,7 @@ impl Worker {
 
     pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
         if let Some(setting) = caruspex_record::CarSetting::from_key(key) {
-            return Some(setting.pid());
+            return Some(caruspex_record::car_setting_pid(setting));
         }
         if let Some(derived) = caruspex_record::BuiltInDerived::from_key(key) {
             return Some(derived.pid());
@@ -891,6 +891,28 @@ impl Worker {
         }
     }
 
+    /// Imported formulas that are in a loop or read one, after merging them
+    /// with the saved values.
+    fn imported_loop_skips(&self, parsed: &[CustomPid]) -> Vec<(i32, String, Vec<String>)> {
+        let before = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
+        let mut candidate = before;
+        let merged = crate::custom_pids::merge(&mut candidate, parsed.to_vec());
+        candidate.extend(BuiltInDerived::all_pids());
+        let chains = self
+            .own
+            .chains
+            .iter()
+            .filter_map(|(key, stages)| {
+                Some((
+                    caruspex_record::ChainTarget::from_key(key)?,
+                    super::chains::stages_of(stages),
+                ))
+            })
+            .collect();
+        let imported: std::collections::BTreeSet<i32> = merged.iter().map(|p| p.key).collect();
+        caruspex_record::imported_formulas_in_or_reading_loops(&chains, &candidate, &imported)
+    }
+
     pub(super) fn import_custom_csv(&mut self, path: &str) {
         let data = match std::fs::read(path) {
             Ok(data) => data,
@@ -906,6 +928,48 @@ impl Worker {
         self.put_by();
         let (parsed, mut problems) =
             parse_torque_csv(&String::from_utf8_lossy(&data), USER_KEY_BASE);
+        let mut parsed = parsed;
+        if !parsed.is_empty() {
+            let skipped = self.imported_loop_skips(&parsed);
+            if !skipped.is_empty() {
+                let skip_keys: std::collections::BTreeSet<i32> =
+                    skipped.iter().map(|(key, _, _)| *key).collect();
+                let mut candidate = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
+                let merged = crate::custom_pids::merge(&mut candidate, parsed.clone());
+                let skip_ids: std::collections::BTreeSet<(String, String, String)> = merged
+                    .iter()
+                    .filter(|p| skip_keys.contains(&p.key))
+                    .map(|p| {
+                        (
+                            p.name.trim().to_ascii_lowercase(),
+                            p.request.trim().to_ascii_uppercase(),
+                            p.header.trim().to_ascii_uppercase(),
+                        )
+                    })
+                    .collect();
+                parsed.retain(|p| {
+                    !skip_ids.contains(&(
+                        p.name.trim().to_ascii_lowercase(),
+                        p.request.trim().to_ascii_uppercase(),
+                        p.header.trim().to_ascii_uppercase(),
+                    ))
+                });
+                for (_, name, path) in &skipped {
+                    let path = if path.is_empty() {
+                        name.clone()
+                    } else {
+                        path.join(" -> ")
+                    };
+                    problems.push(format!(
+                        "{}: {name} ({path})",
+                        w(
+                            "Nicht importiert, weil die Verweise einen Kreis bilden",
+                            "Not imported because the references form a circle",
+                        )
+                    ));
+                }
+            }
+        }
         // Values of a unit that can set off this car's alarm are marked, the
         // page does not tick them by itself.
         let family = self.car_family.clone();

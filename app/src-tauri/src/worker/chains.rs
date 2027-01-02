@@ -361,6 +361,7 @@ impl Values<'_> {
         Some(EquationValue::Text {
             text: r.value.text.clone(),
             number,
+            from_label: r.from_label,
         })
     }
 }
@@ -428,9 +429,11 @@ impl EquationValues for Values<'_> {
     fn car_value(&self, name: &str) -> Option<EquationValue> {
         match caruspex_record::CarSetting::from_name(name).and_then(|s| s.read(self.car))? {
             caruspex_record::CarValue::Number(v) => Some(EquationValue::Number(v)),
-            caruspex_record::CarValue::Text(text) => {
-                Some(EquationValue::Text { text, number: None })
-            }
+            caruspex_record::CarValue::Text(text) => Some(EquationValue::Text {
+                text,
+                number: None,
+                from_label: false,
+            }),
         }
     }
 }
@@ -949,8 +952,7 @@ impl Worker {
                 current
             };
             current = if let Some(formula) = &stage.formula {
-                let mut locals: HashMap<String, EquationValue> = HashMap::new();
-                let mut work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
+                let work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
                     let input = input.map(EquationValue::Number);
                     let values = StageValues::new(&values, &chain.target, input, locals);
                     let out = formula.equation.value_with_tables(
@@ -967,15 +969,12 @@ impl Worker {
                     }
                     out.ok()
                 };
-                for (name, helper) in &stage.helpers {
-                    if let Some(value) = work_out(helper, &locals) {
-                        locals.insert(name.clone(), value);
-                    }
-                }
-                work_out(formula, &locals)
-                    .and_then(|v| v.number())
-                    .filter(|v| v.is_finite())
-                    .and_then(|v| stage.spec.scale(v))
+                caruspex_record::custom_pids::eval_formula_stage_with(
+                    &stage.spec,
+                    formula,
+                    &stage.helpers,
+                    work_out,
+                )
             } else {
                 let at = (stage.source).and_then(|k| list.iter().position(|p| p.key == k));
                 at.map(|i| &readings[i])

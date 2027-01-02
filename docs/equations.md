@@ -19,7 +19,8 @@ Upper and lower case make no difference, except inside a text and in what a text
 | `{a:n}`, `BIT(a:n)` | bit n of a |
 | `SIGNED(a)`, `SIGNED16(a)`, `SIGNED24(a)`, `SIGNED32(a)` | a as a signed number |
 | `INT16(a:b)`, `INT24(a:b:c)`, `INT32(a:b:c:d)` | bytes joined, the highest first |
-| `MIN(a:b)`, `MAX(a:b)`, `ABS(a)`, `INT(a)` | `INT` drops the fraction |
+| `MIN(a:b)`, `MAX(a:b)`, `CLAMP(x:lo:hi)`, `ABS(a)`, `INT(a)`, `ROUND(a)`, `MOD(a:b)` | `CLAMP` keeps `x` within `lo` to `hi` (`lo <= hi`); `INT` drops the fraction; `ROUND` rounds to the nearest integer (half away from zero); `MOD` gives the remainder in `[0, b)` for `b > 0` |
+| `EXP(a)`, `LN(a)`, `SQRT(a)`, `SIN(a)`, `COS(a)`, `TANH(a)`, `ACOS(a)` | e^a, natural log (a > 0), square root (a >= 0), sine and cosine in radians, hyperbolic tangent, inverse cosine in radians (-1 <= a <= 1) |
 | `LOOKUP(a:default:1=x:5~9=y)` | the entry for a, else the default, else a |
 | `INTERP(a:x1=y1:x2=y2:...)` | the value of a between the points, on the straight line between two of them |
 | `INTERP(a:'name')` | the same with the table `name` of the car |
@@ -39,7 +40,8 @@ INTERP(a:'fuel_level')
 - `x` and `y` may be negative or have fractions.
 - The result is in the unit of the `y` values. `INTERP` does not convert units.
 - If `a` has no value, the result has none either.
-- The named form takes the table from `lookupTables` of the car in the Garage, where each table is a list of points `[x, y]`. A table without points, `[]`, gives `a` unchanged, also outside any range.
+- A type marker can be placed before inline points: `INTERP(a:'linear':0=0:10=100)` (the default) or `INTERP(a:'step':0=0:10=100)`. A step curve returns the `y` of the lower point between two points, and at an interior point the `y` of the point before it. A quoted word followed by `)` is still a table name, so a table named `step` works as `INTERP(a:'step')`.
+- The named form takes the table from `lookupTables` of the car in the Garage, where each table is either a list of points `[x, y]` (linear) or an object `{"points": [[x, y], ...], "interp": "step"}` (`"linear"` when omitted). A table without points, `[]`, gives `a` unchanged, also outside any range.
 - A name that the car has no table for, and a table with one point, with two points of the same `x`, or with a point that is not a finite number, give no valid result (`#`).
 - Points written in the equation need at least two points.
 
@@ -51,6 +53,7 @@ INTERP(a:'fuel_level')
 | `[22C218]` | the value with this ModeAndPID |
 | `[0C]`, `[010C]` | the standard PID as the car answers it, here the engine speed. It need not be in the list. A value that stands in for the PID is not used here, read it by its name with `val{Name}` |
 | `BARO()` | the air pressure in psi |
+| `TIME()` | seconds since the app started (in demo vehicle packs, the simulation time in seconds) |
 | `car{TankCapacity}` | the tank size of the car in the Garage, in litres |
 | `car{FuelType}` | the fuel of the engine of the car in the Garage: 1 petrol, 2 diesel |
 | `car{Displacement}` | the engine size of the car in the Garage, in litres |
@@ -99,7 +102,7 @@ if <condition> then <value> else <value>
 - A condition is true when it is not 0.
 - From loose to tight: `if`, `or`, `and`, `not`, the comparisons, then the operators above. So
   `if A + 1 lt B and not C gt 0 then 1 else 0` needs no parentheses.
-- Only the branch that is taken is worked out. `if A gt 0 then B/A else 0` never divides by zero.
+- Only the branch that is taken is worked out. `if A gt 0 then B/A else 0` never divides by zero. Stateful functions in an untaken if branch, an unused COALESCE argument, or an unmatched LOOKUP entry do not advance. Both sides of and and or are evaluated every step.
 - `else if` works. Without `else`, a condition that is not met gives no data.
 - `a lt b lt c` is an error. Write `a lt b and b lt c`.
 - `LT`, `GT`, `OR` and `IF` are still byte names where a value is due.
@@ -110,14 +113,15 @@ A text stands in single quotes: `if val{Oil pressure} lt 0.5 and [0C] gt 500 the
 
 | Written | Result |
 | --- | --- |
-| `STR(x)`, `NUM(s)` | a number as text, a text as number |
+| `STR(x)`, `NUM(s)` | a number as text, a text as number (returns the carried number of a `LABEL`, otherwise reads the number written in the text) |
+| `LABEL(n:s)` | a value that displays as the text `s` and carries the number `n` for arithmetic, number comparisons and `NUM` |
 | `CONCAT(a:b:...)` | all of them as one text |
 | `CONTAINS(s:part)` | 1 if the text s contains the text part, else 0 |
 | `LEN(s)`, `LOWER(s)`, `UPPER(s)` | length, lower case, upper case |
 
 - Texts are compared character by character, and `'a'` is not `'A'`.
-- A number and a text cannot be compared. Convert one of them.
-- A quoted result of `LOOKUP` is a text. Where a number is needed, the looked-up input counts, as in Torque.
+- A number and a text cannot be compared, except for a text from `LABEL`, which compares by its number. Convert one of them.
+- A quoted result of `LOOKUP` is a text. In calculations, the looked-up input counts, as in Torque. `NUM` reads the number written in that text, and comparing it with a number is an error. For example, with A = 1, `NUM(LOOKUP(A::1='10':2='20'))` gives 10 and `LOOKUP(A::1='10':2='20') + 1` gives 2. Use `LABEL(n:'text')` when the entry should carry a number `n` for calculations, `NUM` and comparisons.
 
 ## No data and no result
 
@@ -457,3 +461,40 @@ per car and excluded from the AI assistant.
   `val{TripIdleFuelRate}` (l/h), `val{TripCO2}` (kg), `val{TripCO2PerKm}`
   (g/km), `val{TripAvgSpeed}`, `val{TripMovingAvgSpeed}`, `val{TripMaxSpeed}`
   (km/h), as the trip computer has them. Without a trip they have no value.
+
+## Vehicle pack formulas
+
+Demo vehicle packs can use this formula language in `{"formula": "..."}` signals, in an event's `"when"` condition, and in the `at_s`, `disconnect.seconds`, `silence.seconds`, `delay.ms` and `set_signal.value` event fields. Inside a pack formula, `val{name}` reads a pack signal; vehicle-only references (`[...]`, `A` to `ZZ`, `BARO()`, `car{...}`) are not allowed.
+
+Formula signals advance once per fixed simulation step (`"step_s"`, default `0.1` s, range `0.01` to `1` s), with timed events interleaved in time order between steps. A `{"formula": "..."}` object may also appear inline inside `math`, `if` or `steps` signals: it gets an internal step slot (not readable with `val{...}`), runs in dependency order, and inside an `if` branch advances only when that branch is taken. Pack-level named curves live under `"curves"` (`{"points": [...], "interp": "linear" | "step"}`).
+
+Pack signals may attach ordered chain stages under `"then"` (or `"stages"`), using the same `ChainStage` model as Garage override chains: each stage receives the previous value as `INPUT()` and may write a formula directly (`{"formula": "...", "helpers": [...], "factor": 1, "offset": 0, "enabled": true}`) or use the legacy modifier keys (`curve`, `steps`, `noise`, `slosh`, `clamp`, `quantize`, `modulo`, plus top-level `clamp` and `quantize`), which load as formula stages. For any formula signal or chain with stateful or random stages, the chain-end value is stored once per simulation step so `val{...}`, `FEEDBACK(val{...}:start)`, events, replies, and logs all observe the same value.
+
+The following functions are available only in vehicle pack formulas (they are rejected in own values):
+
+| Written | Result |
+| --- | --- |
+| `RANDOM([type][:curve=...][:limits=low~high])` | one deterministic draw: `'uniform'` in [0, 1) (default) or `'normal'` (mean 0, std 1), optionally mapped through a named or inline curve `('step':0=0:0.7=1:0.9=2)` and directly restricted to `limits` without clamping |
+| `POISSON(mean[:limits=low~high])` | whole-number count for `mean` in 0..1,000,000, directly truncated when `limits` is given |
+| `BINOMIAL(n:p[:limits=low~high])` | whole-number successes in `n` tries (0..1,000,000) with probability `p` (0..1) |
+| `GAMMA(shape:scale[:limits=low~high])` | positive draw for `shape > 0` and `scale > 0` |
+| `KEEP(x:s)`, `KEEP(x:'run')`, `KEEP(x:until=c)` | holds the value of `x` for each `s`-second interval, for the whole run, or until `c` next becomes non-zero |
+| `SMOOTHNOISE(x:T)` | linear interpolation between draws of `x` at the start of each `T`-second interval (`x` may contain only random draws, constants, math, and constant/named curves) |
+| `FEEDBACK(x:start)` | previous simulation step's value of `x`, or `start` on the first step (keeps the last valid value across a gap; `RESET` returns to `start`) |
+| `STATE(start:cond1=next1:cond2=next2:...)` | state machine starting at `start`; on each later step, the first true condition picks its `next` state, otherwise the state stays |
+| `STATETIME(x)` | seconds spent in the current value of `x` (0 on the initial step and on each entry step) |
+| `STATEPREV(x)` | previous value of `x` before the last change (no value before the first change) |
+| `STATEENTERED(x)`, `STATEENTERED(x:s)` | 1 on the step `x` changes to a new value (or to `s`), 0 otherwise (0 on the initial step) |
+
+
+Stateful functions (`KEEP`, `FEEDBACK`, `STATE`, `STATETIME`, `STATEPREV`, `STATEENTERED`, `HOLD`, `LATCH`, `TOT`, `SLEW`, `TMED`, `INTEGRAL`, `AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`, `RATE`, `RMIN`, `RMAX`) advance **exactly once every step** when they are evaluated. `if`, `and`, `or`, `COALESCE` and `LOOKUP` only choose which result is used. Stateful functions do not advance in an untaken if branch, an unused COALESCE argument, or an unmatched LOOKUP entry. Both sides of and and or are evaluated every step; an error in a branch that is not taken is ignored and does not fail the result. Reading `val{Name}` only reads that signal's current-step value and never advances anything.
+
+**Start values:** the pack loader warns about a function that cannot produce its defined result without a start value and is missing one. Today these functions are `FEEDBACK` and `STATE`, which already require a start value when the equation is parsed. The same lint covers any future function with that requirement. `HOLD`, `LATCH`, `STATEPREV`, `RDLY` and `TDLY` do not warn: they have no value until data arrives, and no value is invented for them.
+
+**`RESET` and loops:** a `RESET(expr:cond)` condition reads the current step and clears `expr`'s stored state before `expr` advances on that step. Because signals within a step run in dependency order, a cycle between signals is rejected unless it goes through an explicit one-step delay (`FEEDBACK(val{...}:start)`), the standard algebraic-loop rule.
+
+State machine rules:
+
+- **Initial step (`t = 0`) and `RESET`:** `STATE(start:...)` evaluates `start`, stores it, and skips the transition conditions on that step. `STATETIME(x)` returns `0`, `STATEPREV(x)` returns no value (there is no previous state yet), and `STATEENTERED(x)` returns `0` (so `KEEP(...:until=STATEENTERED(val{s}))` draws once at `t = 0` and sees a clean rising edge on the first real transition). Wrapping any of them in `RESET(expr:cond)` clears its slot when `cond` is true, so the reset step behaves like `t = 0`.
+- **Evaluation order within a step:** signals run in dependency order. On steps after `t = 0`, `STATE` tests `cond1`, `cond2`, ... in order and stops at the first finite non-zero condition, evaluating only that branch's `next` expression. Downstream signals reading `val{s}` on the same step see the new state immediately, with `STATETIME(val{s}) = 0`, `STATEPREV(val{s})` set to the state just left, and `STATEENTERED(val{s}) = 1`.
+- **No-value inputs:** if `start`, a tested condition, the chosen `next` value, or the input to `STATETIME` / `STATEPREV` / `STATEENTERED` has no value or is not finite, the function returns no value and leaves its stored state unchanged.

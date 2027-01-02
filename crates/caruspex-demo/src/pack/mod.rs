@@ -16,7 +16,7 @@ use std::sync::Arc;
 pub use distill::{DistillDir, DistillEvent, DistillOptions, distill};
 pub use load::{LoadedPack, PackErrors, PackProblem};
 pub use model::{Collision, DemoSeed, Protocol, SeedChoice, VehiclePack};
-pub use vehicle::{BusReply, PackRuntime, Source};
+pub use vehicle::{BusReply, PackRuntime, Source, folding_enabled_from_env};
 
 /// A built-in pack shipped with the program.
 pub struct BuiltinPack {
@@ -143,6 +143,21 @@ const BUILTIN: &[BuiltinPack] = &[
         json: include_str!("../../packs/wrong-fuel-sender.json"),
         variant: None,
     },
+    BuiltinPack {
+        id: "random-drive-car",
+        json: include_str!("../../packs/random-drive-car.json"),
+        variant: None,
+    },
+    BuiltinPack {
+        id: "tank-sim-random-van",
+        json: include_str!("../../packs/tank-sim-random-van.json"),
+        variant: None,
+    },
+    BuiltinPack {
+        id: "tank-sim-random-van-low-noise",
+        json: include_str!("../../packs/tank-sim-random-van.json"),
+        variant: Some("low_noise"),
+    },
 ];
 
 impl VehiclePack {
@@ -246,6 +261,7 @@ impl VehiclePack {
             return Ok(LoadedPack {
                 pack: (*pack).clone(),
                 problems: Vec::new(),
+                warnings: Vec::new(),
             });
         }
         Self::from_path_with(id_or_path, accept_problems).map_err(|e| e.to_string())
@@ -275,10 +291,9 @@ pub fn builtin_checked(id: &str) -> Option<Result<Arc<VehiclePack>, String>> {
                 if let Some(variant) = found.variant {
                     pack = pack.with_variant(variant)?;
                     pack.id = id.to_string();
+                    // Named variants are not re-applied on top of a variant entry.
+                    pack.variants.retain(|_, v| v.name.is_empty());
                 }
-                // The variants with a name are entries of their own in the
-                // list, so nobody has to keep them all in memory.
-                pack.variants.retain(|_, v| v.name.is_empty());
                 Ok(pack)
             })
             .map(Arc::new)

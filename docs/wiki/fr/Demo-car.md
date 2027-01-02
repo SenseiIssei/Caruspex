@@ -47,12 +47,16 @@ La même graine reproduit un déroulement.
 | `refuel-and-disconnect` | le réservoir est rempli et la connexion se coupe, à un moment fixe |
 | `intermittent-faults` | des défauts et des silences qui surviennent au hasard |
 | `wrong-fuel-sender` | CAN, une jauge de carburant qui indique 75 % pour un niveau réel de 50 %, avec ballottement, et le débit de carburant en 015E |
+| `random-drive-car` | CAN, une voiture dont l'itinéraire et la physique sont aléatoires et écrits sous forme de formules |
+| `tank-sim-random-van` | J1850 PWM, un fourgon dont le réservoir et les ravitaillements sont aléatoires, avec un bruit réaliste ; niveau de carburant uniquement par 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, le même fourgon avec peu de bruit |
 
 ### Lancer un paquet sans passer par la page
 
 | Ligne de commande | Application | Effet |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | charge un paquet intégré ou un fichier |
+| `--demo-variant <name>` | | applique une variante nommée du pack (répétable) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | fixe la graine |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | répare les petites erreurs du paquet et les énumère |
 
@@ -76,5 +80,8 @@ paquet qui répond comme la voiture enregistrée.
 - **Après une coupure** causée par un événement, une nouvelle connexion poursuit le même déroulement. Si vous vous déconnectez vous-même ou choisissez un autre
   paquet ou une autre graine, il recommence.
 - **Reproduire un déroulement** : les événements réglés sur le temps peuvent tomber sur une autre requête sur un ordinateur plus lent.
+- **Notes (`note`)** : chaque objet d'un paquet peut avoir une chaîne `"note"`, un commentaire pour ceux qui lisent le paquet. Elle n'est pas enregistrée, ne change rien pendant l'exécution du paquet, n'est pas affichée dans l'application et n'est pas traduite. Les autres champs inconnus sont toujours signalés.
+- Par convention, les signaux intermédiaires qui ne font pas partie de ce que la voiture signale sont nommés `tmp_<partie>_...`, où `<partie>` nomme la partie du paquet à laquelle ils appartiennent, comme `tmp_trip_`, `tmp_tank_` ou `tmp_noise_`, et les signaux de chaque partie sont regroupés dans le fichier. Un signal intermédiaire lu par une seule formule est inséré dans cette formule au chargement du paquet.
+- Dans `random-drive-car`, `starts` (démarrages du moteur jusqu'ici) et `litres_used` (carburant utilisé depuis le début de l'exécution) sont là pour être observés pendant les tests ; rien dans le paquet ne les lit.
 - **Limites** : un fichier fait au plus 1 MB. Les champs inconnus, les valeurs qui se réfèrent les unes aux autres en boucle et les chaînes de plus de 16
   valeurs sont refusés. Chaque erreur est indiquée avec son emplacement, par exemple `signals.fuel.then[1].clamp`.

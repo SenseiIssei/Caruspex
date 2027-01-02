@@ -45,12 +45,16 @@
 | `refuel-and-disconnect` | 在固定时间给油箱加油，并且连接断开 |
 | `intermittent-faults` | 随机出现的故障和无应答 |
 | `wrong-fuel-sender` | CAN，实际油量为 50 % 时显示 75 % 的燃油传感器，带有晃动，并在 015E 提供燃油消耗率 |
+| `random-drive-car` | CAN，行驶路线和物理计算均为随机并以公式编写的汽车 |
+| `tank-sim-random-van` | J1850 PWM，油箱和加油过程随机的厢式车，带有真实感噪声；燃油液位仅通过 2216C1 提供 |
+| `tank-sim-random-van-low-noise` | J1850 PWM，同一辆厢式车，低噪声 |
 
 ### 不通过页面启动车辆包
 
 | 命令行 | 应用 | 作用 |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | 加载内置车辆包或一个文件 |
+| `--demo-variant <name>` | | 应用包的命名变体（可重复指定） |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | 设定种子 |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | 修复车辆包里的小错误，并列出来 |
 
@@ -69,4 +73,7 @@
 - **冲突**：`collision` 让应答以 `data_error`、`garbled` 或 `duplicate` 的形式到达。
 - 因事件造成的**中断之后**，重新连接会接着同一次运行继续。如果是你自己断开连接，或换了车辆包或种子，就从头开始。
 - **重现一次运行**：按时间触发的事件，在较慢的电脑上可能落在另一个请求上。
+- **备注（`note`）**：车辆包中的每个对象都可以有一个字符串 `"note"`，作为给阅读该包的人看的注释。它不会被保存，在包运行时不改变任何东西，不会显示在应用中，也不会被翻译。其他未知字段仍会被指出。
+- 按照惯例，不属于汽车所报告内容的中间信号命名为 `tmp_<部分>_...`，其中 `<部分>` 表示它们所属的车辆包部分，例如 `tmp_trip_`、`tmp_tank_` 或 `tmp_noise_`，每个部分的信号在文件中放在一起。只被一个公式读取的中间信号，会在加载车辆包时并入该公式。
+- 在 `random-drive-car` 中，`starts`（到目前为止的发动机启动次数）和 `litres_used`（自本次运行开始以来使用的燃油，单位升）是供测试时查看的；包中没有任何地方读取它们。
 - **限制**：一个文件最大 1 MB。未知字段、互相循环引用的数值以及超过 16 个数值的链都会被拒绝。每个错误都会指出位置，例如 `signals.fuel.then[1].clamp`。

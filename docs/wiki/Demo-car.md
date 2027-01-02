@@ -59,12 +59,16 @@ The same seed repeats a run.
 | `refuel-and-disconnect` | the tank is filled and the connection breaks off, at a fixed time |
 | `intermittent-faults` | faults and silence that come by chance |
 | `wrong-fuel-sender` | CAN, a fuel sender that reads 75 % at a true level of 50 %, with slosh, and the fuel rate at 015E |
+| `random-drive-car` | CAN, a car whose driving route and physics are random and written as formulas |
+| `tank-sim-random-van` | J1850 PWM, a van whose tank and refuelling are random, with realistic noise; fuel level only from 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, the same van with low noise: the `low_noise` variant of `tank-sim-random-van` |
 
 ### Starting a pack without the page
 
 | Command line | App | What it does |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | loads a built-in pack or a file |
+| `--demo-variant <name>` | | applies a named variant of the pack (repeatable) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | sets the seed |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | repairs small mistakes in the pack and lists them |
 
@@ -118,12 +122,43 @@ pack that answers like the recorded car.
 - **Reply layouts (`fields`)**: a reply can pack a list of fields (signal, `const`, literal hex `bytes`, or `text` with optional
   `bytes` width and `pad`). Numeric fields take `bits` (1 to 32) or `bytes` (1 to 4), optional `scale` and `offset`
   (`raw = (value - offset) / scale`), `signed`, `endian` (`big` or `little`), and `round` (`nearest`, `floor`, `ceil`, `trunc`).
+- **Formula signals, `step_s` and `curves`**: a signal written as `{ "formula": "..." }` uses the equation language
+  (`docs/equations.md`) with pack-only `RANDOM`, `POISSON`, `BINOMIAL`, `GAMMA`, `KEEP`, `SMOOTHNOISE` and `FEEDBACK`, and advances once per fixed
+  simulation step (`step_s`, default `0.1` s, from `0.01` to `1` s) so its result does not depend on polling rate.
+  Top-level `curves` defines named linear or step curves for `INTERP` and `RANDOM(curve='name')`. A formula signal that
+  gives the invalid marker (`-` or `#`) answers `NO DATA`.
 - **Events** come at a fixed time (`at_s`), after a number of requests (`at_request`) or by chance (`chance_per_request`,
   `rate_per_minute`, limited by `cooldown_s`, `max_times`, `after_s` and `before_s`). They break the connection, silence a
-  unit or change its faults.
+  unit or change its faults. An optional `"when": "<formula>"` skips the occurrence when the formula evaluates to 0 or
+  invalid without consuming `max_times` or `cooldown_s`. `at_s`, `disconnect.seconds`, `silence.seconds`, `delay.ms` and
+  `set_signal.value` also accept a formula string instead of a fixed number:
+
+  ```json
+  {
+    "step_s": 0.1,
+    "curves": {
+      "dropout_kind": { "points": [[0, 0], [0.8, 1], [0.95, 2]], "interp": "step" }
+    },
+    "signals": {
+      "rpm_base": { "builtin": "rpm" },
+      "rpm_noisy": { "formula": "val{rpm_base} + 15 * SMOOTHNOISE(RANDOM('normal':limits=-2~2):1.5)" },
+      "drift": { "formula": "FEEDBACK(val{drift}:0) + 0.05 * RANDOM('normal')" }
+    },
+    "events": [
+      {
+        "rate_per_minute": 6,
+        "when": "val{rpm_base} > 1000",
+        "disconnect": { "seconds": "1 + 3 * RANDOM()" }
+      }
+    ]
+  }
+  ```
 - **Collisions**: `collision` makes an answer arrive as `data_error`, `garbled` or `duplicate`.
 - **After a break** caused by an event, connecting again goes on with the same run. If you disconnect yourself or choose another
   pack or seed, it starts again.
 - **Repeating a run**: events that go by time can hit another request on a slower computer.
+- **Notes (`note`)**: every object in a pack can have a string `"note"`, a comment for people who read the pack. It is not stored, changes nothing while the pack runs, is not shown in the app and is not translated. Other unknown fields are still reported.
+- By convention, intermediate signals that are not part of what the car reports are named `tmp_<part>_...`, where `<part>` names the part of the pack they belong to, such as `tmp_trip_`, `tmp_tank_` or `tmp_noise_`, and the signals of each part stand together in the file. An intermediate signal that only one formula reads is folded into that formula when the pack loads.
+- In `random-drive-car`, `starts` (engine starts so far) and `litres_used` (fuel used since the start of the run) are there for looking at while testing; nothing in the pack reads them.
 - **Limits**: a file has at most 1 MB. Unknown fields, values that refer to each other in a circle and chains of more than 16
   values are refused, and so are values that need more than 4096 evaluations and J1939 broadcasts that do not fit on the bus. Every mistake is named with its place, for example `signals.fuel.then[1].clamp`.

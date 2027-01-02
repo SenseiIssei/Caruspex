@@ -9,8 +9,10 @@ use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
-use std::sync::{Arc, Mutex, OnceLock};
-use std::time::{Duration, Instant};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+#[cfg(test)]
+use std::time::Instant;
 
 use caruspex_advice::connect_help::{ConnectFacts, LinkKind, connect_help};
 use caruspex_analysis::used_car::UnitFault;
@@ -93,8 +95,7 @@ use used_car::USED_CAR_LIVE_SECONDS;
 
 /// Seconds since the program started, monotonic (appSeconds()).
 pub(crate) fn app_seconds() -> f64 {
-    static START: OnceLock<Instant> = OnceLock::new();
-    START.get_or_init(Instant::now).elapsed().as_secs_f64()
+    caruspex_record::custom_pids::equation::app_seconds()
 }
 
 /// The port choice of the KKL pages for TP 2.0 on the connected CAN interface.

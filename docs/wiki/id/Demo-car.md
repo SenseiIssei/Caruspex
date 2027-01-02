@@ -46,12 +46,16 @@ Di halaman **Hubungkan** pilih mobil demo, lalu pilih paketnya di daftar di bawa
 | `refuel-and-disconnect` | tangki diisi dan sambungan terputus, pada waktu yang tetap |
 | `intermittent-faults` | kesalahan dan diam tanpa jawaban yang muncul secara acak |
 | `wrong-fuel-sender` | CAN, sensor bahan bakar yang menunjukkan 75 % saat isi sebenarnya 50 %, dengan guncangan, dan laju bahan bakar di 015E |
+| `random-drive-car` | CAN, mobil dengan rute berkendara dan fisika acak yang ditulis sebagai rumus |
+| `tank-sim-random-van` | J1850 PWM, van dengan tangki dan pengisian bahan bakar acak serta derau yang realistis; level bahan bakar hanya dari 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, van yang sama dengan derau rendah |
 
 ### Menjalankan paket tanpa halaman
 
 | Baris perintah | Aplikasi | Fungsinya |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | memuat paket bawaan atau sebuah berkas |
+| `--demo-variant <name>` | | menerapkan varian bernama dari paket (dapat diulang) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | menetapkan benih |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | memperbaiki kesalahan kecil dalam paket dan mendaftarnya |
 
@@ -70,4 +74,7 @@ Di halaman **Hubungkan** pilih mobil demo, lalu pilih paketnya di daftar di bawa
 - **Tabrakan**: `collision` membuat sebuah jawaban tiba sebagai `data_error`, `garbled`, atau `duplicate`.
 - **Setelah terputus** akibat sebuah peristiwa, menyambungkan lagi melanjutkan jalannya demo yang sama. Kalau kamu memutuskan sendiri atau memilih paket atau benih lain, semuanya mulai dari awal.
 - **Mengulang jalannya demo**: peristiwa yang mengikuti waktu bisa mengenai permintaan lain di komputer yang lebih lambat.
+- **Catatan (`note`)**: setiap objek dalam sebuah paket boleh memiliki string `"note"`, yaitu komentar bagi orang yang membaca paket. Catatan ini tidak disimpan, tidak mengubah apa pun saat paket berjalan, tidak ditampilkan di aplikasi, dan tidak diterjemahkan. Kolom lain yang tidak dikenal tetap dilaporkan.
+- Menurut konvensi, sinyal perantara yang bukan bagian dari apa yang dilaporkan mobil diberi nama `tmp_<bagian>_...`, dengan `<bagian>` menyebut bagian paket tempatnya berada, seperti `tmp_trip_`, `tmp_tank_`, atau `tmp_noise_`, dan sinyal setiap bagian diletakkan bersama dalam berkas. Sinyal perantara yang hanya dibaca oleh satu rumus disisipkan ke dalam rumus itu saat paket dimuat.
+- Di `random-drive-car`, `starts` (jumlah starter mesin sejauh ini) dan `litres_used` (bahan bakar yang terpakai sejak awal jalannya demo) ada untuk dilihat saat pengujian; tidak ada yang membacanya di dalam paket.
 - **Batas**: satu berkas maksimal 1 MB. Kolom yang tidak dikenal, nilai yang saling merujuk secara melingkar, dan rantai lebih dari 16 nilai ditolak. Setiap kesalahan disebut beserta tempatnya, misalnya `signals.fuel.then[1].clamp`.

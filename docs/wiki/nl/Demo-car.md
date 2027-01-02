@@ -50,12 +50,16 @@ Dezelfde startwaarde herhaalt een doorloop.
 | `refuel-and-disconnect` | op een vast moment wordt de tank gevuld en valt de verbinding weg |
 | `intermittent-faults` | fouten en stiltes die bij toeval komen |
 | `wrong-fuel-sender` | CAN, een tankgever die 75 % meldt bij een werkelijk niveau van 50 %, met klotsen, en het verbruik op 015E |
+| `random-drive-car` | CAN, een auto waarvan de rijroute en de natuurkunde willekeurig zijn en als formules zijn geschreven |
+| `tank-sim-random-van` | J1850 PWM, een bestelwagen met een willekeurige tank en willekeurige tankbeurten en realistische ruis; brandstofniveau alleen via 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, dezelfde bestelwagen met weinig ruis |
 
 ### Een pakket starten zonder de pagina
 
 | Opdrachtregel | App | Wat het doet |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | laadt een ingebouwd pakket of een bestand |
+| `--demo-variant <name>` | | past een benoemde variant van het pakket toe (herhaalbaar) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | stelt de startwaarde in |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | herstelt kleine foutjes in het pakket en somt ze op |
 
@@ -79,5 +83,8 @@ pakket dat antwoordt zoals de opgenomen auto.
 - **Na een onderbreking** door een gebeurtenis gaat opnieuw verbinden verder met dezelfde doorloop. Verbreek je zelf de verbinding
   of kies je een ander pakket of een andere startwaarde, dan begint die opnieuw.
 - **Een doorloop herhalen**: gebeurtenissen die op tijd gaan, kunnen op een langzamere computer een ander verzoek raken.
+- **Notities (`note`)**: elk object in een pakket kan een tekenreeks `"note"` hebben, een opmerking voor wie het pakket leest. Die wordt niet opgeslagen, verandert niets terwijl het pakket draait, wordt niet in de app getoond en niet vertaald. Andere onbekende velden worden nog steeds gemeld.
+- Volgens afspraak heten tussensignalen die niet horen bij wat de auto meldt `tmp_<deel>_...`, waarbij `<deel>` het deel van het pakket noemt waar ze bij horen, zoals `tmp_trip_`, `tmp_tank_` of `tmp_noise_`, en de signalen van elk deel staan in het bestand bij elkaar. Een tussensignaal dat maar door één formule wordt gelezen, wordt bij het laden van het pakket in die formule ingevoegd.
+- In `random-drive-car` zijn `starts` (motorstarts tot nu toe) en `litres_used` (brandstof verbruikt sinds het begin van de doorloop) bedoeld om tijdens het testen te bekijken; niets in het pakket leest ze.
 - **Grenzen**: een bestand is hooguit 1 MB. Onbekende velden, waarden die in een kring naar elkaar verwijzen en ketens van meer
   dan 16 waarden worden geweigerd. Elke fout wordt met zijn plek genoemd, bijvoorbeeld `signals.fuel.then[1].clamp`.

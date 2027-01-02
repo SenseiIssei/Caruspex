@@ -96,6 +96,9 @@ pub struct CustomReading {
     /// [`Sources::from_garage`](super::Sources::from_garage). Set by the
     /// caller, who knows the whole list.
     pub from_garage: bool,
+    /// The text and its number come from LABEL, so other formulas that read
+    /// this value can use that number in NUM and in comparisons.
+    pub from_label: bool,
 }
 
 /// What became of the control unit in [`CustomPidReader::read_unit`].
@@ -117,6 +120,7 @@ impl CustomReading {
     /// The car did not answer with it, so `answered` stays as it is.
     pub fn put(&mut self, value: Option<f64>) {
         let value = value.filter(|v| !v.is_nan());
+        self.from_label = false;
         self.ok = value.is_some();
         self.missing = value.is_none();
         self.no_value = false;
@@ -134,6 +138,7 @@ impl CustomReading {
 /// What the answer of the control unit gave for a value.
 enum Decoded {
     Value,
+    Label,
     NoValue,
 }
 
@@ -167,14 +172,22 @@ fn take(
             out.value = v;
             Ok(Decoded::Value)
         }
-        Ok(EquationValue::Text { text, number }) => {
+        Ok(EquationValue::Text {
+            text,
+            number,
+            from_label,
+        }) => {
             out.value = number.unwrap_or(f64::NAN);
             out.text = if text.is_empty() && number.is_none() {
                 BLANK.to_string()
             } else {
                 text
             };
-            Ok(Decoded::Value)
+            if from_label && number.is_some() {
+                Ok(Decoded::Label)
+            } else {
+                Ok(Decoded::Value)
+            }
         }
         Err(fault) => {
             match fault {
@@ -189,8 +202,9 @@ fn take(
 
 impl CustomReading {
     fn settle(&mut self, result: Result<Decoded, EquationFault>) {
+        self.from_label = matches!(result, Ok(Decoded::Label));
         match result {
-            Ok(Decoded::Value) => self.ok = true,
+            Ok(Decoded::Value | Decoded::Label) => self.ok = true,
             Ok(Decoded::NoValue) => {
                 self.no_value = true;
                 self.error = no_value_reason();
@@ -936,7 +950,7 @@ impl<'a> CustomPidReader<'a> {
             let multiplexed = is_multiplexed(&pid.equation);
             let frames = self.listen(id, multiplexed);
             return match self.decode_monitored(pid, &frames, &mut out)? {
-                Decoded::Value => Ok(out),
+                Decoded::Value | Decoded::Label => Ok(out),
                 Decoded::NoValue => Err(no_value_reason()),
             };
         }
@@ -958,7 +972,7 @@ impl<'a> CustomPidReader<'a> {
         }
         let answer = self.ask(pid);
         match self.decode(pid, &answer, &mut out) {
-            Ok(Decoded::Value) => Ok(out),
+            Ok(Decoded::Value | Decoded::Label) => Ok(out),
             Ok(Decoded::NoValue) => Err(no_value_reason()),
             Err(fault) => Err(fault.into_reason()),
         }
@@ -1214,6 +1228,7 @@ fn value_of(i: usize, out: &[CustomReading]) -> Option<EquationValue> {
                 r.value.text.clone()
             },
             number,
+            from_label: r.from_label,
         })
     }
 }
@@ -1293,9 +1308,11 @@ impl EquationValues for RoundValues<'_> {
     fn car_value(&self, name: &str) -> Option<EquationValue> {
         match CarSetting::from_name(name).and_then(|s| s.read(self.car))? {
             super::equation::CarValue::Number(v) => Some(EquationValue::Number(v)),
-            super::equation::CarValue::Text(text) => {
-                Some(EquationValue::Text { text, number: None })
-            }
+            super::equation::CarValue::Text(text) => Some(EquationValue::Text {
+                text,
+                number: None,
+                from_label: false,
+            }),
         }
     }
 }

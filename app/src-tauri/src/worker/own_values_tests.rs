@@ -578,7 +578,7 @@ fn own_values_delivers_and_updates_lookup_tables_without_reading_garage() {
         car: "car-a".into(),
         lookup_tables: [(
             "fuel_level".to_string(),
-            vec![[255.0, 100.0], [0.0, 0.0], [64.0, 40.0]],
+            crate::garage::GarageLookupTable::from(vec![[255.0, 100.0], [0.0, 0.0], [64.0, 40.0]]),
         )]
         .into_iter()
         .collect(),
@@ -590,14 +590,23 @@ fn own_values_delivers_and_updates_lookup_tables_without_reading_garage() {
     );
     worker.handle(Job::SetOwnValues(OwnValues {
         car: "car-a".into(),
-        lookup_tables: [("fuel_level".to_string(), vec![[0.0, 0.0], [100.0, 50.0]])]
-            .into_iter()
-            .collect(),
+        lookup_tables: [(
+            "fuel_level".to_string(),
+            crate::garage::GarageLookupTable::Curve {
+                points: vec![[0.0, 0.0], [100.0, 50.0]],
+                interp: crate::garage::GarageCurveInterp::Step,
+            },
+        )]
+        .into_iter()
+        .collect(),
         ..OwnValues::default()
     }));
     assert_eq!(
-        worker.lookup_tables.points("fuel_level"),
-        Some(&[[0.0, 0.0], [100.0, 50.0]][..])
+        worker.lookup_tables.curve("fuel_level"),
+        Some((
+            &[[0.0, 0.0], [100.0, 50.0]][..],
+            caruspex_record::CurveKind::Step
+        ))
     );
 }
 
