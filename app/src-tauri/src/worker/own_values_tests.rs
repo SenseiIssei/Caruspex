@@ -3576,66 +3576,94 @@ fn answered_state_follows_chains_through_short_and_english_names() {
     );
 
     // The English name of a value of the demo pack, while the app speaks German.
+    // The pack value is asked for in the same round, and the chain of Twice
+    // passes on what Twice reads under that name.
     let oil_temp = caruspex_record::pack_values_en("caruspex-demo")
         .into_iter()
         .find(|v| v.name_en == "Oil temperature")
         .unwrap()
         .pid
         .key;
-    worker
-        .user_pids
-        .lock()
-        .unwrap()
-        .push(pid(BY_ENGLISH, "By English", "", "val{Twice}"));
-    set_chain(&mut worker, "val:Twice", &["val{Oil temperature} * 2"]);
+    {
+        let mut pids = worker.user_pids.lock().unwrap();
+        let twice = pids.iter_mut().find(|p| p.key == TWICE).unwrap();
+        twice.equation = "val{Oil temperature} * 2".into();
+        pids.push(pid(BY_ENGLISH, "By English", "", "val{Twice}"));
+    }
+    set_chain(&mut worker, "val:Twice", &["INPUT()"]);
     caruspex_i18n::with_language(caruspex_i18n::Language::German, || {
-        let (list, readings, _) = worker.ask_custom(&[BY_ENGLISH]);
+        let (list, readings, _) = worker.ask_custom(&[BY_ENGLISH, oil_temp]);
         let at = list.iter().position(|p| p.key == BY_ENGLISH).unwrap();
-        assert!(
-            list.iter().any(|p| p.key == oil_temp),
-            "the pack value comes into the round: {list:?}"
+        let pack = list
+            .iter()
+            .position(|p| p.key == oil_temp)
+            .expect("the pack value comes into the round");
+        assert_ne!(
+            list[pack].name, "Oil temperature",
+            "the pack value has a German name"
         );
+        assert!(readings[pack].ok, "{readings:?}");
+        assert!(readings[pack].answered, "{readings:?}");
         assert!(readings[at].ok, "{readings:?}");
         assert!(
             readings[at].answered,
-            "the chain reads the pack value by its English name: {readings:?}"
+            "the chain leads to the pack value by its English name: {readings:?}"
         );
+        near(readings[at].value.value, readings[pack].value.value * 2.0);
+
+        // Without the pack value in the round, nothing answered.
+        let (list, readings, _) = worker.ask_custom(&[BY_ENGLISH]);
+        let at = list.iter().position(|p| p.key == BY_ENGLISH).unwrap();
+        assert!(!readings[at].ok, "{readings:?}");
+        assert!(!readings[at].answered, "{readings:?}");
     });
     sink.take();
 }
 
 #[test]
 fn a_stand_in_chain_takes_the_answered_state_of_its_vehicle_data() {
-    const READS_SPEED: i32 = USER_KEY_BASE + 33;
+    const READS_FUEL: i32 = USER_KEY_BASE + 33;
     let (mut worker, sink) = worker();
     worker
         .user_pids
         .lock()
         .unwrap()
-        .push(pid(READS_SPEED, "Reads speed", "", "[010D]"));
-    let answered = |worker: &mut Worker| {
-        let (list, readings, _) = worker.ask_custom(&[READS_SPEED]);
-        let at = list.iter().position(|p| p.key == READS_SPEED).unwrap();
-        (readings[at].ok, readings[at].answered)
+        .push(pid(READS_FUEL, "Reads fuel", "", "[012F]"));
+    let answered = |worker: &mut Worker, source: i32| {
+        worker.handle(Job::SetOwnValues(with_chain(
+            "pid:012F",
+            vec![stand_in(source, true)],
+        )));
+        let shown = worker.read_chain_once(0x2F);
+        // The formula and the stand-in's source are read in the same round.
+        let (list, readings, _) = worker.ask_custom(&[READS_FUEL, source]);
+        let at = list.iter().position(|p| p.key == READS_FUEL).unwrap();
+        let from = list.iter().position(|p| p.key == source).unwrap();
+        (
+            readings[at].ok,
+            readings[at].answered,
+            readings[at].value.value,
+            readings[from].answered,
+            shown.map(|v| v.value),
+        )
     };
-    // A stand-in stage on 010D that takes the oil level.
-    worker.handle(Job::SetOwnValues(with_chain(
-        "pid:010D",
-        vec![stand_in(OIL, true)],
-    )));
-    assert_eq!(
-        answered(&mut worker),
-        (true, true),
-        "the oil level answered"
-    );
+    // A stand-in stage on 012F (fuel level, %) that takes the oil level (%).
+    let (ok, answer, value, source_answered, shown) = answered(&mut worker, OIL);
+    assert!(source_answered, "the oil level answered in this round");
+    assert_eq!((ok, answer), (true, true), "the oil level answered");
+    let shown = shown.expect("the chain delivers the oil level");
+    assert!((0.0..=100.0).contains(&shown), "{shown}");
+    near(value, shown);
 
     // The stand-in takes a value the car refuses: not answered, although
-    // 010D itself is not what the chain is built from.
-    worker.handle(Job::SetOwnValues(with_chain(
-        "pid:010D",
-        vec![stand_in(SILENT, true)],
-    )));
-    let (_, silent) = answered(&mut worker);
-    assert!(!silent, "the refused source gives no answered state");
+    // 012F itself is not what the chain is built from.
+    let (ok, answer, _, source_answered, shown) = answered(&mut worker, SILENT);
+    assert!(!source_answered, "the refused source did not answer");
+    assert_eq!(
+        (ok, answer),
+        (false, false),
+        "the refused source gives no answered state"
+    );
+    assert!(shown.is_none(), "{shown:?}");
     sink.take();
 }
