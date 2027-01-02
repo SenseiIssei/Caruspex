@@ -302,7 +302,13 @@ impl Worker {
             .map(|f| (f.dtc.clone(), f.values.clone()))
             .unwrap_or_default();
         if known {
+            let unrecognised = id_result.outcome != "selected";
             self.emit("vehicle_identified", json!(id_result));
+            // Asked and not recognised: another car. What the car before
+            // left in memory is saved with it and cleared.
+            if unrecognised {
+                self.leave_for_unrecognised_car();
+            }
         }
         self.emit(
             "vehicle_info",

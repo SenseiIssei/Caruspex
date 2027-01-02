@@ -216,7 +216,7 @@ impl Worker {
         }
     }
 
-    /// Reads back the recent data of the chosen car. \`add_current\`: the car
+    /// Reads back the recent data of the chosen car. `add_current`: the car
     /// of this connection was just recognised, and its statistics so far stay.
     pub(super) fn restore_car_recent(&mut self, add_current: bool) {
         self.car_recent.owner = None;

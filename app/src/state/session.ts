@@ -738,8 +738,10 @@ export function startSession(): void {
     unsettled = true;
     session.set({
       ...resetConnection(),
-      // The car of a new connection is not known yet.
-      ...(again ? {} : { carId: "", vin: "" }),
+      // The car of a new connection is not known yet. A new connection by
+      // hand also forgets the identity of the car before; an automatic one
+      // keeps it until the car is asked.
+      ...(again ? {} : { carId: "", vin: "", identity: null }),
       // Back by itself: what came up on this drive still counts.
       ...(again ? { newFaults } : {}),
       connected: true,
@@ -875,7 +877,18 @@ export function startSession(): void {
     }
     // Unmatched, tied, or moved dedicated adapter: do not write to any car
     // until the owner decides.
-    session.set({ pendingIdPrompt: ev });
+    // The car was asked and not recognised: it counts as another car. The
+    // results of the car before are cleared, with its identity, VIN and id,
+    // so the interface names no car until the owner decides. They are saved
+    // with that car. The worker clears its own memory and reports it with
+    // car_switched, which clears what the pages keep.
+    session.set({
+      ...resetCarResults(),
+      identity: null,
+      vin: "",
+      carId: "",
+      pendingIdPrompt: ev,
+    });
   });
 
   on("fuel_source_detected", (ev) => {

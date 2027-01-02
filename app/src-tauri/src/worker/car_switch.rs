@@ -1,3 +1,4 @@
+use serde_json::json;
 // Switching away from a Garage car: what the owner or the app keeps per car
 // is saved under the previous car's id, then everything the worker holds in
 // memory about that car is forgotten. The next car's saved values are read
@@ -83,5 +84,29 @@ impl Worker {
         self.sink.forget_car_statistics();
         #[cfg(desktop)]
         self.measured.clear();
+    }
+
+    /// The car was asked and not recognised (the identification ended with
+    /// another outcome than "selected"). It counts as another car: what the
+    /// car before left in memory is saved with that car and cleared, and the
+    /// interface is told with car_switched, which names the car before as the
+    /// one shown until the owner decides. The car before stays remembered, so
+    /// choosing it in the prompt brings its saved data back.
+    pub(super) fn leave_for_unrecognised_car(&mut self) {
+        let held = if self.own.car.is_empty() {
+            self.last_garage_car.clone()
+        } else {
+            self.own.car.clone()
+        };
+        if held.is_empty() {
+            return;
+        }
+        self.save_car_memory();
+        let trip = self.end_trip_for_car_switch();
+        self.clear_car_memory();
+        self.emit(
+            "car_switched",
+            json!({ "car": held, "previous": held, "trip": trip }),
+        );
     }
 }

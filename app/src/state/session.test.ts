@@ -538,8 +538,9 @@ describe("connect-time vehicle_identified handling", () => {
     reportedVin(DEMO_VIN);
     emit("closed", {});
     await Promise.resolve();
-    // The identity read before stays, as the other results of the car.
-    expect(session.get().identity?.known).toBe(true);
+    // A new connection by hand forgets the identity of the car before, and
+    // the lookup that finished after the disconnect does not bring one back.
+    expect(session.get().identity).toBeNull();
     expect(garageStore.get().cars).toEqual([]);
   });
 
@@ -809,5 +810,60 @@ describe("storing results after an automatic reconnection", () => {
     emit("faults", { rows: [fault("P0100")] });
     expect(car(B).checks.at(-1)!.codes).toEqual(["P0100"]);
     expect(saved()[0]).toEqual(before[0]);
+  });
+});
+
+describe("a new connection to a car that is not recognised", () => {
+  const link = { adapter: "ELM327", transport: "COM5", protocol: "CAN" };
+  const fault = (code: string) => ({ code, kind: "", text: "", stored: true, permanent: false, ecu: "" }) as FaultRow;
+  // As the worker reports a car it asked and did not recognise.
+  const unrecognised = {
+    outcome: "chooseNewOrLink", carId: "", vin: "", fingerprint: {}, candidates: [], adapterMismatch: false,
+  } as VehicleIdentifiedEvent;
+
+  async function golfThenUnknownCar() {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    emit("connected", link);
+    emit("vehicle_info", { vin: "WVWZZZ1KZ6W000001", freezeCode: "", freezeRows: [] });
+    await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+    emit("faults", { rows: [fault("P0300")] });
+    expect(session.get().faults.map((f) => f.code)).toEqual(["P0300"]);
+    emit("closed", {});
+    emit("connected", link);
+    // A new connection by hand forgets the identity right away.
+    expect(session.get().identity).toBeNull();
+    emit("vehicle_identified", unrecognised);
+  }
+
+  it("clears the identity and the faults of the car before", async () => {
+    await golfThenUnknownCar();
+    expect(session.get().vin).toBe("");
+    expect(session.get().carId).toBe("");
+    expect(session.get().identity).toBeNull();
+    expect(session.get().faults).toEqual([]);
+    expect(session.get().haveFaults).toBe(false);
+    expect(session.get().pendingIdPrompt?.outcome).toBe("chooseNewOrLink");
+  });
+
+  it("takes the old car back when the owner picks it in the prompt", async () => {
+    await golfThenUnknownCar();
+    const golf = garageStore.get().cars.find((c) => c.vin === "WVWZZZ1KZ6W000001")!;
+    selectGarageCar(carKey(golf));
+    expect(session.get().carId).toBe(carKey(golf));
+    expect(session.get().pendingIdPrompt).toBeNull();
+    await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+    expect(session.get().identity?.codeBrand).toBe("Volkswagen");
+    // What was cleared stays cleared until it is read again.
+    expect(session.get().faults).toEqual([]);
+  });
+
+  it("keeps the identity over an automatic reconnection until the car is asked", async () => {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    emit("connected", link);
+    emit("vehicle_info", { vin: "WVWZZZ1KZ6W000001", freezeCode: "", freezeRows: [] });
+    await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+    emit("closed", { lost: "out of range", reconnecting: true });
+    emit("connected", { ...link, again: true });
+    expect(session.get().identity?.known).toBe(true);
   });
 });
