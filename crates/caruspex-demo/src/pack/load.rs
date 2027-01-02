@@ -5547,6 +5547,53 @@ const POWER_PRECEDENCE_WARNING: &str = "'^' binds more loosely than +, -, * and 
 
 /// Visits every `Signal::Formula` inside `sig`, including formulas nested
 /// inside `math`, `if`, `steps`, and `chain`.
+
+fn costly_distribution_warnings(
+    signals: &BTreeMap<String, Signal>,
+    events: &[Event],
+    variants: &BTreeMap<String, PackVariant>,
+) -> Vec<PackProblem> {
+    let mut warnings = Vec::new();
+    let mut add = |path: String, eq: &caruspex_equation::TorqueEquation| {
+        for message in eq.costly_constant_distribution_calls() {
+            warnings.push(PackProblem {
+                path: path.clone(),
+                message,
+                repair: None,
+            });
+        }
+    };
+    for (name, sig) in signals {
+        let path = format!("signals.{name}");
+        visit_signal_formulas(sig, &mut |eq| add(path.clone(), eq));
+    }
+    for (vname, variant) in variants {
+        for (name, sig) in &variant.signals {
+            let path = format!("variants.{vname}.signals.{name}");
+            visit_signal_formulas(sig, &mut |eq| add(path.clone(), eq));
+        }
+    }
+    for (i, event) in events.iter().enumerate() {
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+            add(format!("events[{i}].at_s"), eq);
+        }
+        if let Some(eq) = &event.when {
+            add(format!("events[{i}].when"), eq);
+        }
+        let action = match &event.action {
+            Action::Disconnect { seconds } => Some(("disconnect.seconds", seconds)),
+            Action::Silence { seconds, .. } => Some(("silence.seconds", seconds)),
+            Action::Delay { ms, .. } => Some(("delay.ms", ms)),
+            Action::SetSignal { value, .. } => Some(("set_signal.value", value)),
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some((field, ValueOrFormula::Formula(eq))) = action {
+            add(format!("events[{i}].{field}"), eq);
+        }
+    }
+    warnings
+}
+
 fn visit_signal_formulas(sig: &Signal, f: &mut impl FnMut(&caruspex_equation::TorqueEquation)) {
     match sig {
         Signal::Formula(eq) => f(eq),
@@ -6299,6 +6346,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
     let mut warnings = tmp_warnings(&signals, &units, &events, &battery_volts, &j1939, &variants);
     warnings.extend(power_precedence_warnings(&signals, &events, &variants));
     warnings.extend(start_value_warnings(&signals, &events, &variants));
+    warnings.extend(costly_distribution_warnings(&signals, &events, &variants));
     Ok(LoadedPack {
         warnings,
         pack: VehiclePack {
@@ -7250,5 +7298,49 @@ mod tmp_warning_tests {
             "units": []
         }"#;
         parse_pack(pack).expect("FEEDBACK breaks the loop");
+    }
+}
+
+#[cfg(test)]
+mod costly_distribution_tests {
+    use super::*;
+
+    fn warnings(text: &str) -> Vec<String> {
+        parse_pack_with(text, false)
+            .unwrap_or_else(|e| panic!("refused: {e}"))
+            .warnings
+            .into_iter()
+            .map(|w| format!("{}: {}", w.path, w.message))
+            .collect()
+    }
+
+    #[test]
+    fn constant_costly_distribution_calls_warn_at_load() {
+        let text = r#"{"format":1,"id":"cost","protocol":"6","units":[],
+          "signals":{
+            "a":{"formula":"POISSON(100000)"},
+            "b":{"formula":"GAMMA(20000:1)"},
+            "c":{"formula":"BINOMIAL(50000:0.5)"},
+            "d":{"formula":"POISSON(3)"},
+            "e":{"formula":"POISSON(val{d})"}
+          }}"#;
+        let w = warnings(text);
+        assert!(
+            w.iter()
+                .any(|m| m.starts_with("signals.a:") && m.contains("POISSON")),
+            "{w:?}"
+        );
+        assert!(
+            w.iter()
+                .any(|m| m.starts_with("signals.b:") && m.contains("GAMMA")),
+            "{w:?}"
+        );
+        assert!(
+            w.iter()
+                .any(|m| m.starts_with("signals.c:") && m.contains("BINOMIAL")),
+            "{w:?}"
+        );
+        assert!(!w.iter().any(|m| m.starts_with("signals.d:")), "{w:?}");
+        assert!(!w.iter().any(|m| m.starts_with("signals.e:")), "{w:?}");
     }
 }

@@ -5,6 +5,11 @@ use std::sync::Arc;
 
 use super::j1939::J1939Runtime;
 use super::model::*;
+
+fn eq_cost_key(eq: &caruspex_equation::TorqueEquation) -> String {
+    format!("formula {}", eq.text())
+}
+
 use super::random::{derive, unit_at};
 use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
 use super::signal::{
@@ -111,7 +116,10 @@ pub struct PackRuntime {
     /// the reconnect.
     pub ended_by_pack_disconnect: bool,
     pub pending_raw: Vec<String>,
-    pub runtime_problems: Vec<String>,
+    pub runtime_problems: std::cell::RefCell<Vec<String>>,
+    /// Formulas that already reported a costly distribution call at run time.
+    cost_warned: std::cell::RefCell<std::collections::BTreeSet<String>>,
+    pending_cost_warnings: std::cell::RefCell<Vec<String>>,
     pub opened_protocol: Option<Protocol>,
     pub bus_init_sent: bool,
     held_extended: Vec<[u8; 8]>,
@@ -199,9 +207,9 @@ impl PackRuntime {
             Ok(fold) => (fold, None),
             Err(problem) => (true, Some(problem)),
         };
-        let mut rt = Self::new_with_folding(pack, seed, engine_start, fold);
+        let rt = Self::new_with_folding(pack, seed, engine_start, fold);
         if let Some(problem) = problem {
-            rt.runtime_problems.push(problem);
+            rt.runtime_problems.borrow_mut().push(problem);
         }
         rt
     }
@@ -414,7 +422,9 @@ impl PackRuntime {
             cable_off: false,
             ended_by_pack_disconnect: false,
             pending_raw: Vec::new(),
-            runtime_problems,
+            runtime_problems: std::cell::RefCell::new(runtime_problems),
+            cost_warned: std::cell::RefCell::new(std::collections::BTreeSet::new()),
+            pending_cost_warnings: std::cell::RefCell::new(Vec::new()),
             opened_protocol: None,
             bus_init_sent: false,
             held_extended: Vec::new(),
@@ -776,7 +786,7 @@ impl PackRuntime {
             prev_t,
             has_prev: step > 0,
         };
-        folded
+        let value = folded
             .eq
             .value_for_pack(
                 &adapter,
@@ -791,7 +801,9 @@ impl PackRuntime {
             )
             .ok()
             .and_then(|v| v.number())
-            .filter(|n| n.is_finite())
+            .filter(|n| n.is_finite());
+        self.note_cost_warnings(name);
+        value
     }
 
     pub fn signal(&self, name: &str, t: f64) -> f64 {
@@ -830,26 +842,52 @@ impl PackRuntime {
             prev_t: t,
             has_prev: false,
         };
-        eq.value_for_pack(
-            &adapter,
-            None,
-            0,
-            t,
-            &self.pack.curves,
-            caruspex_equation::PackEvalContext {
-                stream_seed,
-                counter,
-            },
-        )
-        .ok()
-        .and_then(|v| v.number())
-        .filter(|n| n.is_finite())
+        let value = eq
+            .value_for_pack(
+                &adapter,
+                None,
+                0,
+                t,
+                &self.pack.curves,
+                caruspex_equation::PackEvalContext {
+                    stream_seed,
+                    counter,
+                },
+            )
+            .ok()
+            .and_then(|v| v.number())
+            .filter(|n| n.is_finite());
+        self.note_cost_warnings(&eq_cost_key(eq));
+        value
+    }
+
+    fn note_cost_warnings(&self, formula: &str) {
+        let hits = caruspex_equation::take_pack_cost_warnings();
+        if hits.is_empty() {
+            return;
+        }
+        let mut warned = self.cost_warned.borrow_mut();
+        if !warned.insert(formula.to_string()) {
+            return;
+        }
+        let mut pending = self.pending_cost_warnings.borrow_mut();
+        for hit in hits {
+            pending.push(format!("{formula}: {hit}"));
+        }
+        drop(pending);
+        drop(warned);
+        self.flush_cost_warnings();
+    }
+
+    fn flush_cost_warnings(&self) {
+        let pending = std::mem::take(&mut *self.pending_cost_warnings.borrow_mut());
+        self.runtime_problems.borrow_mut().extend(pending);
     }
 
     fn report_event_problem_once(&mut self, index: usize, field: &str) {
         if !self.events[index].reported_invalid {
             self.events[index].reported_invalid = true;
-            self.runtime_problems.push(format!(
+            self.runtime_problems.borrow_mut().push(format!(
                 "events[{index}].{field}: formula produced no valid result"
             ));
         }
@@ -1290,6 +1328,8 @@ impl PackRuntime {
                     );
                 }
             }
+            let formula_name = self.formula_steps[idx].name.clone();
+            self.note_cost_warnings(&formula_name);
             self.formula_state = state;
             self.formula_values[idx] = val;
             self.formula_changed[idx] = val.map(f64::to_bits) != prev_val.map(f64::to_bits);
@@ -3636,7 +3676,7 @@ mod event_formula_tests {
         rt.on_request(1.2);
         let v = rt.signal("out", 1.2);
         assert!((10.0..11.0).contains(&v), "out={v}");
-        assert!(rt.runtime_problems.is_empty());
+        assert!(rt.runtime_problems.borrow().is_empty());
     }
 
     #[test]
@@ -3659,7 +3699,7 @@ mod event_formula_tests {
         rt.on_request(0.1);
         rt.on_request(0.2);
         assert_eq!(rt.signal("out", 0.2), 5.0);
-        assert_eq!(rt.runtime_problems.len(), 1);
+        assert_eq!(rt.runtime_problems.borrow().len(), 1);
     }
 
     #[test]
@@ -3998,5 +4038,35 @@ mod delay_cap_tests {
             (after - before - 3_600_000.0).abs() < 1.0,
             "formula delay before {before} after {after}"
         );
+    }
+}
+
+#[cfg(test)]
+mod costly_runtime_tests {
+    use super::*;
+    use crate::pack::load::parse_pack;
+
+    #[test]
+    fn variable_costly_distribution_warns_once_per_formula() {
+        let json = r#"{
+            "format": 1,
+            "id": "cost-runtime",
+            "protocol": "6",
+            "step_s": 0.1,
+            "signals": {
+                "mean": 20000,
+                "a": {"formula": "POISSON(val{mean})"},
+                "b": {"formula": "POISSON(3)"}
+            },
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(0.3);
+        let problems = rt.runtime_problems.borrow().clone();
+        let costly: Vec<_> = problems.iter().filter(|p| p.contains("costly")).collect();
+        assert_eq!(costly.len(), 1, "{problems:?}");
+        assert!(costly[0].contains("POISSON"), "{problems:?}");
+        assert!(costly[0].starts_with("a:"), "{problems:?}");
     }
 }

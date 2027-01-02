@@ -3663,6 +3663,31 @@ impl Evaluator<'_> {
         result.map_err(|_| not_finite())
     }
 
+    fn note_costly_distribution(&self, node: &Node, name: &str, value: f64) {
+        if value < COSTLY_DISTRIBUTION_PARAMETER {
+            return;
+        }
+        if node
+            .args
+            .first()
+            .is_some_and(|&id| constant_expr(&self.program.nodes, id).is_some())
+        {
+            return;
+        }
+        if PACK_COST_DEPTH.with(|depth| depth.get() == 0) {
+            return;
+        }
+        let text = format!(
+            "{name} used parameter {value}, which is costly (at least {COSTLY_DISTRIBUTION_PARAMETER})"
+        );
+        PACK_COST_HITS.with(|hits| {
+            let mut hits = hits.borrow_mut();
+            if !hits.contains(&text) {
+                hits.push(text);
+            }
+        });
+    }
+
     fn eval_dist(&mut self, node: &Node) -> Result<f64, EquationFault> {
         let Some(PackCallSpec::Dist { limits, call_index }) = node.pack_call.as_deref() else {
             return Err(not_finite());
@@ -3673,15 +3698,18 @@ impl Evaluator<'_> {
         let result = match node.op {
             Op::Poisson => {
                 let mean = self.number(node.args[0])?;
+                self.note_costly_distribution(node, "POISSON", mean);
                 sampling::sample_poisson(&mut stream, mean, lim)
             }
             Op::Binomial => {
                 let n = self.number(node.args[0])?;
+                self.note_costly_distribution(node, "BINOMIAL", n);
                 let p = self.number(node.args[1])?;
                 sampling::sample_binomial(&mut stream, n, p, lim)
             }
             Op::Gamma => {
                 let shape = self.number(node.args[0])?;
+                self.note_costly_distribution(node, "GAMMA", shape);
                 let scale = self.number(node.args[1])?;
                 sampling::sample_gamma(&mut stream, shape, scale, lim)
             }
@@ -4108,6 +4136,88 @@ impl Evaluator<'_> {
             Some(default) => self.lookup_result(default, &input),
             None => Ok(input),
         }
+    }
+}
+
+/// Parameter at or above which POISSON, GAMMA and BINOMIAL are costly.
+pub const COSTLY_DISTRIBUTION_PARAMETER: f64 = 10_000.0;
+
+thread_local! {
+    static PACK_COST_DEPTH: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static PACK_COST_HITS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn begin_pack_cost_watch() {
+    PACK_COST_DEPTH.with(|depth| {
+        if depth.get() == 0 {
+            PACK_COST_HITS.with(|hits| hits.borrow_mut().clear());
+        }
+        depth.set(depth.get() + 1);
+    });
+}
+
+fn end_pack_cost_watch() {
+    PACK_COST_DEPTH.with(|depth| depth.set(depth.get().saturating_sub(1)));
+}
+
+/// Costly distribution calls seen while evaluating pack formulas since the
+/// outermost pack evaluation started, for arguments that are not constant.
+pub fn take_pack_cost_warnings() -> Vec<String> {
+    PACK_COST_HITS.with(|hits| hits.borrow_mut().drain(..).collect())
+}
+
+fn constant_expr(nodes: &[Node], id: usize) -> Option<f64> {
+    let node = nodes.get(id)?;
+    let arg = |i: usize| {
+        node.args
+            .get(i)
+            .and_then(|&child| constant_expr(nodes, child))
+    };
+    match node.op {
+        Op::Number => Some(node.number),
+        Op::Negate => arg(0).map(|v| -v),
+        Op::Add => Some(arg(0)? + arg(1)?),
+        Op::Subtract => Some(arg(0)? - arg(1)?),
+        Op::Multiply => Some(arg(0)? * arg(1)?),
+        Op::Divide => {
+            let b = arg(1)?;
+            if b == 0.0 { None } else { Some(arg(0)? / b) }
+        }
+        _ => None,
+    }
+}
+
+fn distribution_cost_parameter(nodes: &[Node], node: &Node) -> Option<(&'static str, Option<f64>)> {
+    let (name, arg) = match node.op {
+        Op::Poisson => ("POISSON", 0),
+        Op::Binomial => ("BINOMIAL", 0),
+        Op::Gamma => ("GAMMA", 0),
+        _ => return None,
+    };
+    let value = node.args.get(arg).and_then(|&id| constant_expr(nodes, id));
+    Some((name, value))
+}
+
+impl TorqueEquation {
+    /// Distribution calls whose constant parameter is costly.
+    pub fn costly_constant_distribution_calls(&self) -> Vec<String> {
+        let Some(program) = &self.program else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for node in &program.nodes {
+            if let Some((name, Some(value))) = distribution_cost_parameter(&program.nodes, node)
+                && value >= COSTLY_DISTRIBUTION_PARAMETER
+            {
+                let text = format!(
+                    "{name} has constant parameter {value}, which is costly (at least {COSTLY_DISTRIBUTION_PARAMETER})"
+                );
+                if !out.contains(&text) {
+                    out.push(text);
+                }
+            }
+        }
+        out
     }
 }
 
@@ -4794,7 +4904,8 @@ impl TorqueEquation {
         tables: &LookupTables,
         pack: PackEvalContext,
     ) -> Result<EquationValue, EquationFault> {
-        self.evaluate_with_clock(
+        begin_pack_cost_watch();
+        let result = self.evaluate_with_clock(
             &[],
             values,
             state,
@@ -4803,7 +4914,9 @@ impl TorqueEquation {
             &tables.tables,
             pack,
             true,
-        )
+        );
+        end_pack_cost_watch();
+        result
     }
 
     fn evaluate_with_tables(
