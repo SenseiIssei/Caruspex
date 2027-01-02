@@ -146,7 +146,7 @@ export default function DrivePage() {
     const m = new Map<number, Reading>();
     DRIVE_PIDS.forEach((pid, i) => {
       const row = rows[i];
-      if (row && connected) m.set(pid, { value: row.value, unit: row.unit, warn: row.warn });
+      if (row && !row.text && connected) m.set(pid, { value: row.value, unit: row.unit, warn: row.warn });
     });
     if (connected && atSocket !== undefined && !m.has(0x42)) m.set(0x42, { value: atSocket, unit: "V", warn: false });
     return m;

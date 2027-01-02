@@ -73,6 +73,18 @@ fn rows(worker: &mut Worker, sink: &Collect, ticks: usize) -> Vec<(i64, f64, Str
     worker.send_waiting();
     Collect::live_rows(&sink.take())
         .iter()
+        .filter(|r| {
+            // Rows that say a standard PID is gone (the blank marker) are no
+            // readings. Every numeric row stays, a real 0 too.
+            let gone = r["text"].as_str() == Some("\u{a0}")
+                && r["reason"]
+                    .as_str()
+                    .is_some_and(|reason| !reason.is_empty())
+                && r["pid"]
+                    .as_i64()
+                    .is_some_and(|pid| (0..0x100).contains(&pid));
+            !gone
+        })
         .map(|r| {
             (
                 r["pid"].as_i64().unwrap(),
@@ -3119,6 +3131,22 @@ fn a_level_cannot_be_worked_out_from_what_it_starts() {
 }
 
 #[test]
+fn a_chain_on_a_text_valued_standard_pid_is_left_out() {
+    let (mut worker, _) = worker();
+    // [0103] fuel system status answers with text, [012F] with a number.
+    let mut chains = with_chain("pid:0103", vec![stage(0, "7")]).chains;
+    chains.extend(with_chain("pid:012F", vec![stage(0, "7")]).chains);
+    worker.handle(Job::SetOwnValues(OwnValues {
+        chains,
+        ..OwnValues::default()
+    }));
+    assert!(!worker.own.chains.contains_key("pid:0103"));
+    assert!(worker.own.chains.contains_key("pid:012F"));
+    assert!(!worker.is_chained(0x03));
+    assert!(worker.is_chained(0x2F));
+}
+
+#[test]
 fn detected_fuel_stage_converts_its_source_with_the_cars_tank_size() {
     let (mut worker, sink) = worker();
     worker.supported.remove(&0x2F);
@@ -3161,6 +3189,84 @@ fn detected_fuel_stage_converts_its_source_with_the_cars_tank_size() {
     worker.handle(Job::SetOwnValues(own));
     let seen = only(&rows(&mut worker, &sink, 6), 0x2F);
     assert!(seen.is_empty(), "{seen:?}");
+}
+
+/// The demo vehicle "J1850 PWM without VIN", which does not answer [012F].
+fn pwm_worker() -> (Worker, Arc<Collect>) {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    let mut fuel = pid(OIL, "Fuel level", "2216C1", "A*100/255");
+    fuel.header = "C410F1".into();
+    *worker.user_pids.lock().unwrap() = vec![fuel];
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(DemoTransport::new(DemoOptions {
+            latency_scale: 0.0,
+            engine_start_seconds: 0.0,
+            pack: caruspex_demo::builtin("j1850-pwm-no-vin"),
+            ..DemoOptions::default()
+        })),
+        protocol_order: "1".into(),
+    });
+    sink.take();
+    (worker, sink)
+}
+
+fn fuel_chain(enabled: bool) -> OwnValues {
+    with_chain(
+        "pid:012F",
+        vec![WorkerChainStage {
+            id: "fuel-source-012F".into(),
+            owner: "fuel_detect".into(),
+            key: OIL,
+            enabled,
+            ..WorkerChainStage::default()
+        }],
+    )
+}
+
+/// The last [012F] row told to the pages, as (value, text).
+fn last_fuel(sink: &Collect) -> Option<(f64, String)> {
+    Collect::live_rows(&sink.take())
+        .iter()
+        .filter(|r| r["pid"].as_i64() == Some(0x2F))
+        .map(|r| {
+            (
+                r["value"].as_f64().unwrap(),
+                r["text"].as_str().unwrap_or_default().to_string(),
+            )
+        })
+        .next_back()
+}
+
+#[test]
+fn a_detected_fuel_source_switched_off_or_removed_leaves_no_old_fuel_level() {
+    for remove in [false, true] {
+        let (mut worker, sink) = pwm_worker();
+        assert!(!worker.supported.contains(&0x2F), "{:?}", worker.supported);
+        worker.handle(Job::SetOwnValues(fuel_chain(true)));
+        worker.handle(Job::StartLive(vec![0x2F]));
+        for _ in 0..6 {
+            worker.poll_tick();
+        }
+        worker.send_waiting();
+        let shown = last_fuel(&sink).expect("the fuel source delivered [012F]");
+        assert!(shown.1.is_empty(), "{shown:?}");
+
+        let next = if remove {
+            OwnValues::default()
+        } else {
+            fuel_chain(false)
+        };
+        worker.handle(Job::SetOwnValues(next));
+        worker.send_waiting();
+        let after = last_fuel(&sink);
+        assert_eq!(
+            after.as_ref().map(|r| r.1.as_str()),
+            Some("\u{a0}"),
+            "remove={remove}: {after:?}"
+        );
+    }
 }
 
 // --- Imported definitions offered as the first stage of a standard PID (#720) ---

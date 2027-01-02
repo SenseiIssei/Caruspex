@@ -501,6 +501,24 @@ pub(crate) struct GarageCar {
         skip_serializing_if = "Option::is_none"
     )]
     pub fuel_empty_reading_percent: Option<f64>,
+    /// The shown fuel level in percent at and above which the gauge of the only
+    /// tank (012F) has stopped rising. Absent while the owner left it undefined.
+    #[serde(
+        default,
+        rename = "fuel_gauge_stops_at_percent:012F",
+        deserialize_with = "optional_empty_reading",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fuel_gauge_stops_at_percent: Option<f64>,
+    /// The shown fuel level in percent from which the gauge of the only tank
+    /// (012F) is reliable. Absent while the owner left it undefined.
+    #[serde(
+        default,
+        rename = "fuel_reliable_from_percent:012F",
+        deserialize_with = "optional_empty_reading",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fuel_reliable_from_percent: Option<f64>,
     /// The most fuel in litres this tank gave below empty, learned or entered.
     /// Absent while not known.
     #[serde(
@@ -2046,6 +2064,49 @@ mod tests {
             assert!(!lost, "{extra}");
             assert_eq!(cars.len(), 1, "{extra}");
             assert_eq!(cars[0].displacement_litres, None, "{extra}");
+        }
+    }
+
+    #[test]
+    fn fuel_gauge_limits_survive_a_round_trip_and_bad_ones_are_dropped() {
+        let keys = [
+            "fuel_gauge_stops_at_percent:012F",
+            "fuel_reliable_from_percent:012F",
+        ];
+        let read = |car: &GarageCar| {
+            [
+                car.fuel_gauge_stops_at_percent,
+                car.fuel_reliable_from_percent,
+            ]
+        };
+        let (cars, lost) = parse(&tank_car(
+            r#", "fuel_gauge_stops_at_percent:012F": 90, "fuel_reliable_from_percent:012F": 0"#,
+        ));
+        assert!(!lost);
+        assert_eq!(read(&cars[0]), [Some(90.0), Some(0.0)]);
+        let text = serialise(&cars);
+        for key in keys {
+            assert!(text.contains(key), "{key}");
+        }
+        assert_eq!(parse(&text).0, cars);
+
+        let (plain, _) = parse(&tank_car(""));
+        assert_eq!(read(&plain[0]), [None, None]);
+        let text = serialise(&plain);
+        for key in keys {
+            assert!(!text.contains(key), "{key}");
+        }
+
+        for (i, key) in keys.iter().enumerate() {
+            let other = 1 - i;
+            let (cars, _) = parse(&tank_car(&format!(r#", "{key}": 99.5"#)));
+            assert_eq!(read(&cars[0])[i], Some(99.5));
+            assert_eq!(read(&cars[0])[other], None);
+            for bad in ["-1", "100", "\"90\"", "null", "true"] {
+                let (cars, lost) = parse(&tank_car(&format!(r#", "{key}": {bad}"#)));
+                assert!(!lost, "{key}: {bad}");
+                assert_eq!(read(&cars[0]), [None, None], "{key}: {bad}");
+            }
         }
     }
 

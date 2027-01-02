@@ -10,7 +10,7 @@ import { Button, Chip, Note, Spinner, TextInput } from "../components/ui";
 import { translator } from "../i18n";
 import { copyText } from "../lib/clipboard";
 import { MAIL } from "../lib/issue";
-import { makeDraft, needsWords, problemIssue, problemMail, type Draft } from "../lib/reportText";
+import { makeDraft, needsWords, ownWords, problemIssue, problemMail, type Draft } from "../lib/reportText";
 import { useStore } from "../lib/store";
 import { closeProblem, crashTitle, problemInput, problemStore, saysNothing, type Problem } from "../state/problem";
 import { sendReport } from "./sendReport";
@@ -24,8 +24,11 @@ const tu = translator("caruspex::Usability");
 const tw = translator("caruspex::WholeCheck");
 
 // A sentence to tap stands on a line of its own; the second tap takes it out.
-export function toggleLine(words: string, line: string): string {
-  const lines = words.split("\n");
+// `against`: what cannot be true at the same time goes.
+export function toggleLine(words: string, line: string, against: readonly string[] = []): string {
+  const all = words.split("\n");
+  const lines = all.filter((l) => !against.includes(l));
+  if (lines.length < all.length) words = lines.join("\n");
   if (lines.includes(line)) return lines.filter((l) => l !== line).join("\n");
   return words.trim() ? `${words.trimEnd()}\n${line}` : line;
 }
@@ -49,7 +52,9 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
   const alone = shown !== "" && saysNothing(shown);
 
   // What helps most to find a cause, for whoever does not like to type.
-  const sentences = [tr("Es war das erste Mal"), tr("Früher ging es"), tr("Es passiert jedes Mal")];
+  const once = tr("Es war das erste Mal");
+  const often = [tr("Früher ging es"), tr("Es passiert jedes Mal")];
+  const sentences = [once, ...often];
   const example =
     problem.kind === "connect" || problem.kind === "lost"
       ? tr("Zum Beispiel: Ich wollte den Adapter verbinden.")
@@ -78,7 +83,7 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
 
   const ready = text !== null && !sending;
   const whenItSays = (go: () => void) => () => {
-    const empty = text !== null && needsWords(text);
+    const empty = text !== null && needsWords(text, sentences);
     setMissing(empty);
     if (empty) field.current?.focus();
     else go();
@@ -179,7 +184,7 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
         ) : null}
         <label className="problem-field">
           <span>{alone ? tr("Was ist passiert?") : tr("Was wolltest du tun? (freiwillig)")}</span>
-          {alone && missing && !words.trim() ? (
+          {alone && missing && !ownWords(words, sentences) ? (
             <span className="warn" role="alert">
               {tr("Im Bericht steht noch nichts über den Fehler. Bitte schreib kurz, was passiert ist.")}
             </span>
@@ -198,7 +203,7 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
         </label>
         <div className="problem-chips">
           {sentences.map((s) => (
-            <Chip key={s} on={words.split("\n").includes(s)} onClick={() => setWords(toggleLine(words, s))}>
+            <Chip key={s} on={words.split("\n").includes(s)} onClick={() => setWords(toggleLine(words, s, s === once ? often : [once]))}>
               {s}
             </Chip>
           ))}

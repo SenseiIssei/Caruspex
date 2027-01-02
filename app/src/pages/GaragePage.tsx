@@ -11,7 +11,7 @@ import { VehicleDiagram } from "../components/VehicleDiagram";
 import { translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { navigate, openGarageReport, openReport } from "../shell/nav";
-import { canSaveConnectedAsNewCar, cannotConfirmAutomatically, carKey, isoDate, latestOdometer, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, serialiseGarage, setDedicatedAdapter, updateCarFingerprint, useGarage } from "../state/garage";
+import { canSaveConnectedAsNewCar, cannotConfirmAutomatically, carKey, isoDate, latestOdometer, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, setDedicatedAdapter, updateCarFingerprint, useGarage } from "../state/garage";
 import { useLiveValues } from "../state/liveView";
 import { selectGarageCar, useSession } from "../state/session";
 import { CarCard } from "./garage/CarCard";
@@ -90,6 +90,7 @@ export default function GaragePage() {
 
   const exportGarage = async () => {
     try {
+      const { serialiseGarage } = await import("../state/garageBackup");
       const path = await call("save_text_file", {
         title: tr("Garage sichern"),
         suggestedName: `caruspex-garage-${isoDate()}.json`,

@@ -106,7 +106,7 @@ export async function collectReportState(): Promise<ReportState> {
     vin: s.vin,
     ecuName: s.ecuName,
     calibration: s.calibration,
-    odometerKm: live.has(0xa6) ? live.get(0xa6)!.value : null,
+    odometerKm: live.get(0xa6) && !live.get(0xa6)!.text ? live.get(0xa6)!.value : null,
     lifetime: lifetimeStore.get().row,
     adapter: s.adapter,
     transport: s.transport,

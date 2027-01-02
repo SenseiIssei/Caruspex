@@ -94,7 +94,14 @@ writeFileSync(join(out, "en.json"), JSON.stringify({ keys: order.join(" "), text
 // "C° 12"; the isolating marks keep the degrees and their number in order. A
 // minus belongs to the number, the hyphen of a word does not. The core texts
 // get the same in crates/caruspex-i18n/build.rs.
-const RIGHT_TO_LEFT = ["ar", "he"];
+// Languages with a language.json came later: a text may be missing there and
+// shows in English, so nobody has to know fifty languages to add a button.
+const extras = languages.flatMap((code) => {
+  const file = join(root, code, "language.json");
+  return existsSync(file) ? [{ code, ...read(file) }] : [];
+});
+const isExtra = new Set(extras.map((l) => l.code));
+const RIGHT_TO_LEFT = ["ar", "he", ...extras.filter((l) => l.rightToLeft).map((l) => l.code)];
 const degreesInOrder = (text) => (Array.isArray(text) ? text.map(degreesInOrder) : text.replace(/((?:(?<![\p{L}\p{N}])-)?(?:%\d+|\d[\d.,]*) ?)?°[CF]/gu, "\u2066$&\u2069"));
 
 const words = new Map();
@@ -128,9 +135,11 @@ for (const code of languages) {
     catalog[key(entry)] = text;
   }
   // New texts carry their translations along: {"context", "de", "en", "tr": {"es": ...}}.
+  // The later languages keep them in new.json: {"context|de": "..."}.
+  const ownNew = isExtra.has(code) && existsSync(join(root, code, "new.json")) ? read(join(root, code, "new.json")) : {};
   for (const entry of newTexts) {
     const k = key(entry);
-    const text = entry.tr?.[code];
+    const text = entry.tr?.[code] ?? ownNew[fullKey(entry)];
     if (text && !(k in catalog)) catalog[k] = text;
     else if (!text && !(k in catalog)) missing++;
   }
@@ -139,7 +148,7 @@ for (const code of languages) {
   const texts = order.map((k) => catalog[k] ?? null);
   writeFileSync(join(out, `${code}.json`), JSON.stringify(texts));
   if (code === "zh") writeFileSync(join(out, "zh-Hant.json"), JSON.stringify(texts.map(traditional)));
-  totalMissing += missing;
+  if (!isExtra.has(code)) totalMissing += missing;
   summary += `, ${code} ${Object.keys(catalog).length}${missing ? ` (${missing} missing)` : ""}`;
 }
 
@@ -172,6 +181,10 @@ for (const code of languages) {
 
 // The list of languages with a catalog, for the settings page and the loader.
 writeFileSync(join(out, "languages.json"), JSON.stringify(["de", "en", ...languages, "zh-Hant"]));
+writeFileSync(
+  join(out, "extra-languages.json"),
+  JSON.stringify(extras.map((l) => ({ code: l.code, nativeName: l.native, rightToLeft: l.rightToLeft === true, extra: true }))),
+);
 console.log(`i18n: ${source.length} texts, ${newTexts.length} new; ${summary}; core ${coreSource.length}`);
 
 // In the CI (I18N_STRICT=1) a missing translation fails the build, so new

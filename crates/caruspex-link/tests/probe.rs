@@ -192,7 +192,7 @@ fn every_language_has_the_whole_report() {
         let mut rig = DemoRig::new(adapter, true, 0.0);
         let report = probe_adapter(&mut rig.elm);
         let english = with_language(Language::English, || texts(&report));
-        for info in languages() {
+        for info in languages().iter().filter(|i| i.complete) {
             let shown = with_language(info.id, || texts(&report));
             for (text, en) in shown.iter().zip(&english) {
                 assert!(!text.contains('%'), "{}: {text}", info.code);
