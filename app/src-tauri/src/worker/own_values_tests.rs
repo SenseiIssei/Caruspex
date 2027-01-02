@@ -6,7 +6,7 @@ use std::sync::atomic::AtomicBool;
 use caruspex_demo::{DemoOptions, DemoTransport};
 use caruspex_record::{CustomPid, USER_KEY_BASE};
 
-use super::own_values::{OwnValues, StandIn, WorkerChainStage};
+use super::own_values::{OwnValues, WorkerChainStage};
 use super::tests::Collect;
 use super::*;
 
@@ -49,14 +49,12 @@ fn worker() -> (Worker, Arc<Collect>) {
     (worker, sink)
 }
 
-fn stand_in(pid: i32, key: i32, always: bool) -> StandIn {
-    StandIn {
-        pid,
+fn stand_in(key: i32, enabled: bool) -> WorkerChainStage {
+    WorkerChainStage {
+        id: "stand-in".into(),
         key,
-        always,
-        factor: 1.0,
-        offset: 0.0,
-        ..StandIn::default()
+        enabled,
+        ..WorkerChainStage::default()
     }
 }
 
@@ -75,6 +73,18 @@ fn rows(worker: &mut Worker, sink: &Collect, ticks: usize) -> Vec<(i64, f64, Str
     worker.send_waiting();
     Collect::live_rows(&sink.take())
         .iter()
+        .filter(|r| {
+            // Rows that say a standard PID is gone (the blank marker) are no
+            // readings. Every numeric row stays, a real 0 too.
+            let gone = r["text"].as_str() == Some("\u{a0}")
+                && r["reason"]
+                    .as_str()
+                    .is_some_and(|reason| !reason.is_empty())
+                && r["pid"]
+                    .as_i64()
+                    .is_some_and(|pid| (0..0x100).contains(&pid));
+            !gone
+        })
         .map(|r| {
             (
                 r["pid"].as_i64().unwrap(),
@@ -183,7 +193,11 @@ fn an_own_value_stands_in_for_a_missing_standard_pid() {
     worker.supported.remove(&0x2F);
     assert!(!worker.supported.is_empty());
     worker.handle(Job::SetOwnValues(OwnValues {
-        stand_ins: vec![stand_in(0x2F, TWICE, false), stand_in(0x0C, OIL, false)],
+        chains: [
+            ("pid:012F".into(), vec![stand_in(TWICE, true)]),
+            ("pid:010C".into(), vec![stand_in(OIL, false)]),
+        ]
+        .into(),
         ..OwnValues::default()
     }));
     let events = sink.take();
@@ -206,11 +220,15 @@ fn an_own_value_stands_in_for_a_missing_standard_pid() {
 #[test]
 fn enabled_override_does_not_fall_back_to_car_and_converts_the_unit() {
     let (mut worker, sink) = worker();
-    let mut warm = stand_in(0x0F, OIL, true);
+    let mut warm = stand_in(OIL, true);
     warm.factor = 0.0;
     warm.offset = 21.5;
     worker.handle(Job::SetOwnValues(OwnValues {
-        stand_ins: vec![warm, stand_in(0x0C, SILENT, true)],
+        chains: [
+            ("pid:010F".into(), vec![warm]),
+            ("pid:010C".into(), vec![stand_in(SILENT, true)]),
+        ]
+        .into(),
         ..OwnValues::default()
     }));
     worker.handle(Job::StartLive(vec![0x0C, 0x0F]));
@@ -396,7 +414,7 @@ fn an_empty_text_is_no_zero_and_no_text_stands_in() {
         pid(IS_EMPTY, "Is empty", "", "val{Empty} eq ''"),
     ]);
     worker.handle(Job::SetOwnValues(OwnValues {
-        stand_ins: vec![stand_in(0x0D, GEAR, true)],
+        chains: [("pid:010D".into(), vec![stand_in(GEAR, true)])].into(),
         ..OwnValues::default()
     }));
     worker.handle(Job::StartCustomPoll(vec![GEAR, EMPTY, IS_EMPTY]));
@@ -589,22 +607,23 @@ fn stand_in_resolves_pack_reference_to_current_key() {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
     worker.handle(Job::SetOwnValues(OwnValues {
         car: "van".into(),
-        stand_ins: vec![StandIn {
-            pid: 0x2F,
-            key: 0,
-            pack: "ford-e-series-1999-pwm".into(),
-            header: "C410F1".into(),
-            request: "2216C1".into(),
-            name: "Fuel level".into(),
-            always: true,
-            factor: 1.0,
-            offset: 0.0,
-        }],
+        chains: [(
+            "pid:012F".into(),
+            vec![WorkerChainStage {
+                id: "stand-in".into(),
+                pack: "ford-e-series-1999-pwm".into(),
+                header: "C410F1".into(),
+                request: "2216C1".into(),
+                name: "Fuel level".into(),
+                ..WorkerChainStage::default()
+            }],
+        )]
+        .into(),
         ..OwnValues::default()
     }));
-    assert_eq!(worker.own.stand_ins.len(), 1);
+    assert_eq!(worker.own.chains["pid:012F"].len(), 1);
     assert_eq!(
-        Some(worker.own.stand_ins[0].key),
+        Some(worker.own.chains["pid:012F"][0].key),
         caruspex_record::resolve_fuel_key(
             "ford-e-series-1999-pwm",
             "C410F1",
@@ -1436,38 +1455,28 @@ fn an_own_value_that_works_over_the_native_one_can_be_a_stage() {
 }
 
 #[test]
-fn a_new_stage_goes_on_from_the_old_stand_in() {
+fn a_new_stage_goes_on_from_the_stand_in_stage() {
     let (mut worker, sink) = worker();
     worker.supported.remove(&0x2F);
-    let own = OwnValues {
-        stand_ins: vec![stand_in(0x2F, OIL, false)],
-        ..OwnValues::default()
-    };
-    worker.handle(Job::SetOwnValues(own.clone()));
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:012F",
+        vec![stand_in(OIL, true)],
+    )));
     worker.handle(Job::StartLive(vec![0x2F]));
     let before = only(&rows(&mut worker, &sink, 4), 0x2F);
     assert!(before[0] > 0.0);
-    let smoothed = OwnValues {
-        chains: with_chain("pid:012F", vec![stage(0, "INPUT() + 100")]).chains,
-        ..own.clone()
-    };
-    worker.handle(Job::SetOwnValues(smoothed));
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:012F",
+        vec![stand_in(OIL, true), stage(1, "INPUT() + 100")],
+    )));
     let after = only(&rows(&mut worker, &sink, 4), 0x2F);
     assert_eq!(after[0], before[0] + 100.0);
-    // Taken over as a stage of its own, it does not run twice, and switched
-    // off it stays off.
     let mut taken = vec![source(0, OIL), stage(1, "INPUT() + 200")];
-    worker.handle(Job::SetOwnValues(OwnValues {
-        chains: with_chain("pid:012F", taken.clone()).chains,
-        ..own.clone()
-    }));
+    worker.handle(Job::SetOwnValues(with_chain("pid:012F", taken.clone())));
     let after = only(&rows(&mut worker, &sink, 4), 0x2F);
     assert_eq!(after[0], before[0] + 200.0);
     taken[0].enabled = false;
-    worker.handle(Job::SetOwnValues(OwnValues {
-        chains: with_chain("pid:012F", taken).chains,
-        ..own
-    }));
+    worker.handle(Job::SetOwnValues(with_chain("pid:012F", taken)));
     assert!(only(&rows(&mut worker, &sink, 4), 0x2F).is_empty());
 }
 
@@ -2815,7 +2824,6 @@ fn switching_cars_saves_kept_state_and_resets_the_rest() {
 
     worker.runtime_derived_values.insert(1, 2.0);
     worker.round_derived_values.insert(1, Some(2.0));
-    worker.uncalibrated.insert(OIL, 3.0);
     worker.cluster_km = Some(123.0);
     worker.live_waiting.push(crate::rows::LiveRow::default());
     sink.take();
@@ -2824,7 +2832,6 @@ fn switching_cars_saves_kept_state_and_resets_the_rest() {
     assert!(worker.equation_state.is_empty());
     assert!(worker.runtime_derived_values.is_empty());
     assert!(worker.round_derived_values.is_empty());
-    assert!(worker.uncalibrated.is_empty());
     assert_eq!(worker.cluster_km, None);
     assert!(worker.live_waiting.is_empty());
     let saved: serde_json::Value = serde_json::from_str(&folder.text()).unwrap();
@@ -2872,7 +2879,6 @@ fn disconnecting_keeps_what_is_held_for_the_car() {
     let (mut worker, sink) = started(&folder, "car-a", true, HIGHEST);
     assert_eq!(read(&mut worker), 3.0);
     worker.runtime_derived_values.insert(1, 2.0);
-    worker.uncalibrated.insert(OIL, 3.0);
     worker.cluster_km = Some(123.0);
 
     worker.end_connection();
@@ -2880,7 +2886,6 @@ fn disconnecting_keeps_what_is_held_for_the_car() {
     // The same car may come back: what was read stays until another car.
     // The equation state ends with the measurement, as before.
     assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
-    assert_eq!(worker.uncalibrated.get(&OIL), Some(&3.0));
     assert_eq!(worker.cluster_km, Some(123.0));
     assert!(folder.text().contains("car-a"));
     sink.take();
@@ -2982,6 +2987,10 @@ impl Sink for RecentSink {
     }
     fn forget_car_statistics(&self) {
         self.statistics.lock().unwrap().reset();
+        self.events.lock().unwrap().push((
+            "test:car_statistics_cleared".into(),
+            serde_json::Value::Null,
+        ));
     }
     fn car_statistics(&self) -> Result<Option<crate::measure::SavedStatistics>, String> {
         Ok(Some(self.statistics.lock().unwrap().saved()))
@@ -3611,6 +3620,59 @@ fn below_empty_fuel_and_distance_are_counted_and_the_reserve_is_learned() {
 }
 
 #[test]
+fn switching_cars_ends_below_empty_count_before_clearing_the_car() {
+    for through_no_car in [false, true] {
+        let (mut worker, _) = worker();
+        let sink = Arc::new(RecentSink::default());
+        worker.sink = sink.clone();
+        worker.route.kind = "serial".into();
+        worker.handle(Job::SetOwnValues(with_tank(None)));
+        run_below_empty(&mut worker, 0.0, 100.0);
+        assert!(worker.below_empty_counts());
+        worker.runtime_derived_values.insert(1, 2.0);
+        if through_no_car {
+            worker.handle(Job::SetOwnValues(OwnValues::default()));
+            assert!(worker.below_empty_counts());
+        }
+        sink.events.lock().unwrap().clear();
+
+        worker.handle(Job::SetOwnValues(OwnValues {
+            car: "car-b".into(),
+            ..with_tank(None)
+        }));
+        let events = sink.events.lock().unwrap().clone();
+        let positions = |name: &str| -> Vec<usize> {
+            events
+                .iter()
+                .enumerate()
+                .filter(|(_, (event, _))| event == name)
+                .map(|(i, _)| i)
+                .collect()
+        };
+        let learned = positions("fuel_reserve_learned");
+        let cleared = positions("test:car_statistics_cleared");
+        let switched = positions("car_switched");
+        assert_eq!(learned.len(), 1, "{events:?}");
+        assert!(!cleared.is_empty(), "{events:?}");
+        assert_eq!(switched.len(), 1, "{events:?}");
+        assert!(learned[0] < cleared[0], "{events:?}");
+        assert!(learned[0] < switched[0], "{events:?}");
+        let reserve = &events[learned[0]].1;
+        assert_eq!(reserve["carId"], "car-a");
+        near(reserve["litres"].as_f64().unwrap(), 0.2);
+        assert!(worker.runtime_derived_values.is_empty());
+        assert!(!worker.below_empty_counts());
+        assert_eq!(worker.own.car, "car-b");
+
+        worker.end_below_empty(false);
+        assert_eq!(
+            Collect::named(&sink.events.lock().unwrap(), "fuel_reserve_learned").len(),
+            0
+        );
+    }
+}
+
+#[test]
 fn a_reserve_the_owner_sets_stays_and_another_source_starts_anew() {
     use caruspex_record::BuiltInDerived as D;
     let (mut worker, sink) = worker();
@@ -3715,4 +3777,143 @@ fn a_level_cannot_be_worked_out_from_what_it_starts() {
     let fine = vec![stage(0, "[012F]+val{FuelReserveBelowEmpty}*0")];
     worker.handle(Job::SetOwnValues(with_chain("pid:012F", fine)));
     assert!(Collect::named(&sink.take(), "chain_warning").is_empty());
+}
+
+#[test]
+fn a_chain_on_a_text_valued_standard_pid_is_left_out() {
+    let (mut worker, _) = worker();
+    // [0103] fuel system status answers with text, [012F] with a number.
+    let mut chains = with_chain("pid:0103", vec![stage(0, "7")]).chains;
+    chains.extend(with_chain("pid:012F", vec![stage(0, "7")]).chains);
+    worker.handle(Job::SetOwnValues(OwnValues {
+        chains,
+        ..OwnValues::default()
+    }));
+    assert!(!worker.own.chains.contains_key("pid:0103"));
+    assert!(worker.own.chains.contains_key("pid:012F"));
+    assert!(!worker.is_chained(0x03));
+    assert!(worker.is_chained(0x2F));
+}
+
+#[test]
+fn detected_fuel_stage_converts_its_source_with_the_cars_tank_size() {
+    let (mut worker, sink) = worker();
+    worker.supported.remove(&0x2F);
+    let key = USER_KEY_BASE + 40;
+    let mut source = pid(key, "Fuel litres", "", "25");
+    source.unit = "l".into();
+    worker.user_pids.lock().unwrap().push(source);
+
+    let mut own = with_chain(
+        "pid:012F",
+        vec![WorkerChainStage {
+            id: "fuel-source-012F".into(),
+            owner: "fuel_detect".into(),
+            key,
+            formula: "INPUT() * 100 / car{TankCapacity}".into(),
+            enabled: true,
+            ..WorkerChainStage::default()
+        }],
+    );
+    // Tank size is read only for a car in the Garage.
+    own.car = "van".into();
+    own.tank_litres = Some(100.0);
+    worker.handle(Job::SetOwnValues(own.clone()));
+    worker.handle(Job::StartLive(vec![0x2F]));
+    let seen = only(&rows(&mut worker, &sink, 6), 0x2F);
+    assert!(
+        !seen.is_empty() && seen.iter().all(|&v| v == 25.0),
+        "{seen:?}"
+    );
+
+    own.tank_litres = Some(50.0);
+    worker.handle(Job::SetOwnValues(own.clone()));
+    let seen = only(&rows(&mut worker, &sink, 6), 0x2F);
+    assert!(
+        !seen.is_empty() && seen.iter().all(|&v| v == 50.0),
+        "{seen:?}"
+    );
+
+    own.off.insert(key);
+    worker.handle(Job::SetOwnValues(own));
+    let seen = only(&rows(&mut worker, &sink, 6), 0x2F);
+    assert!(seen.is_empty(), "{seen:?}");
+}
+
+/// The demo vehicle "J1850 PWM without VIN", which does not answer [012F].
+fn pwm_worker() -> (Worker, Arc<Collect>) {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    let mut fuel = pid(OIL, "Fuel level", "2216C1", "A*100/255");
+    fuel.header = "C410F1".into();
+    *worker.user_pids.lock().unwrap() = vec![fuel];
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(DemoTransport::new(DemoOptions {
+            latency_scale: 0.0,
+            engine_start_seconds: 0.0,
+            pack: caruspex_demo::builtin("j1850-pwm-no-vin"),
+            ..DemoOptions::default()
+        })),
+        protocol_order: "1".into(),
+    });
+    sink.take();
+    (worker, sink)
+}
+
+fn fuel_chain(enabled: bool) -> OwnValues {
+    with_chain(
+        "pid:012F",
+        vec![WorkerChainStage {
+            id: "fuel-source-012F".into(),
+            owner: "fuel_detect".into(),
+            key: OIL,
+            enabled,
+            ..WorkerChainStage::default()
+        }],
+    )
+}
+
+/// The last [012F] row told to the pages, as (value, text).
+fn last_fuel(sink: &Collect) -> Option<(f64, String)> {
+    Collect::live_rows(&sink.take())
+        .iter()
+        .filter(|r| r["pid"].as_i64() == Some(0x2F))
+        .map(|r| {
+            (
+                r["value"].as_f64().unwrap(),
+                r["text"].as_str().unwrap_or_default().to_string(),
+            )
+        })
+        .next_back()
+}
+
+#[test]
+fn a_detected_fuel_source_switched_off_or_removed_leaves_no_old_fuel_level() {
+    for remove in [false, true] {
+        let (mut worker, sink) = pwm_worker();
+        assert!(!worker.supported.contains(&0x2F), "{:?}", worker.supported);
+        worker.handle(Job::SetOwnValues(fuel_chain(true)));
+        worker.handle(Job::StartLive(vec![0x2F]));
+        for _ in 0..6 {
+            worker.poll_tick();
+        }
+        worker.send_waiting();
+        let shown = last_fuel(&sink).expect("the fuel source delivered [012F]");
+        assert!(shown.1.is_empty(), "{shown:?}");
+
+        let next = if remove {
+            OwnValues::default()
+        } else {
+            fuel_chain(false)
+        };
+        worker.handle(Job::SetOwnValues(next));
+        worker.send_waiting();
+        let after = last_fuel(&sink);
+        assert_eq!(
+            after.as_ref().map(|r| r.1.as_str()),
+            Some("\u{a0}"),
+            "remove={remove}: {after:?}"
+        );
+    }
 }

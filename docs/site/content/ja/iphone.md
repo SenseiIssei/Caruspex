@@ -18,12 +18,12 @@
 |---|---|
 | Bluetooth LE (Vgate iCar Pro BLE、OBDLink CX、Veepeak BLE など) | クラシック Bluetooth (PIN を使う安いアダプター、OBDLink LX) |
 | Wi-Fi アダプター | USB、KKL、ネットワークの各ケーブル |
-| OBDLink MX+ (実物では未確認、下を参照) | |
+| OBDLink MX+ (下を参照) | |
 
 iOS は Bluetooth とローカルネットワークの許可をそれぞれ一度ずつ尋ねます。アダプターに応じて、どちらか一方が必要です。
 
 iOS の設定でアダプターをペアリングしないでください。Caruspex が自動で見つけます。ペアリングを求めるのは OBDLink CX と WiCAN だけです。
 
-例外は **OBDLink MX+** です。先に iPhone の設定の Bluetooth でペアリングしてから、Caruspex で検索してください。TestFlight 版で使えますが、実物の MX+ ではまだ誰も試していません。フォークや自分でビルドした版では使えません。その場合は、自分で OBDLink に許可を求める必要があります。
+例外は **OBDLink MX+** です。先に iPhone の設定の Bluetooth でペアリングしてから、Caruspex で検索してください。TestFlight 版で使えます。iPhone で Ford F-150 を読み取れたという報告があります。フォークや自分でビルドした版では使えません。その場合は、自分で OBDLink に許可を求める必要があります。
 
 iPhone 版がこれまでに接続できた実車は 1 台で、Bluetooth LE を使いました。[テストレポート](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)は、うまくいかなかった場合も含めて、みんなの役に立ちます。

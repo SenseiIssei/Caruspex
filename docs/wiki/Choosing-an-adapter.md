@@ -42,7 +42,7 @@ compares what the adapter *reports* with how it *behaves*. Caruspex never writes
 OBDLink adapters have an STN chip that knows everything an ELM327 does and more. Caruspex asks up to 24 live values in one
 go with it instead of 6, and some models reach the extra body networks of Ford (MS-CAN) and General Motors (SW-CAN).
 
-> On an iPhone the version from TestFlight can use the **OBDLink MX+**, but it has not been tried with a real one yet. The **OBDLink LX does not work with an iPhone in Caruspex**, because it uses classic Bluetooth. The OBDLink CX uses Bluetooth LE.
+> On an iPhone the version from TestFlight can use the **OBDLink MX+**. The **OBDLink LX does not work with an iPhone in Caruspex**, because it uses classic Bluetooth. The OBDLink CX uses Bluetooth LE.
 
 ## What does not work
 

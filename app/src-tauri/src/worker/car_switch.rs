@@ -67,7 +67,6 @@ impl Worker {
         self.runtime_derived_values.clear();
         self.round_asks_car = false;
         self.battery = Default::default();
-        self.uncalibrated.clear();
         self.live_waiting.clear();
         self.live_sent = None;
         self.poll_index = 0;

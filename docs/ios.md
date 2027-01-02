@@ -47,8 +47,8 @@ Not possible, because iOS gives apps no access to them:
   maker is in Apple's MFi programme, like the OBDLink MX+, and only in an app
   that names their protocol and that the maker has registered with Apple. The
   app from TestFlight may use the MX+. Pair it in the settings under Bluetooth
-  first, then search in Caruspex. Nobody has tried it with a real MX+ yet. The
-  OBDLink LX stays impossible. The code for the MX+ is
+  first, then search in Caruspex. A Ford F-150 was read with it on an iPhone
+  (issue 713). The OBDLink LX stays impossible. The code for the MX+ is
   `crates/caruspex-link/src/accessory.rs`; the name of the protocol comes in
   when the app is signed for TestFlight (below). OBDLink wants that name kept
   private, so it never goes into the code, an issue or a log. A fork or a build

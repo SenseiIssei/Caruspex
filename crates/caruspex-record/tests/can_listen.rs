@@ -105,6 +105,7 @@ fn broadcast_values_in_an_imported_csv() {
 
 #[test]
 fn tesla_energies_in_every_layout_of_message_352() {
+    let _lang = language(Language::English);
     let pack = pack_pids("tesla-model3-y");
     let read = |short: &str, frame: &str| -> Option<f64> {
         let pid = pack.iter().find(|p| p.short_name == short).unwrap();
@@ -143,6 +144,7 @@ fn tesla_energies_in_every_layout_of_message_352() {
 
 #[test]
 fn tesla_model_s_battery_from_the_frames_of_the_source() {
+    let _lang = language(Language::English);
     let pack = pack_pids("tesla-model-s-x");
     let read = |short: &str, bytes: [u8; 8]| -> Option<f64> {
         let pid = pack.iter().find(|p| p.short_name == short).unwrap();
@@ -187,6 +189,7 @@ fn tesla_model_s_battery_from_the_frames_of_the_source() {
 
 #[test]
 fn every_listened_value_can_reach_its_range() {
+    let _lang = language(Language::English);
     // A wrong offset in the source puts every answer outside the range, and
     // the value would never be shown.
     let mut seen = 0;

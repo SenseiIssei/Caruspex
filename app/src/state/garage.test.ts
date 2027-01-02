@@ -2,7 +2,8 @@ import { session, selectGarageCar } from "./session";
 // The way a connection went, kept per car and tried first next time.
 import { describe, expect, it } from "vitest";
 import type { GarageCar } from "../api";
-import { addCheck, addFuel, assignIds, addTrip, createManualCar, findCar, findDedicatedCar, fuelLogConsumption, garageStore, importGarage, latestOdometer, rememberConnection, rememberedRoute, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, cannotConfirmAutomatically, canSaveConnectedAsNewCar, serialiseGarage, setDedicatedAdapter, setManualVin, setNote, touchCar, updateCarFingerprint, legacyCarId } from "./garage";
+import { addCheck, addFuel, assignIds, addTrip, createManualCar, findCar, findDedicatedCar, fuelLogConsumption, garageStore, latestOdometer, rememberConnection, rememberedRoute, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, cannotConfirmAutomatically, canSaveConnectedAsNewCar, setDedicatedAdapter, setManualVin, setNote, touchCar, updateCarFingerprint, legacyCarId } from "./garage";
+import { importGarage, serialiseGarage } from "./garageBackup";
 
 function car(vin: string, lastSeen: string, connection?: GarageCar["connection"]): GarageCar {
   return {

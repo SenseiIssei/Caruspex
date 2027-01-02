@@ -120,7 +120,7 @@ impl Trip {
     }
     pub fn feed(&mut self, row: &LiveRow) {
         if self.running {
-            self.computer.add_sample(row.pid, row.value, row.time);
+            feed_computer(&mut self.computer, row);
         }
     }
 }
@@ -193,9 +193,17 @@ impl SavedStatistics {
     }
 }
 
+fn feed_computer(computer: &mut TripComputer, row: &LiveRow) {
+    if row.is_missing() {
+        computer.forget_sample(row.pid);
+    } else {
+        computer.add_sample(row.pid, row.value, row.time);
+    }
+}
+
 impl Statistics {
     pub fn feed(&mut self, row: &LiveRow) {
-        self.computer.add_sample(row.pid, row.value, row.time);
+        feed_computer(&mut self.computer, row);
     }
 
     /// The fuel and distance of the statistics page, to keep for a car.
@@ -519,6 +527,79 @@ mod tests {
             assert!((drive(&mut trip, 0.0) - 1.0).abs() < 1e-6);
             let both = drive(&mut trip, from);
             assert!((both - 2.0).abs() < 1e-6, "{both} km from {from} s");
+        }
+    }
+
+    #[test]
+    fn a_missing_value_is_no_zero_for_the_trip_or_the_statistics() {
+        let marker = |pid: i32, t: i32| LiveRow {
+            text: "\u{a0}".into(),
+            reason: "no value".into(),
+            ..live(pid, 0.0, t)
+        };
+        let derived = LiveRow {
+            text: "\u{a0}".into(),
+            ..live(0x0D, 0.0, 5)
+        };
+        let config = TripConfigArg {
+            fuel: 1,
+            displacement_litres: 1.4,
+            volumetric_efficiency: 0.85,
+            fuel_price_per_litre: 0.0,
+            max_gap_seconds: 5.0,
+            live_window_seconds: 5.0,
+        };
+        for missing in [
+            vec![marker(0x0D, 5), marker(0x0C, 5), marker(0x5E, 5)],
+            vec![derived, marker(0x0C, 5), marker(0x5E, 5)],
+        ] {
+            let mut trip = Trip::default();
+            trip.reset(&config);
+            trip.start();
+            let mut stats = Statistics::default();
+            stats.set_engine(PETROL);
+            let mut send = |r: LiveRow| {
+                trip.feed(&r);
+                stats.feed(&r);
+            };
+            for t in 0..5 {
+                send(live(0x0D, 36.0, t));
+                send(live(0x0C, 2000.0, t));
+                send(live(0x5E, 7.2, t));
+            }
+            for r in missing {
+                send(r);
+            }
+            let before = (trip.summary(), stats.summary());
+            // A real zero is still a reading: it only advances the time here.
+            trip.feed(&live(0x05, 0.0, 6));
+            stats.feed(&live(0x05, 0.0, 6));
+            trip.feed(&live(0x05, 0.0, 7));
+            stats.feed(&live(0x05, 0.0, 7));
+            let after = (trip.summary(), stats.summary());
+            for (a, b) in [(&before.0, &after.0), (&before.1, &after.1)] {
+                assert!(number(a, "distanceKm") > 0.0, "{a}");
+                assert_eq!(a["distanceKm"], b["distanceKm"], "{b}");
+                assert_eq!(a["fuelLitres"], b["fuelLitres"], "{b}");
+                assert_eq!(a["drivingSeconds"], b["drivingSeconds"], "{b}");
+            }
+            // The next real readings count again, whatever the speed before.
+            for t in 8..12 {
+                for (pid, value) in [(0x0D, 200.0), (0x0C, 0.0)] {
+                    trip.feed(&live(pid, value, t));
+                    stats.feed(&live(pid, value, t));
+                }
+            }
+            assert!(
+                number(&trip.summary(), "distanceKm") > number(&after.0, "distanceKm"),
+                "{}",
+                trip.summary()
+            );
+            assert!(
+                number(&stats.summary(), "distanceKm") > number(&after.1, "distanceKm"),
+                "{}",
+                stats.summary()
+            );
         }
     }
 

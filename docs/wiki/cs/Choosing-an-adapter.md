@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # Výběr adaptéru
 
 Adaptér je zástrčka mezi diagnostickou zásuvkou auta a vaším počítačem nebo telefonem. Který se hodí, záleží na
@@ -43,7 +43,7 @@ porovná, co adaptér *hlásí*, s tím, jak se *chová*. Caruspex do adaptéru 
 Adaptéry OBDLink mají čip STN, který umí všechno, co ELM327, a ještě víc. Caruspex se jím ptá až na 24 živých hodnot
 najednou místo 6 a některé modely dosáhnou na další karosářské sítě Fordu (MS-CAN) a General Motors (SW-CAN).
 
-> Na iPhonu umí verze z TestFlightu použít **OBDLink MX+**, se skutečným to ale zatím nebylo vyzkoušeno. **OBDLink LX s iPhonem v Caruspexu nefunguje**, protože používá klasický Bluetooth. OBDLink CX používá Bluetooth LE.
+> Na iPhonu umí verze z TestFlightu použít **OBDLink MX+**. **OBDLink LX s iPhonem v Caruspexu nefunguje**, protože používá klasický Bluetooth. OBDLink CX používá Bluetooth LE.
 
 ## Co nefunguje
 

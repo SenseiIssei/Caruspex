@@ -16,6 +16,8 @@
 //! because many ELM327 clones handle ATCEA badly or not at all.
 //! Afterwards the default OBD addressing is restored.
 
+use std::time::Duration;
+
 use caruspex_data::dtc::{decode_dtc, lookup_dtc};
 use caruspex_data::ecu_addresses::{BMW_TESTER, EcuDefinition, wide_unit};
 use caruspex_data::failure_types::failure_type_text;
@@ -1414,6 +1416,31 @@ impl<'a> Uds<'a> {
         self.exchange(&[0x3E, 0x00], SHORT_REQUEST_MS).answered
     }
 
+    /// How long the selected unit takes for a short answer, the shortest of
+    /// three tries. The digit behind the request keeps the adapter from
+    /// waiting for more answers, which takes longer than the answer itself;
+    /// without it the time would be the one of the adapter.
+    fn answer_time(&mut self) -> Option<u32> {
+        if self.extended.is_some() || !self.elm.answer_count_hint() {
+            return None;
+        }
+        let mut best = None;
+        for _ in 0..3 {
+            let start = now_ms();
+            let r = self.elm.send("3E001", SHORT_REQUEST_MS);
+            let took = u32::try_from(now_ms() - start).ok()?;
+            let answered = r
+                .lines
+                .iter()
+                .any(|l| l.contains("7E00") || l.contains("7F3E"));
+            if r.status != ElmStatus::Ok || !answered {
+                return best;
+            }
+            best = Some(best.map_or(took, |b: u32| b.min(took)));
+        }
+        best
+    }
+
     /// 19 02 with the given status mask (0xFF: everything the ECU reports).
     /// `Err` also when a part of the list got lost twice.
     pub fn read_dtcs(&mut self, status_mask: u8) -> Result<Vec<UdsDtc>, String> {
@@ -1641,6 +1668,77 @@ impl Drop for Uds<'_> {
             self.restore_default();
         }
     }
+}
+
+/// What [`unit_times`] found out about one unit.
+#[derive(Clone, Copy, Debug)]
+pub struct UnitTimes {
+    /// From the last request to all units to the question this one answered.
+    pub silent: Duration,
+    /// The questions it let pass before.
+    pub ignored: usize,
+    /// Milliseconds to a short answer, the way through the adapter included.
+    /// `None`: this adapter does not let it be measured.
+    pub answer_ms: Option<u32>,
+}
+
+/// Asks one unit until it answers, and then how fast it does. `None` when it
+/// says nothing until `limit` after the last request to all units, or when the
+/// adapter fails. What a unit ignores while it is silent does not make it
+/// silent for longer (issue 427).
+pub fn unit_times(
+    elm: &mut Elm327,
+    def: &EcuDefinition,
+    limit: Duration,
+    cancelled: &dyn Fn() -> bool,
+) -> Option<UnitTimes> {
+    let shortened = at_ok(elm, SCAN_WAIT);
+    let mut times = None;
+    let mut ignored = 0;
+    {
+        let mut uds = Uds::with_both_widths(elm);
+        if uds.select(def).is_ok() {
+            while !cancelled() && !uds.elm.link_lost() {
+                let Some(silent) = uds.elm.since_broadcast().filter(|&t| t < limit) else {
+                    break;
+                };
+                // A raw CAN interface waits a second for the answer to a
+                // single question, but not when asked this way.
+                let mut one = [def.clone()];
+                let answered = match find_present_ecus(uds.elm, &mut one, Some(cancelled)) {
+                    Some(found) => found[0],
+                    None => {
+                        // Some units ignore 3E, as in the scan.
+                        let question: &[u8] = if ignored % 2 == 0 {
+                            &[0x3E, 0x00]
+                        } else {
+                            &[0x22, 0xF1, 0x87]
+                        };
+                        let ex = uds.exchange(question, SHORT_REQUEST_MS);
+                        if ex.not_asked {
+                            break;
+                        }
+                        ex.answered
+                    }
+                };
+                if answered {
+                    let answer_ms = uds.answer_time();
+                    times = Some(UnitTimes {
+                        silent,
+                        ignored,
+                        answer_ms,
+                    });
+                    break;
+                }
+                ignored += 1;
+                sleep_ms(50);
+            }
+        }
+    }
+    if shortened {
+        at_ok(elm, "ATST64"); // the value Elm327::connect sets
+    }
+    times
 }
 
 /// BMW over ENET: the diagnostic addresses that answer one 22 F18C (serial

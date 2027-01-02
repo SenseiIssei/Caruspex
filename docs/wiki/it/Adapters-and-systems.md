@@ -69,7 +69,7 @@ Su un iPhone e su un computer Caruspex aspetta queste cifre fino a 30 secondi. I
 
 ## Limiti noti
 
-- **OBDLink MX+ su iPhone**: solo con la versione di TestFlight e non ancora provato con uno vero, vedi [Telefoni e tablet](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink MX+ su iPhone**: solo con la versione di TestFlight, vedi [Telefoni e tablet](Phones-and-tablets.md#iphone-and-ipad).
 - **OBDLink LX su iPhone**: non è possibile. Usa il Bluetooth classico, che Apple apre solo agli adattatori approvati.
 - **K+DCAN**: solo la modalità linea K, non la D-CAN.
 - **CAN FD**: solo tramite SocketCAN, J2534 e candleLight.
