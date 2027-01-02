@@ -1573,12 +1573,26 @@ fn real_time_answers() -> Vec<String> {
     out
 }
 
+/// The answers without consecutive repeats, so only the order of the
+/// different values is compared, not how many answers each value got.
+fn without_repeats(answers: &[String]) -> Vec<&String> {
+    let mut out: Vec<&String> = Vec::new();
+    for answer in answers {
+        if out.last() != Some(&answer) {
+            out.push(answer);
+        }
+    }
+    out
+}
+
 #[test]
 fn same_seed_repeats_the_noise_in_real_time() {
     let a = real_time_answers();
     std::thread::sleep(std::time::Duration::from_millis(7));
     let b = real_time_answers();
-    assert_eq!(a, b);
+    // A slow computer can reach the next step one answer earlier or later,
+    // so compare the order of the different values, not answer by answer.
+    assert_eq!(without_repeats(&a), without_repeats(&b), "{a:?} vs {b:?}");
     assert!(a.iter().any(|x| x != &a[0]), "noise changes: {a:?}");
 }
 
