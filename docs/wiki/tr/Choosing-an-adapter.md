@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # Adaptör seçimi
 
 Adaptör, aracın teşhis soketi ile bilgisayarınız veya telefonunuz arasındaki ara parçadır. Hangisinin uyacağı **araca** ve
@@ -45,7 +45,7 @@ OBDLink adaptörlerinde, bir ELM327'nin bildiği her şeyi ve daha fazlasını b
 seferde 6 yerine 24'e kadar canlı değer sorar; bazı modeller Ford'un (MS-CAN) ve General Motors'un (SW-CAN) ek gövde
 ağlarına da ulaşır.
 
-> iPhone'da TestFlight sürümü **OBDLink MX+** kullanabilir, ama bu gerçeğiyle henüz denenmedi. **OBDLink LX, Caruspex'te iPhone ile çalışmaz**, çünkü klasik Bluetooth kullanır. OBDLink CX ise Bluetooth LE kullanır.
+> iPhone'da TestFlight sürümü **OBDLink MX+** kullanabilir. **OBDLink LX, Caruspex'te iPhone ile çalışmaz**, çünkü klasik Bluetooth kullanır. OBDLink CX ise Bluetooth LE kullanır.
 
 ## Ne çalışmaz
 

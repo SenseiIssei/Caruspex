@@ -64,7 +64,7 @@ iPhone과 컴퓨터에서 Caruspex는 이 숫자를 최대 30초까지 기다립
 
 ## 알려진 한계
 
-- **iPhone에서 OBDLink MX+**: TestFlight 버전에서만 되며, 실제 제품으로는 아직 테스트하지 않았습니다. [휴대폰과 태블릿](Phones-and-tablets.md#iphone-and-ipad)을 참고하세요.
+- **iPhone에서 OBDLink MX+**: TestFlight 버전에서만 됩니다. [휴대폰과 태블릿](Phones-and-tablets.md#iphone-and-ipad)을 참고하세요.
 - **iPhone에서 OBDLink LX**: 쓸 수 없습니다. 클래식 Bluetooth를 쓰는데, Apple은 승인한 어댑터에만 이를 허용합니다.
 - **K+DCAN**: K-Line 모드만 되고 D-CAN은 안 됩니다.
 - **CAN FD**: SocketCAN, J2534, candleLight로만 됩니다.

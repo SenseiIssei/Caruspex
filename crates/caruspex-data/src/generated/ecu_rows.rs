@@ -132,7 +132,7 @@ pub(crate) static ECU_ROWS: &[EcuRow] = &[
     EcuRow { family: "FORD", request: 0x723, response: 0x72B, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("BECMB / EPM", "BECMB / EPM") },  // Mustang Mach-E; mme-record; nepeat Fusion Energi 2018 (answered there; BECMB on the Mach-E and EPM on the Fusion)
     EcuRow { family: "FORD", request: 0x733, response: 0x73B, extended29: false, extended_address: -1, kind: K::Climate, name: Text::new("Klimaanlage", "Climate control") },  // Mustang Mach-E; mme-record
     EcuRow { family: "FORD", request: 0x737, response: 0x73F, extended29: false, extended_address: -1, kind: K::Airbag, name: Text::new("Airbag (RCM)", "Airbag (RCM)") },  // Mustang Mach-E; mme-record; nepeat Fusion Energi 2018 (answered there on pins 3 and 11)
-    EcuRow { family: "FORD", request: 0x724, response: 0x72C, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("SCCM", "SCCM") },  // Mustang Mach-E; mme-record
+    EcuRow { family: "FORD", request: 0x724, response: 0x72C, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("SCCM", "SCCM") },  // Mustang Mach-E; mme-record; F-150 2017 (answered there)
     EcuRow { family: "FORD", request: 0x725, response: 0x72D, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("WACM", "WACM") },  // Mustang Mach-E; mme-record
     EcuRow { family: "FORD", request: 0x727, response: 0x72F, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("ACM", "ACM") },  // Mustang Mach-E; mme-record; nepeat Fusion Energi 2018 (answered there)
     EcuRow { family: "FORD", request: 0x731, response: 0x739, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("RFA", "RFA") },  // Mustang Mach-E; mme-record
@@ -143,7 +143,7 @@ pub(crate) static ECU_ROWS: &[EcuRow] = &[
     EcuRow { family: "FORD", request: 0x750, response: 0x758, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("PACM", "PACM") },  // Mustang Mach-E; mme-record
     EcuRow { family: "FORD", request: 0x754, response: 0x75C, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("TCU", "TCU") },  // Mustang Mach-E; mme-record; nepeat Fusion Energi 2018 (update file)
     EcuRow { family: "FORD", request: 0x762, response: 0x76A, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("SCMF", "SCMF") },  // Mustang Mach-E; mme-record
-    EcuRow { family: "FORD", request: 0x765, response: 0x76D, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("OCS", "OCS") },  // Mustang Mach-E; mme-record
+    EcuRow { family: "FORD", request: 0x765, response: 0x76D, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("OCS", "OCS") },  // Mustang Mach-E; mme-record; F-150 2017 (answered there)
     EcuRow { family: "FORD", request: 0x775, response: 0x77D, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("RGTM", "RGTM") },  // Mustang Mach-E; mme-record
     EcuRow { family: "FORD", request: 0x783, response: 0x78B, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("DSP", "DSP") },  // Mustang Mach-E; mme-record
     EcuRow { family: "FORD", request: 0x7A1, response: 0x7A9, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("GFM", "GFM") },  // Mustang Mach-E; mme-record
@@ -159,7 +159,7 @@ pub(crate) static ECU_ROWS: &[EcuRow] = &[
     EcuRow { family: "FORD", request: 0x736, response: 0x73E, extended29: false, extended_address: -1, kind: K::Parking, name: Text::new("Einparkhilfe", "Parking aid") },  // nepeat Fusion Energi 2018 (SAPP; answered there)
     EcuRow { family: "FORD", request: 0x711, response: 0x719, extended29: false, extended_address: -1, kind: K::Gearbox, name: Text::new("Elektronischer Wählhebel", "Electronic shift module") },  // nepeat Fusion Energi 2018 (TRCM; update file)
     EcuRow { family: "FORD", request: 0x7D5, response: 0x7DD, extended29: false, extended_address: -1, kind: K::Infotainment, name: Text::new("DACMC", "DACMC") },  // nepeat Fusion Energi 2018 (update file)
-    EcuRow { family: "FORD", request: 0x751, response: 0x759, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("RFR", "RFR") },  // nepeat Fusion Energi 2018 (update file)
+    EcuRow { family: "FORD", request: 0x751, response: 0x759, extended29: false, extended_address: -1, kind: K::Other, name: Text::new("RFR", "RFR") },  // nepeat Fusion Energi 2018 (update file); F-150 2017 (answered there)
     EcuRow { family: "FORD", request: 0x745, response: 0x74D, extended29: false, extended_address: -1, kind: K::Battery, name: Text::new("Hochvoltbatterie", "High voltage battery") },  // Escape Hybrid 2005 to 2007; OBDb
     EcuRow { family: "MAZDA", request: 0x7E0, response: 0x7E8, extended29: false, extended_address: -1, kind: K::Engine, name: Text::new("Motorsteuerung (PCM)", "Powertrain control (PCM)") },  // opendbc; OBDb
     EcuRow { family: "MAZDA", request: 0x7E1, response: 0x7E9, extended29: false, extended_address: -1, kind: K::Gearbox, name: Text::new("Getriebesteuerung (TCM)", "Transmission control (TCM)") },  // opendbc; OBDb

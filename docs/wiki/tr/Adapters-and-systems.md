@@ -70,7 +70,7 @@ iPhone'da ve bilgisayarda Caruspex bu haneleri 30 saniyeye kadar bekler. Adımla
 
 ## Bilinen sınırlar
 
-- **iPhone'da OBDLink MX+**: yalnızca TestFlight sürümüyle ve gerçeğiyle henüz denenmedi, bkz. [Telefonlar ve tabletler](Phones-and-tablets.md#iphone-and-ipad).
+- **iPhone'da OBDLink MX+**: yalnızca TestFlight sürümüyle, bkz. [Telefonlar ve tabletler](Phones-and-tablets.md#iphone-and-ipad).
 - **iPhone'da OBDLink LX**: mümkün değil. Klasik Bluetooth kullanır ve Apple bunu yalnızca onaylı adaptörlere açar.
 - **K+DCAN**: yalnızca K-hattı modu, D-CAN değil.
 - **CAN FD**: yalnızca SocketCAN, J2534 ve candleLight üzerinden.
