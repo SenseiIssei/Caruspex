@@ -1462,5 +1462,29 @@
       "id": "Rantai yang saling membaca secara melingkar tidak dijalankan: %1",
       "he": "שרשראות שקוראות זו את זו במעגל אינן פועלות: %1"
     }
+  },
+  {
+    "context": "caruspex::GaragePage",
+    "de": "Dieser Wert ist ein Text, eine Kette braucht eine Zahl.",
+    "en": "This value is a text, a chain needs a number.",
+    "tr": {
+      "es": "Este valor es un texto, una cadena necesita un número.",
+      "fr": "Cette valeur est un texte, une chaîne a besoin d'un nombre.",
+      "pt": "Este valor é um texto, uma cadeia precisa de um número.",
+      "it": "Questo valore è un testo, una catena richiede un numero.",
+      "nl": "Deze waarde is een tekst, een keten heeft een getal nodig.",
+      "pl": "Ta wartość jest tekstem, a łańcuch potrzebuje liczby.",
+      "cs": "Tato hodnota je text, řetězec potřebuje číslo.",
+      "ru": "Это значение является текстом, а цепочке нужно число.",
+      "uk": "Це значення є текстом, а ланцюжку потрібне число.",
+      "tr": "Bu değer bir metindir, bir zincir için bir sayı gerekir.",
+      "ar": "هذه القيمة نص، والسلسلة تحتاج إلى رقم.",
+      "zh": "此值是文本，链需要数字。",
+      "ja": "この値はテキストです。チェーンには数値が必要です。",
+      "ko": "이 값은 텍스트이며, 체인에는 숫자가 필요합니다.",
+      "hi": "यह मान पाठ है, श्रृंखला के लिए एक संख्या चाहिए।",
+      "id": "Nilai ini adalah teks, rantai membutuhkan angka.",
+      "he": "ערך זה הוא טקסט, ושרשרת זקוקה למספר."
+    }
   }
 ]
