@@ -60,7 +60,8 @@ LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
 # 7867 KB: catalogs without keys, and a smaller font for codes and values.
 # 7428 KB on 1 January 2027: the new pages since then, last the names of the
 # frequent manufacturer values in every language.
-TOTAL = ("the whole build", 7488 * KB, None)
+# 7488 KB on 2 January 2027: the menu bar of macOS, mostly its words in every language.
+TOTAL = ("the whole build", 7520 * KB, None)
 # The demo build for a plain browser (build:demo) with the demo backend and a
 # core catalog per language: 21837 KB, down from 29.4 MB since the English texts
 # are in it once.
