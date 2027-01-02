@@ -90,7 +90,7 @@ mod tests {
 
     #[test]
     fn every_catalog_unpacks() {
-        for info in caruspex_i18n::languages() {
+        for info in caruspex_i18n::languages().iter().filter(|i| i.complete) {
             let code = info.code;
             let none = matches!(info.id, Language::German | Language::English);
             assert_eq!(unpack(ui_catalog(code)).is_empty(), none, "{code}");

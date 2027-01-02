@@ -19,6 +19,8 @@ pełne skanowanie zostaje w [garażu](Garage-and-backup.md) i jest porównywane 
 
 - **Sterownik, który nie odpowiada**, może po prostu nie być zamontowany albo śpi. Niektóre sterowniki milczą przez około pięć sekund po pytaniu
   skierowanym do wszystkich sterowników. Jeśli brakuje któregoś, który powinien tam być, Caruspex czeka i pyta go jeszcze raz.
+- **Czas odpowiedzi i milczenie**: gdy sterownik odpowiedział dopiero na ponowne pytanie, jego szczegóły mogą pokazywać, jak długo
+  milczał i jak szybko odpowiada, łącznie z czasem, którego potrzebuje adapter. To milczenie nie jest usterką.
 - **Sterownik, który odmawia**, jest pokazywany jako "nie do odczytu", nigdy jako "brak usterek". Wynik wymienia sterowniki, których nie udało się odczytać.
 - **Gdy połączenie się urwie** w trakcie skanu, dalsze sterowniki są pokazywane jako "nie pytano", a nie jako "niezamontowany".
 - **Auta bez CAN** często pozwalają układowi ELM327 dotrzeć tylko do silnika. Usterki silnika, wartości na żywo i gotowość nadal tam działają.

@@ -15,12 +15,15 @@
 // the source itself. A text missing in a catalog shows in English, the way
 // the Rust core falls back.
 
+import extraLanguages from "./generated/extra-languages.json";
 import languageCodes from "./generated/languages.json";
 
 export interface LanguageInfo {
   code: string;
   nativeName: string;
   rightToLeft: boolean;
+  // Came later: a text may be missing and then shows in English.
+  extra?: boolean;
 }
 
 // Same order and names as core/Lang.cpp, so the settings list matches.
@@ -45,6 +48,7 @@ export const LANGUAGES: readonly LanguageInfo[] = [
   { code: "ko", nativeName: "한국어", rightToLeft: false },
   { code: "hi", nativeName: "हिन्दी", rightToLeft: false },
   { code: "id", nativeName: "Bahasa Indonesia", rightToLeft: false },
+  ...(extraLanguages as LanguageInfo[]),
 ];
 
 type Entry = string | string[];
@@ -57,6 +61,7 @@ interface EnglishFile {
 const loaders = import.meta.glob<{ default: Catalog | EnglishFile }>([
   "./generated/*.json",
   "!./generated/languages.json",
+  "!./generated/extra-languages.json",
   "!./generated/core-*.json",
 ]);
 
@@ -85,16 +90,22 @@ export function locale(): string {
   return active;
 }
 
+// Older or wider codes a system may use: Hebrew, Norwegian, Filipino, Serbian.
+const OTHER_CODES: Record<string, string> = { iw: "he", no: "nb", nn: "nb", tl: "fil", sr: "sr-Cyrl" };
+
 // Resolves "auto" against the system language, like effectiveLanguage() in
 // Settings.cpp: the system language when Caruspex has it, English otherwise.
 export function effectiveLanguage(setting: string): string {
   if ((languageCodes as string[]).includes(setting)) return setting;
   const system = (typeof navigator !== "undefined" ? navigator.language : "en").toLowerCase();
+  // With a script or region of its own: "pt-PT", "sr-Latn-RS".
+  const own = (languageCodes as string[]).find((code) => code.includes("-") && `${system.replaceAll("_", "-")}-`.startsWith(`${code.toLowerCase()}-`));
+  if (own) return own;
   const [raw = "en", ...rest] = system.split(/[-_]/);
   // Traditional in Taiwan, Hong Kong and Macau, unless the script is named.
   if (raw === "zh" && ["hant", "tw", "hk", "mo"].includes(rest.find((part) => /^(hans|hant|tw|hk|mo)$/.test(part)) ?? "")) return "zh-Hant";
   // Android and older systems still call Hebrew "iw".
-  const base = raw === "iw" ? "he" : raw;
+  const base = OTHER_CODES[raw] ?? raw;
   return (languageCodes as string[]).includes(base) ? base : "en";
 }
 
@@ -128,10 +139,17 @@ export async function setLanguage(code: string): Promise<void> {
 // Index of the plural form, in the order Qt keeps the forms per language
 // (see TRANSLATING.md): 1 form for zh, ja, ko, id; 2 (one, other) for most;
 // 3 (one, few, many) for pl, cs, ru, uk; 6 (zero, one, two, few, many,
-// other) for ar.
+// other) for ar. The later languages list all their forms in the order zero,
+// one, two, few, many, other.
+const FORMS = ["zero", "one", "two", "few", "many", "other"];
+
 function pluralIndex(n: number, forms: number): number {
   if (forms <= 1) return 0;
   const category = plurals.select(n);
+  if ((extraLanguages as LanguageInfo[]).some((l) => l.code === active)) {
+    const own = FORMS.filter((form) => (plurals.resolvedOptions().pluralCategories as string[]).includes(form));
+    return Math.min(own.indexOf(category), forms - 1);
+  }
   if (forms === 6) {
     const order = ["zero", "one", "two", "few", "many", "other"];
     const i = order.indexOf(category);

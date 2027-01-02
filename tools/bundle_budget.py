@@ -17,6 +17,7 @@ kilobytes. How to look at what is in a chunk is in docs/performance.md.
 from __future__ import annotations
 
 import argparse
+import glob
 import gzip
 import os
 import re
@@ -44,7 +45,9 @@ KB = 1024
 # of older versions are converted to chain stages when the Garage or a backup loads.
 # 621 KB (209 KB gzip) the same day: the worker re-reads chained standard PIDs after a Garage chain change,
 # and the Home tiles and gauges show a removed or switched-off value as missing.
-ENTRY_JS = ("the entry chunk", 621 * KB, 209 * KB)
+# 600 KB (202 KB gzip) on 2 January 2027 with 54 more languages in the list: the page of all control units
+# and the service, fill-up and manual car dialogs of the Garage load when they are opened.
+ENTRY_JS = ("the entry chunk", 603 * KB, 204 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
@@ -58,7 +61,11 @@ LAZY_DEMO = ("a chunk of the demo build", 2400 * KB, 640 * KB)
 # chosen language is ever loaded. On 29 December 2026 the keys moved into the
 # English catalog, once for all: 277 KB (75 KB gzip) became 239 KB (45 KB gzip)
 # for hi, en is 123 KB (48 KB gzip).
-LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
+# 290 KB (54 KB gzip) for hi on 2 January 2027, with the menu bar of macOS: the next
+# page would not have fitted, and scripts of three bytes a letter should not be
+# squeezed (Telugu had words run together for it). Only the chosen language is loaded.
+# 339 KB for my later that day; written out in full it would have been 354 KB.
+LANGUAGE = ("a language catalog", 400 * KB, 80 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.
@@ -69,7 +76,9 @@ LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
 # 7428 KB on 1 January 2027: the new pages since then, last the names of the
 # frequent manufacturer values in every language.
 # 7488 KB on 2 January 2027: the menu bar of macOS, mostly its words in every language.
-TOTAL = ("the whole build", 7520 * KB, None)
+# 7519 KB later that day, without the later languages: the list of them and the
+# small chunks of pages that load when they are opened.
+TOTAL = ("the whole build", 7600 * KB, None)
 # The demo build for a plain browser (build:demo) with the demo backend and a
 # core catalog per language: 21837 KB, down from 29.4 MB since the English texts
 # are in it once.
@@ -79,8 +88,13 @@ TOTAL_DEMO = ("the whole demo build", 24 * 1024 * KB, None)
 # in the demo build, the demo backend with its fault code table.
 NOT_AT_START = re.compile(r"/assets/(mock|dtc|catalog|scene|core-)[-.]")
 # Chunks of the demo backend, which the app build must not contain at all.
-DEMO_ONLY = re.compile(r"^assets/(mock|dtc-brands|catalog|core-[a-z]{2})-")
+DEMO_ONLY = re.compile(r"^assets/(mock|dtc-brands|catalog|core-[A-Za-z]{2,4})-")
 LANGUAGE_CHUNK = re.compile(r"^assets/[a-z]{2}-[\w-]+\.js$")
+# The later languages (translations/<code>/language.json) are counted apart
+# from the whole build: each one only has to keep to LANGUAGE, and no more than
+# the chosen one is ever loaded.
+EXTRA = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob(os.path.join(ROOT, "translations", "*", "language.json")))
+EXTRA_CHUNK = re.compile(rf"^assets/(core-)?(?:{'|'.join(map(re.escape, EXTRA)) or '-'})-[\w-]{{8}}\.js$")
 
 
 def gzipped(data: bytes) -> int:
@@ -112,7 +126,7 @@ def main() -> int:
             problems.append(f"{preloaded} is loaded at start; it belongs in a chunk of its own (a dynamic import).")
 
     rows = []
-    total = 0
+    total = extra = 0
     for folder, _dirs, files in os.walk(args.dist):
         for name in files:
             path = os.path.join(folder, name)
@@ -120,7 +134,11 @@ def main() -> int:
             if rel.endswith(".map"):
                 continue  # source maps of a local analysis build are not shipped
             size = os.path.getsize(path)
-            total += size
+            later = EXTRA_CHUNK.match(rel)
+            if later:
+                extra += size
+            else:
+                total += size
             if not args.demo and DEMO_ONLY.search(rel):
                 problems.append(
                     f"{rel} belongs to the demo backend; the app build must not contain it (see app/src/api/index.ts)."
@@ -131,7 +149,7 @@ def main() -> int:
                 data = f.read()
             if rel in entry:
                 what = ENTRY_JS if rel.endswith(".js") else ENTRY_CSS
-            elif LANGUAGE_CHUNK.match(rel):
+            elif LANGUAGE_CHUNK.match(rel) or (later and not later[1]):
                 what = LANGUAGE
             else:
                 what = LAZY_DEMO if args.demo else LAZY
@@ -149,7 +167,9 @@ def main() -> int:
     largest = max((r for r in rows if r[0] not in entry), key=lambda r: r[1], default=None)
     if largest:
         print(f"bundle budget: largest later chunk {largest[0]} {human(largest[1])}, whole build {human(total)}")
-    languages = [r for r in rows if LANGUAGE_CHUNK.match(r[0])]
+    if extra:
+        print(f"bundle budget: {len(EXTRA)} later languages {human(extra)}, counted apart")
+    languages = [r for r in rows if r[3] is LANGUAGE]
     if languages:
         biggest = max(languages, key=lambda r: r[1])
         print(f"bundle budget: largest language catalog {biggest[0]} {human(biggest[1])} ({human(biggest[2])} gzip)")

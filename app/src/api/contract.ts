@@ -123,6 +123,8 @@ export interface Commands {
   // Downloads the release check_for_update found, checks its signature and
   // installs it; progress comes as update_progress. Rejects with a message.
   install_update: Cmd<None, UpdateOutcome>;
+  // Android: its switch that lets Caruspex open the installer.
+  open_install_settings: Cmd<None, void>;
   open_url: Cmd<{ url: string }, void>;
   // The page of the system settings where an adapter is paired or its Wi-Fi
   // is joined. Windows and macOS only (hasSettingsPages in lib/platform.ts).

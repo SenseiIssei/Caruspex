@@ -28,7 +28,7 @@ import "../pages/TunePage.css";
 import "../pages/BatteryPage.css";
 import "../pages/EvPage.css";
 import StatsPage from "../pages/StatsPage";
-import EcuPage from "../pages/EcuPage";
+import EcuPage from "../pages/EcuGate";
 import ScanPage from "../pages/ScanPage";
 import ThrottlePage from "../pages/ThrottlePage";
 import KklToolsPage from "../pages/KklToolsPage";
