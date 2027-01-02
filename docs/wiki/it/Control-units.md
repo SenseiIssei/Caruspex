@@ -20,6 +20,9 @@ di più. Ogni scansione completa viene conservata nel [garage](Garage-and-backup
 
 - **Una centralina che non risponde** può semplicemente non essere montata, oppure è in riposo. Alcune centraline restano zitte per circa cinque secondi
   dopo una domanda rivolta a tutte le centraline. Se ne manca una che dovrebbe esserci, Caruspex aspetta e la interroga ancora una volta.
+- **Tempo di risposta e silenzio**: quando una centralina ha risposto solo dopo essere stata interrogata di nuovo, i suoi dettagli
+  possono mostrare per quanto tempo è rimasta zitta e quanto rapidamente risponde, compreso il tempo che serve all'adattatore.
+  Questo silenzio non è un errore.
 - **Una centralina che rifiuta** viene mostrata come "non leggibile", mai come "nessun errore". Il risultato elenca le centraline che non è stato possibile leggere.
 - **Quando il collegamento si interrompe** durante una scansione, le centraline successive vengono mostrate come "non interrogata", non come "non montata".
 - Nelle **auto senza CAN** un ELM327 spesso arriva solo al motore. Gli errori del motore, i valori in tempo reale e la prontezza lì funzionano comunque.
