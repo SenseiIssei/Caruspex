@@ -38,7 +38,9 @@ KB = 1024
 # 617 KB (207 KB gzip) the same day: fuel prices by country in the trip computer.
 # 605.3 KB (203 KB gzip) on 1 January 2027 with main and the Garage backup loading when used;
 # the limit leaves about 4 KB of room.
-ENTRY_JS = ("the entry chunk", 610 * KB, 208 * KB)
+# Later on 1 January 2027, after merging main: 604 KB (203 KB gzip); the limit is 606 KB,
+# about 2 KB of room.
+ENTRY_JS = ("the entry chunk", 606 * KB, 208 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
