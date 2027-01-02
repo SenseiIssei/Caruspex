@@ -62,3 +62,12 @@ Collection runs in the background of the app whenever the car is connected, rega
 The gauge shows empty before the tank is empty. Caruspex remembers the most fuel that ever came after that. Both values are in the note tab of the car, and a backup contains them. After changing the gauge reading at empty or the source of the fuel level, please check whether the reserve is still right.
 
 This is no guarantee. The car can stop sooner, and a fuel pump that runs dry gets damaged. Refuel in time.
+
+## Limits of the fuel gauge
+
+Near the top or the bottom of the tank, some fuel gauges stop rising or are not reliable, and the shown fuel level does not say so. The reserve section in the note tab of the car has two more optional values:
+
+- **The gauge stops at … %**: at this level and above, the optional tile **Fuel level with below empty** shows **> N %**, where N is this value.
+- **Reliable from … %**: below this level, that tile is yellow and shows the fuel level with **?**.
+
+Enter the fuel level in the percent that you see. These values work with and without a calibration curve. Leave a field empty, and the tile does not show that state. Below empty, the tile is red. The normal fuel level tile stays as it is, and a backup contains both values.

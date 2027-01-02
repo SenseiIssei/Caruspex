@@ -682,6 +682,10 @@ export interface Events {
   // request and kind of the unit being asked right now.
   uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind; bus?: string };
   uds_ecu_result: { row: UdsEcuRow };
+  // Behind the scan, for a unit that did not answer at first. answerMs: to a
+  // short answer, the way through the adapter included. silentMs: without an
+  // answer after a request to all units, 0: none. null: not known.
+  uds_unit_times: { request: number; response: number; answerMs: number | null; silentMs: number | null };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
   // otherBus: what this adapter does not reach at this car (a Ford has units on
