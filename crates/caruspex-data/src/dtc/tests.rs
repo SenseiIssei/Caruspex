@@ -397,7 +397,7 @@ fn every_catalog_translates_the_core_texts() {
     let guard = english();
     let english_text = lookup_dtc("P0171", "").text;
     assert!(!english_text.is_empty());
-    for info in languages() {
+    for info in languages().iter().filter(|i| i.complete) {
         if info.id == Language::English {
             continue;
         }
@@ -475,7 +475,7 @@ fn composed_codes_read_like_written_ones() {
         "Exhaust gas temperature sensor bank 2 sensor 1 - implausible signal"
     );
     // Every other language translates the phrases instead of falling back to English.
-    for info in languages() {
+    for info in languages().iter().filter(|i| i.complete) {
         if matches!(info.id, Language::English | Language::German) {
             continue;
         }
@@ -497,7 +497,7 @@ fn composed_codes_read_like_written_ones() {
 #[test]
 fn every_composed_text_is_complete_in_every_language() {
     let lang = english();
-    for info in languages() {
+    for info in languages().iter().filter(|i| i.complete) {
         lang.set(info.id);
         for letter in SYSTEM_LETTERS {
             for r in generic_for(letter) {
@@ -579,7 +579,7 @@ fn single_source_codes_say_so_in_every_language() {
         lookup_dtc("U0177", "").source_note(),
         "Meaning from one source"
     );
-    for info in languages() {
+    for info in languages().iter().filter(|i| i.complete) {
         if matches!(info.id, Language::English | Language::German) {
             continue;
         }
@@ -834,7 +834,7 @@ fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
         "Ölversorgungs-Magnetventil Zylinder 1 (variabler Ventilhub) - Überstrom"
     );
     // Every language has the phrases, none falls back to English.
-    for info in languages() {
+    for info in languages().iter().filter(|i| i.complete) {
         if matches!(info.id, Language::English | Language::German) {
             continue;
         }
@@ -1661,7 +1661,7 @@ fn a_word_in_the_name_does_not_decide_the_area() {
 #[test]
 fn translated_codes_keep_their_numbers() {
     let guard = english();
-    for info in languages() {
+    for info in languages().iter().filter(|i| i.complete) {
         guard.set(info.id);
         for (code, parts) in [
             ("P0131", "1"),

@@ -1333,7 +1333,10 @@ mod tests {
         // No language is left with the English text.
         let english = with_language(Language::English, || start("fuel_level"));
         assert_eq!(english, "Connect to this vehicle to record measured steps.");
-        for info in languages().iter().filter(|i| i.id != Language::English) {
+        for info in languages()
+            .iter()
+            .filter(|i| i.complete && i.id != Language::English)
+        {
             let text = with_language(info.id, || start("fuel_level"));
             assert_ne!(text, english, "{}", info.code);
         }

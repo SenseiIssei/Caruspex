@@ -138,11 +138,25 @@ not affected.
   settings.
 - **CAN interfaces on the USB socket** of the phone, and **network cables**
   (ENET, DoIP) on a USB network adapter. Both have a way over Wi-Fi, see above.
-- The app does not install updates itself on Android, that would need a
-  permission of its own. It shows that a newer version exists, and the button
-  lets the browser load the APK; Android installs it when the file is opened.
-  It says nothing until the APK is in the release. Installed from F-Droid it
-  does none of this.
+
+## Updates inside the app
+
+The update button loads the APK into the cache of the app, checks its
+signature like on a computer (`app/src-tauri/src/update.rs`) and hands it to
+the installer of Android, which asks the user. Nothing is loaded or opened
+without a tap on the button, and not while a car is connected, because Android
+closes the app to replace it. The file goes at the next start.
+
+- **Permission:** `REQUEST_INSTALL_PACKAGES`. Android has it off until the user
+  turns it on for Caruspex; the app explains that first and opens the page with
+  the switch. Some versions of Android close the app when the switch changes,
+  then the update window comes again at the next start.
+- **Without it**, or when something fails, the browser loads the APK as before.
+- **Source:** `android.json` of the newest release, `latest.json` with only the
+  APK in it. The `Android release` job writes it after the APK is attached; until
+  then the app says nothing about that version.
+- **From a store** such as F-Droid the app neither looks for updates nor uses
+  the permission. The store shows it all the same, because it is the same APK.
 
 ## Test sheet: phone and adapter in five minutes
 
@@ -232,7 +246,8 @@ APK stays unsigned and is only kept as the build artifact `android-apk`.
 
 On a version tag, when these repository secrets exist, the APK is signed and
 attached to the GitHub release as `Caruspex-<version>-android-arm64.apk`, and
-once more under the name that stays, `Caruspex-android-arm64.apk`. The run
+once more under the name that stays, `Caruspex-android-arm64.apk`. It also gets
+the signature of the updater (`.sig`) and `android.json`, see above. The run
 shows the fingerprint of the key, it has to be the same in every version:
 
 | Secret | Content |
