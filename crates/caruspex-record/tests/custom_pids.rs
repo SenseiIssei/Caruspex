@@ -3937,11 +3937,14 @@ fn an_own_value_that_decodes_to_no_value_does_not_count_as_given() {
         readings[0].missing
             && readings[0].value.value.is_nan()
             && readings[0].value.text == "-"
-            && !readings[0].answered,
+            && readings[0].answered,
         "{readings:?}"
     );
     assert!(
-        readings[1].missing && readings[1].value.value.is_nan() && readings[1].value.text == "-",
+        readings[1].missing
+            && readings[1].value.value.is_nan()
+            && readings[1].value.text == "-"
+            && !readings[1].answered,
         "{readings:?}"
     );
     assert_eq!(
