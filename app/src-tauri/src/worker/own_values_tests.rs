@@ -3276,16 +3276,10 @@ fn the_cars_text_compares_with_its_status_number_in_a_chain() {
     let (mut worker, sink) = text_worker();
     worker.handle(Job::StartLive(vec![0x03]));
     let native = text_rows(&mut worker, &sink, 4);
-    let status = last_of(&native, 0x03)
-        .expect("demo car answers [0103]")
-        .1;
+    let status = last_of(&native, 0x03).expect("demo car answers [0103]").1;
     assert!(status.is_finite(), "{native:?}");
 
-    set_chain(
-        &mut worker,
-        "pid:0103",
-        &[&format!("INPUT() eq {status}")],
-    );
+    set_chain(&mut worker, "pid:0103", &[&format!("INPUT() eq {status}")]);
     let seen = text_rows(&mut worker, &sink, 4);
     let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
     assert_eq!(row.1, 1.0, "{seen:?}");
@@ -3324,6 +3318,7 @@ fn a_formula_reads_the_text_of_a_text_chain_end() {
     let seen = text_rows(&mut worker, &sink, 8);
     let row = last_of(&seen, i64::from(USER_KEY_BASE + 5)).expect("formula read");
     assert_eq!(row.1, 1.0, "{seen:?}");
+}
 
 #[test]
 fn a_chain_on_a_text_valued_standard_pid_is_kept_and_runs() {
