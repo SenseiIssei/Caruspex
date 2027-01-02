@@ -42,7 +42,7 @@ import { UpdateDialog } from "./UpdateDialog";
 import { ProblemHost } from "./ProblemHost";
 import { TestReportHost } from "./TestReportHost";
 import { WholeCheckHost } from "./WholeCheckHost";
-import { VehicleIdPromptHost } from "../pages/garage/dialogs";
+import { VehicleIdPromptHost } from "../pages/garage/vehicleIdPrompt";
 
 // Page search is needed only once it is opened.
 const PageSearch = lazy(() => import("./PageSearch").then((m) => ({ default: m.PageSearch })));
