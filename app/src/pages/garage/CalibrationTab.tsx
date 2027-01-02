@@ -395,6 +395,9 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
           ))}
         </Note>
       ) : null}
+      {list?.curves.some((c) => c.olderMeasurements) ? (
+        <Note icon="info" title={tr("Messungen aus älteren Versionen werden nicht mehr verwendet.")} />
+      ) : null}
 
       {/* 1. Curves card */}
       <Card title={tr("Kurven")}>
@@ -652,7 +655,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
                 checked={draft.collectors.integratedRate}
                 onChange={(v) => setDraft({ ...draft, collectors: { ...draft.collectors, integratedRate: v } })}
               >
-                {tr("Beim Fahren")}
+                {tr("Beim Fahren: Fahrten werden nur aufgezeichnet, für eine spätere oder externe Auswertung")}
               </Check>
               <Check
                 checked={draft.collectors.measuredSteps}

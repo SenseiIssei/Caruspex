@@ -2135,6 +2135,8 @@ export interface CalibrationCurveSummary {
   bytesUsed: number;
   storeFull: boolean;
   warnings?: string[];
+  /** The file holds lines of the old observation types. */
+  olderMeasurements?: boolean;
 }
 
 export interface CalibrationCurveList {

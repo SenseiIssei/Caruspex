@@ -291,9 +291,12 @@ pub(crate) struct RawDriveSample {
     pub a_mps2: Option<f64>,
 }
 
+/// The observation types written by versions 0.39.0 to 0.42.0. Their lines
+/// are a known old format: they stay in the file unchanged and are not used.
+const OLDER_TYPES: [&str; 4] = ["anchor", "step", "driving_snippet", "settled_stop"];
+
 /// Typed calibration observation payload: exactly two record types
-/// (`absolute` anchors and `relative` deltas). Older observation types are
-/// not converted and are read as damaged.
+/// (`absolute` anchors and `relative` deltas).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub(crate) enum ObservationKind {
@@ -512,6 +515,8 @@ pub(crate) struct CurveSummary {
     pub store_full: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub warnings: Vec<String>,
+    /// The file holds lines of the old observation types.
+    pub older_measurements: bool,
 }
 
 /// Total size in bytes of a directory tree.
@@ -596,6 +601,7 @@ pub(crate) fn list_curves(base: &Path, car: &str) -> (Vec<CurveSummary>, Vec<Str
             continue;
         };
         let (obs, obs_warns) = read_observations_from_dir(&p, &cfg.name);
+        let older_measurements = matches!(read_lines(&p), Ok(lines) if lines.iter().any(|l| matches!(l, Line::Older { .. })));
         let mut drives = BTreeSet::new();
         for d in raw_drive_numbers(&p) {
             drives.insert(d);
@@ -615,6 +621,7 @@ pub(crate) fn list_curves(base: &Path, car: &str) -> (Vec<CurveSummary>, Vec<Str
             bytes_used: dir_size(&p),
             store_full,
             warnings: obs_warns,
+            older_measurements,
         });
     }
     curves.sort_by(|a, b| a.config.name.cmp(&b.config.name));
@@ -680,11 +687,26 @@ pub(crate) fn has_curve(base: &Path, car: &str, name: &str) -> bool {
 /// change of another line does not remove it.
 enum Line {
     Good(Observation),
+    /// A line of one of the [`OLDER_TYPES`]. It keeps its bytes, so that a
+    /// change of another line writes it back unchanged.
+    Older {
+        bytes: Vec<u8>,
+    },
     Damaged {
         number: usize,
         bytes: Vec<u8>,
         error: String,
     },
+}
+
+/// Whether a line is a JSON object whose `type` is one of the old types.
+fn is_older_line(line: &[u8]) -> bool {
+    let Ok(Value::Object(map)) = serde_json::from_slice::<Value>(line) else {
+        return false;
+    };
+    map.get("type")
+        .and_then(Value::as_str)
+        .is_some_and(|t| OLDER_TYPES.contains(&t))
 }
 
 /// The lines of a curve; none without a file. An error when the file is there
@@ -700,8 +722,13 @@ fn read_lines(dir: &Path) -> Result<Vec<Line>, String> {
         .enumerate()
         .map(|(i, line)| (i + 1, line.trim_ascii()))
         .filter(|(_, line)| !line.is_empty())
-        .map(
-            |(number, line)| match serde_json::from_slice::<Observation>(line) {
+        .map(|(number, line)| {
+            if is_older_line(line) {
+                return Line::Older {
+                    bytes: line.to_vec(),
+                };
+            }
+            match serde_json::from_slice::<Observation>(line) {
                 Ok(obs) => match obs.kind.validate() {
                     Ok(()) => Line::Good(obs),
                     Err(msg) => Line::Damaged {
@@ -715,8 +742,8 @@ fn read_lines(dir: &Path) -> Result<Vec<Line>, String> {
                     bytes: line.to_vec(),
                     error: e.to_string(),
                 },
-            },
-        )
+            }
+        })
         .collect())
 }
 
@@ -739,6 +766,7 @@ fn read_observations_from_dir(dir: &Path, curve_name: &str) -> (Vec<Observation>
     for line in lines {
         match line {
             Line::Good(obs) => out.push(obs),
+            Line::Older { .. } => {}
             Line::Damaged { number, error, .. } => warnings.push(args(
                 l(
                     "Kurve \"%1\": beschädigte Messung in Zeile %2 übersprungen (%3)",
@@ -765,7 +793,7 @@ fn write_lines(dir: &Path, lines: &[Line]) -> Result<(), String> {
     for line in lines {
         match line {
             Line::Good(obs) => serde_json::to_writer(&mut buf, obs).map_err(|e| e.to_string())?,
-            Line::Damaged { bytes, .. } => buf.extend_from_slice(bytes),
+            Line::Older { bytes } | Line::Damaged { bytes, .. } => buf.extend_from_slice(bytes),
         }
         buf.push(b'\n');
     }
@@ -953,7 +981,17 @@ pub(crate) fn clear_observations(base: &Path, car: &str, name: &str) -> Result<(
     let dir = curve_dir(base, car, name);
     let obs_path = dir.join("observations.jsonl");
     if obs_path.exists() {
-        fs::remove_file(&obs_path).map_err(|e| e.to_string())?;
+        // Lines of the old observation types stay in the file.
+        let lines = read_lines(&dir)?;
+        let older: Vec<Line> = lines
+            .into_iter()
+            .filter(|line| matches!(line, Line::Older { .. }))
+            .collect();
+        if older.is_empty() {
+            fs::remove_file(&obs_path).map_err(|e| e.to_string())?;
+        } else {
+            write_lines(&dir, &older)?;
+        }
     }
     let raw_dir = dir.join("raw");
     if raw_dir.exists() {
@@ -1199,7 +1237,9 @@ mod tests {
         assert!(crate::garage::damaged_copy(&bad_dir.join("curve.json")).is_file());
         assert_eq!(curves.len(), 1);
         assert_eq!(curves[0].observation_count, 1);
-        assert_eq!(curves[0].warnings.len(), 2);
+        // The old `anchor` line is a known old format, not damaged.
+        assert_eq!(curves[0].warnings.len(), 1);
+        assert!(curves[0].older_measurements);
         assert!(curves[0].warnings[0].contains("fuel_level"));
         // The page shows the warnings as they are, so they follow its language.
         let french = caruspex_i18n::with_language(caruspex_i18n::Language::French, || {
@@ -1207,6 +1247,78 @@ mod tests {
         });
         let start = "Courbe \"fuel_level\" : mesure endommagée ignorée à la ligne 2 (";
         assert!(french[0].starts_with(start), "{french:?}");
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    const OLDER_LINES: [&str; 4] = [
+        r#"{"id":"old-1","excluded":false,"type":"anchor","x":10.0,"yObs":10.0,"sigma":0.5}"#,
+        r#"{"id":"old-2","excluded":false,"type":"step","xStart":10.0,"xEnd":20.0,"deltaObs":5.0,"sigma":0.5}"#,
+        r#"{"id":"old-3","excluded":true,"type":"driving_snippet","drive":1,"startsAfterJump":false,"gap":0.0,"durationS":30.0,"nTrusted":3,"points":[]}"#,
+        r#"{"id":"old-4","excluded":false,"type":"settled_stop","drive":1,"tS":90.0,"x":12.0,"sdX":0.1,"n":20,"durationS":25.0,"sRaw":0.2,"mad":0.1,"range":0.3}"#,
+    ];
+
+    #[test]
+    fn older_observation_types_are_kept_unchanged_and_not_called_damaged() {
+        let base = temp_base("older-types");
+        let car = "van";
+        save_curve(&base, car, fuel_config()).unwrap();
+        let dir = curve_dir(&base, car, "fuel_level");
+        let (one, two) = (anchor(1.0), anchor(2.0));
+        let mut text = String::new();
+        for (i, old) in OLDER_LINES.iter().enumerate() {
+            text.push_str(old);
+            text.push('\n');
+            if i == 0 {
+                text.push_str(&serde_json::to_string(&one).unwrap());
+                text.push('\n');
+            }
+            if i == 1 {
+                text.push_str(&serde_json::to_string(&two).unwrap());
+                text.push('\n');
+            }
+        }
+        text.push_str("{corrupt line\n");
+        text.push_str(r#"{"id":"old-5","type":"anchor""#);
+        text.push('\n');
+        fs::write(dir.join("observations.jsonl"), &text).unwrap();
+
+        let (obs, warnings) = read_observations(&base, car, "fuel_level");
+        assert_eq!(obs.len(), 2);
+        // Only the broken line and the cut-off old line are damaged.
+        assert_eq!(warnings.len(), 2, "{warnings:?}");
+        assert!(warnings[0].contains("Zeile 7"), "{warnings:?}");
+        assert!(warnings[1].contains("Zeile 8"), "{warnings:?}");
+        let (curves, _) = list_curves(&base, car);
+        assert!(curves[0].older_measurements);
+        assert_eq!(curves[0].warnings.len(), 2);
+
+        let older_kept = |step: &str| {
+            let bytes = fs::read_to_string(dir.join("observations.jsonl")).unwrap();
+            for old in OLDER_LINES {
+                assert!(
+                    bytes.lines().any(|l| l == old),
+                    "{step}: {old} missing in {bytes}"
+                );
+            }
+            bytes
+        };
+
+        assert!(set_observation_excluded(&base, car, "fuel_level", &one.id, true).unwrap());
+        older_kept("exclude");
+        assert!(delete_observation(&base, car, "fuel_level", &two.id).unwrap());
+        let bytes = older_kept("delete");
+        assert!(bytes.contains("{corrupt line"), "{bytes}");
+        let three = anchor(3.0);
+        append_observations(&base, car, "fuel_level", std::slice::from_ref(&three)).unwrap();
+        older_kept("append");
+
+        clear_observations(&base, car, "fuel_level").unwrap();
+        let bytes = older_kept("clear");
+        assert_eq!(bytes.lines().count(), 4, "{bytes}");
+        let (obs, warnings) = read_observations(&base, car, "fuel_level");
+        assert!(obs.is_empty());
+        assert!(warnings.is_empty(), "{warnings:?}");
+        assert!(list_curves(&base, car).0[0].older_measurements);
         let _ = fs::remove_dir_all(&base);
     }
 
