@@ -754,3 +754,50 @@ impl Transport for SharedDemoTransport {
         self.0.lock().unwrap_or_else(|e| e.into_inner()).name()
     }
 }
+
+#[cfg(test)]
+mod retained_transport_tests {
+    use super::*;
+    use caruspex_link::transport::RetainedTransport;
+
+    fn retained(vehicle: DemoVehicle) -> RetainedTransport {
+        RetainedTransport::new(Box::new(DemoTransport::new(DemoOptions {
+            vehicle,
+            latency_scale: 0.0,
+            ..DemoOptions::default()
+        })))
+    }
+
+    #[test]
+    fn retained_transport_reports_the_demo_car_only_behind_every_clone() {
+        let first = retained(DemoVehicle::Car);
+        assert!(first.is_demo_car());
+        assert!(first.clone().is_demo_car());
+
+        let truck = retained(DemoVehicle::Truck);
+        assert!(!truck.is_demo_car());
+        assert!(!truck.clone().is_demo_car());
+
+        let tcp = RetainedTransport::new(Box::new(caruspex_link::TcpTransport::new()));
+        assert!(!tcp.is_demo_car());
+        assert!(!tcp.clone().is_demo_car());
+    }
+
+    #[test]
+    fn retained_transport_clones_share_the_demo_exchange() {
+        let mut direct = DemoTransport::new(DemoOptions {
+            latency_scale: 0.0,
+            ..DemoOptions::default()
+        });
+        assert!(direct.write(b"ATI\r"));
+        let expected = direct.read(1000);
+        assert!(!expected.is_empty());
+
+        let mut first = retained(DemoVehicle::Car);
+        let mut second = first.clone();
+        assert_eq!(first.name(), direct.name());
+        assert!(first.write(b"ATI\r"));
+        assert_eq!(second.read(1000), expected);
+        assert_eq!(first.name(), second.name());
+    }
+}

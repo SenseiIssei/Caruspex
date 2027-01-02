@@ -1,7 +1,6 @@
 //! Harness scripts and cost recording of the command line tool's `log`.
 
 use std::cell::RefCell;
-use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 use caruspex_demo::cost_recorder::CostRecorder;
@@ -10,58 +9,11 @@ use caruspex_demo::{
     AppProcessing, CostKind, DemoRunClock, DemoScheduler, DemoService, EventSource, Preset,
     SharedDemoTransport, secs_to_ns,
 };
-use caruspex_link::Transport;
 use caruspex_protocols::Obd2;
 use caruspex_record::SharedReplayTransport;
 use serde_json::Value;
 
-/// A transport that stays available when the script disconnects and connects
-/// again. It wraps the whole transport, including a running recording.
-#[derive(Clone)]
-pub(crate) struct RetainedTransport(Arc<Mutex<Box<dyn Transport>>>);
-
-impl RetainedTransport {
-    pub(crate) fn new(transport: Box<dyn Transport>) -> Self {
-        Self(Arc::new(Mutex::new(transport)))
-    }
-
-    fn lock(&self) -> MutexGuard<'_, Box<dyn Transport>> {
-        self.0.lock().unwrap_or_else(|e| e.into_inner())
-    }
-}
-
-impl Transport for RetainedTransport {
-    fn write(&mut self, data: &[u8]) -> bool {
-        self.lock().write(data)
-    }
-    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
-        self.lock().read(timeout_ms)
-    }
-    fn flush_input(&mut self) {
-        self.lock().flush_input();
-    }
-    fn name(&self) -> String {
-        self.lock().name()
-    }
-    fn count_hint_allowed(&self) -> bool {
-        self.lock().count_hint_allowed()
-    }
-    fn lost(&mut self) -> bool {
-        self.lock().lost()
-    }
-    fn reaches_units_without_obd(&self) -> bool {
-        self.lock().reaches_units_without_obd()
-    }
-    fn is_demo_car(&self) -> bool {
-        self.lock().is_demo_car()
-    }
-    fn has_baud_rate(&self) -> bool {
-        self.lock().has_baud_rate()
-    }
-    fn lost_reason(&self) -> Option<String> {
-        self.lock().lost_reason()
-    }
-}
+pub(crate) use caruspex_link::transport::RetainedTransport;
 
 /// Loads a script for the command line tool, which has no window.
 pub(crate) fn load_cli_script(path: &str) -> Result<Vec<ScriptCommand>, String> {
