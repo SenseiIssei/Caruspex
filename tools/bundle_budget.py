@@ -58,7 +58,9 @@ LAZY_DEMO = ("a chunk of the demo build", 2400 * KB, 640 * KB)
 # chosen language is ever loaded. On 29 December 2026 the keys moved into the
 # English catalog, once for all: 277 KB (75 KB gzip) became 239 KB (45 KB gzip)
 # for hi, en is 123 KB (48 KB gzip).
-LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
+# 290 KB (54 KB gzip) for hi on 2 January 2027, with the menu bar of macOS: the next
+# page would not have fitted. Only the chosen language is loaded.
+LANGUAGE = ("a language catalog", 310 * KB, 60 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.
