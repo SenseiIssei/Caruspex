@@ -1,5 +1,5 @@
 // Operations of the Garage chain editor. Only the editor loads this module.
-import type { CustomRow } from "../api";
+import type { CustomRow, PidInfo } from "../api";
 import { refOf, type ChainStage, type OwnValues, type StandIn } from "./ownValues";
 
 /** Inserts or updates a stage in `target`'s chain. Updating an existing stage
@@ -19,6 +19,17 @@ export function upsertChainStage(
         ? [stage, ...existing]
         : [...existing, stage];
   return { ...values, chains: { ...values.chains, [target]: next } };
+}
+
+/** Same target forms and same first value of a standard PID as the worker
+ *  uses when it leaves out a chain on a PID that answers with text. */
+export function isTextChainTarget(target: string, pids: readonly PidInfo[]): boolean {
+  if (!target.startsWith("pid:")) return false;
+  const hex = target.slice(4);
+  const digits = hex.length <= 2 ? hex : hex.length === 4 && hex.startsWith("01") ? hex.slice(2) : "";
+  if (!/^\+?[0-9A-Fa-f]+$/.test(digits)) return false;
+  const pid = Number.parseInt(digits, 16);
+  return pids.find((p) => p.pid === pid)?.isText === true;
 }
 
 /** The values a stage can take, each once. A chain asks on its own, so never
