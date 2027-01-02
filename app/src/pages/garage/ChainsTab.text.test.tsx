@@ -228,7 +228,8 @@ describe("ChainsTab text-valued standard PIDs", () => {
       if (textOf(c.props.children) === "Aktiv") expect(c.props.disabled).not.toBe(true);
     }
     await addStage();
-    expect(saved()["pid:0103"]?.map((s) => s.formula)).toEqual(["7", "7", "8"]);
+    // A formula that does not read INPUT() is put at the start of the chain.
+    expect(saved()["pid:0103"]?.map((s) => s.formula)).toEqual(["8", "7", "7"]);
 
     // Switching a stage off is saved.
     for (const c of collect(tree).filter((el) => el.type === Check)) {
