@@ -3326,8 +3326,14 @@ fn an_imported_definition_is_off_by_default_and_the_pid_stays_the_cars() {
     let shown = last(&seen, 0x0C).expect("the car's [010C]");
     assert!((shown - raw).abs() < 2.0, "{seen:?}");
     assert!(shown < 1000.0, "{seen:?}");
-    assert_eq!(last(&seen, READS_RPM), Some(shown), "{seen:?}");
-    assert_eq!(last(&seen, READS_SHORT), Some(shown), "{seen:?}");
+    // The demo engine keeps moving between the requests, so allow a small difference.
+    for reads in [READS_RPM, READS_SHORT] {
+        let value = last(&seen, reads).expect("a formula reading [010C]");
+        assert!(
+            (value - shown).abs() < 2.0,
+            "{reads}: {value} vs {shown}: {seen:?}"
+        );
+    }
     // Nothing is stored for the offered definitions.
     assert!(worker.own.chains.is_empty(), "{:?}", worker.own.chains);
 }

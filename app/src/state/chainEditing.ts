@@ -1,7 +1,7 @@
 // Operations of the Garage chain editor and of stand-ins saved as chain stages. Loaded only when needed.
 import type { CustomRow, GarageFuelSource, PidInfo } from "../api";
 import { isStandInStage, pidOfTarget, pidTargetKey } from "./garage";
-import { refOf, type ChainStage, type OwnValues, type StandIn } from "./ownValues";
+import { DEFINITION_OWNER, definitionsFirst, refOf, type ChainStage, type OwnValues, type StandIn } from "./ownValues";
 
 /** Inserts or updates a stage in `target`'s chain. Updating an existing stage
  *  (matched by id) preserves the user-chosen position in the list. */
@@ -19,7 +19,7 @@ export function upsertChainStage(
       : initialPosition === "start"
         ? [stage, ...existing]
         : [...existing, stage];
-  return { ...values, chains: { ...values.chains, [target]: next } };
+  return { ...values, chains: definitionsFirst({ ...values.chains, [target]: next }) };
 }
 
 /** Same target forms and same first value of a standard PID as the worker
@@ -44,16 +44,18 @@ function uniqueId(list: readonly ChainStage[], base: string): string {
   return id;
 }
 
-/** Moves stage `id` up (-1) or down (+1) in `target`'s chain. */
+/** Moves stage `id` up (-1) or down (+1) in `target`'s chain. A stage of an
+ *  imported definition stays first, so no other stage moves above it (#720). */
 export function moveChainStage(values: OwnValues, target: string, id: string, delta: -1 | 1): OwnValues {
   const list = values.chains[target];
   if (!list) return values;
   const idx = list.findIndex((s) => s.id === id);
   const to = idx + delta;
   if (idx < 0 || to < 0 || to >= list.length) return values;
+  if (list[idx].owner !== DEFINITION_OWNER && list[to].owner === DEFINITION_OWNER) return values;
   const next = [...list];
   [next[idx], next[to]] = [next[to], next[idx]];
-  return { ...values, chains: { ...values.chains, [target]: next } };
+  return { ...values, chains: definitionsFirst({ ...values.chains, [target]: next }) };
 }
 
 /** Enables or disables a stage without removing it or changing its order. */

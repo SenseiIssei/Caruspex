@@ -60,7 +60,7 @@ export function cleanOwnValues(raw: unknown): OwnValues {
     off: refs(from.off),
     along: refs(from.along),
     keep: refs(from.keep),
-    chains: cleanChains(from.chains),
+    chains: definitionsFirst(cleanChains(from.chains)),
     ...(from.collectFuelData === true ? { collectFuelData: true } : {}),
     ...(from.integratorOff === true ? { integratorOff: true } : {}),
   };
@@ -458,3 +458,34 @@ export const definitionStage = (o: DefinitionOverride, stored?: ChainStage): Cha
 /** The stored stage of an offered definition, if the owner switched it on. */
 export const storedDefinitionStage = (stages: readonly ChainStage[], o: DefinitionOverride): ChainStage | undefined =>
   stages.find((s) => s.owner === DEFINITION_OWNER && s.source === refOf(o.row));
+
+/** The definition stays first in storage (#720): the stages of imported
+ *  definitions come before every other stage, each group in its stored
+ *  order. A list that already keeps them first is returned as it is. */
+export function definitionsFirst<T extends { owner: string }>(chains: Record<string, T[]>): Record<string, T[]> {
+  const out: Record<string, T[]> = {};
+  for (const [target, list] of Object.entries(chains)) {
+    const defs = list.filter((s) => s.owner === DEFINITION_OWNER);
+    const ordered = defs.length === 0 || list.slice(0, defs.length).every((s) => s.owner === DEFINITION_OWNER)
+      ? list
+      : [...defs, ...list.filter((s) => s.owner !== DEFINITION_OWNER)];
+    out[target] = ordered;
+  }
+  return out;
+}
+
+/** The stages of a target as the chain editor shows them: the offered
+ *  definitions that are not stored, switched off, then the stored stages in
+ *  their stored order, which keeps the definitions first. */
+export function shownChainStages(stored: readonly ChainStage[], offered: readonly DefinitionOverride[]): ChainStage[] {
+  const unstored = offered.filter((o) => !storedDefinitionStage(stored, o)).map((o) => definitionStage(o));
+  return [...unstored, ...stored];
+}
+
+/** Whether the worker leaves out a stored stage of an imported definition:
+ *  its definition is gone, or turned off for this car. */
+export function definitionStageSkipped(values: OwnValues, imported: readonly CustomRow[], stage: ChainStage): boolean {
+  if (stage.owner !== DEFINITION_OWNER) return false;
+  const row = imported.find((r) => r.pack === "" && refOf(r) === stage.source);
+  return !row || isOff(values, row);
+}

@@ -14,10 +14,10 @@ import {
   DEFINITION_OWNER,
   cleanOwnValues,
   definitionOverrides,
-  definitionStage,
+  definitionStageSkipped,
   loadPackSources,
   refOf,
-  storedDefinitionStage,
+  shownChainStages,
   useImported,
   type ChainStage,
   type OwnValues,
@@ -133,11 +133,9 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   };
   const targets = [...new Set([...TARGETS, ...Object.keys(values.chains), ...overrides.map((o) => o.target)])];
   const stored = values.chains[target] ?? [];
-  const offeredStages = offered.map((o) => definitionStage(o, storedDefinitionStage(stored, o)));
-  const stages = [
-    ...offeredStages,
-    ...stored.filter((s) => !offeredStages.includes(s)),
-  ];
+  const stages = shownChainStages(stored, offered);
+  // The definitions come first, offered or stored, so "Move up" stops below them.
+  const firstOwn = stages.findIndex((s) => s.owner !== DEFINITION_OWNER);
   const trace = traces[target] ?? [];
 
   const textTargets = [...new Set([...Object.keys(values.chains), target])]
@@ -336,7 +334,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
               </div>
               <div className="garage-bar">
                 <Check
-                  checked={s.enabled}
+                  checked={s.enabled && !definitionStageSkipped(values, imported, s)}
                   disabled={textTarget}
                   onChange={(on) =>
                     s.owner === DEFINITION_OWNER ? switchDefinitionStage(s, on) : s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on))
@@ -346,7 +344,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 </Check>
                 {stages.length > 1 && s.owner !== DEFINITION_OWNER ? (
                   <>
-                    <Button small disabled={textTarget || i === 0} onClick={() => void save(moveChainStage(values, target, s.id, -1))}>
+                    <Button small disabled={textTarget || i === 0 || i === firstOwn} onClick={() => void save(moveChainStage(values, target, s.id, -1))}>
                       {tr("Nach oben")}
                     </Button>
                     <Button small disabled={textTarget || i === stages.length - 1} onClick={() => void save(moveChainStage(values, target, s.id, 1))}>
