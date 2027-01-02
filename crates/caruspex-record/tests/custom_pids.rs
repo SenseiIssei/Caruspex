@@ -2532,16 +2532,250 @@ fn baro_and_references_to_other_values_are_computed_after_the_round() {
     }
     assert_ne!(readings[5].error, "The references form a circle.");
 
-    // Without PID 0133, BARO() is the standard sea level pressure.
+    // Without PID 0133, BARO() gives the invalid marker.
     let mut car = ScriptCar::new();
     car.set_frames("7E4|220103", &["7EC046201031E"]);
     let readings = CustomPidReader::new(&mut car.elm).read_all(&pids[3..4]);
+    assert!(!readings[0].ok);
+    assert!(readings[0].invalid);
+    assert!(readings[0].value.value.is_nan());
+    assert_eq!(readings[0].value.text, "#");
+}
+
+// Canonical CAN answers to 0133: 7E8 03 41 33 <kPa>, padded by AA.
+const BARO_99: &str = "7E803413363AAAAAAAA";
+const BARO_85: &str = "7E803413355AAAAAAAA";
+
+fn baro_pids() -> Vec<CustomPid> {
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Air pressure,AP,,BARO(),0,20,psi,\n\
+        Boost,BO,220103,A-BARO(),-20,30,psi,7E4\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 2);
+    pids
+}
+
+#[test]
+fn a_row_that_only_shows_baro_needs_no_mode_and_pid() {
+    let _lang = language(Language::English);
+    let pids = baro_pids();
+    assert_eq!(pids[0].request, "");
+    assert_eq!(pids[0].equation, "BARO()");
+    // Saved lists are read again through the same parser.
+    let (again, errors) = parse_torque_csv(&write_torque_csv(&pids), USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(again.len(), 2);
+
+    // A formula without a request that reads data bytes is still refused.
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Byte,BY,,A+BARO(),0,20,psi,\n\
+        Plain,PL,,A,0,20,,\n";
+    let (refused, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(refused.is_empty(), "{refused:?}");
+    assert_eq!(errors.len(), 2, "{errors:?}");
+}
+
+fn baro_car() -> ScriptCar {
+    let car = ScriptCar::new();
+    assert!(car.connected);
+    car.set_frames("7E4|220103", &["7EC046201031E"]); // 30 psi
+    car
+}
+
+/// One round with a new reader, as live polling does.
+fn baro_round(car: &mut ScriptCar) -> Vec<caruspex_record::CustomReading> {
+    CustomPidReader::new(&mut car.elm).read_all(&baro_pids())
+}
+
+fn assert_baro(readings: &[caruspex_record::CustomReading], kpa: f64) {
+    let psi = kpa * 0.145_037_737_7;
+    assert_eq!(readings.len(), 2);
     assert!(readings[0].ok, "{}", readings[0].error);
     assert!(
-        approx(readings[0].value.value, 30.0 - 14.6959),
-        "{}",
+        approx(readings[0].value.value, psi),
+        "{} instead of {psi}",
         readings[0].value.value
     );
+    assert!(readings[1].ok, "{}", readings[1].error);
+    assert!(
+        approx(readings[1].value.value, 30.0 - psi),
+        "{} instead of {}",
+        readings[1].value.value,
+        30.0 - psi
+    );
+}
+
+fn assert_no_baro(readings: &[caruspex_record::CustomReading]) {
+    assert_eq!(readings.len(), 2);
+    for r in readings {
+        assert!(!r.ok && r.invalid, "{r:?}");
+        assert!(r.value.value.is_nan(), "{r:?}");
+        assert_eq!(r.value.text, "#", "{r:?}");
+    }
+}
+
+#[test]
+fn baro_is_the_pressure_the_car_answers_to_0133() {
+    let _lang = language(Language::English);
+    for headers in [false, true] {
+        let mut car = baro_car();
+        car.elm.set_headers(headers);
+        car.set_frames("7DF|0133", &[BARO_99]);
+        car.clear_sent();
+        assert_baro(&baro_round(&mut car), 99.0);
+        assert_eq!(car.count("0133"), 1); // once for both formulas
+
+        car.elm.set_headers(headers);
+        car.set_frames("7DF|0133", &[BARO_85]);
+        assert_baro(&baro_round(&mut car), 85.0);
+    }
+}
+
+#[test]
+fn baro_is_invalid_when_the_car_never_answers_0133() {
+    let _lang = language(Language::English);
+    let mut car = baro_car();
+    // NO DATA, zero pressure, an answer without data, a negative answer and
+    // the answer to another PID all give no pressure.
+    let answers: [&[&str]; 6] = [
+        &[],
+        &["7E803413300AAAAAAAA"],
+        &["7E8024133AAAAAAAAAA"],
+        &["7E8037F0112AAAAAAAA"],
+        &["7E803410D32AAAAAAAA"],
+        &[],
+    ];
+    for answer in answers {
+        if answer.is_empty() {
+            car.remove_frames("7DF|0133");
+        } else {
+            car.set_frames("7DF|0133", answer);
+        }
+        assert_no_baro(&baro_round(&mut car));
+    }
+
+    // A car that reports its supported PIDs without 0133 is not asked.
+    car.clear_sent();
+    let readings = {
+        let mut reader = CustomPidReader::new(&mut car.elm);
+        reader.set_supported_pids(BTreeSet::from([0x0C, 0x0D]));
+        reader.read_all(&baro_pids())
+    };
+    assert_no_baro(&readings);
+    assert_eq!(car.count("0133"), 0);
+
+    // The first real answer gives the pressure.
+    car.set_frames("7DF|0133", &[BARO_99]);
+    assert_baro(&baro_round(&mut car), 99.0);
+}
+
+#[test]
+fn baro_keeps_the_last_answered_0133_for_the_whole_connection() {
+    let _lang = language(Language::English);
+    let mut car = baro_car();
+    car.set_frames("7DF|0133", &[BARO_99]);
+    assert_baro(&baro_round(&mut car), 99.0);
+
+    car.remove_frames("7DF|0133");
+    for _ in 0..5 {
+        assert_baro(&baro_round(&mut car), 99.0);
+    }
+    for answer in [
+        "7E803413300AAAAAAAA",
+        "7E8024133AAAAAAAAAA",
+        "7E8037F0112AAAAAAAA",
+    ] {
+        car.set_frames("7DF|0133", &[answer]);
+        assert_baro(&baro_round(&mut car), 99.0);
+    }
+
+    // Borrowing the adapter for other units and giving it back continues the
+    // same connection.
+    car.remove_frames("7DF|0133");
+    let port = car.elm.lend_transport().unwrap();
+    car.elm.take_up_again(port).unwrap();
+    assert_baro(&baro_round(&mut car), 99.0);
+
+    car.set_frames("7DF|0133", &[BARO_85]);
+    {
+        let mut reader = CustomPidReader::new(&mut car.elm);
+        assert_baro(&reader.read_all(&baro_pids()), 85.0);
+    }
+    car.remove_frames("7DF|0133");
+    assert_baro(&baro_round(&mut car), 85.0);
+}
+
+#[test]
+fn a_new_connection_starts_without_a_kept_barometric_pressure() {
+    let _lang = language(Language::English);
+    let mut car = baro_car();
+
+    // Disconnect, then connect the same adapter again.
+    car.set_frames("7DF|0133", &[BARO_99]);
+    assert_baro(&baro_round(&mut car), 99.0);
+    car.elm.disconnect();
+    assert_eq!(car.elm.baro_kpa(), None);
+    car.remove_frames("7DF|0133");
+    let next = car.transport();
+    car.elm.connect(next, "6").unwrap();
+    assert_no_baro(&baro_round(&mut car));
+
+    // Connect again without disconnecting before.
+    car.set_frames("7DF|0133", &[BARO_85]);
+    assert_baro(&baro_round(&mut car), 85.0);
+    car.remove_frames("7DF|0133");
+    let next = car.transport();
+    car.elm.connect(next, "6").unwrap();
+    assert_no_baro(&baro_round(&mut car));
+
+    // Another adapter's connection shares nothing with this one.
+    car.set_frames("7DF|0133", &[BARO_99]);
+    assert_baro(&baro_round(&mut car), 99.0);
+    let mut other = baro_car();
+    assert_no_baro(&baro_round(&mut other));
+
+    // A connection to a truck is a new connection too.
+    let truck = car.transport();
+    let _ = car.elm.connect_j1939(truck, &[]);
+    assert_eq!(car.elm.baro_kpa(), None);
+
+    car.remove_frames("7DF|0133");
+    let next = car.transport();
+    car.elm.connect(next, "6").unwrap();
+    assert_no_baro(&baro_round(&mut car));
+    car.set_frames("7DF|0133", &[BARO_85]);
+    assert_baro(&baro_round(&mut car), 85.0);
+}
+
+/// A Mode 22 value without a header that needs the extended session is not
+/// read: entering the session needs the address of one control unit, and a
+/// value without a header names none. So it never reaches the session
+/// request, which applies the broadcast order as well.
+#[test]
+fn session_value_without_header_is_not_read_without_an_address() {
+    use caruspex_record::ExtendedSessions;
+    let _lang = language(Language::English);
+    let value = CustomPid {
+        name: "Level".into(),
+        request: "221001".into(),
+        equation: "A".into(),
+        session: 3,
+        ..CustomPid::default()
+    };
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    assert!(car.elm.set_headers(true));
+    car.set_frames("7DF|1003", &["7E8025003", "7E9025003"]);
+    car.set_frames("7DF|221001", &["7E90462100128", "7E80462100164"]);
+    let mut sessions = ExtendedSessions::new();
+    car.clear_sent();
+    let readings = CustomPidReader::new(&mut car.elm)
+        .read_all_with(std::slice::from_ref(&value), Some(&mut sessions));
+    assert!(!readings[0].ok, "{readings:?}");
+    assert_eq!(readings[0].error, "Invalid address.", "{readings:?}");
+    assert_eq!(car.count("221001"), 0);
+    assert_eq!(car.count("1003"), 0);
 }
 
 #[test]
@@ -3683,4 +3917,158 @@ fn curve_hooks_note_input_only_for_named_inline_and_chain_owner() {
             },
         ]
     );
+}
+
+/// Several control units answer a broadcast Mode 01 request, and the order
+/// of their answers changes from one request to the next. A custom value
+/// without a header takes the answer the standard reader takes: the
+/// engine's (7E8), whatever the order. A value that names a header keeps
+/// the first answer, as before.
+#[test]
+fn custom_value_without_header_takes_the_engines_answer_in_any_order() {
+    let _lang = language(Language::English);
+    // Engine 7E8: 60 km/h. Transmission 7E9: 40 km/h.
+    let engine_first = ["7E803410D3C", "7E903410D28"];
+    let transmission_first = ["7E903410D28", "7E803410D3C"];
+    let speed = CustomPid {
+        name: "Speed".into(),
+        request: "010D".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let named = CustomPid {
+        header: "7DF".into(),
+        ..speed.clone()
+    };
+
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    assert!(car.elm.set_headers(true));
+    let mut custom = Vec::new();
+    let mut standard = Vec::new();
+    let mut with_header = Vec::new();
+    for round in 0..4 {
+        let frames: &[&str] = if round % 2 == 0 {
+            &transmission_first
+        } else {
+            &engine_first
+        };
+        car.set_frames("7DF|010D", frames);
+        custom.push(
+            CustomPidReader::new(&mut car.elm)
+                .read(&speed)
+                .expect("custom speed reads")
+                .value,
+        );
+        with_header.push(
+            CustomPidReader::new(&mut car.elm)
+                .read(&named)
+                .expect("named speed reads")
+                .value,
+        );
+        standard.push(
+            Obd2::new(&mut car.elm)
+                .read_live(0x0D)
+                .expect("standard speed reads")
+                .value,
+        );
+    }
+    assert_eq!(standard, [60.0, 60.0, 60.0, 60.0]);
+    assert_eq!(custom, standard);
+    // The header 7DF names the broadcast address, so the first answer counts.
+    assert_eq!(with_header, [40.0, 60.0, 40.0, 60.0]);
+}
+
+/// Without an engine answer, the control unit with the lowest address
+/// counts, in any order, as for the standard reader. An answer of nothing
+/// but FF counts only if no control unit says anything else, except a single
+/// byte of FF from the engine, which is a real reading.
+#[test]
+fn custom_value_without_header_without_engine_or_with_ff() {
+    let _lang = language(Language::English);
+    let speed = CustomPid {
+        name: "Speed".into(),
+        request: "010D".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    assert!(car.elm.set_headers(true));
+
+    // 7EA: 40 km/h, 7E9: 50 km/h, no engine.
+    for frames in [
+        ["7EA03410D28", "7E903410D32"],
+        ["7E903410D32", "7EA03410D28"],
+    ] {
+        car.set_frames("7DF|010D", &frames);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&speed)
+            .expect("speed reads")
+            .value;
+        assert_eq!(value, 50.0);
+    }
+
+    // A single byte of FF from the engine is a real reading (here 255 km/h),
+    // for both readers. The transmission reports 40 km/h.
+    for frames in [
+        ["7E803410DFF", "7E903410D28"],
+        ["7E903410D28", "7E803410DFF"],
+    ] {
+        car.set_frames("7DF|010D", &frames);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&speed)
+            .expect("speed reads")
+            .value;
+        let standard = Obd2::new(&mut car.elm)
+            .read_live(0x0D)
+            .expect("standard speed reads")
+            .value;
+        assert_eq!(standard, 255.0);
+        assert_eq!(value, 255.0);
+    }
+
+    // Without the engine, a single byte of FF from the transmission loses to
+    // the answer of 7EA (40 km/h).
+    for frames in [
+        ["7E903410DFF", "7EA03410D28"],
+        ["7EA03410D28", "7E903410DFF"],
+    ] {
+        car.set_frames("7DF|010D", &frames);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&speed)
+            .expect("speed reads")
+            .value;
+        let standard = Obd2::new(&mut car.elm)
+            .read_live(0x0D)
+            .expect("standard speed reads")
+            .value;
+        assert_eq!(standard, 40.0);
+        assert_eq!(value, 40.0);
+    }
+
+    // Engine speed [010C] has two bytes. The engine answers FF FF when it
+    // has no reading; the transmission reports 800 rpm.
+    let rpm = CustomPid {
+        name: "Engine speed".into(),
+        request: "010C".into(),
+        equation: "(A*256+B)/4".into(),
+        ..CustomPid::default()
+    };
+    for frames in [
+        ["7E804410CFFFF", "7E904410C0C80"],
+        ["7E904410C0C80", "7E804410CFFFF"],
+    ] {
+        car.set_frames("7DF|010C", &frames);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&rpm)
+            .expect("engine speed reads")
+            .value;
+        let standard = Obd2::new(&mut car.elm)
+            .read_live(0x0C)
+            .expect("standard engine speed reads")
+            .value;
+        assert_eq!(standard, 800.0);
+        assert_eq!(value, 800.0);
+    }
 }

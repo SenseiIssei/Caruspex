@@ -265,6 +265,9 @@ struct Exchange {
     lost: bool,
     /// The adapter or the bus failed, so silence says nothing about the unit.
     not_asked: bool,
+    /// Every positive answer of the reply, with the id of its sender, when
+    /// all of them were asked for ([`Uds::request_all`]).
+    positives: Vec<(String, Vec<u8>)>,
 }
 
 /// Why a fault list with a gap is not handed on as if it were the whole one,
@@ -568,6 +571,7 @@ fn exchange(
     extended: Option<(u8, u8)>,
     only_from: Option<&str>,
     patient: &mut bool,
+    all: bool,
 ) -> Exchange {
     let mut ex = Exchange::default();
     if never_sent(bytes) {
@@ -641,6 +645,10 @@ fn exchange(
                 ex.positive = true;
                 ex.data = b[1..].to_vec();
                 ex.cut = !msg.complete;
+                if all {
+                    ex.positives.push((msg.source.clone(), b[1..].to_vec()));
+                    continue;
+                }
                 return ex; // a positive answer wins over a pending one before it
             }
             if b[0] == 0x7F && b.len() >= 3 && b[1] == sid {
@@ -653,6 +661,11 @@ fn exchange(
                     refusal = Some(b[2]);
                 }
             }
+        }
+        if all && !ex.positives.is_empty() {
+            // As above: a positive answer wins over a pending one or a lost
+            // frame beside it.
+            return ex;
         }
         if lost {
             // A frame seldom gets lost twice.
@@ -1204,6 +1217,10 @@ impl<'a> Uds<'a> {
     }
 
     fn exchange(&mut self, bytes: &[u8], timeout_ms: u64) -> Exchange {
+        self.exchange_with(bytes, timeout_ms, false)
+    }
+
+    fn exchange_with(&mut self, bytes: &[u8], timeout_ms: u64, all: bool) -> Exchange {
         let mut patient = false;
         let ex = exchange(
             self.elm,
@@ -1212,6 +1229,7 @@ impl<'a> Uds<'a> {
             self.extended,
             self.only_from.as_deref(),
             &mut patient,
+            all,
         );
         if patient {
             at_ok(self.elm, self.wait);
@@ -1379,6 +1397,26 @@ impl<'a> Uds<'a> {
         Ok(ex.data)
     }
 
+    /// Like [`Uds::request`], but every positive answer of the reply, each
+    /// with the id of the control unit that sent it (empty while headers are
+    /// off), in the order the reply has them. With extended addressing the
+    /// one answer comes back alone.
+    pub fn request_all(
+        &mut self,
+        bytes: &[u8],
+        timeout_ms: u64,
+    ) -> Result<Vec<(String, Vec<u8>)>, String> {
+        let ex = self.exchange_with(bytes, timeout_ms, true);
+        if !ex.positive {
+            return Err(ex.error);
+        }
+        if ex.positives.is_empty() {
+            // Extended addressing: the one answer of the addressed unit.
+            return Ok(vec![(String::new(), ex.data)]);
+        }
+        Ok(ex.positives)
+    }
+
     /// A request of the extended session path: only what
     /// [`session_request_allowed`] lets through goes to the adapter, anything
     /// else is refused without sending. A refusal of the control unit keeps
@@ -1407,6 +1445,39 @@ impl<'a> Uds<'a> {
                 message: ex.error,
             })
         }
+    }
+
+    /// Like [`Uds::session_request`], but every positive answer of the reply,
+    /// each with the id of the control unit that sent it (empty while
+    /// headers are off), in the order the reply has them. With extended
+    /// addressing the one answer comes back alone.
+    pub fn session_request_all(
+        &mut self,
+        bytes: &[u8],
+        timeout_ms: u64,
+    ) -> Result<Vec<(String, Vec<u8>)>, UdsRefusal> {
+        if !session_request_allowed(bytes) {
+            return Err(UdsRefusal {
+                nrc: None,
+                message: l(
+                    "Dieser Dienst ist beim Lesen in der erweiterten Sitzung gesperrt.",
+                    "This service is blocked while reading in the extended session.",
+                )
+                .to_string(),
+            });
+        }
+        let ex = self.exchange_with(bytes, timeout_ms, true);
+        if !ex.positive {
+            return Err(UdsRefusal {
+                nrc: ex.nrc,
+                message: ex.error,
+            });
+        }
+        if ex.positives.is_empty() {
+            // Extended addressing: the one answer of the addressed unit.
+            return Ok(vec![(String::new(), ex.data)]);
+        }
+        Ok(ex.positives)
     }
 
     /// 3E 00. True if the selected ECU answered.

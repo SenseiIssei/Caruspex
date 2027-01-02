@@ -12,12 +12,12 @@ use super::equation::{
     LookupTables, NoValues, TorqueEquation,
 };
 use caruspex_i18n::l;
-use caruspex_link::{Elm327, ElmStatus};
+use caruspex_link::{Elm327, ElmResult, ElmStatus};
 use caruspex_net::can_signals::{
     CanSignal, can_signal_text, decode_can_signal, is_multiplexed, parse_can_signals,
     parse_monitor_request,
 };
-use caruspex_protocols::{LiveValue, Uds, UdsRefusal, ecu_display_name};
+use caruspex_protocols::{LiveValue, Uds, UdsRefusal, broadcast_answer_order, ecu_display_name};
 
 use super::csv::{default_response, is_allowed_legacy_header, is_legacy_header, symbolic_header};
 use super::references::{Round, Sources, references, standard_pid};
@@ -363,9 +363,8 @@ pub struct CustomPidReader<'a> {
     current: String,
     equations: HashMap<String, TorqueEquation>,
     signals: HashMap<String, Vec<CanSignal>>,
-    /// `BARO()`: the last barometric pressure from PID 0133 in psi, and
-    /// whether 0133 was already asked in this round.
-    baro_psi: Option<f64>,
+    /// `BARO()`: whether 0133 was already asked in this round. The last
+    /// pressure is kept by the connection, see [`Elm327::baro_kpa`].
     baro_asked: bool,
     /// The named tables of the car, for `INTERP(expr:'name')`.
     lookup_tables: LookupTables,
@@ -454,7 +453,6 @@ impl<'a> CustomPidReader<'a> {
             current: String::new(),
             equations: HashMap::new(),
             signals: HashMap::new(),
-            baro_psi: None,
             baro_asked: false,
             lookup_tables: LookupTables::new(),
             sources: Sources::default(),
@@ -693,7 +691,53 @@ impl<'a> CustomPidReader<'a> {
         Ok(())
     }
 
+    /// The answer to a request of a custom value without a header, which goes
+    /// to the broadcast address. Several control units may answer it, and the
+    /// one the standard reader takes counts here too
+    /// ([`broadcast_answer_order`]): the engine first, then the others by
+    /// their address, and an answer of nothing but FF after the others. So a
+    /// custom Mode 01 request shows what the standard display of that PID
+    /// shows, and does not jump between control units when their answers
+    /// change order. A value that names a header keeps the answer of that
+    /// control unit, as before.
+    fn ask_broadcast(&mut self, request: &[u8]) -> Answer {
+        let positives = self.uds.request_all(request, REQUEST_TIMEOUT_MS)?;
+        Ok(Self::broadcast_answer(request, &positives))
+    }
+
+    /// The positive answer of a broadcast reply that the standard reader
+    /// takes (see the method above).
+    fn broadcast_answer(request: &[u8], positives: &[(String, Vec<u8>)]) -> Vec<u8> {
+        let echo = &request[1..];
+        let mut result = ElmResult::default();
+        // Which positive answer each message is.
+        let mut answers = Vec::new();
+        for (n, (source, data)) in positives.iter().enumerate() {
+            if data.len() >= echo.len() && data[..echo.len()] == *echo {
+                // Laid out like the standard reader's messages: the last byte
+                // of the echo, then the data, so an answer of nothing but FF
+                // is seen as one.
+                result.messages.push(data[echo.len() - 1..].to_vec());
+                result.sources.push(source.clone());
+                answers.push(n);
+            }
+        }
+        let Some(&i) = broadcast_answer_order(&result).first() else {
+            // No answer matches the request: the first one, as before, and
+            // the check after the request reports the mismatch.
+            return positives[0].1.clone();
+        };
+        positives[answers[i]].1.clone()
+    }
+
+    /// Whether a value names no header and its request goes to the broadcast
+    /// address.
+    fn broadcast_without_header(&mut self, pid: &CustomPid) -> bool {
+        pid.header.is_empty() && self.resolved(pid).header.is_empty()
+    }
+
     fn ask(&mut self, pid: &CustomPid) -> Answer {
+        let broadcast = self.broadcast_without_header(pid);
         let resolved = self.resolved(pid);
         let pid = &resolved;
         let request = match parse_request_hex(&pid.request) {
@@ -726,7 +770,11 @@ impl<'a> CustomPidReader<'a> {
             return Err(error);
         }
         let sent = self.uds.elm().since_broadcast();
-        let response = self.uds.request(&request, REQUEST_TIMEOUT_MS);
+        let response = if broadcast {
+            self.ask_broadcast(&request)
+        } else {
+            self.uds.request(&request, REQUEST_TIMEOUT_MS)
+        };
         if let Some(unit) = single_unit(pid) {
             self.direct.push(DirectAsk {
                 unit,
@@ -762,6 +810,7 @@ impl<'a> CustomPidReader<'a> {
     /// The same in the extended session: only the requests the allow list of
     /// [`Uds::session_request`] knows (22 here) go out.
     fn ask_session(&mut self, pid: &CustomPid) -> Result<Vec<u8>, UdsRefusal> {
+        let broadcast = self.broadcast_without_header(pid);
         let resolved = self.resolved(pid);
         let pid = &resolved;
         let refused = |message: String| UdsRefusal { nrc: None, message };
@@ -774,7 +823,12 @@ impl<'a> CustomPidReader<'a> {
             }
         };
         self.address(pid).map_err(refused)?;
-        let response = self.uds.session_request(&request, REQUEST_TIMEOUT_MS)?;
+        let response = if broadcast {
+            let positives = self.uds.session_request_all(&request, REQUEST_TIMEOUT_MS)?;
+            Self::broadcast_answer(&request, &positives)
+        } else {
+            self.uds.session_request(&request, REQUEST_TIMEOUT_MS)?
+        };
         let echo = request.len() - 1;
         if response.len() < echo || response[..echo] != request[1..] {
             return Err(refused(
@@ -1305,18 +1359,14 @@ impl EquationValues for RoundValues<'_> {
     }
 }
 
-/// Standard sea level pressure in psi, used for BARO() when PID 0133 is not
-/// answered.
-const SEA_LEVEL_PSI: f64 = 14.6959;
 /// kPa to psi.
 const KPA_TO_PSI: f64 = 0.145_037_737_7;
 
 impl CustomPidReader<'_> {
     /// The barometric pressure in psi for BARO(): PID 0133 (kPa) read once
-    /// per round at the default address, else the last one read, else
-    /// standard sea level pressure. Torque uses 0133 the same way and falls
-    /// back to the phone's pressure sensor or 14.6 psi.
-    fn barometric_psi(&mut self) -> f64 {
+    /// per round at the default address, else the last one read on this
+    /// connection, else None.
+    fn barometric_psi(&mut self) -> Option<f64> {
         if !self.baro_asked {
             self.baro_asked = true;
             if self.supported_pids.is_empty() || self.supported_pids.contains(&0x33) {
@@ -1328,11 +1378,14 @@ impl CustomPidReader<'_> {
                     && let Some(&kpa) = data.first()
                     && kpa > 0
                 {
-                    self.baro_psi = Some(f64::from(kpa) * KPA_TO_PSI);
+                    self.uds.elm().set_baro_kpa(kpa);
                 }
             }
         }
-        self.baro_psi.unwrap_or(SEA_LEVEL_PSI)
+        self.uds
+            .elm()
+            .baro_kpa()
+            .map(|kpa| f64::from(kpa) * KPA_TO_PSI)
     }
 
     /// Evaluates the values set aside in `later`, after the others are read.
@@ -1354,7 +1407,7 @@ impl CustomPidReader<'_> {
             .enumerate()
             .any(|(i, l)| l.is_some() && self.equation(&pids[i].equation).uses_baro());
         let baro = if needs_baro {
-            Some(self.barometric_psi())
+            self.barometric_psi()
         } else {
             None
         };

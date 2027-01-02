@@ -543,6 +543,22 @@ fn says_ff(data: &[u8], engine: bool) -> bool {
     !data.is_empty() && !(engine && data.len() == 1) && data.iter().all(|&b| b == 0xFF)
 }
 
+/// The messages of an answer in the order the standard reader lets them
+/// claim a PID when one value is wanted: the engine's first, then the other
+/// control units by their address, and an answer of nothing but FF bytes
+/// after every answer that says something. The order of the answer stays
+/// where headers are off (no sources). Custom values without a header use
+/// this order too, so the same broadcast request gives the same control
+/// unit's answer whichever reader asks.
+pub fn broadcast_answer_order(result: &ElmResult) -> Vec<usize> {
+    let mut order = engine_first(result, false);
+    order.sort_by_key(|&i| {
+        let data = result.messages[i].get(1..).unwrap_or_default();
+        says_ff(data, from_engine(result, i))
+    });
+    order
+}
+
 /// The values of one PID in the answer to its single request, optionally
 /// those of every control unit.
 fn pid_values(pid: i32, result: &ElmResult, every_ecu: bool) -> Vec<LiveValue> {
@@ -556,13 +572,11 @@ fn pid_values(pid: i32, result: &ElmResult, every_ecu: bool) -> Vec<LiveValue> {
     // Several control units may answer (vehicle speed comes from engine and
     // transmission); the engine's answer counts, else the first other one.
     // One of nothing but FF counts only if no unit says anything else.
-    let mut order = engine_first(result, every_ecu);
-    if !every_ecu {
-        order.sort_by_key(|&i| {
-            let data = result.messages[i].get(1..).unwrap_or_default();
-            says_ff(data, from_engine(result, i))
-        });
-    }
+    let order = if every_ecu {
+        engine_first(result, true)
+    } else {
+        broadcast_answer_order(result)
+    };
     for i in order {
         let message = &result.messages[i];
         if message.first().map(|&b| i32::from(b)) != Some(pid) {
