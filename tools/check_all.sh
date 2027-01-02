@@ -152,6 +152,7 @@ steps=(
     "Lints|cargo clippy --workspace --all-targets -- -D warnings"
     "Lints with the demo clock|cargo clippy -p caruspex-app -p caruspex-cli --all-targets --features caruspex-app/demo-clock,caruspex-cli/demo-clock -- -D warnings"
     "Tests|cargo test --workspace"
+    "Command line tests with the demo clock|cargo test -p caruspex-cli --features demo-clock --test demo_script"
 )
 [ "$android" = 1 ] && steps+=("Lints for Android|step_android")
 

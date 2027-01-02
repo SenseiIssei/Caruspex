@@ -1,5 +1,7 @@
 //! Harness scripts and cost recording of `caruspex_cli log --demo-clock`.
 
+#![cfg(feature = "demo-clock")]
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
