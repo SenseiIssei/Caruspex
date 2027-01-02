@@ -147,6 +147,8 @@ COALESCE(60/A:0)         60 divided by A, or 0 when A is 0 or missing
 
 Without such a fallback, a missing value stays `-` and no valid result stays `#`.
 
+`COALESCE` also hides a formula that is simply wrong, such as a division by zero. Put it around the one value that can be missing, not around the whole formula.
+
 A comparison or condition with a missing value is missing as well, not false.
 
 ## Over time

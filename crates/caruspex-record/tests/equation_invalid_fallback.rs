@@ -96,6 +96,7 @@ fn valid_values_stay_and_later_arguments_are_not_worked_out() {
     // The state of a skipped argument does not advance.
     let eq = TorqueEquation::new("COALESCE(1:TOT(0:1))");
     let mut state = EquationState::new();
+    let car = Car { baro: None };
     assert_eq!(eq.value(&[], &car, Some(&mut state), 1, 0.0), n(1.0));
     assert!(state.is_empty());
 }
@@ -138,6 +139,19 @@ fn a_chain_falls_back_when_the_pressure_is_not_available() {
         assert_eq!(evaluate(fallback.ok(), "INPUT() * 2"), n(first * 2.0));
         assert_eq!(run_on(&car, "COALESCE(BARO():14.7)"), n(first));
     }
+}
+
+#[test]
+fn coalesce_baro_falls_back_when_there_is_no_pressure() {
+    // The equation sees no pressure when the car has not answered 0133.
+    // On a reader this needs #722, which stops BARO() from giving the
+    // sea level pressure in that case.
+    let car = Car { baro: None };
+    assert!(run_on(&car, "BARO()").is_err());
+    assert_eq!(run_on(&car, "COALESCE(BARO():14.7)"), n(14.7));
+    assert_eq!(run_on(&car, "HAS(BARO())"), n(0.0));
+    let car = Car { baro: Some(13.9) };
+    assert_eq!(run_on(&car, "COALESCE(BARO():14.7)"), n(13.9));
 }
 
 #[test]
