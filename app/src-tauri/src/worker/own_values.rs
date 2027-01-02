@@ -428,6 +428,7 @@ impl Worker {
             self.forget_chain_states();
             self.forget_chain_inputs();
         }
+        let chained_before = self.standard_chain_pids();
         self.rebuild_chains();
         self.keep_others(&was, kept_stages);
         self.share_out();
@@ -445,6 +446,64 @@ impl Worker {
             }
         }
         self.sync_calibration_poll();
+        if was.chains != self.own.chains || was.off != self.own.off {
+            self.refresh_shown_chains(&chained_before);
+        }
+    }
+
+    /// The standard PIDs a chain, running or blocked, has a say in.
+    fn standard_chain_pids(&self) -> BTreeSet<i32> {
+        self.chained_pids()
+            .keys()
+            .map(|&pid| i32::from(pid))
+            .collect()
+    }
+
+    /// After a Garage change to the chains, Live values and Home show what
+    /// each standard PID that had or has a chain gives now. A PID that
+    /// nothing delivers any more, because its chain is gone or gives no
+    /// value and the car does not have it, is shown as missing, not as its
+    /// last value.
+    fn refresh_shown_chains(&mut self, before: &BTreeSet<i32>) {
+        let mut pids: BTreeSet<i32> = before.clone();
+        pids.extend(self.standard_chain_pids());
+        let mut rows = Vec::new();
+        for pid in pids {
+            if self.is_chained(pid) {
+                match self.read_chain_once(pid) {
+                    Some(value) => rows.push(to_row(&value)),
+                    None => rows.extend(self.gone_row(pid)),
+                }
+            } else if self.car_has(pid) {
+                // No answer now says nothing about the car: keep what is shown.
+                if let Some(value) = self.with_obd(|o| o.read_live(pid)) {
+                    rows.push(to_row(&value));
+                }
+            } else {
+                rows.extend(self.gone_row(pid));
+            }
+        }
+        self.emit_live(&rows);
+    }
+
+    /// The row of a standard PID that has no value now: the blank marker.
+    fn gone_row(&self, pid: i32) -> Option<LiveRow> {
+        let spec = caruspex_data::pids::find_pid(pid)?;
+        let first = spec.values.first()?;
+        let mut row = to_row(&caruspex_protocols::LiveValue {
+            pid,
+            key: first.key,
+            sub: first.sub,
+            name: first.name.to_string(),
+            unit: first.unit.to_string(),
+            category: spec.category,
+            display_min: first.display_min,
+            display_max: first.display_max,
+            ..caruspex_protocols::LiveValue::default()
+        });
+        row.text = "\u{a0}".into();
+        row.reason = l("kein Wert", "no value").to_string();
+        Some(row)
     }
 
     /// Whether this standard PID may be asked: the car says it has it, or has
