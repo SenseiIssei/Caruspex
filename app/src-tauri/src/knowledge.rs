@@ -364,20 +364,24 @@ pub(crate) fn listen_note(pack: &str) -> &'static str {
 fn built_in_pack_json(id: &'static str, alarm: &[EcuDefinition]) -> Value {
     {
         let category = pack_category(id);
-        let values: Vec<CustomRow> = pack_values_en(id)
-            .into_iter()
+        let pack_values = pack_values_en(id);
+        let pool: Vec<caruspex_record::CustomPid> =
+            pack_values.iter().map(|v| v.pid.clone()).collect();
+        let values: Vec<CustomRow> = pack_values
+            .iter()
             .map(|v| CustomRow {
                 twin: false,
                 alarm: v.pid.asks_one_of(alarm),
+                is_text: caruspex_record::custom_is_text(&v.pid, &pool),
                 key: v.pid.key,
-                name: v.pid.name,
-                short_name: v.pid.short_name,
-                unit: v.pid.unit,
-                pack: v.pid.pack,
-                source: v.pid.source,
-                request: v.pid.request,
-                header: v.pid.header,
-                short_name_en: v.short_en,
+                name: v.pid.name.clone(),
+                short_name: v.pid.short_name.clone(),
+                unit: v.pid.unit.clone(),
+                pack: v.pid.pack.clone(),
+                source: v.pid.source.clone(),
+                request: v.pid.request.clone(),
+                header: v.pid.header.clone(),
+                short_name_en: v.short_en.clone(),
                 range: None,
                 over_time: false,
                 unclear: Vec::new(),
@@ -465,10 +469,16 @@ pub(crate) fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
             .map(|pack| {
                 let pids = obdb_pack_pids(&pack.id);
                 let twins = twin_keys(&ours, &pids);
+                let text: Vec<bool> = pids
+                    .iter()
+                    .map(|p| caruspex_record::custom_is_text(p, &pids))
+                    .collect();
                 let values: Vec<CustomRow> = pids
                     .into_iter()
-                    .map(|p| CustomRow {
+                    .zip(text)
+                    .map(|(p, is_text)| CustomRow {
                         twin: twins.contains(&p.key),
+                        is_text,
                         alarm: p.asks_one_of(&alarm),
                         key: p.key,
                         name: p.name,

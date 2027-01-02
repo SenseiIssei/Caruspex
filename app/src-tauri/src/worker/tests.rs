@@ -5111,7 +5111,10 @@ fn calibration_custom_key_stand_in_feeds_collector_under_custom_key() {
 
     let mut tables = std::collections::BTreeMap::new();
     // Map raw 0..100 -> 0..50 so raw and post-INTERP values differ by 2x.
-    tables.insert("fuel".into(), vec![[0.0, 0.0], [100.0, 50.0]]);
+    tables.insert(
+        "fuel".into(),
+        crate::garage::GarageLookupTable::from(vec![[0.0, 0.0], [100.0, 50.0]]),
+    );
     worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
         car: "car-b".into(),
         chains: [(

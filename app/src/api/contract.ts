@@ -347,7 +347,7 @@ export interface Commands {
   // hold over time goes on at the next measurement of this car (its id in the
   // garage, empty for one that is not in it).
   set_own_values: Cmd<
-    { values: { off: number[]; keep: number[]; car: string; chains?: Record<string, { id: string; owner: string; formula: string; key: number; factor: number; offset: number; enabled: boolean }[]>; lookupTables: Record<string, [number, number][]>; tankLitres?: number | null; engineFuel?: number | null; displacementLitres?: number | null; fuelEmptyReadingPercent?: number | null; fuelReserveBelowEmptyLitres?: number | null; carData?: Record<string, number | string>; derivedValues?: Record<string, number> } },
+    { values: { off: number[]; keep: number[]; car: string; chains?: Record<string, { id: string; owner: string; formula: string; key: number; factor: number; offset: number; enabled: boolean }[]>; lookupTables: Record<string, [number, number][] | { points: [number, number][]; interp?: "linear" | "step" }>; tankLitres?: number | null; engineFuel?: number | null; displacementLitres?: number | null; fuelEmptyReadingPercent?: number | null; fuelReserveBelowEmptyLitres?: number | null; carData?: Record<string, number | string>; derivedValues?: Record<string, number> } },
     void
   >;
   detect_fuel_source: Cmd<{ carId: string; brand: string; model: string; year: number; yearFrom: number; yearTo: number; family: boolean }, void>;
@@ -532,7 +532,7 @@ export interface Events {
   // Chains that read each other do not run; the way from one to the next.
   chain_warning: { path: string };
   // Input and output of each enabled stage of one override chain, after a change.
-  chain_stages: { target: string; stages: { id: string; input: number | null; output: number | null }[] };
+  chain_stages: { target: string; stages: { id: string; input: number | string | null; output: number | string | null }[] };
   log_line: { line: string };
   // The lines of the worker; those of the live loop come together.
   log_lines: { lines: string[] };

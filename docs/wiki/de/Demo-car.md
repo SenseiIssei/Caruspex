@@ -51,12 +51,16 @@ oder `random`. Derselbe Startwert wiederholt einen Durchlauf.
 | `refuel-and-disconnect` | zu festen Zeiten wird getankt und die Verbindung bricht ab |
 | `intermittent-faults` | Fehler und Funkstille, die zufällig kommen |
 | `wrong-fuel-sender` | CAN, ein Tankgeber, der bei wirklich 50 % einen Stand von 75 % meldet, mit Schwappen, und der Verbrauch unter 015E |
+| `random-drive-car` | CAN, ein Auto, dessen Fahrstrecke und Physik zufällig sind und als Formeln geschrieben sind |
+| `tank-sim-random-van` | J1850 PWM, ein Transporter mit zufälligem Tank und Tankvorgängen und realistischem Rauschen; Kraftstoffstand nur über 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, derselbe Transporter mit geringem Rauschen |
 
 ### Ein Paket ohne die Seite starten
 
 | Kommandozeile | App | Was es bewirkt |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | lädt ein eingebautes Paket oder eine Datei |
+| `--demo-variant <name>` | | wendet eine benannte Variante des Pakets an (wiederholbar) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | setzt den Startwert |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | behebt kleine Fehler im Paket und listet sie auf |
 
@@ -81,5 +85,8 @@ ein Paket, das wie das aufgezeichnete Auto antwortet.
   wählst ein anderes Paket oder einen anderen Startwert, beginnt er von vorn.
 - **Einen Durchlauf wiederholen**: Ereignisse, die nach der Zeit gehen, können auf einem langsameren Computer eine andere Anfrage
   treffen.
+- **Notizen (`note`)**: Jedes Objekt in einem Paket kann eine Zeichenkette `"note"` haben, einen Kommentar für Leute, die das Paket lesen. Sie wird nicht gespeichert, ändert nichts, während das Paket läuft, wird in der App nicht angezeigt und nicht übersetzt. Andere unbekannte Felder werden weiterhin gemeldet.
+- Nach Konvention heißen Zwischensignale, die nicht zu dem gehören, was das Auto meldet, `tmp_<Teil>_...`, wobei `<Teil>` den Teil des Pakets nennt, zu dem sie gehören, etwa `tmp_trip_`, `tmp_tank_` oder `tmp_noise_`, und die Signale jedes Teils stehen in der Datei zusammen. Ein Zwischensignal, das nur eine Formel liest, wird beim Laden des Pakets in diese Formel eingesetzt.
+- In `random-drive-car` sind `starts` (bisherige Motorstarts) und `litres_used` (seit Beginn des Durchlaufs verbrauchter Kraftstoff) zum Ansehen beim Testen da; nichts im Paket liest sie.
 - **Grenzen**: Eine Datei hat höchstens 1 MB. Unbekannte Felder, Werte, die im Kreis aufeinander verweisen, und Ketten von mehr
   als 16 Werten werden abgelehnt. Jeder Fehler wird mit seiner Stelle genannt, zum Beispiel `signals.fuel.then[1].clamp`.

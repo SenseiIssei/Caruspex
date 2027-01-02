@@ -507,12 +507,15 @@ pub enum Signal {
         node: String,
         metric: J1939DmMetric,
     },
-    /// A base signal followed by modifiers.
+    /// A pack formula evaluated once per simulation step.
+    Formula(caruspex_equation::TorqueEquation),
+    /// A base signal followed by unified `ChainStage` formula stages.
     Chain {
         base: Box<Signal>,
-        then: Vec<Modifier>,
-        clamp: Option<(f64, f64)>,
-        quantize: Option<f64>,
+        stages: Vec<PackChainStage>,
+        /// Sorted step timestamps from legacy `steps` modifiers, kept so
+        /// `next_event_time_after` wakes up at every step boundary.
+        step_times: Vec<f64>,
     },
 }
 
@@ -598,33 +601,85 @@ pub enum SignalOrName {
     Signal(Signal),
 }
 
+/// One compiled chain stage on a demo pack signal, backed by the shared
+/// `caruspex_equation::ChainStage` type used by Garage override chains.
 #[derive(Clone, Debug)]
-pub enum Modifier {
-    Curve {
-        points: Vec<(f64, f64)>,
-        step: bool,
-    },
-    Noise {
-        amplitude: f64,
-        seed: Option<u64>,
-    },
-    Slosh {
-        amplitude: f64,
-        period_s: f64,
-        seed: Option<u64>,
-        damping: f64,
-    },
-    Steps {
-        steps: Vec<(f64, f64)>,
-    },
-    Clamp(f64, f64),
-    Quantize(f64),
-    Modulo(f64),
+pub struct PackChainStage {
+    pub spec: caruspex_equation::ChainStage,
+    pub equation: caruspex_equation::TorqueEquation,
+    pub helpers: Vec<(String, caruspex_equation::TorqueEquation)>,
+    /// Optional explicit seed overriding the derived stage stream seed.
+    pub seed: Option<u64>,
+}
+
+impl PackChainStage {
+    /// Build a compiled pack chain stage from a formula string.
+    pub fn from_formula(id: impl Into<String>, formula: String, seed: Option<u64>) -> Self {
+        let equation = caruspex_equation::TorqueEquation::new_for_pack(&formula);
+        let spec = caruspex_equation::ChainStage {
+            id: id.into(),
+            owner: "pack".to_string(),
+            formula,
+            ..caruspex_equation::ChainStage::default()
+        };
+        Self {
+            spec,
+            equation,
+            helpers: Vec::new(),
+            seed,
+        }
+    }
+
+    /// Visit the stage formula and every local helper formula.
+    pub fn visit_equations(&self, f: &mut impl FnMut(&caruspex_equation::TorqueEquation)) {
+        for (_, helper_eq) in &self.helpers {
+            f(helper_eq);
+        }
+        f(&self.equation);
+    }
+
+    /// True when this enabled stage uses over-time state or random draws and
+    /// therefore must be evaluated once per simulation step.
+    pub fn uses_state_or_random(&self) -> bool {
+        if !self.spec.enabled {
+            return false;
+        }
+        let mut stateful = false;
+        self.visit_equations(&mut |eq| {
+            if eq.uses_chain_state() || eq.uses_random() {
+                stateful = true;
+            }
+        });
+        stateful
+    }
+
+    /// External signal names referenced by this stage (excluding stage-local helpers).
+    pub fn external_signal_refs(&self) -> Vec<String> {
+        let local_names: std::collections::BTreeSet<&str> =
+            self.helpers.iter().map(|(n, _)| n.as_str()).collect();
+        let mut out = Vec::new();
+        self.visit_equations(&mut |eq| {
+            let (cur, fb) = eq.pack_signal_refs();
+            for r in cur.into_iter().chain(fb) {
+                if !local_names.contains(r.as_str()) {
+                    out.push(r);
+                }
+            }
+        });
+        out
+    }
+}
+
+/// An event field that is either a fixed number or a pack formula string.
+#[derive(Clone, Debug)]
+pub enum ValueOrFormula {
+    Fixed(f64),
+    Formula(caruspex_equation::TorqueEquation),
 }
 
 #[derive(Clone, Debug)]
 pub enum Trigger {
-    AtS(f64),
+    AtS(ValueOrFormula),
     AtRequest(u64),
     ChancePerRequest(f64),
     RatePerMinute(f64),
@@ -633,7 +688,7 @@ pub enum Trigger {
 #[derive(Clone, Debug)]
 pub enum Action {
     Disconnect {
-        seconds: f64,
+        seconds: ValueOrFormula,
     },
     CableOff,
     Dtc {
@@ -644,15 +699,15 @@ pub enum Action {
     },
     Silence {
         unit: String,
-        seconds: f64,
+        seconds: ValueOrFormula,
     },
     Delay {
         unit: String,
-        ms: f64,
+        ms: ValueOrFormula,
     },
     SetSignal {
         signal: String,
-        value: f64,
+        value: ValueOrFormula,
     },
     RawLine(String),
 }
@@ -660,6 +715,7 @@ pub enum Action {
 #[derive(Clone, Debug)]
 pub struct Event {
     pub trigger: Trigger,
+    pub when: Option<caruspex_equation::TorqueEquation>,
     pub action: Action,
     pub cooldown_s: f64,
     pub max_times: Option<u32>,
@@ -702,7 +758,10 @@ pub struct VehiclePack {
     pub bus_init: bool,
     pub units: Vec<Unit>,
     pub j1939: Option<J1939Config>,
+    pub step_s: f64,
+    pub curves: caruspex_equation::LookupTables,
     pub signals: BTreeMap<String, Signal>,
+    pub allow_unknown_signals: bool,
     pub events: Vec<Event>,
     pub fuel_schedule: Option<super::schedule::FuelScheduleConfig>,
     pub variants: BTreeMap<String, PackVariant>,
@@ -711,6 +770,24 @@ pub struct VehiclePack {
 }
 
 impl VehiclePack {
+    /// Checks that every signal name an outside caller plans to read exists in
+    /// the pack, unless the pack sets allow_unknown_signals.
+    pub fn check_signals<'a>(&self, names: &[&'a str]) -> Result<(), Vec<&'a str>> {
+        if self.allow_unknown_signals {
+            return Ok(());
+        }
+        let missing: Vec<&'a str> = names
+            .iter()
+            .copied()
+            .filter(|n| !self.signals.contains_key(*n))
+            .collect();
+        if missing.is_empty() {
+            Ok(())
+        } else {
+            Err(missing)
+        }
+    }
+
     pub fn protocol(&self) -> Protocol {
         self.protocols[0]
     }
@@ -787,7 +864,8 @@ impl VehiclePack {
         }
         // The loader has checked every variant alone, not their combination.
         if names.len() > 1
-            && let Some(problem) = super::load::signal_graph_problem(&out.signals, &out.units)
+            && let Some(problem) =
+                super::load::signal_graph_problem(&out.signals, &out.units, &out.events)
         {
             return Err(problem);
         }

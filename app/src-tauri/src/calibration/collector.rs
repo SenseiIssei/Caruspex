@@ -1468,6 +1468,8 @@ mod tests {
     #[test]
     fn collects_from_the_demo_pack_with_a_known_wrong_fuel_sender() {
         let pack = caruspex_demo::builtin("wrong-fuel-sender").expect("pack wrong-fuel-sender");
+        pack.check_signals(&["level_true", "sender", "speed", "fuel_rate"])
+            .expect("wrong-fuel-sender declares all signals read by this test");
         let runtime = caruspex_demo::pack::PackRuntime::new(pack, 11, 0.0);
 
         // The pack's sender is wrong in the known way: half a tank reads about 75 %.
@@ -1496,6 +1498,10 @@ mod tests {
             let speed = runtime.signal("speed", t);
             let rate = runtime.signal("fuel_rate", t);
             let sender = runtime.signal("sender", t);
+            assert!(
+                speed.is_finite() && rate.is_finite() && sender.is_finite(),
+                "non-finite pack signal at t={t}: speed={speed} rate={rate} sender={sender}"
+            );
             col.feed(&row(0x0D, speed, t), speed, car, false, &[]);
             col.feed(&row(0x5E, rate, t), rate, car, false, &[]);
             col.feed(&row(0x2F, sender, t), sender, car, false, &[]);

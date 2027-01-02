@@ -143,5 +143,22 @@
  "c3603": "Kontrol transmisi (alamat PSA)",
  "c3604": "Nomor rangka mobil yang dibuat untuk Jepang. Bagian sebelum tanda hubung menunjukkan model: %1. Tahun model tidak tercantum di dalamnya.",
  "c3605": "Katalog belum memiliki model untuk nomor rangka ini.",
- "c3606": "Adaptor OpenDIAG tidak punya port data (port 0)."
+ "c3606": "Adaptor OpenDIAG tidak punya port data (port 0).",
+ "c3607": "Kurva diharapkan",
+ "c3608": "Argumen ganda",
+ "c3609": "Fungsi hanya tersedia di paket kendaraan",
+ "c3610": "Batas bawah lebih besar dari batas atas",
+ "c3611": "Kurung buka diharapkan",
+ "c3612": "Parameter di luar rentang",
+ "c3613": "Periode harus lebih besar dari 0",
+ "c3614": "Rentang dengan '~' diharapkan",
+ "c3615": "SMOOTHNOISE hanya mengizinkan undian acak, konstanta, matematika, dan kurva tetap",
+ "c3616": "Argumen tak terduga",
+ "c3617": "Mode KEEP tidak dikenal",
+ "c3618": "Kurva tidak dikenal",
+ "c3619": "Jenis kurva tidak dikenal",
+ "c3620": "Jenis acak tidak dikenal",
+ "c3621": "Tidak ada status sebelumnya.",
+ "c3622": "Teks terlalu panjang.",
+ "c3623": "Nilai tidak valid di Is Text: "
 }

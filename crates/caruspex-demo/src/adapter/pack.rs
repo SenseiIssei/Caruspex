@@ -380,7 +380,7 @@ impl Impl {
 
     pub(super) fn pack_battery(&self) -> Option<f64> {
         let t = self.now();
-        self.pack.as_ref().map(|r| r.battery_volts(t))
+        self.pack.as_ref().and_then(|r| r.battery_volts(t))
     }
 }
 

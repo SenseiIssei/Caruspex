@@ -578,7 +578,7 @@ fn own_values_delivers_and_updates_lookup_tables_without_reading_garage() {
         car: "car-a".into(),
         lookup_tables: [(
             "fuel_level".to_string(),
-            vec![[255.0, 100.0], [0.0, 0.0], [64.0, 40.0]],
+            crate::garage::GarageLookupTable::from(vec![[255.0, 100.0], [0.0, 0.0], [64.0, 40.0]]),
         )]
         .into_iter()
         .collect(),
@@ -590,14 +590,23 @@ fn own_values_delivers_and_updates_lookup_tables_without_reading_garage() {
     );
     worker.handle(Job::SetOwnValues(OwnValues {
         car: "car-a".into(),
-        lookup_tables: [("fuel_level".to_string(), vec![[0.0, 0.0], [100.0, 50.0]])]
-            .into_iter()
-            .collect(),
+        lookup_tables: [(
+            "fuel_level".to_string(),
+            crate::garage::GarageLookupTable::Curve {
+                points: vec![[0.0, 0.0], [100.0, 50.0]],
+                interp: crate::garage::GarageCurveInterp::Step,
+            },
+        )]
+        .into_iter()
+        .collect(),
         ..OwnValues::default()
     }));
     assert_eq!(
-        worker.lookup_tables.points("fuel_level"),
-        Some(&[[0.0, 0.0], [100.0, 50.0]][..])
+        worker.lookup_tables.curve("fuel_level"),
+        Some((
+            &[[0.0, 0.0], [100.0, 50.0]][..],
+            caruspex_record::CurveKind::Step
+        ))
     );
 }
 
@@ -1179,12 +1188,12 @@ fn chains_apply_to_manufacturer_values_and_arbitrary_j1939_spns() {
     let res = w
         .apply_custom_value_chain(
             &mfr_pid,
-            Some(25.0),
+            Some(caruspex_record::EquationValue::Number(25.0)),
             std::slice::from_ref(&mfr_pid),
             &[reading],
         )
         .expect("chain active");
-    assert_eq!(res, Some(50.0));
+    assert_eq!(res.number(), Some(50.0));
 
     // Chain on an arbitrary J1939 SPN other than 184/185 (SPN 96 fuel level): INPUT() + 5.
     set_chain(&mut w, "spn:96", &["INPUT() + 5"]);
@@ -3130,9 +3139,190 @@ fn a_level_cannot_be_worked_out_from_what_it_starts() {
     assert!(Collect::named(&sink.take(), "chain_warning").is_empty());
 }
 
+/// The rows of `ticks` rounds with their text, by key: (key, value, text, chained).
+fn text_rows(worker: &mut Worker, sink: &Collect, ticks: usize) -> Vec<(i64, f64, String, bool)> {
+    for _ in 0..ticks {
+        worker.poll_tick();
+    }
+    worker.send_waiting();
+    Collect::live_rows(&sink.take())
+        .iter()
+        .map(|r| {
+            (
+                r["pid"].as_i64().unwrap(),
+                r["value"].as_f64().unwrap_or(f64::NAN),
+                r["text"].as_str().unwrap_or_default().to_string(),
+                r["chained"].as_bool().unwrap_or(false),
+            )
+        })
+        .collect()
+}
+
+fn last_of(rows: &[(i64, f64, String, bool)], key: i64) -> Option<&(i64, f64, String, bool)> {
+    rows.iter().rev().find(|r| r.0 == key)
+}
+
+fn text_source(number: usize, key: i32) -> WorkerChainStage {
+    WorkerChainStage {
+        id: format!("s{number}"),
+        owner: "user".into(),
+        key,
+        enabled: true,
+        factor: 1.0,
+        offset: 0.0,
+        ..WorkerChainStage::default()
+    }
+}
+
+const TEXT_STATUS: i32 = USER_KEY_BASE + 4;
+
+fn text_worker() -> (Worker, Arc<Collect>) {
+    let (worker, sink) = worker();
+    let mut pids = worker.user_pids.lock().unwrap().clone();
+    pids.push(CustomPid {
+        unit: String::new(),
+        ..pid(TEXT_STATUS, "Status text", "", "'open loop'")
+    });
+    *worker.user_pids.lock().unwrap() = pids;
+    (worker, sink)
+}
+
 #[test]
-fn a_chain_on_a_text_valued_standard_pid_is_left_out() {
-    let (mut worker, _) = worker();
+fn a_chain_on_a_text_pid_passes_the_text_of_the_demo_car() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::StartLive(vec![0x03]));
+    let native = text_rows(&mut worker, &sink, 4);
+    let car = last_of(&native, 0x03)
+        .expect("demo car answers [0103]")
+        .2
+        .clone();
+    assert!(!car.is_empty(), "{native:?}");
+
+    set_chain(&mut worker, "pid:0103", &["INPUT()"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.2, car, "{seen:?}");
+    assert!(row.3, "marked as a chain end: {seen:?}");
+}
+
+#[test]
+fn a_source_stage_replaces_a_text_pid_with_a_text() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:0103",
+        vec![text_source(0, TEXT_STATUS)],
+    )));
+    worker.handle(Job::StartLive(vec![0x03]));
+    let seen = text_rows(&mut worker, &sink, 6);
+    let row = last_of(&seen, 0x03).expect("source stage delivered [0103]");
+    assert_eq!(row.2, "open loop", "{seen:?}");
+}
+
+#[test]
+fn a_stand_in_replaces_a_text_pid_with_a_text() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:0103",
+        vec![stand_in(TEXT_STATUS, true)],
+    )));
+    assert!(
+        worker.own.chains.contains_key("pid:0103"),
+        "a stand-in stage on a text PID is kept"
+    );
+    worker.handle(Job::StartLive(vec![0x03]));
+    let seen = text_rows(&mut worker, &sink, 6);
+    let row = last_of(&seen, 0x03).expect("stand-in delivered [0103]");
+    assert_eq!(row.2, "open loop", "{seen:?}");
+}
+
+#[test]
+fn arithmetic_on_the_cars_text_uses_its_status_number_and_label_keeps_its_text() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::StartLive(vec![0x03]));
+    let native = text_rows(&mut worker, &sink, 4);
+    let status = last_of(&native, 0x03).expect("demo car answers [0103]");
+    assert!(!status.2.is_empty(), "{native:?}");
+    let status = status.1;
+    assert!(status.is_finite(), "{native:?}");
+
+    // The car's text enters like a LABEL, with its status number.
+    set_chain(&mut worker, "pid:0103", &["INPUT() + 1"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.1, status + 1.0, "{seen:?}");
+
+    // A text without a number, from a source stage, is still invalid in arithmetic.
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:0103",
+        vec![text_source(0, TEXT_STATUS), stage(1, "INPUT() + 1")],
+    )));
+    let seen = text_rows(&mut worker, &sink, 6);
+    let row = last_of(&seen, 0x03).expect("invalid chain end is shown");
+    assert_eq!(row.2, "#", "{seen:?}");
+
+    set_chain(&mut worker, "pid:0103", &["LABEL(1:'warm')", "INPUT()"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("LABEL chain delivered");
+    assert_eq!(row.2, "warm", "{seen:?}");
+
+    set_chain(&mut worker, "pid:0103", &["LABEL(4:'warm')", "INPUT() + 1"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("LABEL arithmetic delivered");
+    assert_eq!(row.1, 5.0, "{seen:?}");
+}
+
+#[test]
+fn the_cars_text_compares_with_its_status_number_in_a_chain() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::StartLive(vec![0x03]));
+    let native = text_rows(&mut worker, &sink, 4);
+    let status = last_of(&native, 0x03).expect("demo car answers [0103]").1;
+    assert!(status.is_finite(), "{native:?}");
+
+    set_chain(&mut worker, "pid:0103", &[&format!("INPUT() eq {status}")]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.1, 1.0, "{seen:?}");
+
+    set_chain(
+        &mut worker,
+        "pid:0103",
+        &[&format!("INPUT() eq {}", status + 1.0)],
+    );
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.1, 0.0, "{seen:?}");
+
+    // NUM gives the status number as well.
+    set_chain(&mut worker, "pid:0103", &["NUM(INPUT())"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.1, status, "{seen:?}");
+}
+
+#[test]
+fn a_formula_reads_the_text_of_a_text_chain_end() {
+    let (mut worker, sink) = text_worker();
+    let mut pids = worker.user_pids.lock().unwrap().clone();
+    pids.push(CustomPid {
+        unit: String::new(),
+        ..pid(USER_KEY_BASE + 5, "Same", "", "[0103] eq 'open loop'")
+    });
+    *worker.user_pids.lock().unwrap() = pids;
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:0103",
+        vec![text_source(0, TEXT_STATUS)],
+    )));
+    worker.handle(Job::StartLive(vec![0x03]));
+    worker.handle(Job::StartCustomPoll(vec![USER_KEY_BASE + 5]));
+    let seen = text_rows(&mut worker, &sink, 8);
+    let row = last_of(&seen, i64::from(USER_KEY_BASE + 5)).expect("formula read");
+    assert_eq!(row.1, 1.0, "{seen:?}");
+}
+
+#[test]
+fn a_chain_on_a_text_valued_standard_pid_is_kept_and_runs() {
+    let (mut worker, sink) = worker();
     // [0103] fuel system status answers with text, [012F] with a number.
     let mut chains = with_chain("pid:0103", vec![stage(0, "7")]).chains;
     chains.extend(with_chain("pid:012F", vec![stage(0, "7")]).chains);
@@ -3140,10 +3330,17 @@ fn a_chain_on_a_text_valued_standard_pid_is_left_out() {
         chains,
         ..OwnValues::default()
     }));
-    assert!(!worker.own.chains.contains_key("pid:0103"));
+    assert!(worker.own.chains.contains_key("pid:0103"));
     assert!(worker.own.chains.contains_key("pid:012F"));
-    assert!(!worker.is_chained(0x03));
+    assert!(worker.is_chained(0x03));
     assert!(worker.is_chained(0x2F));
+    worker.handle(Job::StartLive(vec![0x03, 0x2F]));
+    let seen = text_rows(&mut worker, &sink, 6);
+    let status = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(status.1, 7.0, "{seen:?}");
+    assert!(status.3, "marked as a chain end: {seen:?}");
+    let level = last_of(&seen, 0x2F).expect("chain delivered [012F]");
+    assert_eq!(level.1, 7.0, "{seen:?}");
 }
 
 #[test]

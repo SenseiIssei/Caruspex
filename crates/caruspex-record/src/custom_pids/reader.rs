@@ -96,6 +96,9 @@ pub struct CustomReading {
     /// [`Sources::from_garage`](super::Sources::from_garage). Set by the
     /// caller, who knows the whole list.
     pub from_garage: bool,
+    /// The text and its number come from LABEL, so other formulas that read
+    /// this value can use that number in NUM and in comparisons.
+    pub from_label: bool,
 }
 
 /// What became of the control unit in [`CustomPidReader::read_unit`].
@@ -113,10 +116,43 @@ pub enum UnitAnswer {
 }
 
 impl CustomReading {
+    /// Puts what a chain gave in place of what was read, keeping a text with
+    /// its carried number. The invalid marker is "#", no value is "-".
+    pub fn put_chain(&mut self, value: &crate::ChainValue) {
+        use caruspex_equation::EquationValue;
+        match value {
+            crate::ChainValue::Value(EquationValue::Number(n)) => self.put(Some(*n)),
+            crate::ChainValue::Value(EquationValue::Text {
+                text,
+                number,
+                from_label,
+            }) => {
+                self.put(None);
+                self.ok = true;
+                self.missing = false;
+                self.value.value = number.unwrap_or(f64::NAN);
+                self.value.text = if text.is_empty() && number.is_none() {
+                    BLANK.to_string()
+                } else {
+                    text.clone()
+                };
+                self.from_label = *from_label && number.is_some();
+            }
+            crate::ChainValue::Missing => self.put(None),
+            crate::ChainValue::Invalid => {
+                self.put(None);
+                self.missing = false;
+                self.invalid = true;
+                self.value.text = "#".to_string();
+            }
+        }
+    }
+
     /// Puts what a calculation or a chain gave in place of what was read.
     /// The car did not answer with it, so `answered` stays as it is.
     pub fn put(&mut self, value: Option<f64>) {
         let value = value.filter(|v| !v.is_nan());
+        self.from_label = false;
         self.ok = value.is_some();
         self.missing = value.is_none();
         self.no_value = false;
@@ -134,6 +170,7 @@ impl CustomReading {
 /// What the answer of the control unit gave for a value.
 enum Decoded {
     Value,
+    Label,
     NoValue,
 }
 
@@ -167,14 +204,22 @@ fn take(
             out.value = v;
             Ok(Decoded::Value)
         }
-        Ok(EquationValue::Text { text, number }) => {
+        Ok(EquationValue::Text {
+            text,
+            number,
+            from_label,
+        }) => {
             out.value = number.unwrap_or(f64::NAN);
             out.text = if text.is_empty() && number.is_none() {
                 BLANK.to_string()
             } else {
                 text
             };
-            Ok(Decoded::Value)
+            if from_label && number.is_some() {
+                Ok(Decoded::Label)
+            } else {
+                Ok(Decoded::Value)
+            }
         }
         Err(fault) => {
             match fault {
@@ -189,8 +234,9 @@ fn take(
 
 impl CustomReading {
     fn settle(&mut self, result: Result<Decoded, EquationFault>) {
+        self.from_label = matches!(result, Ok(Decoded::Label));
         match result {
-            Ok(Decoded::Value) => self.ok = true,
+            Ok(Decoded::Value | Decoded::Label) => self.ok = true,
             Ok(Decoded::NoValue) => {
                 self.no_value = true;
                 self.error = no_value_reason();
@@ -377,11 +423,11 @@ pub struct CustomPidReader<'a> {
     supported_pids: BTreeSet<u8>,
     /// Final outputs of active override chains for standard PIDs, keyed by PID.
     /// Presence in this map means an enabled chain owns the PID, even if None.
-    chain_overrides: HashMap<u8, Option<f64>>,
+    chain_overrides: HashMap<u8, Option<EquationValue>>,
     /// See [`Self::set_raw_derived`].
     raw_derived: HashMap<i32, Option<f64>>,
     /// See [`Self::set_stage_inputs`].
-    stage_inputs: HashMap<i32, (u8, Option<f64>)>,
+    stage_inputs: HashMap<i32, (u8, Option<EquationValue>)>,
     /// Called once after the answers of the round are in and before formulas
     /// are evaluated, so built-in derived values can include override chains.
     before_formulas: Option<BeforeFormulas<'a>>,
@@ -526,13 +572,13 @@ impl<'a> CustomPidReader<'a> {
     }
 
     /// Final chain outputs for overridden standard Mode 01 PIDs.
-    pub fn set_chain_overrides(&mut self, overrides: HashMap<u8, Option<f64>>) {
+    pub fn set_chain_overrides(&mut self, overrides: HashMap<u8, Option<EquationValue>>) {
         self.chain_overrides = overrides;
     }
 
     /// Values that only one stage of a chain uses, by key: inside them the PID
     /// the chain delivers means what goes into that stage.
-    pub fn set_stage_inputs(&mut self, inputs: HashMap<i32, (u8, Option<f64>)>) {
+    pub fn set_stage_inputs(&mut self, inputs: HashMap<i32, (u8, Option<EquationValue>)>) {
         self.stage_inputs = inputs;
     }
 
@@ -936,7 +982,7 @@ impl<'a> CustomPidReader<'a> {
             let multiplexed = is_multiplexed(&pid.equation);
             let frames = self.listen(id, multiplexed);
             return match self.decode_monitored(pid, &frames, &mut out)? {
-                Decoded::Value => Ok(out),
+                Decoded::Value | Decoded::Label => Ok(out),
                 Decoded::NoValue => Err(no_value_reason()),
             };
         }
@@ -958,7 +1004,7 @@ impl<'a> CustomPidReader<'a> {
         }
         let answer = self.ask(pid);
         match self.decode(pid, &answer, &mut out) {
-            Ok(Decoded::Value) => Ok(out),
+            Ok(Decoded::Value | Decoded::Label) => Ok(out),
             Ok(Decoded::NoValue) => Err(no_value_reason()),
             Err(fault) => Err(fault.into_reason()),
         }
@@ -1214,6 +1260,7 @@ fn value_of(i: usize, out: &[CustomReading]) -> Option<EquationValue> {
                 r.value.text.clone()
             },
             number,
+            from_label: r.from_label,
         })
     }
 }
@@ -1224,13 +1271,13 @@ struct RoundValues<'a> {
     out: &'a [CustomReading],
     baro: Option<f64>,
     /// Final standard Mode 01 PID values (honoring active override chains).
-    standard: &'a HashMap<u8, Option<f64>>,
+    standard: &'a HashMap<u8, Option<EquationValue>>,
     /// Raw decoded standard Mode 01 PID values from the vehicle, for RAW(pid).
     raw_standard: &'a HashMap<u8, Option<f64>>,
     /// Calculated values without their chains.
     raw_derived: &'a HashMap<i32, Option<f64>>,
     /// What one PID means in this equation alone, a helper of a stage.
-    stage_input: Option<(u8, Option<f64>)>,
+    stage_input: Option<(u8, Option<EquationValue>)>,
     /// The settings of the connected car, for car{Name}.
     car: &'a CarSettings,
 }
@@ -1245,22 +1292,21 @@ impl EquationValues for RoundValues<'_> {
     }
 
     fn by_pid(&self, pid: &str) -> Option<EquationValue> {
-        if let Some((number, input)) = self.stage_input
-            && standard_pid(pid) == Some(number)
+        if let Some((number, input)) = &self.stage_input
+            && standard_pid(pid) == Some(*number)
         {
-            return input.map(EquationValue::Number);
+            return input.clone();
         }
         if let Some(number) = standard_pid(pid)
             && let Some(val) = self.standard.get(&number)
         {
-            return (*val).map(EquationValue::Number);
+            return val.clone();
         }
         if let Some(i) = self.round.by_request(pid) {
             return value_of(i, self.out);
         }
         let number = standard_pid(pid)?;
-        let value = self.standard.get(&number).copied().flatten();
-        value.map(EquationValue::Number)
+        self.standard.get(&number).cloned().flatten()
     }
 
     fn raw_pid(&self, pid: &str) -> Option<EquationValue> {
@@ -1293,9 +1339,11 @@ impl EquationValues for RoundValues<'_> {
     fn car_value(&self, name: &str) -> Option<EquationValue> {
         match CarSetting::from_name(name).and_then(|s| s.read(self.car))? {
             super::equation::CarValue::Number(v) => Some(EquationValue::Number(v)),
-            super::equation::CarValue::Text(text) => {
-                Some(EquationValue::Text { text, number: None })
-            }
+            super::equation::CarValue::Text(text) => Some(EquationValue::Text {
+                text,
+                number: None,
+                from_label: false,
+            }),
         }
     }
 }
@@ -1357,7 +1405,7 @@ impl CustomPidReader<'_> {
         // Standard PIDs named by [pid] or RAW(pid): separate final vs raw
         // caches per round, never querying unsupported PIDs or native PIDs
         // already owned by an active override chain.
-        let mut standard: HashMap<u8, Option<f64>> = self.chain_overrides.clone();
+        let mut standard: HashMap<u8, Option<EquationValue>> = self.chain_overrides.clone();
         let mut raw_standard: HashMap<u8, Option<f64>> = HashMap::new();
         for (i, l) in later.iter().enumerate() {
             if l.is_none() {
@@ -1415,7 +1463,8 @@ impl CustomPidReader<'_> {
                     });
                     raw_standard.insert(number, decoded);
                     decoded
-                };
+                }
+                .map(EquationValue::Number);
                 standard.insert(number, value);
             }
         }
@@ -1446,7 +1495,7 @@ impl CustomPidReader<'_> {
                     standard: &standard,
                     raw_standard: &raw_standard,
                     raw_derived: &raw_derived,
-                    stage_input: self.stage_inputs.get(&pids[i].key).copied(),
+                    stage_input: self.stage_inputs.get(&pids[i].key).cloned(),
                     car: &car_settings,
                 };
                 // Decode into a value of its own: `values` reads `out`.
@@ -1457,7 +1506,7 @@ impl CustomPidReader<'_> {
                     round.by_request(r).is_none()
                         && standard_pid(r).is_some_and(|n| {
                             !self.chain_overrides.contains_key(&n)
-                                && standard.get(&n).copied().flatten().is_some()
+                                && standard.get(&n).is_some_and(Option::is_some)
                         })
                 });
                 let result = match kind {
@@ -1524,7 +1573,7 @@ impl CustomPidReader<'_> {
 fn refers_to_missing(
     equation: &str,
     round: Round<'_>,
-    standard: &HashMap<u8, Option<f64>>,
+    standard: &HashMap<u8, Option<EquationValue>>,
 ) -> bool {
     let found = references(equation);
     for reference in found.pids {

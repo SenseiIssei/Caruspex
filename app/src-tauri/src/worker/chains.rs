@@ -13,9 +13,10 @@ use caruspex_data::pids::find_pid;
 use caruspex_protocols::LiveValue;
 use caruspex_protocols::j1939::params::find_param;
 use caruspex_record::{
-    BuiltInDerived, CarSettings, ChainStage, ChainTarget, CustomPid, CustomReading, EquationValue,
-    EquationValues, ExclusiveHelperMap, LocalHelper, Sources, StageValues, TorqueEquation,
-    chains_in_cycles, convert_stage_unit, exclusive_helpers, standard_pid,
+    BuiltInDerived, CarSettings, ChainStage, ChainTarget, ChainValue, CustomPid, CustomReading,
+    EquationValue, EquationValues, ExclusiveHelperMap, LocalHelper, Sources, StageValues,
+    TorqueEquation, chains_in_cycles, convert_stage_output, convert_stage_unit, exclusive_helpers,
+    stage_is_identity, standard_pid,
 };
 use serde_json::json;
 
@@ -308,7 +309,68 @@ pub(super) enum Came<'a> {
 }
 
 /// What went into each stage of a chain and what came out.
-type Trace = Vec<[Option<f64>; 2]>;
+type Trace = Vec<[ChainValue; 2]>;
+
+/// What the car gave, as a chain takes it. A text value, such as the status
+/// text of [0103], enters like a `LABEL`: the text shown to the user, and the
+/// status number the car sent. Comparisons such as `INPUT() eq 2` and
+/// arithmetic use that number, whatever the language of the text.
+fn carried(value: &LiveValue) -> Option<EquationValue> {
+    if !value.text.is_empty() {
+        let number = Some(value.value).filter(|v| v.is_finite());
+        Some(EquationValue::Text {
+            text: value.text.clone(),
+            number,
+            from_label: number.is_some(),
+        })
+    } else {
+        Some(value.value)
+            .filter(|v| v.is_finite())
+            .map(EquationValue::Number)
+    }
+}
+
+/// What a custom reading gave, as a chain takes it. A text keeps its carried
+/// number and whether it came from LABEL.
+pub(super) fn reading_carried(r: &CustomReading) -> Option<EquationValue> {
+    if !r.ok {
+        return None;
+    }
+    let number = Some(r.value.value).filter(|v| v.is_finite());
+    if r.value.text.is_empty() {
+        number.map(EquationValue::Number)
+    } else {
+        Some(EquationValue::Text {
+            text: r.value.text.clone(),
+            number,
+            from_label: r.from_label,
+        })
+    }
+}
+
+fn as_equation(value: &ChainValue) -> Option<EquationValue> {
+    value.input()
+}
+
+/// A stage result after a stage that gave the invalid marker: a stage that
+/// reads no value because the one before it was invalid is invalid too.
+fn after(before: &ChainValue, out: ChainValue) -> ChainValue {
+    if *before == ChainValue::Invalid && out == ChainValue::Missing {
+        ChainValue::Invalid
+    } else {
+        out
+    }
+}
+
+/// One value of a chain stage as the chain view of the garage shows it.
+fn trace_json(value: &ChainValue) -> serde_json::Value {
+    match value {
+        ChainValue::Value(EquationValue::Number(n)) => json!(n),
+        ChainValue::Value(EquationValue::Text { text, .. }) => json!(text),
+        ChainValue::Invalid => json!("#"),
+        ChainValue::Missing => serde_json::Value::Null,
+    }
+}
 
 /// The chains of the connected car and what they work with.
 #[derive(Default)]
@@ -320,12 +382,12 @@ pub(super) struct Chains {
     runs: Vec<Run>,
     /// The PIDs of `poll_pids` that a chain reads, and what the car last said.
     wanted: Vec<i32>,
-    native: HashMap<u8, Option<f64>>,
+    native: HashMap<u8, Option<EquationValue>>,
     /// What the chains made of their PIDs, for the formulas that read them.
-    last: HashMap<u8, Option<f64>>,
+    last: HashMap<u8, ChainValue>,
     /// What went into the later stages that have helpers, see
     /// [`Chain::helpers`].
-    inputs: HashMap<i32, Option<f64>>,
+    inputs: HashMap<i32, ChainValue>,
     /// The calculated values of this round without their chains, by key.
     raw_derived: HashMap<i32, Option<f64>>,
     spn_native: HashMap<u32, f64>,
@@ -340,7 +402,7 @@ pub(super) struct Chains {
 /// the car in the garage.
 struct Values<'a> {
     chain: &'a Chain,
-    base: Option<f64>,
+    base: Option<EquationValue>,
     list: &'a [CustomPid],
     readings: &'a [CustomReading],
     car: &'a CarSettings,
@@ -361,6 +423,7 @@ impl Values<'_> {
         Some(EquationValue::Text {
             text: r.value.text.clone(),
             number,
+            from_label: r.from_label,
         })
     }
 }
@@ -378,8 +441,10 @@ impl EquationValues for Values<'_> {
 
     fn by_pid(&self, pid: &str) -> Option<EquationValue> {
         if let Some(pid) = standard_pid(pid) {
-            let value = (self.all.last.get(&pid)).or_else(|| self.all.native.get(&pid))?;
-            return value.map(EquationValue::Number);
+            if let Some(value) = self.all.last.get(&pid) {
+                return as_equation(value);
+            }
+            return self.all.native.get(&pid)?.clone();
         }
         let wanted = u64::from_str_radix(pid, 16).ok()?;
         let (_, key) = self.chain.requests.iter().find(|(r, _)| *r == wanted)?;
@@ -396,14 +461,14 @@ impl EquationValues for Values<'_> {
             return self.by_pid(pid);
         };
         if self.chain.target.matches_pid_ref(pid) {
-            return self.base.map(EquationValue::Number);
+            return self.base.clone();
         }
-        self.all.native.get(&number)?.map(EquationValue::Number)
+        self.all.native.get(&number)?.clone()
     }
 
     fn raw_spn(&self, spn: u32) -> Option<EquationValue> {
         if self.chain.target.matches_spn(spn) {
-            return self.base.map(EquationValue::Number);
+            return self.base.clone();
         }
         let value = self.all.spn_native.get(&spn)?;
         Some(EquationValue::Number(*value))
@@ -411,7 +476,7 @@ impl EquationValues for Values<'_> {
 
     fn raw_named(&self, name: &str) -> Option<EquationValue> {
         if self.chain.target.matches_name(name) {
-            return self.base.map(EquationValue::Number);
+            return self.base.clone();
         }
         let wanted = name.trim();
         let (_, key) = (self.chain.names.iter()).find(|(n, _)| n.eq_ignore_ascii_case(wanted))?;
@@ -428,9 +493,11 @@ impl EquationValues for Values<'_> {
     fn car_value(&self, name: &str) -> Option<EquationValue> {
         match caruspex_record::CarSetting::from_name(name).and_then(|s| s.read(self.car))? {
             caruspex_record::CarValue::Number(v) => Some(EquationValue::Number(v)),
-            caruspex_record::CarValue::Text(text) => {
-                Some(EquationValue::Text { text, number: None })
-            }
+            caruspex_record::CarValue::Text(text) => Some(EquationValue::Text {
+                text,
+                number: None,
+                from_label: false,
+            }),
         }
     }
 }
@@ -438,10 +505,45 @@ impl EquationValues for Values<'_> {
 /// A source in the unit of the target. With a factor or an offset the owner
 /// set the conversion, otherwise the units say it.
 fn in_unit(stage: &ChainStage, value: f64, from: &str, to: &str) -> Option<f64> {
-    if (stage.factor - 1.0).abs() > f64::EPSILON || stage.offset != 0.0 {
+    if !stage_is_identity(stage) {
         stage.scale(value)
     } else {
         convert_stage_unit(value, from, to).and_then(|v| stage.scale(v))
+    }
+}
+
+/// Whether a source stage converts units: it has no factor or offset of its
+/// own, and the units differ and are both known.
+fn converts_units(stage: &ChainStage, from: &str, to: &str) -> bool {
+    if !stage_is_identity(stage) {
+        return false;
+    }
+    let plain = |u: &str| u.trim().to_ascii_lowercase();
+    let (a, b) = (plain(from), plain(to));
+    !(a.is_empty() || b.is_empty() || a == b)
+}
+
+/// What a source stage delivers from the reading of its source.
+fn source_stage_value(stage: &ChainStage, r: &CustomReading, unit: &str) -> ChainValue {
+    let Some(value) = reading_carried(r) else {
+        return if r.invalid {
+            ChainValue::Invalid
+        } else {
+            ChainValue::Missing
+        };
+    };
+    match value {
+        EquationValue::Number(n) => ChainValue::from_number(in_unit(stage, n, &r.value.unit, unit)),
+        text @ EquationValue::Text { .. } => {
+            if converts_units(stage, &r.value.unit, unit) {
+                match text.number().filter(|v| v.is_finite()) {
+                    Some(n) => ChainValue::from_number(in_unit(stage, n, &r.value.unit, unit)),
+                    None => ChainValue::Invalid,
+                }
+            } else {
+                convert_stage_output(stage, text)
+            }
+        }
     }
 }
 
@@ -806,13 +908,15 @@ impl Worker {
             return;
         }
         for &pid in asked.iter().filter(|p| self.chains.wanted.contains(p)) {
-            let value = values.iter().find(|v| v.pid == pid);
-            let value = value.map(|v| v.value).filter(|v| v.is_finite());
+            let value = values.iter().find(|v| v.pid == pid && v.sub == 0);
+            let value = value.and_then(carried);
             if let Ok(pid) = u8::try_from(pid) {
                 self.chains.native.insert(pid, value);
             }
         }
-        values.retain(|v| !self.is_chained(v.pid));
+        // The chain replaces the first value of its PID. A further value of
+        // the same PID, such as the second fuel system of [0103], stays.
+        values.retain(|v| v.sub != 0 || !self.is_chained(v.pid));
     }
 
     /// Whether the car was asked for everything this chain reads of it.
@@ -864,13 +968,16 @@ impl Worker {
                 continue;
             }
             let value = self.run_pid_chain(pid, &chain, list, readings);
-            if value.is_none() {
+            if value.as_ref().is_none_or(|v| v.text == "#") {
                 self.note_chain_without_value(pid);
             }
             // AI programs never receive values delivered through an override chain (#543).
             #[cfg(desktop)]
             self.measured.retain(|m| m.key != pid);
-            rows.extend(value.as_ref().map(to_row));
+            rows.extend(value.as_ref().map(|v| LiveRow {
+                chained: true,
+                ..to_row(v)
+            }));
         }
         rows
     }
@@ -883,25 +990,44 @@ impl Worker {
         readings: &[CustomReading],
     ) -> Option<LiveValue> {
         let number = u8::try_from(pid).ok()?;
-        let native = self.chains.native.get(&number).copied().flatten();
+        let native = self.chains.native.get(&number).cloned().flatten();
         let value = self.run_chain(chain, native, "", list, readings);
-        self.chains.last.insert(number, value);
-        let value = value?;
+        self.chains.last.insert(number, value.clone());
         let spec = find_pid(pid)?;
         let first = spec.values.first()?;
-        Some(LiveValue {
+        let mut out = LiveValue {
             pid,
             key: first.key,
             sub: first.sub,
             name: first.name.to_string(),
             unit: first.unit.to_string(),
-            value,
-            warn: first.warns(value),
             category: spec.category,
             display_min: first.display_min,
             display_max: first.display_max,
             ..LiveValue::default()
-        })
+        };
+        match value {
+            // An enabled chain decides alone: when it gives no value there is
+            // none, whatever the car says.
+            ChainValue::Missing => return None,
+            ChainValue::Invalid => {
+                out.value = f64::NAN;
+                out.text = "#".to_string();
+            }
+            ChainValue::Value(EquationValue::Number(n)) => {
+                out.warn = first.warns(n);
+                out.value = n;
+            }
+            ChainValue::Value(EquationValue::Text { text, number, .. }) => {
+                out.value = number.unwrap_or(f64::NAN);
+                out.text = if text.is_empty() && number.is_none() {
+                    "\u{a0}".to_string()
+                } else {
+                    text
+                };
+            }
+        }
+        Some(out)
     }
 
     /// Works out a chain from `base`, what the value is without it. `unit` is
@@ -909,11 +1035,11 @@ impl Worker {
     pub(super) fn run_chain(
         &mut self,
         chain: &Chain,
-        base: Option<f64>,
+        base: Option<EquationValue>,
         unit: &str,
         list: &[CustomPid],
         readings: &[CustomReading],
-    ) -> Option<f64> {
+    ) -> ChainValue {
         self.take_up();
         let now = super::clock::sample_seconds();
         let unit = if chain.unit.is_empty() {
@@ -923,7 +1049,7 @@ impl Worker {
         };
         let values = Values {
             chain,
-            base,
+            base: base.clone(),
             list,
             readings,
             car: &self.car_settings,
@@ -933,7 +1059,11 @@ impl Worker {
             ChainTarget::StandardPid(pid) => Some(caruspex_record::curve_owner(pid)),
             _ => None,
         };
-        let mut current = base;
+        let mut current = match base {
+            Some(EquationValue::Number(n)) if !n.is_finite() => ChainValue::Missing,
+            Some(v) => ChainValue::Value(v),
+            None => ChainValue::Missing,
+        };
         let mut trace = Vec::with_capacity(chain.stages.len());
         let mut named_itself = false;
         for stage in &chain.stages {
@@ -944,15 +1074,14 @@ impl Worker {
                     .and_then(|k| list.iter().position(|p| p.key == k))
                     .map(|i| &readings[i])
                     .filter(|r| r.ok && r.value.text.is_empty() && r.value.value.is_finite())
-                    .map(|r| r.value.value)
+                    .map(|r| ChainValue::Value(EquationValue::Number(r.value.value)))
+                    .unwrap_or(ChainValue::Missing)
             } else {
-                current
+                current.clone()
             };
-            current = if let Some(formula) = &stage.formula {
-                let mut locals: HashMap<String, EquationValue> = HashMap::new();
-                let mut work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
-                    let input = input.map(EquationValue::Number);
-                    let values = StageValues::new(&values, &chain.target, input, locals);
+            let out = if let Some(formula) = &stage.formula {
+                let work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
+                    let values = StageValues::new(&values, &chain.target, input.input(), locals);
                     let out = formula.equation.value_with_tables(
                         &[],
                         &values,
@@ -965,24 +1094,23 @@ impl Worker {
                     if out.is_err() {
                         self.equation_state.mark_gap(formula.state);
                     }
-                    out.ok()
+                    out
                 };
-                for (name, helper) in &stage.helpers {
-                    if let Some(value) = work_out(helper, &locals) {
-                        locals.insert(name.clone(), value);
-                    }
-                }
-                work_out(formula, &locals)
-                    .and_then(|v| v.number())
-                    .filter(|v| v.is_finite())
-                    .and_then(|v| stage.spec.scale(v))
+                caruspex_record::custom_pids::eval_formula_stage_with(
+                    &stage.spec,
+                    formula,
+                    &stage.helpers,
+                    work_out,
+                )
             } else {
                 let at = (stage.source).and_then(|k| list.iter().position(|p| p.key == k));
-                at.map(|i| &readings[i])
-                    .filter(|r| r.ok)
-                    .and_then(|r| in_unit(&stage.spec, r.value.value, &r.value.unit, unit))
+                match at.map(|i| &readings[i]) {
+                    Some(r) => source_stage_value(&stage.spec, r, unit),
+                    None => ChainValue::Missing,
+                }
             };
-            trace.push([input, current]);
+            current = after(&input, out);
+            trace.push([input, current.clone()]);
         }
         if named_itself && !chain.told.swap(true, Ordering::Relaxed) {
             eprintln!(
@@ -991,7 +1119,7 @@ impl Worker {
             );
         }
         for &(key, at) in chain.helpers.iter().filter(|(_, at)| *at > 0) {
-            self.chains.inputs.insert(key, trace[at][0]);
+            self.chains.inputs.insert(key, trace[at][0].clone());
         }
         self.tell_stages(chain, trace);
         current
@@ -1006,7 +1134,9 @@ impl Worker {
             return;
         }
         let stages: Vec<_> = (chain.stages.iter().zip(&trace))
-            .map(|(s, [input, output])| json!({ "id": s.id, "input": input, "output": output }))
+            .map(|(s, [input, output])| {
+                json!({ "id": s.id, "input": trace_json(input), "output": trace_json(output) })
+            })
             .collect();
         self.emit(
             "chain_stages",
@@ -1020,16 +1150,16 @@ impl Worker {
     pub(super) fn apply_custom_value_chain(
         &mut self,
         pid: &CustomPid,
-        native: Option<f64>,
+        native: Option<EquationValue>,
         list: &[CustomPid],
         readings: &[CustomReading],
-    ) -> Option<Option<f64>> {
+    ) -> Option<ChainValue> {
         if self.chains.active.is_empty() && self.chains.blocked.is_empty() {
             return None;
         }
         let target = ChainTarget::Named(pid.name.trim().to_string());
         if self.is_chain_blocked(&target) {
-            return Some(None);
+            return Some(ChainValue::Missing);
         }
         let chain = self.chain_of(&target)?;
         Some(self.run_chain(&chain, native, &pid.unit, list, readings))
@@ -1060,7 +1190,9 @@ impl Worker {
         due.sort_by_key(|(_, chain)| chain.rank);
         for (spn, chain) in due {
             let native = self.chains.spn_native.get(&spn).copied();
-            let value = self.run_chain(&chain, native, "", &[], &[]);
+            let value = self
+                .run_chain(&chain, native.map(EquationValue::Number), "", &[], &[])
+                .number();
             match value {
                 Some(v) => self.chains.spn_last.insert(spn, v),
                 // Formulas that read it get nothing, not what the truck says.
@@ -1097,7 +1229,9 @@ impl Worker {
                 break;
             }
             if let Some(chain) = self.chain_of(&target) {
-                value = self.run_chain(&chain, value, "", list, readings);
+                value = self
+                    .run_chain(&chain, value.map(EquationValue::Number), "", list, readings)
+                    .number();
             }
         }
         self.round_derived_values.insert(derived.key(), value);
@@ -1119,7 +1253,9 @@ impl Worker {
             .collect();
         for pid in asked {
             let value = if self.car_has(pid) {
-                self.with_obd(|o| o.read_live(pid)).map(|v| v.value)
+                self.with_obd(|o| o.read_live(pid))
+                    .as_ref()
+                    .and_then(carried)
             } else {
                 None
             };
@@ -1150,7 +1286,7 @@ impl Worker {
     /// What the PID of a chain means in the values that only one stage uses.
     /// Those are read before the chain runs, so what goes into a later stage
     /// is the one of the last round.
-    pub(super) fn stage_inputs(&self) -> HashMap<i32, (u8, Option<f64>)> {
+    pub(super) fn stage_inputs(&self) -> HashMap<i32, (u8, Option<EquationValue>)> {
         let mut out = HashMap::new();
         for chain in self.chains.active.values() {
             let ChainTarget::StandardPid(pid) = chain.target else {
@@ -1161,25 +1297,26 @@ impl Worker {
             };
             for &(key, at) in &chain.helpers {
                 let value = if at == 0 {
-                    self.chains.native.get(&pid)
+                    self.chains.native.get(&pid).cloned().flatten()
                 } else {
-                    self.chains.inputs.get(&key)
+                    self.chains.inputs.get(&key).and_then(as_equation)
                 };
-                out.insert(key, (pid, value.copied().flatten()));
+                out.insert(key, (pid, value));
             }
         }
         out
     }
 
-    /// What formulas read in place of a standard PID with a chain.
-    pub(super) fn chained_pids(&self) -> HashMap<u8, Option<f64>> {
+    /// What formulas read in place of a standard PID with a chain. A chained
+    /// PID that gave nothing is there with None.
+    pub(super) fn chained_pids(&self) -> HashMap<u8, Option<EquationValue>> {
         let chained = self.chains.active.keys().chain(&self.chains.blocked);
         chained
             .filter_map(|t| match t {
                 ChainTarget::StandardPid(pid) => u8::try_from(*pid).ok(),
                 _ => None,
             })
-            .map(|pid| (pid, self.chains.last.get(&pid).copied().flatten()))
+            .map(|pid| (pid, self.chains.last.get(&pid).and_then(as_equation)))
             .collect()
     }
 

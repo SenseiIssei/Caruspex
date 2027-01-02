@@ -49,12 +49,16 @@ Stejná počáteční hodnota průběh zopakuje.
 | `refuel-and-disconnect` | v pevně daný čas se natankuje nádrž a přeruší spojení |
 | `intermittent-faults` | závady a ticho, které přicházejí náhodně |
 | `wrong-fuel-sender` | CAN, palivoměr, který při skutečné hladině 50 % hlásí 75 %, s přeléváním paliva, a spotřeba na 015E |
+| `random-drive-car` | CAN, automobil, jehož trasa a fyzika jsou náhodné a zapsané vzorci |
+| `tank-sim-random-van` | J1850 PWM, dodávka, jejíž nádrž a tankování jsou náhodné, s realistickým šumem; hladina paliva pouze z 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, stejná dodávka s nízkým šumem |
 
 ### Spuštění balíčku bez té stránky
 
 | Příkazový řádek | Aplikace | Co dělá |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | načte vestavěný balíček nebo soubor |
+| `--demo-variant <name>` | | použije pojmenovanou variantu balíčku (lze opakovat) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | nastaví počáteční hodnotu |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | opraví drobné chyby v balíčku a vypíše je |
 
@@ -78,5 +82,8 @@ balíček, který odpovídá jako nahrané auto.
 - **Po přerušení** způsobeném událostí pokračuje opětovné připojení ve stejném průběhu. Když se odpojíte sami nebo vyberete jiný
   balíček či počáteční hodnotu, začne se znovu.
 - **Opakování průběhu**: události řízené časem mohou na pomalejším počítači zasáhnout jiný dotaz.
+- **Poznámky (`note`)**: každý objekt v balíčku může mít řetězec `"note"`, poznámku pro ty, kdo balíček čtou. Neukládá se, nic nemění, dokud balíček běží, nezobrazuje se v aplikaci a nepřekládá se. Jiná neznámá pole se nadále hlásí.
+- Podle konvence se pomocné signály, které nepatří k tomu, co auto hlásí, jmenují `tmp_<část>_...`, kde `<část>` označuje část balíčku, ke které patří, například `tmp_trip_`, `tmp_tank_` nebo `tmp_noise_`, a signály každé části stojí v souboru pohromadě. Pomocný signál, který čte jen jeden vzorec, se při načtení balíčku vloží do tohoto vzorce.
+- V `random-drive-car` jsou `starts` (dosavadní starty motoru) a `litres_used` (palivo spotřebované od začátku průběhu) určeny k pozorování při testování; nic v balíčku je nečte.
 - **Omezení**: soubor má nejvýše 1 MB. Neznámá pole, hodnoty, které na sebe odkazují v kruhu, a řetězce delší než 16 hodnot se
   odmítnou. Každá chyba je uvedena i s místem, například `signals.fuel.then[1].clamp`.

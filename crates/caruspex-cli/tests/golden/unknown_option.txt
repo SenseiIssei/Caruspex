@@ -46,6 +46,7 @@ Connection (one of them):
   --demo              built-in demo car, warm and on the road (a truck with j1939)
   --demo-pack PACK    demo car from a vehicle pack, a built-in pack id or a pack
                       file (implies --demo); see docs/wiki/Demo-car.md
+  --demo-variant NAME apply a named variant of the demo pack (repeatable)
   --demo-seed N|random   seed of the pack run, a decimal number or random
   --accept-pack-problems
                       use a demo pack that has problems, with the repairs

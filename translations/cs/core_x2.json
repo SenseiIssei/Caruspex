@@ -143,5 +143,22 @@
  "c3603": "Řízení převodovky (adresa PSA)",
  "c3604": "Číslo rámu vozu vyrobeného pro Japonsko. Část před pomlčkou určuje model: %1. Modelový rok v něm není.",
  "c3605": "Model k tomuto číslu rámu katalog zatím nemá.",
- "c3606": "Adaptér OpenDIAG nemá datový port (port 0)."
+ "c3606": "Adaptér OpenDIAG nemá datový port (port 0).",
+ "c3607": "Očekávána křivka",
+ "c3608": "Duplicitní argument",
+ "c3609": "Funkce je dostupná jen v balíčcích vozidel",
+ "c3610": "Dolní mez je větší než horní mez",
+ "c3611": "Očekávána otevírací kulatá závorka",
+ "c3612": "Parametr mimo rozsah",
+ "c3613": "Období musí být větší než 0",
+ "c3614": "Očekáván rozsah s '~'",
+ "c3615": "SMOOTHNOISE povoluje jen náhodná čísla, konstanty, matematiku a pevné křivky",
+ "c3616": "Neočekávaný argument",
+ "c3617": "Neznámý režim KEEP",
+ "c3618": "Neznámá křivka",
+ "c3619": "Neznámý typ křivky",
+ "c3620": "Neznámý typ náhody",
+ "c3621": "Žádný předchozí stav.",
+ "c3622": "Text je příliš dlouhý.",
+ "c3623": "Neplatná hodnota ve sloupci Is Text: "
 }

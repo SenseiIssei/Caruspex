@@ -20,11 +20,13 @@ export class LookBack {
   private values: Float64Array | null = null;
   private keys: Int32Array | null = null;
   private names = new Map<number, { name: string; unit: string }>();
+  // Texts of text chain ends, by ring slot.
+  private texts = new Map<number, string>();
   private base = 0;
   // Readings so far; the newest is at count - 1, modulo the ring.
   private count = 0;
 
-  push(time: number, pid: number, name: string, value: number, unit: string): void {
+  push(time: number, pid: number, name: string, value: number, unit: string, text?: string): void {
     if (!this.seconds || !this.values || !this.keys) {
       this.seconds = new Float32Array(RING);
       this.values = new Float64Array(RING);
@@ -41,6 +43,8 @@ export class LookBack {
     this.seconds[i] = time - this.base;
     this.values[i] = value;
     this.keys[i] = pid;
+    if (text !== undefined) this.texts.set(i, text);
+    else this.texts.delete(i);
   }
 
   get empty(): boolean {
@@ -63,7 +67,8 @@ export class LookBack {
       at: (n) => {
         const i = slot(first + n);
         const { name, unit } = this.names.get(keys[i]!)!;
-        return { seconds: Math.max(0, seconds[i]! - start), pid: keys[i]!, name, value: values[i]!, unit };
+        const text = this.texts.get(i);
+        return { seconds: Math.max(0, seconds[i]! - start), pid: keys[i]!, name, value: values[i]!, unit, ...(text !== undefined ? { text } : {}) };
       },
     };
   }
@@ -72,6 +77,7 @@ export class LookBack {
   clear(): void {
     this.seconds = this.values = this.keys = null;
     this.names.clear();
+    this.texts.clear();
     this.count = 0;
   }
 

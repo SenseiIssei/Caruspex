@@ -48,12 +48,16 @@ To samo ziarno powtarza przebieg.
 | `refuel-and-disconnect` | o ustalonej porze bak zostaje zatankowany, a połączenie się urywa |
 | `intermittent-faults` | usterki i cisza, które pojawiają się losowo |
 | `wrong-fuel-sender` | CAN, czujnik paliwa, który pokazuje 75 % przy rzeczywistym poziomie 50 %, z chlupotaniem, oraz zużycie paliwa pod 015E |
+| `random-drive-car` | CAN, samochód, którego trasa i fizyka są losowe i zapisane jako wzory |
+| `tank-sim-random-van` | J1850 PWM, furgon z losowym zbiornikiem i tankowaniem oraz realistycznym szumem; poziom paliwa tylko przez 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, ten sam furgon z niewielkim szumem |
 
 ### Uruchamianie pakietu bez tej strony
 
 | Wiersz poleceń | Aplikacja | Co robi |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | wczytuje wbudowany pakiet albo plik |
+| `--demo-variant <name>` | | stosuje nazwaną odmianę pakietu (można powtarzać) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | ustawia ziarno |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | naprawia drobne błędy w pakiecie i je wypisuje |
 
@@ -77,5 +81,8 @@ pakiet, który odpowiada tak jak nagrane auto.
 - **Po przerwie** spowodowanej zdarzeniem ponowne połączenie kontynuuje ten sam przebieg. Jeśli sam się rozłączysz albo wybierzesz
   inny pakiet lub ziarno, przebieg zaczyna się od nowa.
 - **Powtarzanie przebiegu**: zdarzenia zależne od czasu mogą na wolniejszym komputerze trafić w inne zapytanie.
+- **Notatki (`note`)**: każdy obiekt w pakiecie może mieć łańcuch `"note"`, czyli komentarz dla osób czytających pakiet. Nie jest zapisywany, niczego nie zmienia podczas działania pakietu, nie jest pokazywany w aplikacji i nie jest tłumaczony. Inne nieznane pola są nadal zgłaszane.
+- Zgodnie z konwencją sygnały pośrednie, które nie należą do tego, co zgłasza samochód, nazywają się `tmp_<część>_...`, gdzie `<część>` oznacza część pakietu, do której należą, na przykład `tmp_trip_`, `tmp_tank_` lub `tmp_noise_`, a sygnały każdej części stoją w pliku razem. Sygnał pośredni czytany tylko przez jeden wzór jest przy wczytywaniu pakietu wstawiany do tego wzoru.
+- W `random-drive-car` sygnały `starts` (dotychczasowe uruchomienia silnika) i `litres_used` (paliwo zużyte od początku przebiegu) służą do podglądu podczas testowania; nic w pakiecie ich nie czyta.
 - **Ograniczenia**: plik ma najwyżej 1 MB. Nieznane pola, wartości odwołujące się do siebie w kółko i łańcuchy dłuższe niż
   16 wartości są odrzucane. Każdy błąd jest podany razem z miejscem, na przykład `signals.fuel.then[1].clamp`.

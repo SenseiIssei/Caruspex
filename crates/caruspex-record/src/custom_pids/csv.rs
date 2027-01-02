@@ -310,6 +310,8 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
     // Column layout: by the header line if there is one, Torque's order otherwise.
     let mut map: [Option<usize>; COLUMN_COUNT] = std::array::from_fn(Some);
     let mut first = 0;
+    // Read by its header name only; the Torque order has no such column.
+    let mut text_column: Option<usize> = None;
     if let Some(head_record) = records.first() {
         let head = &head_record.cells;
         let is_header = head
@@ -324,6 +326,14 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
                     map[col] = Some(i);
                 }
             }
+            text_column = head.iter().position(|title| {
+                let t: String = trim(title)
+                    .to_ascii_lowercase()
+                    .chars()
+                    .filter(|c| !matches!(c, ' ' | '_' | '-'))
+                    .collect();
+                t == "istext"
+            });
             first = 1;
             if map[COL_NAME].is_none() || map[COL_REQUEST].is_none() || map[COL_EQUATION].is_none()
             {
@@ -360,6 +370,23 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             reject(l("Name fehlt.", "Name is missing.").to_string());
             continue;
         }
+        let text_flag = text_column
+            .and_then(|i| record.cells.get(i))
+            .map(|v| trim(v).to_ascii_lowercase())
+            .unwrap_or_default();
+        pid.is_text = match text_flag.as_str() {
+            "" => None,
+            "true" | "1" => Some(true),
+            "false" | "0" => Some(false),
+            other => {
+                reject(format!(
+                    "{}{}",
+                    l("Ungültiger Wert in Is Text: ", "Invalid value in Is Text: "),
+                    other
+                ));
+                continue;
+            }
+        };
         let mut request = cell(COL_REQUEST);
         // Torque lists sometimes drop the leading zero of a Mode 01 to 09
         // request ("105" for "0105"). Only three digits are padded, other
@@ -560,13 +587,18 @@ fn read_range(pid: &mut CustomPid, min_text: &str, max_text: &str) -> bool {
 }
 
 /// Writes values in the same format, with a header line. The Response column
-/// is added only if a value has one.
+/// is added only if a value has one, and the Is Text column only if a value
+/// declares whether it is a text.
 pub fn write_torque_csv(pids: &[CustomPid]) -> String {
     let with_response = pids.iter().any(|p| !p.response.is_empty());
+    let with_text = pids.iter().any(|p| p.is_text.is_some());
     let mut out =
         String::from("Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header");
     if with_response {
         out.push_str(",Response");
+    }
+    if with_text {
+        out.push_str(",Is Text");
     }
     out.push('\n');
     for p in pids {
@@ -584,6 +616,14 @@ pub fn write_torque_csv(pids: &[CustomPid]) -> String {
         if with_response {
             out.push(',');
             out.push_str(&csv_field(&p.response));
+        }
+        if with_text {
+            out.push(',');
+            match p.is_text {
+                Some(true) => out.push_str("true"),
+                Some(false) => out.push_str("false"),
+                None => {}
+            }
         }
         out.push('\n');
     }

@@ -143,5 +143,22 @@
  "c3603": "Transmissieregeling (PSA-adres)",
  "c3604": "Framenummer van een auto die voor Japan is gebouwd. Het deel vóór het streepje noemt het model: %1. Er staat geen modeljaar in.",
  "c3605": "De catalogus heeft het model bij dit framenummer nog niet.",
- "c3606": "De OpenDIAG-adapter heeft geen dataport (poort 0)."
+ "c3606": "De OpenDIAG-adapter heeft geen dataport (poort 0).",
+ "c3607": "Kromme verwacht",
+ "c3608": "Dubbel argument",
+ "c3609": "Functie is alleen beschikbaar in voertuigpakketten",
+ "c3610": "Ondergrens is groter dan bovengrens",
+ "c3611": "Openend haakje verwacht",
+ "c3612": "Parameter buiten het bereik",
+ "c3613": "Periode moet groter zijn dan 0",
+ "c3614": "Bereik met '~' verwacht",
+ "c3615": "SMOOTHNOISE staat alleen toevalsgetallen, constanten, wiskunde en vaste krommen toe",
+ "c3616": "Onverwacht argument",
+ "c3617": "Onbekende KEEP-modus",
+ "c3618": "Onbekende kromme",
+ "c3619": "Onbekend krommetype",
+ "c3620": "Onbekend toevalstype",
+ "c3621": "Geen vorige status.",
+ "c3622": "Tekst is te lang.",
+ "c3623": "Ongeldige waarde in Is Text: "
 }

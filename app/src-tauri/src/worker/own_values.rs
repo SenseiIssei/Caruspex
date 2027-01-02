@@ -32,7 +32,7 @@ pub struct OwnValues {
     pub car: String,
     /// Named lookup tables of the car, for INTERP(expr:'name').
     #[serde(deserialize_with = "crate::garage::lenient_lookup_tables")]
-    pub lookup_tables: BTreeMap<String, Vec<[f64; 2]>>,
+    pub lookup_tables: BTreeMap<String, crate::garage::GarageLookupTable>,
     /// Tank capacity of the car in litres, for car{TankCapacity}.
     #[serde(default)]
     pub tank_litres: Option<f64>,
@@ -387,18 +387,6 @@ impl Worker {
                 }
             }
         }
-        // A standard PID that answers with text has no number for a chain to
-        // work on, as for a stand-in.
-        own.chains.retain(|raw_key, _| {
-            if let Some(ChainTarget::StandardPid(pid)) = ChainTarget::from_key(raw_key)
-                && find_pid(pid)
-                    .and_then(|p| p.values.first())
-                    .is_some_and(|v| v.text.is_some())
-            {
-                return false;
-            }
-            true
-        });
         if own == self.own {
             return;
         }
@@ -417,7 +405,11 @@ impl Worker {
             .collect();
         self.put_by();
         if own.lookup_tables != self.own.lookup_tables {
-            self.lookup_tables = caruspex_record::LookupTables::from_raw(own.lookup_tables.clone());
+            let mut built = caruspex_record::LookupTables::new();
+            for (name, table) in &own.lookup_tables {
+                built.insert_with_kind(name.clone(), table.points().to_vec(), table.curve_kind());
+            }
+            self.lookup_tables = built;
         }
         self.car_settings = own.car_settings();
         self.garage_derived_values = own.garage_derived_values();
@@ -765,7 +757,10 @@ impl Worker {
         if self.is_chained(pid) {
             // Nothing in place of a chain that gives no value.
             if let Some(value) = self.read_chain_once(pid) {
-                self.emit_live(&[to_row(&value)]);
+                self.emit_live(&[crate::rows::LiveRow {
+                    chained: true,
+                    ..to_row(&value)
+                }]);
             }
             return;
         }

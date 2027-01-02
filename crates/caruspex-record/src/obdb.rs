@@ -606,6 +606,7 @@ fn build_value(
             from_below: decimal(7),
             from_above: decimal(8),
         },
+        is_text: None,
     }
 }
 

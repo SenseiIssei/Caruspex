@@ -88,6 +88,8 @@ export interface LiveRow {
   session?: boolean;
   // Why the value is missing (its text then says "unavailable" or "no value").
   reason?: string;
+  // The row is the end of an override chain.
+  chained?: boolean;
 }
 
 export interface FreezeFrameRow {
@@ -216,6 +218,8 @@ export interface CustomRow {
   twin?: boolean;
   // The scale the file gives an imported value.
   range?: readonly [number, number];
+  // The value gives a text, known from its definition before any live reading.
+  isText?: boolean;
   // Its equation goes on from reading to reading: a total, a mean.
   overTime?: boolean;
   // References in its equation that fit several different values.
@@ -835,6 +839,10 @@ export interface CarFingerprint {
   ecuName?: string;
 }
 
+export type LookupTableEntry =
+  | [number, number][]
+  | { points: [number, number][]; interp?: "linear" | "step" };
+
 export interface GarageCar {
   // Stable key of the car: equal to `vin` for VIN cars, or a generated UUID
   // for cars without a VIN.
@@ -885,7 +893,7 @@ export interface GarageCar {
   fingerprint?: CarFingerprint;
   // Named tables of points [x, y] of this car, looked up by an equation
   // with INTERP(expr:'name'); absent without any.
-  lookupTables?: Record<string, [number, number][]>;
+  lookupTables?: Record<string, LookupTableEntry>;
   // Adapters bound as Dedicated ("stays in this vehicle") to this car.
   dedicatedAdapters?: AdapterKey[];
   // The fuel tank size in litres; absent while the owner left it undefined.

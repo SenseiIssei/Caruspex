@@ -63,25 +63,29 @@ use caruspex_link::guard::only_reads;
 // The equations, the Torque CSV format and the reading from the car.
 mod chains;
 mod csv;
-mod equation;
+pub use caruspex_equation as equation;
 mod reader;
 mod references;
 
 pub use chains::{
-    ChainStage, ChainTarget, CycleError, ExclusiveHelperMap, LegacySelfRef, LocalHelper,
-    OutsideConsumer, StageValues, chains_in_cycles, check_cycles, convert_stage_unit,
-    detect_legacy_self_refs, exclusive_helpers,
+    ChainStage, ChainTarget, ChainValue, CycleError, ExclusiveHelperMap, LegacySelfRef,
+    LocalHelper, OutsideConsumer, StageValues, chains_in_cycles, check_cycles,
+    convert_stage_output, convert_stage_unit, dependency_cycle, detect_legacy_self_refs,
+    eval_formula_stage_with, exclusive_helpers, imported_formulas_in_or_reading_loops,
+    stage_is_identity,
 };
 pub use csv::{legacy_header_allowed, parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::{
-    CAR_KEY_BASE, CarSetting, CarSettings, CarValue, CurveOwner, CurveSample, EquationFault,
-    EquationState, EquationValue, EquationValues, LookupTables, TorqueEquation, curve_owner,
-    start_curve_samples, take_curve_samples,
+    CAR_KEY_BASE, CarSetting, CarSettings, CarValue, CurveKind, CurveOwner, CurveSample,
+    EquationFault, EquationState, EquationValue, EquationValues, LookupTables, TorqueEquation,
+    curve_owner, start_curve_samples, take_curve_samples,
 };
 pub use reader::{
     CustomPidReader, CustomReading, DirectAsk, UnitAnswer, read_custom, single_unit, values_by_unit,
 };
-pub use references::{Ambiguity, Sources, ambiguities, equation_sources, standard_pid};
+pub use references::{
+    Ambiguity, Sources, ambiguities, custom_is_text, equation_sources, standard_pid,
+};
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)
 /// and stay far below these ranges, so both can share one series map.
@@ -106,6 +110,20 @@ pub(crate) fn refused_request(request: &[u8]) -> Option<String> {
         )
         .replace("%1", &format!("{service:02X}")),
     )
+}
+
+/// A CarSetting as a derived value without a request, for the lists and
+/// boards that show live values.
+pub fn car_setting_pid(setting: CarSetting) -> CustomPid {
+    let (name, unit) = setting.label();
+    CustomPid {
+        name,
+        short_name: format!("car{{{}}}", setting.name()),
+        equation: format!("car{{{}}}", setting.name()),
+        unit: unit.to_string(),
+        key: setting.key(),
+        ..CustomPid::default()
+    }
 }
 
 pub const fn is_custom_key(key: i32) -> bool {
@@ -174,6 +192,10 @@ pub struct CustomPid {
     pub address_bytes: Option<AddressBytes>,
     /// The results that mean the car has no value here.
     pub no_value: NoValue,
+    /// Declared kind of this custom value. `None` for values saved before this
+    /// flag and for values whose file does not declare it: their formula tells
+    /// whether they give a text.
+    pub is_text: Option<bool>,
 }
 
 impl CustomPid {
@@ -206,6 +228,7 @@ impl Default for CustomPid {
             session: 0,
             address_bytes: None,
             no_value: NoValue::default(),
+            is_text: None,
         }
     }
 }
@@ -228,11 +251,6 @@ fn strip_hex_prefix(s: &str) -> &str {
     } else {
         s
     }
-}
-
-/// C `isspace` in the C locale.
-fn is_space(c: u8) -> bool {
-    matches!(c, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r')
 }
 
 /// A decimal number in the C locale: optional sign, digits, optional point

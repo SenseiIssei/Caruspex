@@ -109,6 +109,10 @@ pub struct LiveRow {
     /// else empty.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub reason: String,
+    /// The row is the end of an override chain. Left out of the JSON when
+    /// false, so ordinary rows stay as small as before.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub chained: bool,
 }
 
 impl LiveRow {
@@ -249,6 +253,9 @@ pub(crate) struct CustomRow {
     /// Its equation goes on from reading to reading (a total, a mean).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub over_time: bool,
+    /// The value gives a text, known from its definition before any live reading.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub is_text: bool,
     /// What in its equation fits several different values.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub unclear: Vec<UnclearRow>,

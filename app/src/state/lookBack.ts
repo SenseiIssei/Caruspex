@@ -11,7 +11,11 @@ export function startLookBack(): void {
   on("live_values", ({ rows }) => {
     // Not the list of every value of a car, which is read once.
     if (!anyLive()) return;
-    for (const row of rows) if (!row.text) lookBack.push(row.time, row.pid, row.name, row.value, row.unit);
+    for (const row of rows) {
+      if (!row.text) lookBack.push(row.time, row.pid, row.name, row.value, row.unit);
+      // A text chain end is kept as its text.
+      else if (row.chained) lookBack.push(row.time, row.pid, row.name, NaN, row.unit, row.text);
+    }
     if (!state.get().ready && !lookBack.empty) state.set({ ready: true });
   });
   // Stays after the end of a drive, until the next car may be there.

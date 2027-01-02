@@ -539,6 +539,7 @@ dependencies = [
 name = "caruspex-demo"
 version = "0.42.0"
 dependencies = [
+ "caruspex-equation",
  "caruspex-i18n",
  "caruspex-link",
  "serde",
@@ -550,6 +551,13 @@ name = "caruspex-dtc"
 version = "0.42.0"
 dependencies = [
  "caruspex-data",
+ "caruspex-i18n",
+]
+
+[[package]]
+name = "caruspex-equation"
+version = "0.42.0"
+dependencies = [
  "caruspex-i18n",
 ]
 
@@ -655,6 +663,7 @@ version = "0.42.0"
 dependencies = [
  "caruspex-data",
  "caruspex-demo",
+ "caruspex-equation",
  "caruspex-i18n",
  "caruspex-link",
  "caruspex-net",

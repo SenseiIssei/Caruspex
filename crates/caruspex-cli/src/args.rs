@@ -63,6 +63,7 @@ pub(crate) struct Options {
     pub verbose: bool,
     pub demo: bool,
     pub demo_pack: String,
+    pub demo_variants: Vec<String>,
     pub demo_seed: String,
     /// --port was given.
     pub port_given: bool,
@@ -126,6 +127,7 @@ impl Options {
             verbose: false,
             demo: false,
             demo_pack: String::new(),
+            demo_variants: Vec::new(),
             demo_seed: String::new(),
             port_given: false,
             demo_clock_args: crate::demo_clock::DemoClockArgs::default(),
@@ -326,6 +328,10 @@ impl Options {
                     o.demo_pack = argv[i].to_string();
                     o.demo = true;
                 }
+                "--demo-variant" if has_value => {
+                    i += 1;
+                    o.demo_variants.push(argv[i].to_string());
+                }
                 "--demo-seed" if has_value => {
                     i += 1;
                     o.demo_seed = argv[i].to_string();
@@ -460,5 +466,58 @@ mod tests {
         // A second file name is an unknown option, as before.
         let e = Options::parse(&args(&["cli", "report", "a.pdf", "b.pdf"])).unwrap_err();
         assert!(e.starts_with("Unknown option: b.pdf\n"));
+    }
+}
+
+#[cfg(test)]
+mod demo_variant_arg_tests {
+    use super::*;
+
+    #[test]
+    fn parses_demo_variant_flags() {
+        let argv = vec![
+            "caruspex_cli".to_string(),
+            "read".to_string(),
+            "--demo-pack".to_string(),
+            "tank-sim-random-van".to_string(),
+            "--demo-variant".to_string(),
+            "low_noise".to_string(),
+            "--demo-variant".to_string(),
+            "extra".to_string(),
+        ];
+        let parsed = Options::parse(&argv).expect("parse args");
+        assert!(parsed.demo);
+        assert_eq!(parsed.demo_pack, "tank-sim-random-van");
+        assert_eq!(parsed.demo_variants, vec!["low_noise", "extra"]);
+    }
+
+    #[test]
+    fn unknown_demo_variant_is_rejected_by_demo_transport() {
+        let loaded = caruspex_demo::VehiclePack::load_with("tank-sim-random-van", false)
+            .expect("load tank-sim-random-van");
+        let ok_opts = caruspex_demo::DemoOptions {
+            pack: Some(std::sync::Arc::new(loaded.pack.clone())),
+            variants: vec!["low_noise".to_string()],
+            seed: Some(caruspex_demo::DemoSeed::Fixed(42)),
+            ..Default::default()
+        };
+        let ok_demo = caruspex_demo::DemoTransport::new(ok_opts);
+        assert!(
+            ok_demo.pack_error().is_none(),
+            "unexpected pack_error: {:?}",
+            ok_demo.pack_error()
+        );
+
+        let bad_opts = caruspex_demo::DemoOptions {
+            pack: Some(std::sync::Arc::new(loaded.pack)),
+            variants: vec!["no_such_variant".to_string()],
+            seed: Some(caruspex_demo::DemoSeed::Fixed(42)),
+            ..Default::default()
+        };
+        let err = caruspex_demo::DemoTransport::new(bad_opts)
+            .pack_error()
+            .expect("expected error for unknown variant")
+            .to_string();
+        assert!(err.contains("no_such_variant"), "unexpected error: {err}");
     }
 }
