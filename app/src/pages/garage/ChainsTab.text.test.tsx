@@ -220,7 +220,7 @@ describe("ChainsTab text-valued standard PIDs", () => {
 
     await select("pid:0103");
     expect(warnings()).toBe(0);
-    expect(textOf(collect(tree).find((el) => el.type === "ol"))).toBe("77");
+    expect(collect(tree).filter((el) => el.type === "strong").map((el) => textOf(el))).toEqual(["7", "7"]);
     expect(textOf(tree)).not.toContain("Für diesen Wert gibt es noch keine Stufe.");
     expect(button("Stufe hinzufügen").props.disabled).not.toBe(true);
     for (const b of buttons("Bearbeiten")) expect(b.props.disabled).not.toBe(true);
