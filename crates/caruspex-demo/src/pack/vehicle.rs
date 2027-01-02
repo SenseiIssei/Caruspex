@@ -4212,7 +4212,11 @@ mod event_formula_tests {
         assert_eq!(rt.signal("catch_div", 1.5), 42.0);
         assert_eq!(rt.signal("has_div", 1.5), 0.0);
         assert!(rt.signal("txt_mid", 1.5).is_nan());
-        assert_eq!(rt.signal("txt_user", 1.5), 7.0);
+        // A text at the end of a chain is a value, so COALESCE keeps it, as in formula chains.
+        assert!(matches!(
+            rt.signal_value("txt_user", 1.5),
+            Some(caruspex_equation::EquationValue::Text { ref text, .. }) if text == "b"
+        ));
         // A quoted LOOKUP result keeps the input as its number, as in Torque.
         assert_eq!(rt.signal("lookup_user", 1.5), 1.0);
         for folded in ["div_zero", "div_zero_has", "txt_mid", "lookup_mid"] {
