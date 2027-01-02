@@ -652,6 +652,85 @@ export const pidOfTarget = (target: string): number =>
 export const isStandInStage = (st: GarageChainStage): boolean =>
   !!st && !!st.source && !st.formula && (!!st.standInMode || st.owner === "stand_in" || (st.owner === "user" && (st.id === "stand-in" || st.id.startsWith("stand-in-"))));
 
+/** A stand-in of the separate list that 0.38.0 to 0.42.0 saved. */
+export interface LegacyStandIn {
+  pid: number;
+  value: string;
+  always: boolean;
+}
+
+/** The usable stand-ins of an old separate list, as 0.42.0 read it: the first
+ *  usable entry of a PID counts. */
+export function legacyStandIns(raw: unknown): LegacyStandIn[] {
+  const list = raw && typeof raw === "object" ? (raw as { standIns?: unknown }).standIns : undefined;
+  if (!Array.isArray(list)) return [];
+  const pids = new Set<number>();
+  return (list as Partial<LegacyStandIn>[]).flatMap((s) => {
+    if (!s || !Number.isInteger(s.pid) || s.pid! < 0 || s.pid! > 0xff || typeof s.value !== "string" || !/^(own|pack)\|/.test(s.value) || pids.has(s.pid!)) return [];
+    pids.add(s.pid!);
+    return [{ pid: s.pid!, value: s.value, always: s.always === true }];
+  });
+}
+
+function uniqueStageId(list: readonly GarageChainStage[], base: string): string {
+  let id = base;
+  for (let n = 2; list.some((st) => st.id === id); n++) id = base + "-" + n;
+  return id;
+}
+
+/** The chain stage a stand-in of the old list becomes. */
+export function legacyStandInStage(s: LegacyStandIn, list: readonly GarageChainStage[]): GarageChainStage {
+  return {
+    id: uniqueStageId(list, "stand-in"),
+    owner: "user",
+    source: s.value,
+    factor: 1,
+    offset: 0,
+    enabled: s.always,
+    standInMode: s.always ? "always" : "missing",
+  };
+}
+
+/** Turns old stand-ins into chain stages, as 0.42.0 ran them: a stand-in was
+ *  the first stage of the chain of its PID, unless a stage of that chain
+ *  already read the same value. */
+export function withStandInsAsStages(own: GarageOwnValues, standIns: readonly LegacyStandIn[]): GarageOwnValues {
+  if (standIns.length === 0) return own;
+  const chains = { ...(own.chains ?? {}) };
+  for (const s of standIns) {
+    const target = pidTargetKey(s.pid);
+    const list = chains[target] ?? [];
+    if (list.some((st) => st.source === s.value)) continue;
+    chains[target] = [legacyStandInStage(s, list), ...list];
+  }
+  return { ...own, chains };
+}
+
+/** Saves an active detected fuel source as its fuel_detect stage when the car
+ *  has none yet. A detected fuel source was a stand-in for [012F] too, used
+ *  only while no stand-in of the owner was set for [012F]. */
+export function withFuelSourceStage(car: GarageCar): GarageCar {
+  const fuel = carValue("FuelSource", car);
+  const unit = (fuel?.unit ?? "").toLowerCase();
+  if (!fuel || fuel.enabled === false || fuel.needsConfirmation || fuel.standard || !fuel.pack || !fuel.request || !["%", "l", "gal"].includes(unit)) return car;
+  const raw = carValue("OwnValues", car);
+  const own: GarageOwnValues = { off: [], along: [], ...(raw ?? {}) };
+  const target = "pid:012F";
+  const list = own.chains?.[target] ?? [];
+  if (list.some((st) => st.owner === "fuel_detect")) return car;
+  const formula = unit === "l" ? "INPUT() * 100 / car{TankCapacity}" : unit === "gal" ? "INPUT() * 378.5411784 / car{TankCapacity}" : undefined;
+  const stage: GarageChainStage = {
+    id: uniqueStageId(list, "fuel-source-012F"),
+    owner: "fuel_detect",
+    source: ["pack", fuel.pack, fuel.header ?? "", fuel.request, fuel.name ?? ""].join("|"),
+    ...(formula ? { formula } : {}),
+    factor: 1,
+    offset: 0,
+    enabled: !list.some(isStandInStage),
+  };
+  return { ...car, ownValues: { ...own, chains: { ...(own.chains ?? {}), [target]: [stage, ...list] } } };
+}
+
 export function setOwnValues(vin: string, values: GarageOwnValues): void {
   changeCar(vin, (car) => {
     const { ownValues: _values, ...rest } = car;
@@ -1526,6 +1605,52 @@ function mergeList(
   for (const item of [...replaced.values(), ...added]) if (item.key.startsWith("chain:")) chains[item.key.slice(6)] = item.value as GarageChainStage[];
   if (Object.keys(chains).length > 0) out.chains = chains;
   for (const key of FUEL_SWITCHES) if (own[key] || added.some((a) => a.key === key)) out[key] = true;
+  if (field === "ownValues") return mergeLegacyStandIns(raw, mine, out, replace);
+  return out;
+}
+
+/** A stand-in stage that came from the separate list of 0.42.0 or older, or
+ *  was saved as a stand-in since: it keeps the original choice. */
+const isListedStandInStage = (st: GarageChainStage): boolean => isStandInStage(st) && !!st.standInMode;
+
+/** Merges the stand-ins of an old backup as 0.42.0 merged its separate list:
+ *  a stand-in of the car stays unless the backup replaces it with one for the
+ *  same PID, and a stand-in only in the backup is added. The result is then
+ *  put into the merged chains as 0.42.0 ran it, as the first stage. */
+function mergeLegacyStandIns(raw: Partial<GarageCar>, mine: GarageCar, merged: GarageOwnValues, replace: boolean): GarageOwnValues {
+  const backup = legacyStandIns(raw.ownValues);
+  const localOwn = mine.ownValues;
+  const local: LegacyStandIn[] = [];
+  for (const [target, list] of Object.entries(localOwn?.chains ?? {})) {
+    const pid = pidOfTarget(target);
+    const st = Array.isArray(list) ? list.find(isListedStandInStage) : undefined;
+    if (Number.isInteger(pid) && st?.source) local.push({ pid, value: st.source, always: st.standInMode === "always" });
+  }
+  if (backup.length === 0 && local.length === 0) return merged;
+  const chains = { ...(merged.chains ?? {}) };
+  const result: LegacyStandIn[] = [];
+  for (const s of local) {
+    const b = backup.find((x) => x.pid === s.pid);
+    if (b && replace && (b.value !== s.value || b.always !== s.always)) {
+      // The replaced stand-in of the car goes, unless the merged chain still
+      // holds it from the backup's own chain.
+      const target = pidTargetKey(s.pid);
+      const backupChain = cleanChains((raw.ownValues as Partial<GarageOwnValues> | undefined)?.chains)[target];
+      const keptByBackup = replace && !!backupChain && stableJson(chains[target]) === stableJson(backupChain);
+      if (!keptByBackup && chains[target]) {
+        const rest = chains[target]!.filter((st) => !(isListedStandInStage(st) && st.source === s.value));
+        if (rest.length > 0) chains[target] = rest;
+        else delete chains[target];
+      }
+      result.push(b);
+    } else result.push(s);
+  }
+  for (const b of backup) if (!local.some((s) => s.pid === b.pid)) result.push(b);
+  const out = withStandInsAsStages({ ...merged, chains }, result);
+  if (out.chains && Object.keys(out.chains).length === 0) {
+    const { chains: _chains, ...rest } = out;
+    return rest;
+  }
   return out;
 }
 
@@ -1837,7 +1962,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
         services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
         ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
         ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
-        ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: joinOwnValues(c.ownValues) } : {}),
+        ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: withStandInsAsStages(joinOwnValues(c.ownValues), legacyStandIns(c.ownValues)) } : {}),
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
         ...(Array.isArray(c.usual) && c.usual.length ? { usual: joinUsual([], c.usual) } : {}),
         ...ownWords(c),
@@ -1876,7 +2001,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
         car.id = allocateId(seed, used);
       }
       recordNotices(raw, null, recordLabel(car) || carKey(car), report);
-      cars.push(car);
+      cars.push(withFuelSourceStage(car));
       count++;
       continue;
     }
@@ -1902,6 +2027,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
     if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.repairs) mine.repairs = joinRepairs(mine.repairs, car.repairs);
     restoreCarSettings(entry, raw, car, mine, report, mode);
+    Object.assign(mine, withFuelSourceStage(mine));
     if (car.connection) mine.connection ??= car.connection;
     if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);
     if (car.dedicatedAdapters?.length) {

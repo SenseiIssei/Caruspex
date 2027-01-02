@@ -13,7 +13,7 @@ import { createStore, useStore } from "../lib/store";
 import { unitsStore } from "../lib/units";
 import { ownRef, packRef } from "./boards";
 import { fuelRegionStore, priceWithoutLog, refreshFuelPrice } from "./fuelRegion";
-import { carKey, changeCar, cleanChains, garageStore, isStandInStage, pidOfTarget, setOwnValues, useGarage } from "./garage";
+import { carKey, changeCar, cleanChains, garageStore, isStandInStage, legacyStandIns, pidOfTarget, setOwnValues, useGarage, withStandInsAsStages } from "./garage";
 import { readAlong } from "./liveRun";
 import { session, useSession } from "./session";
 
@@ -105,7 +105,18 @@ const KEY = "caruspex.ownValues";
 
 function load(): OwnValues {
   try {
-    return cleanOwnValues(JSON.parse(localStorage.getItem(KEY) ?? "null"));
+    const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    const values = cleanOwnValues(raw);
+    // A separate stand-in list saved by 0.42.0 or older becomes chain stages.
+    const standIns = legacyStandIns(raw);
+    if (standIns.length === 0) return values;
+    const converted = withStandInsAsStages({ ...values, chains: values.chains }, standIns);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(converted));
+    } catch {
+      // Without storage the stages only last for this session.
+    }
+    return cleanOwnValues(converted);
   } catch {
     return NONE;
   }

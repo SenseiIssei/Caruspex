@@ -75,9 +75,85 @@ describe("saving stand-ins as chain stages", () => {
     expect(findCar(id)!.ownValues!.chains!["pid:012F"]![0]!.factor).toBe(2);
   });
 
-  it("does not convert stand-ins of the earlier separate list", () => {
-    const earlier = { chains: {}, standIns: [{ pid: 0x2f, value: refOf(fuelRow), always: true }] };
-    expect(cleanOwnValues(earlier)).toEqual({ off: [], along: [], chains: {}, keep: [] });
+  it("turns the stand-ins of a garage file from 0.41.0 into chain stages on restore", () => {
+    // A small backup as 0.41.0 wrote it: stand-ins in the separate list, no chains.
+    const backup = JSON.stringify({
+      version: 2,
+      cars: [{
+        id: "car-000000000001", vin: "", name: "Van",
+        ownValues: {
+          off: [refOf(temp)], along: [],
+          standIns: [
+            { pid: 0x2f, value: refOf(fuelRow), always: false },
+            { pid: 0x0c, value: "pack|ford|C410F1|221003|RPM", always: true },
+          ],
+        },
+      }],
+    });
+    importGarage(backup);
+    const stored = findCar("car-000000000001")!.ownValues!;
+    expect(stored).not.toHaveProperty("standIns");
+    expect(stored.off).toEqual([refOf(temp)]);
+    expect(stored.chains).toEqual({
+      "pid:012F": [{ id: "stand-in", owner: "user", source: refOf(fuelRow), factor: 1, offset: 0, enabled: false, standInMode: "missing" }],
+      "pid:010C": [{ id: "stand-in", owner: "user", source: "pack|ford|C410F1|221003|RPM", factor: 1, offset: 0, enabled: true, standInMode: "always" }],
+    });
+  });
+
+  it("puts a stand-in before the chain of its PID, unless the chain reads its value already", () => {
+    const smooth = { id: "smooth", owner: "user", formula: "INPUT()", factor: 1, offset: 0, enabled: true };
+    const rpm = { id: "rpm", owner: "user", source: "own|C410F1|221003|RPM", factor: 1, offset: 0, enabled: false };
+    const backup = JSON.stringify({
+      version: 2,
+      cars: [{
+        id: "car-000000000001", vin: "", name: "Van",
+        ownValues: {
+          standIns: [
+            { pid: 0x2f, value: refOf(fuelRow), always: true },
+            { pid: 0x0c, value: "own|C410F1|221003|RPM", always: true },
+          ],
+          chains: { "pid:012F": [smooth], "pid:010C": [rpm] },
+        },
+      }],
+    });
+    importGarage(backup);
+    const chains = findCar("car-000000000001")!.ownValues!.chains!;
+    expect(chains["pid:012F"]).toEqual([
+      { id: "stand-in", owner: "user", source: refOf(fuelRow), factor: 1, offset: 0, enabled: true, standInMode: "always" },
+      smooth,
+    ]);
+    // 0.42.0 did not add a stand-in whose value a stage of the chain already read.
+    expect(chains["pid:010C"]).toEqual([rpm]);
+  });
+
+  it("adds a stand-in of an old backup before the chain the car has, when merged", () => {
+    const id = createManualCar("Van");
+    const smooth = { id: "smooth", owner: "user", formula: "INPUT()", factor: 1, offset: 0, enabled: true };
+    setOwnValues(id, cleanOwnValues({ chains: { "pid:012F": [smooth] } }));
+    const backup = JSON.stringify({
+      version: 2,
+      cars: [{ id, vin: "", name: "Van", ownValues: { standIns: [{ pid: 0x2f, value: refOf(fuelRow), always: true }] } }],
+    });
+    importGarage(backup);
+    expect(findCar(id)!.ownValues!.chains!["pid:012F"]).toEqual([
+      { id: "stand-in", owner: "user", source: refOf(fuelRow), factor: 1, offset: 0, enabled: true, standInMode: "always" },
+      smooth,
+    ]);
+    expect(findCar(id)!.ownValues).not.toHaveProperty("standIns");
+  });
+
+  it("saves a detected fuel source of an old backup as its stage", () => {
+    const backup = JSON.stringify({
+      version: 2,
+      cars: [{
+        id: "car-000000000001", vin: "", name: "Van",
+        fuelSource: { pack: "ford", name: "Fuel litres", header: "C410F1", request: "2216C2", unit: "l", source: "pack", enabled: true },
+      }],
+    });
+    importGarage(backup);
+    expect(findCar("car-000000000001")!.ownValues!.chains!["pid:012F"]).toEqual([
+      expect.objectContaining({ owner: "fuel_detect", source: refOf(litres), formula: "INPUT() * 100 / car{TankCapacity}", enabled: true }),
+    ]);
   });
 });
 

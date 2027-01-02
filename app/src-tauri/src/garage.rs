@@ -216,6 +216,11 @@ pub(crate) struct GarageBoardTile {
 pub(crate) struct GarageOwnValues {
     pub off: Vec<String>,
     pub along: Vec<String>,
+    /// The separate stand-in list of 0.41.0 and older, and of 0.42.0. It is
+    /// read only to turn it into chain stages when the Garage is loaded, and
+    /// never written again.
+    #[serde(default, skip_serializing)]
+    pub stand_ins: Vec<GarageStandIn>,
     /// Ordered override chains per target key (e.g. "pid:012F", "spn:185",
     /// "val:DistanceToEmpty").
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -279,6 +284,15 @@ impl Default for GarageChainStage {
             stand_in_mode: String::new(),
         }
     }
+}
+
+/// `value` is read for the standard PID `pid`. Saved by 0.38.0 to 0.42.0.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct GarageStandIn {
+    pub pid: i32,
+    pub value: String,
+    pub always: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -692,6 +706,105 @@ fn optional_tank_size_source<'de, D: serde::Deserializer<'de>>(
     })
 }
 
+
+/// A stage that stands in for a standard PID (state/garage.ts knows the same).
+fn is_stand_in_stage(st: &GarageChainStage) -> bool {
+    !st.source.is_empty()
+        && st.formula.is_empty()
+        && (!st.stand_in_mode.is_empty()
+            || st.owner == "stand_in"
+            || (st.owner == "user" && (st.id == "stand-in" || st.id.starts_with("stand-in-"))))
+}
+
+fn unique_stage_id(list: &[GarageChainStage], base: &str) -> String {
+    let mut id = base.to_string();
+    let mut n = 2;
+    while list.iter().any(|st| st.id == id) {
+        id = format!("{base}-{n}");
+        n += 1;
+    }
+    id
+}
+
+/// Turns the separate stand-in list and a detected fuel source saved without
+/// its chain stage into chain stages, as 0.42.0 ran them: a stand-in was the
+/// first stage of the chain of its PID, unless a stage of that chain already
+/// read the same value. A detected fuel source was a stand-in for [012F] too,
+/// used only while no stand-in of the owner was set for [012F].
+fn convert_legacy_stand_ins(car: &mut GarageCar) {
+    let fuel = car.fuel_source.clone();
+    let Some(own) = car.own_values.as_mut() else {
+        if let Some(fuel) = fuel {
+            let mut own = GarageOwnValues::default();
+            if add_fuel_source_stage(&mut own, &fuel) {
+                car.own_values = Some(own);
+            }
+        }
+        return;
+    };
+    let stand_ins = std::mem::take(&mut own.stand_ins);
+    let mut seen = HashSet::new();
+    for s in stand_ins {
+        // As state/ownValues.ts read the list in 0.42.0: the first usable
+        // entry of a PID counts.
+        if !(0..=0xff).contains(&s.pid)
+            || !(s.value.starts_with("own|") || s.value.starts_with("pack|"))
+            || !seen.insert(s.pid)
+        {
+            continue;
+        }
+        let target = format!("pid:01{:02X}", s.pid);
+        let list = own.chains.entry(target.clone()).or_default();
+        if list.iter().any(|st| st.source == s.value) {
+            continue;
+        }
+        let stage = GarageChainStage {
+            id: unique_stage_id(list, "stand-in"),
+            owner: "user".to_string(),
+            source: s.value,
+            enabled: s.always,
+            stand_in_mode: if s.always { "always" } else { "missing" }.to_string(),
+            ..GarageChainStage::default()
+        };
+        list.insert(0, stage);
+    }
+    if let Some(fuel) = fuel {
+        add_fuel_source_stage(own, &fuel);
+    }
+    own.chains.retain(|_, list| !list.is_empty());
+}
+
+/// Saves an active detected fuel source as its fuel_detect stage when the car
+/// has none yet. Returns whether it added one.
+fn add_fuel_source_stage(own: &mut GarageOwnValues, fuel: &GarageFuelSource) -> bool {
+    let unit = fuel.unit.to_lowercase();
+    let active = fuel.enabled && !fuel.needs_confirmation && !fuel.standard;
+    if !active || fuel.pack.is_empty() || fuel.request.is_empty() || !["%", "l", "gal"].contains(&unit.as_str()) {
+        return false;
+    }
+    let target = "pid:012F";
+    let list = own.chains.entry(target.to_string()).or_default();
+    if list.iter().any(|st| st.owner == "fuel_detect") {
+        return false;
+    }
+    let manual = list.iter().any(is_stand_in_stage);
+    let formula = match unit.as_str() {
+        "l" => "INPUT() * 100 / car{TankCapacity}",
+        "gal" => "INPUT() * 378.5411784 / car{TankCapacity}",
+        _ => "",
+    };
+    let stage = GarageChainStage {
+        id: unique_stage_id(list, "fuel-source-012F"),
+        owner: "fuel_detect".to_string(),
+        source: ["pack", &fuel.pack, &fuel.header, &fuel.request, &fuel.name].join("|"),
+        formula: formula.to_string(),
+        enabled: !manual,
+        ..GarageChainStage::default()
+    };
+    list.insert(0, stage);
+    true
+}
+
 #[derive(Serialize, Deserialize)]
 struct GarageFile {
     #[serde(default)]
@@ -991,6 +1104,7 @@ pub(crate) fn parse(data: &str) -> (Vec<GarageCar>, bool) {
         if car.tank_litres.is_none() {
             car.tank_size_source = None;
         }
+        convert_legacy_stand_ins(&mut car);
         for s in &mut car.services {
             if s.id.is_empty() {
                 s.id = new_id();
@@ -2172,5 +2286,101 @@ mod fuel_source_garage_tests {
             proptest::prop_assert!(!lost_again);
             proptest::prop_assert_eq!(again, cars);
         }
+    }
+}
+
+
+#[cfg(test)]
+mod legacy_stand_in_tests {
+    use super::*;
+
+    fn stages<'a>(cars: &'a [GarageCar], target: &str) -> &'a [GarageChainStage] {
+        cars[0]
+            .own_values
+            .as_ref()
+            .and_then(|own| own.chains.get(target))
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    /// A small garage as 0.41.0 wrote it: stand-ins in the separate list, no chains.
+    const GARAGE_0_41: &str = r#"{
+    "version": 2,
+    "cars": [
+        {
+            "id": "car-000000000001",
+            "vin": "",
+            "name": "Van",
+            "ownValues": {
+                "off": ["own|C410F1|2216C2|Oil"],
+                "along": [],
+                "standIns": [
+                    { "pid": 47, "value": "own|C410F1|2216C1|Fuel", "always": false },
+                    { "pid": 12, "value": "pack|ford|C410F1|221003|RPM", "always": true }
+                ]
+            }
+        }
+    ]
+}"#;
+
+    #[test]
+    fn a_garage_from_0_41_0_gets_its_stand_ins_as_chain_stages() {
+        let (cars, lost) = parse(GARAGE_0_41);
+        assert!(!lost);
+        let fuel = stages(&cars, "pid:012F");
+        assert_eq!(fuel.len(), 1);
+        assert_eq!(fuel[0].source, "own|C410F1|2216C1|Fuel");
+        assert_eq!(fuel[0].stand_in_mode, "missing");
+        assert!(!fuel[0].enabled);
+        let rpm = stages(&cars, "pid:010C");
+        assert_eq!(rpm.len(), 1);
+        assert_eq!(rpm[0].source, "pack|ford|C410F1|221003|RPM");
+        assert_eq!(rpm[0].stand_in_mode, "always");
+        assert!(rpm[0].enabled);
+        assert_eq!(cars[0].own_values.as_ref().unwrap().off, vec!["own|C410F1|2216C2|Oil"]);
+        // Saved without the old list, and loading that again changes nothing.
+        let text = serialise(&cars);
+        assert!(!text.contains("standIns"), "{text}");
+        assert_eq!(parse(&text).0, cars);
+    }
+
+    #[test]
+    fn a_stand_in_comes_before_the_chain_of_its_pid_unless_the_chain_reads_it_already() {
+        let file = r#"{ "version": 2, "cars": [ { "id": "car-000000000001", "name": "Van",
+            "ownValues": {
+                "standIns": [
+                    { "pid": 47, "value": "own|C410F1|2216C1|Fuel", "always": true },
+                    { "pid": 12, "value": "own|C410F1|221003|RPM", "always": true }
+                ],
+                "chains": {
+                    "pid:012F": [ { "id": "smooth", "owner": "user", "formula": "INPUT()", "factor": 1, "offset": 0, "enabled": true } ],
+                    "pid:010C": [ { "id": "rpm", "owner": "user", "source": "own|C410F1|221003|RPM", "factor": 1, "offset": 0, "enabled": false } ]
+                }
+            } } ] }"#;
+        let (cars, lost) = parse(file);
+        assert!(!lost);
+        let fuel = stages(&cars, "pid:012F");
+        assert_eq!(fuel.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), vec!["stand-in", "smooth"]);
+        assert_eq!(fuel[0].source, "own|C410F1|2216C1|Fuel");
+        // 0.42.0 did not add a stand-in whose value a stage of the chain already read.
+        let rpm = stages(&cars, "pid:010C");
+        assert_eq!(rpm.len(), 1);
+        assert_eq!(rpm[0].id, "rpm");
+    }
+
+    #[test]
+    fn a_detected_fuel_source_without_its_stage_gets_one_behind_no_stand_in() {
+        let file = r#"{ "version": 2, "cars": [ { "id": "car-000000000001", "name": "Van",
+            "fuelSource": { "pack": "ford", "name": "Fuel litres", "header": "C410F1", "request": "2216C2", "unit": "l", "source": "pack", "enabled": true },
+            "ownValues": { "standIns": [ { "pid": 47, "value": "own|C410F1|2216C1|Fuel", "always": true } ] } } ] }"#;
+        let (cars, lost) = parse(file);
+        assert!(!lost);
+        let fuel = stages(&cars, "pid:012F");
+        assert_eq!(fuel.iter().map(|s| s.owner.as_str()).collect::<Vec<_>>(), vec!["fuel_detect", "user"]);
+        assert_eq!(fuel[0].source, "pack|ford|C410F1|2216C2|Fuel litres");
+        assert_eq!(fuel[0].formula, "INPUT() * 100 / car{TankCapacity}");
+        // The stand-in of the owner wins over the detected source, as in 0.42.0.
+        assert!(!fuel[0].enabled);
+        assert_eq!(fuel[1].source, "own|C410F1|2216C1|Fuel");
     }
 }
