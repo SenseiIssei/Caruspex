@@ -3805,22 +3805,20 @@ fn answered_state_of_baro() {
     car.set_frames("7DF|0133", &["7E803413364"]);
     let mut reader = CustomPidReader::new(&mut car.elm);
     let readings = reader.read_all(&list);
+    let baro_ask = reader.round_asks().standard.get(&0x33).copied();
+    drop(reader);
     assert_eq!(car.count("0133"), 1);
     assert_eq!(answered_of(&readings, 0), (true, true), "{readings:?}");
-    assert_eq!(
-        reader.round_asks().standard.get(&0x33),
-        Some(&caruspex_record::AskOutcome::Value)
-    );
-    drop(reader);
+    assert_eq!(baro_ask, Some(caruspex_record::AskOutcome::Value));
 
     // 0133 silent: BARO() still gives the sea level pressure, but no input
     // from the car gave a value.
     let mut car = ScriptCar::new();
     let mut reader = CustomPidReader::new(&mut car.elm);
     let readings = reader.read_all(&list);
+    drop(reader);
     assert_eq!(car.count("0133"), 1);
     assert_eq!(answered_of(&readings, 0), (true, false), "{readings:?}");
-    drop(reader);
 
     // 0133 refused: the car replied, but gave no value.
     let mut car = ScriptCar::new();
@@ -3890,8 +3888,10 @@ fn a_request_that_was_never_sent_is_not_recorded_as_silent() {
     let mut reader = CustomPidReader::new(&mut car.elm);
     let readings = reader.read_all(&list);
     assert!(!readings[0].ok, "{readings:?}");
+    let blocked_ask = reader.round_asks().own.get(&50).copied();
+    drop(reader);
     assert_eq!(car.count("2E100101"), 0);
-    assert_eq!(reader.round_asks().own.get(&50), None, "{readings:?}");
+    assert_eq!(blocked_ask, None, "{readings:?}");
     // Only 010D was asked, and it gave a value.
     assert_eq!(answered_of(&readings, 1), (false, true), "{readings:?}");
 }
