@@ -38,6 +38,10 @@ impl Writes {
         self.folder = folder.map(RecordFolder::new);
     }
 
+    pub(super) fn forget_preview(&mut self) {
+        self.preview = None;
+    }
+
     /// The end of a write is not known, so the adapter may still hold it as
     /// its last command.
     pub(super) fn unfinished(&self) -> bool {

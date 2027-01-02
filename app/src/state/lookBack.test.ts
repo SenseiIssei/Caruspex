@@ -29,7 +29,11 @@ describe("the look back", () => {
     await call("close_adapter");
     expect(mine()).toEqual([12]);
     await call("open_demo", { protocolOrder: "6" });
-    await vi.waitFor(() => expect(lookBack.empty).toBe(true), 5000);
+    // A new connection keeps the look back until another car is there.
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(lookBack.empty).toBe(false);
+    emit("car_switched", { car: "other", previous: "", trip: null });
+    expect(lookBack.empty).toBe(true);
     await call("close_adapter");
   }, 20_000);
 });

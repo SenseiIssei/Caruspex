@@ -290,6 +290,7 @@ impl Worker {
             }),
         );
         self.coming_back = false;
+        self.car_recent_connected();
         self.sync_calibration_poll();
         // A new connection can follow another car or a truck.
         self.note_fuel_economy_plan();
@@ -1496,6 +1497,7 @@ impl Worker {
 
     pub(super) fn close_adapter(&mut self) {
         self.end_connection();
+        self.watch.forget_before_break();
         self.emit("closed", json!({}));
     }
 }

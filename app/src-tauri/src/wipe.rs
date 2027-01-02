@@ -33,6 +33,7 @@ pub(crate) fn delete_all(places: &Places) -> Vec<PathBuf> {
     let custom = custom_pids::path(places.config_dir);
     let kept = crate::worker::kept_values_path(places.config_dir);
     let fuel = crate::worker::fuel_totals_path(places.config_dir);
+    let recent = crate::worker::car_recent_path(places.config_dir);
     let mut files = vec![
         places.garage.to_path_buf(),
         // write_atomically leaves these when it is interrupted.
@@ -49,6 +50,8 @@ pub(crate) fn delete_all(places: &Places) -> Vec<PathBuf> {
     files.extend(garage::damaged_copies(&kept));
     files.extend([fuel.with_extension("tmp"), fuel.clone()]);
     files.extend(garage::damaged_copies(&fuel));
+    files.extend([recent.with_extension("tmp"), recent.clone()]);
+    files.extend(garage::damaged_copies(&recent));
     let mut left: Vec<PathBuf> = files
         .into_iter()
         .filter(|path| !gone(std::fs::remove_file(path)))
@@ -184,6 +187,9 @@ mod tests {
             "kept_values.json.damaged.tmp",
             "fuel_totals.json",
             "fuel_totals.tmp",
+            "car_recent.json",
+            "car_recent.tmp",
+            "car_recent.json.damaged",
             "fuel_totals.json.damaged",
             "fuel_totals.json.damaged.1",
             "fuel_totals.json.damaged.seen",

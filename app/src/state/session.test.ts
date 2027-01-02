@@ -11,8 +11,9 @@ import { driveWarnings, spokenWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
 import { carKey, createManualCar, garageStore, touchCar } from "./garage";
 import { liveRunning, startLive } from "./liveRun";
-import { chooseModel, live, liveFrames, liveValue, recordCheck, session, startSession } from "./session";
+import { chooseModel, live, liveFrames, liveValue, recordCheck, selectGarageCar, session, startSession } from "./session";
 import { adviceInput, NO_OBSERVATIONS } from "./advice";
+import { usedCarStore } from "./usedCar";
 
 function row(pid: number, value: number): LiveRow {
   return { pid, name: "", unit: "", text: "", value, warn: false, time: 0, displayMin: 0, displayMax: 0 };
@@ -136,7 +137,7 @@ describe("the check in the garage after a lost link", () => {
   const last = () => garageStore.get().cars[0]!.checks.at(-1)!;
   const read = (codes: string[], score: number) => {
     emit("connected", { adapter: "", transport: "", protocol: "", again: true });
-    session.set({ vin: VIN });
+    emit("vehicle_info", { vin: VIN, freezeCode: "", freezeRows: [] });
     emit("faults", { rows: codes.map(fault) });
     // The start page rates what was read.
     session.set({ score });
@@ -144,6 +145,7 @@ describe("the check in the garage after a lost link", () => {
   };
 
   beforeEach(() => {
+    emit("car_switched", { car: "", previous: "", trip: null });
     garageStore.set({ cars: [], loaded: true, locked: false });
     touchCar(VIN, "Golf", "", 0);
   });
@@ -168,9 +170,10 @@ describe("the check in the garage after a lost link", () => {
     read(["P0420"], 75);
     emit("closed", { lost: "out of range" });
     emit("connected", { adapter: "", transport: "", protocol: "", again: true });
-    session.set({ vin: VIN });
+    emit("vehicle_info", { vin: VIN, freezeCode: "", freezeRows: [] });
     emit("faults", { rows: [fault("P0420")] });
-    expect(session.get().score).toBe(-1);
+    // The score stays on screen through the break, as the other results.
+    expect(session.get().score).toBe(75);
     expect(last().score).toBe(75);
   });
 });
@@ -182,6 +185,11 @@ describe("the odometer kept with a check", () => {
     touchCar(VIN, "Golf", "", 0);
     emit("connected", { adapter: "", transport: "", protocol: "", again: true });
     session.set({ vin: VIN });
+    emit("faults", { rows: [] });
+    // An automatic reconnection stores nothing until the car is identified.
+    recordCheck();
+    expect(garageStore.get().cars[0]!.checks ?? []).toHaveLength(0);
+    emit("vehicle_info", { vin: VIN, freezeCode: "", freezeRows: [] });
     emit("faults", { rows: [] });
     recordCheck();
     const last = () => garageStore.get().cars[0]!.checks.at(-1)!;
@@ -263,7 +271,7 @@ describe("a new fault code while values are read", () => {
     expect(session.get().newFaults).toEqual([]);
   });
 
-  it("survives a break that ends by itself, not a new connection", () => {
+  it("survives a break and a new connection, until another car is there", () => {
     const link = { adapter: "", transport: "", protocol: "" };
     emit("new_faults", { rows: [fault("P0300")] });
     emit("closed", { lost: "out of range" });
@@ -271,6 +279,8 @@ describe("a new fault code while values are read", () => {
     expect(session.get().newFaults.map((f) => f.code)).toEqual(["P0300"]);
     emit("closed", { lost: "out of range" });
     emit("connected", link);
+    expect(session.get().newFaults.map((f) => f.code)).toEqual(["P0300"]);
+    emit("car_switched", { car: "other", previous: "", trip: null });
     expect(session.get().newFaults).toEqual([]);
     emit("closed", {});
   });
@@ -345,6 +355,8 @@ describe("a unit that can set off the alarm", () => {
 
     emit("uds_scan_started", { total: 13, generic: false, leftOut: [unit] });
     emit("closed", {});
+    expect(session.get().udsLeftOut).toEqual([unit]);
+    emit("car_switched", { car: "other", previous: "", trip: null });
     expect(session.get().udsLeftOut).toEqual([]);
   });
 
@@ -526,6 +538,8 @@ describe("connect-time vehicle_identified handling", () => {
     reportedVin(DEMO_VIN);
     emit("closed", {});
     await Promise.resolve();
+    // A new connection by hand forgets the identity of the car before, and
+    // the lookup that finished after the disconnect does not bring one back.
     expect(session.get().identity).toBeNull();
     expect(garageStore.get().cars).toEqual([]);
   });
@@ -631,5 +645,225 @@ describe("connect-time vehicle_identified handling", () => {
     const named = await nameAfter(unknownTitle());
     expect(named).toBe(session.get().identity!.title);
     expect(await nameAfter("Mein Auto")).toBe("Mein Auto");
+  });
+});
+
+describe("displayed faults and checks when switching cars", () => {
+  const fault = (code: string) => ({ code, kind: "", text: "", stored: true, permanent: false, ecu: "" }) as FaultRow;
+  const status = { valid: true, mil: true, faultCount: 1, monitorNames: ["Catalyst"], monitorReady: [false] };
+  const monitor = { id: "21:80", name: "", component: "", value: 1, minimum: 0, maximum: 2, unit: "", hasMinimum: true, hasMaximum: true, passed: true };
+
+  const unit = (request: number, bus: string): UdsEcuRow => ({
+    request, response: request + 8, extended29: false, kind: 0, name: "", present: true, dtcsRead: true,
+    partNumber: "", softwareVersion: "", hardwareVersion: "", systemName: "", serial: "", dtcs: [], note: "", bus,
+  });
+
+  function readCar(select: boolean) {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    const a = createManualCar("First car");
+    const b = createManualCar("Second car");
+    emit("connected", { adapter: "ELM327", transport: "COM5", protocol: "CAN" });
+    if (select) selectGarageCar(a);
+    emit("faults", { rows: [fault("P0171")] });
+    emit("new_faults", { rows: [fault("P0300")], before: false });
+    emit("fault_watch", { read: false });
+    emit("status", { row: status });
+    emit("vehicle_info", { vin: "", freezeCode: "P0171", freezeRows: [row(0x0c, 800)] });
+    emit("freeze_frames", { frames: [{ frame: 0, dtc: "P0171", ecu: "", values: [] }] });
+    emit("monitor_results", { rows: [monitor], note: "" });
+    emit("health_result", { row: { score: 50, grade: 1, summary: "", findings: [{ id: "fault", level: 2, title: "P0300", explanation: "", advice: "" }], checksRun: 1 } } as never);
+    session.set({
+      score: 50,
+      scoreCaption: "50",
+      findings: [{ icon: "warn", tone: "warn", title: "P0300", text: "", meta: "" }],
+      udsEcus: [unit(0x7e0, "hs")],
+      udsOtherBuses: [unit(0x7e1, "ms")],
+    });
+    usedCarStore.set({ result: {} as never, when: 1 });
+    live.set(0x0c, row(0x0c, 800));
+    return { a, b };
+  }
+
+  function cleared() {
+    expect(session.get()).toMatchObject({
+      connected: true,
+      link: "online",
+      adapter: "ELM327",
+      haveFaults: false,
+      faults: [],
+      newFaults: [],
+      watchUnread: false,
+      status: null,
+      freezeCode: "",
+      freezeRows: [],
+      freezeFrames: [],
+      monitors: [],
+      score: -1,
+      scoreCaption: "",
+      findings: [],
+      healthFindings: [],
+      udsEcus: [],
+      udsOtherBuses: [],
+      udsLeftOut: [],
+    });
+    expect(usedCarStore.get()).toEqual({ result: null, when: 0 });
+    expect(live.size).toBe(0);
+  }
+
+  it("clears them when the worker reports another car during one connection", () => {
+    const { a, b } = readCar(true);
+    expect(session.get().faults).toHaveLength(2);
+    expect(session.get().healthFindings).toHaveLength(1);
+    emit("car_switched", { car: b, previous: a, trip: null });
+    cleared();
+    emit("faults", { rows: [fault("P0420")] });
+    expect(session.get().faults.map((f) => f.code)).toEqual(["P0420"]);
+    expect(session.get().haveFaults).toBe(true);
+  });
+
+  it("does not store the previous car's check under the newly selected car", () => {
+    const { b } = readCar(true);
+    const a = session.get().carId;
+    selectGarageCar(b);
+    // Nothing is cleared until the worker confirms the switch.
+    expect(session.get().faults).toHaveLength(2);
+    expect(session.get().carId).toBe(b);
+    // A late answer of the previous car is not stored for the new one.
+    emit("faults", { rows: [fault("P0171")] });
+    emit("monitor_results", { rows: [monitor], note: "" });
+    expect(garageStore.get().cars.find((c) => carKey(c) === b)!.checks).toEqual([]);
+    expect(garageStore.get().cars.find((c) => carKey(c) === b)!.limits).toBeUndefined();
+    emit("car_switched", { car: b, previous: a, trip: null });
+    cleared();
+    emit("faults", { rows: [fault("P0420")] });
+    expect(garageStore.get().cars.find((c) => carKey(c) === b)!.checks.map((c) => c.codes)).toEqual([["P0420"]]);
+  });
+
+  it("keeps them when the same car is selected again or first identified", () => {
+    const { a } = readCar(false);
+    selectGarageCar(a);
+    expect(session.get().faults.map((f) => f.code)).toEqual(["P0171", "P0300"]);
+    selectGarageCar(a);
+    expect(session.get().haveFaults).toBe(true);
+    expect(session.get().healthFindings).toHaveLength(1);
+  });
+});
+
+describe("storing results after an automatic reconnection", () => {
+  const A = "WVWZZZ1KZ6W000001";
+  const B = "WVWZZZ1KZ6W000002";
+  const link = { adapter: "ELM327", transport: "Wi-Fi", protocol: "CAN" };
+  const fault = (code: string) => ({ code, kind: "", text: "", stored: true, permanent: false, ecu: "" }) as FaultRow;
+  const monitor = { id: "21:80", name: "", component: "", value: 1, minimum: 0, maximum: 2, unit: "", hasMinimum: true, hasMaximum: true, passed: true };
+  const saved = () => structuredClone(garageStore.get().cars.map((c) => ({ checks: c.checks, limits: c.limits, cleared: c.cleared })));
+  const car = (vin: string) => garageStore.get().cars.find((c) => c.vin === vin)!;
+
+  beforeEach(() => {
+    emit("car_switched", { car: "", previous: "", trip: null });
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    touchCar(A, "First car", "", 0);
+    touchCar(B, "Second car", "", 0);
+    emit("connected", link);
+    selectGarageCar(carKey(car(A)));
+    emit("vehicle_info", { vin: A, freezeCode: "", freezeRows: [] });
+    emit("faults", { rows: [fault("P0171")] });
+    emit("closed", { lost: "out of range", reconnecting: true });
+  });
+
+  function arriveEarly() {
+    emit("connected", { ...link, again: true });
+    expect(session.get().faults.map((f) => f.code)).toEqual(["P0171"]);
+    const before = saved();
+    emit("faults", { rows: [fault("P0420")] });
+    emit("new_faults", { rows: [fault("P0300")], before: true });
+    emit("monitor_results", { rows: [monitor], note: "" });
+    emit("memory_cleared", {});
+    recordCheck();
+    // No VIN tells nothing about which car is there.
+    emit("vehicle_info", { vin: "", freezeCode: "", freezeRows: [] });
+    recordCheck();
+    expect(saved()).toEqual(before);
+    expect(session.get().carId).toBe(carKey(car(A)));
+  }
+
+  it("stores nothing until the same car is identified, then continues with it", () => {
+    arriveEarly();
+    emit("vehicle_info", { vin: A, freezeCode: "", freezeRows: [] });
+    emit("faults", { rows: [fault("P0420")] });
+    emit("monitor_results", { rows: [monitor], note: "" });
+    expect(car(A).checks.at(-1)!.codes).toEqual(["P0420"]);
+    expect(car(A).limits?.tests).toHaveLength(1);
+    expect(car(B).checks).toEqual([]);
+  });
+
+  it("keeps the results on screen until the reconnection identifies another car", () => {
+    arriveEarly();
+    const before = saved();
+    const shown = session.get().faults.map((f) => f.code);
+    emit("vehicle_info", { vin: B, freezeCode: "", freezeRows: [] });
+    expect(session.get().faults.map((f) => f.code)).toEqual(shown);
+    emit("faults", { rows: [fault("P0171")] });
+    emit("monitor_results", { rows: [monitor], note: "" });
+    expect(saved()).toEqual(before);
+    emit("car_switched", { car: carKey(car(B)), previous: carKey(car(A)), trip: null });
+    expect(session.get().faults).toEqual([]);
+    emit("faults", { rows: [fault("P0100")] });
+    expect(car(B).checks.at(-1)!.codes).toEqual(["P0100"]);
+    expect(saved()[0]).toEqual(before[0]);
+  });
+});
+
+describe("a new connection to a car that is not recognised", () => {
+  const link = { adapter: "ELM327", transport: "COM5", protocol: "CAN" };
+  const fault = (code: string) => ({ code, kind: "", text: "", stored: true, permanent: false, ecu: "" }) as FaultRow;
+  // As the worker reports a car it asked and did not recognise.
+  const unrecognised = {
+    outcome: "chooseNewOrLink", carId: "", vin: "", fingerprint: {}, candidates: [], adapterMismatch: false,
+  } as VehicleIdentifiedEvent;
+
+  async function golfThenUnknownCar() {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    emit("connected", link);
+    emit("vehicle_info", { vin: "WVWZZZ1KZ6W000001", freezeCode: "", freezeRows: [] });
+    await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+    emit("faults", { rows: [fault("P0300")] });
+    expect(session.get().faults.map((f) => f.code)).toEqual(["P0300"]);
+    emit("closed", {});
+    emit("connected", link);
+    // A new connection by hand forgets the identity right away.
+    expect(session.get().identity).toBeNull();
+    emit("vehicle_identified", unrecognised);
+  }
+
+  it("clears the identity and the faults of the car before", async () => {
+    await golfThenUnknownCar();
+    expect(session.get().vin).toBe("");
+    expect(session.get().carId).toBe("");
+    expect(session.get().identity).toBeNull();
+    expect(session.get().faults).toEqual([]);
+    expect(session.get().haveFaults).toBe(false);
+    expect(session.get().pendingIdPrompt?.outcome).toBe("chooseNewOrLink");
+  });
+
+  it("takes the old car back when the owner picks it in the prompt", async () => {
+    await golfThenUnknownCar();
+    const golf = garageStore.get().cars.find((c) => c.vin === "WVWZZZ1KZ6W000001")!;
+    selectGarageCar(carKey(golf));
+    expect(session.get().carId).toBe(carKey(golf));
+    expect(session.get().pendingIdPrompt).toBeNull();
+    await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+    expect(session.get().identity?.codeBrand).toBe("Volkswagen");
+    // What was cleared stays cleared until it is read again.
+    expect(session.get().faults).toEqual([]);
+  });
+
+  it("keeps the identity over an automatic reconnection until the car is asked", async () => {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    emit("connected", link);
+    emit("vehicle_info", { vin: "WVWZZZ1KZ6W000001", freezeCode: "", freezeRows: [] });
+    await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+    emit("closed", { lost: "out of range", reconnecting: true });
+    emit("connected", { ...link, again: true });
+    expect(session.get().identity?.known).toBe(true);
   });
 });

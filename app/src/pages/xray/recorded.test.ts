@@ -31,8 +31,14 @@ it("keeps the rows of a K-line scan while the view is not loaded", () => {
   emit("scan_started", { total: 1 });
   expect(recorded.get().kklRows).toEqual([]);
   emit("scan_ecu_result", { row: row(1, "Engine") });
+  // A disconnect keeps the units found, so they can still be looked at.
   session.set({ connected: false });
+  expect(recorded.get().kklRows.map((r) => r.name)).toEqual(["Engine"]);
+  // Another car does not.
+  emit("car_switched", { car: "other", previous: "", trip: null });
   expect(recorded.get().kklRows).toEqual([]);
+  expect(recorded.get().scanning).toBeNull();
+  expect(recorded.get().asking).toBeNull();
 });
 
 it("hands a zone and the commands of --page to the view once it is there", () => {

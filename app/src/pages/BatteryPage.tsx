@@ -12,7 +12,7 @@ import { FindingRow } from "../components/Tiles";
 import { KklNote } from "../components/KklInfo";
 import { Button, Card, Check, Page, PageHeader, Progress, Select } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
-import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
+import { useBackendEvent, useCarSwitch, useInterval, usePageActive } from "../lib/hooks";
 import { batteriesInRow } from "../lib/voltage";
 import { kkl, useOverKkl } from "../state/kLine";
 import { anyLive } from "../state/liveRun";
@@ -132,9 +132,19 @@ export default function BatteryPage() {
     recordingRef.current = 0;
     watching.current = false;
     setRecording(0);
+  }, [connected]);
+
+  useCarSwitch(() => {
+    input.current = { ...EMPTY_INPUT };
+    buffer.current = [];
+    recordingRef.current = 0;
+    setRecording(0);
+    setProgress(0);
+    setStepValues(["", "", "", ""]);
+    setReport(null);
     setVolts(null);
     setHistory([]);
-  }, [connected]);
+  });
 
   // Nobody looks at the gauge any more: the adapter is free for the other
   // pages again. A measurement still runs to its end.

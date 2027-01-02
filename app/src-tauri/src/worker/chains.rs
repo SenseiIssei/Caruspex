@@ -563,6 +563,12 @@ impl Worker {
         self.chains.spn_last.clear();
     }
 
+    /// Forgets the calculated inputs and the reports of the previous car.
+    pub(super) fn chains_forget_car_reports(&mut self) {
+        self.chains.raw_derived.clear();
+        self.chains.told.clear();
+    }
+
     /// What the stages and helpers hold that the owner wants to go on.
     pub(super) fn kept_stages(&self) -> Vec<CustomPid> {
         self.chains.active.values().flat_map(|c| c.kept()).collect()

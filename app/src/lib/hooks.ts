@@ -11,12 +11,18 @@ export function useBackendEvent<E extends EventName>(event: E, handler: (payload
   useEffect(() => on(event, (payload) => ref.current(payload)), [event]);
 }
 
-// Another car may be on the line: the user connected, it was not a lost link
-// that came back by itself. What a page still shows belongs to the car before.
+// What a page shows of a car stays through a disconnect and a new connection,
+// until the worker reports that another car is there (car_switched).
 export function useNewConnection(forget: () => void): void {
-  useBackendEvent("connected", ({ again }) => {
-    if (!again) forget();
-  });
+  useCarSwitch(forget);
+}
+
+// The worker reports that another car is there, after it saved the previous
+// one and reset. The interface selecting another car (car:left) does not
+// clear yet: until the worker confirms, what arrives may still be the
+// previous car's.
+export function useCarSwitch(forget: () => void): void {
+  useBackendEvent("car_switched", () => forget());
 }
 
 // Same for the events pages send each other (see lib/store.ts).

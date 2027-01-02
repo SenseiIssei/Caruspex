@@ -172,6 +172,12 @@ same car goes on from there, also after the app was closed.
 - The time in between does not count: a total, an integral and `SLEW` go on where they were. Readings of a time window
   grow older and drop out.
 - With another car or a changed equation it starts again.
+  Before switching to another car of the Garage, the app saves what is kept for the current car.
+  Then it forgets every value it holds in memory for that car. When the car is chosen again, only what was kept comes back.
+- Disconnecting saves what is kept for the current car and ends the measurement. The functions over time of that measurement
+  then start again at the next measurement, as when the measurement is stopped: only what was kept comes back. Disconnecting
+  does not clear the other data and results of the car, which stay until another car is there. The same car goes on
+  with them. After connecting again, whether by the user or automatically, nothing is stored for a car until the car is known.
 - At most 10,000 readings of a time window are kept per function.
 - It is a file on your device (`kept_values.json`). Switching it off, or taking the car out of the garage, deletes what was saved.
 

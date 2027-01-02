@@ -915,6 +915,9 @@ pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> R
     crate::worker::fuel_totals_only_cars(&state.config_dir, |id| {
         cars.iter().any(|c| c.id == id || c.vin == id)
     });
+    crate::worker::car_recent_only_cars(&state.config_dir, |id| {
+        cars.iter().any(|c| c.id == id || c.vin == id)
+    });
     let ids = cars.into_iter().flat_map(|c| [c.id, c.vin]);
     state.worker.send(crate::worker::Job::GarageCars(
         ids.filter(|id| !id.is_empty()).collect(),
@@ -1816,6 +1819,7 @@ pub(crate) fn stats_reset(state: State<'_, AppState>) {
     if let Ok(mut statistics) = state.statistics.lock() {
         statistics.reset();
     }
+    state.worker.send(crate::worker::Job::SaveStatisticsReset);
 }
 
 #[tauri::command]

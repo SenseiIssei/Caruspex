@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
 import type { AdviceInput, AdviceReport, FaultRow, Urgency } from "../api";
 import { t, translator } from "../i18n";
-import { usePageActive } from "../lib/hooks";
+import { useCarSwitch, usePageActive } from "../lib/hooks";
 import { codeForHelp } from "../lib/faultHelp";
 import { isVagNumber, unreadText, unreadUnits } from "../lib/unitFaults";
 import { live, readiness, session, useSession } from "./session";
@@ -111,13 +111,20 @@ export function useAdvice(observations: Observations = NO_OBSERVATIONS): AdviceR
   }, [connected, active]);
   // The same answer again does not draw the page again.
   const lastJson = useRef("");
+  const adviceCar = useRef(0);
+  useCarSwitch(() => {
+    adviceCar.current++;
+    lastJson.current = "";
+    setReport(null);
+  });
 
   const { milFlashing, redWarningLamp } = observations;
   useEffect(() => {
     let cancelled = false;
+    const mine = adviceCar.current;
     void call("what_to_do", { input: adviceInput({ milFlashing, redWarningLamp }) })
       .then((answer) => {
-        if (cancelled || !answer) return;
+        if (cancelled || mine !== adviceCar.current || !answer) return;
         const r = withUnread(answer, haveFaults, unread);
         const json = JSON.stringify(r);
         if (json === lastJson.current) return;

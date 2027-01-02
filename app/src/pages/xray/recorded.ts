@@ -5,7 +5,6 @@ import type { EcuScanRow } from "../../api";
 import { on } from "../../api";
 import { createStore, onApp } from "../../lib/store";
 import { emitApp } from "../../lib/store";
-import { session } from "../../state/session";
 import type { FaultPlace } from "./arrival";
 
 // The unit a running scan asks right now, as the view draws it.
@@ -95,11 +94,13 @@ on("kkl_connected", ({ connected: open }) => {
   recorded.set({ kklOpen: open });
 });
 
-let wasConnected = session.get().connected;
-session.subscribe(() => {
-  const connected = session.get().connected;
-  if (wasConnected && !connected) recorded.set({ kklRows: [], scanning: null, asking: null });
-  wasConnected = connected;
+// A disconnect keeps the units found; another car does not.
+on("car_switched", () => {
+  if (askTimer !== null) window.clearTimeout(askTimer);
+  askTimer = null;
+  nextAsk = null;
+  pendingPacket.current = null;
+  recorded.set({ kklRows: [], scanning: null, asking: null });
 });
 
 onApp<FaultPlace>("xray:zone", (place) => {

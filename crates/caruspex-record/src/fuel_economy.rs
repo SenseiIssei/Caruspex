@@ -311,6 +311,76 @@ impl FuelTotalsSnapshot {
     }
 }
 
+/// One interval of recent fuel economy, or several combined ones.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SavedFuelInterval {
+    pub seconds: f64,
+    pub distance_km: f64,
+    pub fuel_litres: f64,
+}
+
+/// Recent fuel economy windows as they are kept for a car. Oldest first.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SavedFuelWindows {
+    /// The five second window.
+    pub short: Vec<SavedFuelInterval>,
+    /// The time, distance and fuel windows.
+    pub recent: Vec<SavedFuelInterval>,
+}
+
+/// Saves and restores recent fuel economy windows independently of how they
+/// are stored. A replacement window buffer implements this trait instead.
+pub trait RecentFuelWindows {
+    fn save_recent_windows(&self) -> SavedFuelWindows;
+    /// Replaces the windows in memory. On an error nothing is changed.
+    fn restore_recent_windows(&mut self, saved: SavedFuelWindows) -> Result<(), &'static str>;
+}
+
+impl RecentFuelWindows for FuelEconomyIntegrator {
+    fn save_recent_windows(&self) -> SavedFuelWindows {
+        let out = |buf: &VecDeque<RecentSegment>| {
+            buf.iter()
+                .map(|s| SavedFuelInterval {
+                    seconds: s.dt_secs,
+                    distance_km: s.distance_km,
+                    fuel_litres: s.fuel_litres,
+                })
+                .collect()
+        };
+        SavedFuelWindows {
+            short: out(&self.recent_5s),
+            recent: out(&self.recent),
+        }
+    }
+
+    fn restore_recent_windows(&mut self, saved: SavedFuelWindows) -> Result<(), &'static str> {
+        let valid = |s: &SavedFuelInterval| {
+            [s.seconds, s.distance_km, s.fuel_litres]
+                .iter()
+                .all(|v| v.is_finite() && *v >= 0.0)
+        };
+        if saved.recent.len() > MAX_RECENT_SEGMENTS
+            || !saved.short.iter().chain(&saved.recent).all(valid)
+        {
+            return Err("damaged recent fuel economy windows");
+        }
+        let back = |list: Vec<SavedFuelInterval>| -> VecDeque<RecentSegment> {
+            list.into_iter()
+                .map(|s| RecentSegment {
+                    dt_secs: s.seconds,
+                    distance_km: s.distance_km,
+                    fuel_litres: s.fuel_litres,
+                })
+                .collect()
+        };
+        self.recent_5s = back(saved.short);
+        self.recent = back(saved.recent);
+        Self::trim_by_time(&mut self.recent_5s, SHORT_WINDOW_SECS);
+        self.on_disconnect();
+        Ok(())
+    }
+}
+
 /// Single-value adapter for evaluating `INTEGRAL(val{x})`.
 struct SingleRate(f64);
 

@@ -14,9 +14,9 @@ export function startLookBack(): void {
     for (const row of rows) if (!row.text) lookBack.push(row.time, row.pid, row.name, row.value, row.unit);
     if (!state.get().ready && !lookBack.empty) state.set({ ready: true });
   });
-  // Stays after the end of a drive, until the next car may be there.
-  on("connected", ({ again }) => {
-    if (again) return;
+  // Stays after the end of a drive and a new connection, until another car
+  // is there.
+  on("car_switched", () => {
     lookBack.clear();
     state.set({ ready: false });
   });

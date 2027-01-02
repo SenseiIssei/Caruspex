@@ -415,18 +415,37 @@ impl Worker {
                 }
             })
             .collect();
-        self.put_by();
+        // After a disconnect the interface names no car (car: ""). That is
+        // not another car: what was read stays until another car of the
+        // Garage is named. The last Garage car is remembered for that.
+        let unnamed = own.car.is_empty();
+        let held = self.last_garage_car.clone();
+        let leaving = !unnamed && !held.is_empty() && held != own.car;
+        if unnamed && !self.own.car.is_empty() {
+            self.save_car_memory();
+        }
+        if leaving {
+            self.save_car_memory();
+        } else {
+            self.put_by();
+        }
         if own.lookup_tables != self.own.lookup_tables {
             self.lookup_tables = caruspex_record::LookupTables::from_raw(own.lookup_tables.clone());
         }
         self.car_settings = own.car_settings();
         self.garage_derived_values = own.garage_derived_values();
         let was = std::mem::replace(&mut self.own, own);
+        if !unnamed {
+            self.last_garage_car.clone_from(&self.own.car);
+        }
         // The mixed-tank price of the connected car (PR #578), also while the
         // trip page is closed. What the trip burned so far keeps the price it
         // had, also when the app was closed in between.
-        self.ensure_fuel_totals_loaded();
-        self.take_tank_settings(&was);
+        // Naming no car keeps the totals of the last car in memory.
+        if !unnamed || self.last_garage_car.is_empty() {
+            self.ensure_fuel_totals_loaded();
+            self.take_tank_settings(&was);
+        }
         let price = self.own.fuel_price_per_litre;
         if price != self.fuel_totals.integrator.price_per_litre {
             self.fuel_totals.integrator.set_price(price, true);
@@ -435,9 +454,33 @@ impl Worker {
             Some(caruspex_record::CarValue::Number(v)) => Some(*v),
             _ => None,
         };
-        if was.car != self.own.car {
+        if leaving {
+            let trip = self.end_trip_for_car_switch();
+            self.clear_car_memory();
+            self.restore_car_recent(false);
+            self.apply_statistics_engine();
+            self.emit(
+                "car_switched",
+                json!({ "car": self.own.car, "previous": held, "trip": trip }),
+            );
+        } else if !unnamed && held == self.own.car {
+            // The same car again, after the interface named no car for a
+            // while: everything goes on. Naming no car saved its recent
+            // windows, which are read back here.
+            if was.car.is_empty() {
+                self.restore_car_recent(false);
+            }
+            self.apply_statistics_engine();
+        } else if was.car != self.own.car {
+            // The car of this connection became known: what was read until
+            // now came from it. Only the chains start with its settings.
             self.forget_chain_states();
             self.forget_chain_inputs();
+            self.restore_car_recent(true);
+            self.apply_statistics_engine();
+        } else {
+            // The same car with another engine: its statistics follow it.
+            self.apply_statistics_engine();
         }
         let chained_before = self.standard_chain_pids();
         self.rebuild_chains();

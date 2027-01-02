@@ -90,6 +90,7 @@ export function answerOf<E extends EventName>(events: readonly E[], start: () =>
     };
     for (const event of events) off.push(on(event, (payload) => done({ event, payload })));
     off.push(on("closed", () => done(null)));
+    off.push(on("car_switched", () => done(null)));
     off.push(whenQuiet(() => done(null)));
     start().catch(() => done(null));
   });
@@ -219,4 +220,5 @@ export function startReadAll(): void {
   wired = true;
   on("closed", forget);
   on("connected", forget);
+  on("car_switched", forget);
 }

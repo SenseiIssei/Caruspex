@@ -51,6 +51,8 @@ mod battery_values;
 #[cfg(not(target_os = "android"))]
 mod ble;
 mod bmw;
+mod car_recent;
+mod car_switch;
 mod car_values;
 pub(crate) mod chains;
 mod clock;
@@ -85,6 +87,7 @@ mod used_car;
 mod watch;
 mod whole_check;
 pub(crate) mod writes;
+pub(crate) use car_recent::{only_cars as car_recent_only_cars, path as car_recent_path};
 pub(crate) use fuel_totals::{only_cars as fuel_totals_only_cars, path as fuel_totals_path};
 pub(crate) use kept::{only_cars, path as kept_values_path};
 pub(crate) use own_values::OwnValues;
@@ -139,6 +142,25 @@ pub trait Sink: Send + Sync + 'static {
     /// A job begins or is done, for the problem report: when something
     /// hangs, it says what and for how long.
     fn work(&self, _name: &'static str, _begins: bool) {}
+    /// The car changed or the connection ended: the statistics start anew.
+    fn forget_car_statistics(&self) {}
+    /// The drive statistics, to keep for the car. None where there are none.
+    fn car_statistics(&self) -> Result<Option<crate::measure::SavedStatistics>, String> {
+        Ok(None)
+    }
+    fn restore_car_statistics(
+        &self,
+        _saved: crate::measure::SavedStatistics,
+        _add_current: bool,
+    ) -> Result<(), String> {
+        Ok(())
+    }
+    /// The engine the statistics count the fuel with.
+    fn set_car_statistics_engine(&self, _engine: crate::measure::EngineArg) {}
+    /// Ends the trip of the previous car and clears its trip computer.
+    fn end_trip_for_car_switch(&self, _config: crate::measure::TripConfigArg) -> Option<Value> {
+        None
+    }
     /// Idle, CO2 and speed results of the trip computer, as far as it has them.
     fn trip_metrics(&self) -> [Option<f64>; 8] {
         [None; 8]
@@ -328,6 +350,8 @@ pub enum Job {
     },
     /// The garage was saved with these cars, by id and VIN.
     GarageCars(Vec<String>),
+    /// The user reset the drive statistics.
+    SaveStatisticsReset,
     /// Resets one fuel-economy total independently (trip, since-reset, all-time, recent).
     ResetFuelTotals {
         scope: FuelResetScope,
@@ -473,6 +497,7 @@ pub(crate) fn spawn_with_demo(
     let kept_dir = user_pids_path.as_deref().and_then(std::path::Path::parent);
     worker.kept.keep_in(kept_dir);
     worker.fuel_totals.keep_in(kept_dir);
+    worker.car_recent.keep_in(kept_dir);
     worker.user_pids_path = user_pids_path;
     worker.apply_settings(settings);
     if let (Some(clock), Some(cfg)) = (demo_clock, demo_config) {
@@ -736,6 +761,10 @@ pub struct Worker {
     kept: kept::Kept,
     /// Continuous per-car fuel economy integrator and persistence.
     fuel_totals: fuel_totals::FuelTotalsStore,
+    car_recent: car_recent::CarRecent,
+    /// The Garage car whose data is in memory, also while the interface
+    /// names no car after a disconnect.
+    last_garage_car: String,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
     /// J2534) or TP 2.0 on the CAN interface of the connection.
     kwp: Option<Box<dyn VagDiagnosis>>,
@@ -1007,6 +1036,8 @@ impl Worker {
             silence: silence::Silence::default(),
             kept: kept::Kept::default(),
             fuel_totals: fuel_totals::FuelTotalsStore::default(),
+            car_recent: car_recent::CarRecent::default(),
+            last_garage_car: String::new(),
             kwp: None,
             kkl_on_can: false,
             lent: None,
@@ -1761,6 +1792,7 @@ impl Worker {
     }
 
     fn shutdown(&mut self) {
+        self.save_car_recent();
         self.cancel.store(true, Ordering::SeqCst);
         // What was in flight has ended; the adapter still gets its close.
         self.interrupt.store(false, Ordering::SeqCst);
@@ -2146,6 +2178,7 @@ impl Worker {
                 self.fuel_totals.integrator.set_price(per_litre, from_now);
             }
             Job::GarageCars(ids) => self.set_garage_cars(ids),
+            Job::SaveStatisticsReset => self.forget_saved_statistics(),
             Job::ResetFuelTotals { scope, car } => {
                 self.reset_fuel_totals(scope, car.as_deref());
             }

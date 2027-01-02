@@ -71,6 +71,18 @@ export class TripLog {
     await this.parts.reset();
   }
 
+  // The backend already ended the trip and reset its computer for another
+  // car. Its last summary goes to the car that drove it.
+  switchedCar(previous: string, next: string, summary: TripSummary): boolean {
+    const started = this.started;
+    this.started = null;
+    this.waiting = null;
+    this.vin = next;
+    // A trip of a lost link is in the garage already.
+    if (!started) return false;
+    return this.storeSummary(previous, started, summary);
+  }
+
   // Ends the trip; true when it went into the garage. With goesOn the next
   // trip starts right away (reset while driving).
   async finish(goesOn: boolean): Promise<boolean> {
@@ -91,6 +103,10 @@ export class TripLog {
   private async keep(owner: string, started: Date, ended: Date): Promise<boolean> {
     const end = isoNow(ended);
     const s = await this.parts.summary();
+    return this.storeSummary(owner, started, s, end);
+  }
+
+  private storeSummary(owner: string, started: Date, s: TripSummary, end: string = isoNow()): boolean {
     // Short hops are not worth a line in the garage.
     if (!owner || s.distanceKm < 0.3) return false;
     this.parts.store(owner, {

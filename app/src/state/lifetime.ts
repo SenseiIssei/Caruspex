@@ -1,12 +1,13 @@
 // Distance, fuel and run time since the car was new, as the car itself has
 // counted them (the "lifetime" event). Kept for the trip computer and the
 // report until another car is connected.
-import type { LifetimeRow } from "../api";
+import { on, type LifetimeRow } from "../api";
 import { translator } from "../i18n";
 import { createStore } from "../lib/store";
 import { consumptionText, quantity } from "../lib/units";
 
 export const lifetimeStore = createStore<{ row: LifetimeRow | null; asked: boolean }>({ row: null, asked: false });
+on("car_switched", () => lifetimeStore.set({ row: null, asked: false }));
 
 const tr = translator("caruspex::Lifetime");
 

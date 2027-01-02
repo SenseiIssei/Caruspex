@@ -15,7 +15,6 @@ import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { MeasuredTime, ReadingTime } from "../lib/readingTime";
 import { demoClockOn } from "../lib/demoClockFlag";
 import { distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
-import { useSession } from "../state/session";
 import { useEngineSetup } from "../state/tripSetup";
 import { qtFilters, stamp } from "./measure";
 import { navigate } from "../shell/nav";
@@ -47,9 +46,8 @@ function formatDuration(milliseconds: number): string {
 }
 
 export default function StatsPage() {
-  const connected = useSession((s) => s.connected);
-  // The engine of the connected car.
-  const { fuel, displacement } = useEngineSetup();
+  // The engine of the connected car, for the note on how fuel is estimated.
+  const { fuel } = useEngineSetup();
   const active = usePageActive();
   useUnits();
   const series = useRef(new Map<number, Series>());
@@ -73,15 +71,20 @@ export default function StatsPage() {
     setVersion((v) => v + 1);
   };
 
-  useEffect(() => {
-    if (!connected) reset();
-  }, [connected]);
-
-  // Also while hidden: the values count from the first one on.
-  useEffect(() => {
-    void call("stats_engine", { engine: { fuel, displacementLitres: displacement } });
+  // The backend saves the car's statistics and clears them itself. This page
+  // only forgets what it shows.
+  const showEmpty = () => {
+    series.current.clear();
+    measured.reset();
+    period.current++;
+    setTotals(null);
+    setSelected(null);
     dirty.current = true;
-  }, [fuel, displacement]);
+    setVersion((v) => v + 1);
+  };
+  // A disconnect keeps the statistics, as it keeps the other results of the
+  // car. Another car starts them again, all of them together.
+  useBackendEvent("car_switched", () => showEmpty());
 
   useBackendEvent("live_values", ({ rows }) => {
     const takenAt = readingTime.of(rows, undefined, demoClockOn());

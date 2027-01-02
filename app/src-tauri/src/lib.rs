@@ -167,6 +167,48 @@ impl Sink for TauriSink {
         }
     }
 
+    fn forget_car_statistics(&self) {
+        match self.statistics.lock() {
+            Ok(mut statistics) => statistics.reset(),
+            Err(e) => eprintln!("statistics: {e}"),
+        }
+    }
+
+    fn car_statistics(&self) -> Result<Option<crate::measure::SavedStatistics>, String> {
+        self.statistics
+            .lock()
+            .map(|statistics| Some(statistics.saved()))
+            .map_err(|e| e.to_string())
+    }
+
+    fn restore_car_statistics(
+        &self,
+        saved: crate::measure::SavedStatistics,
+        add_current: bool,
+    ) -> Result<(), String> {
+        self.statistics
+            .lock()
+            .map_err(|e| e.to_string())?
+            .restore(&saved, add_current)
+    }
+
+    fn set_car_statistics_engine(&self, engine: crate::measure::EngineArg) {
+        match self.statistics.lock() {
+            Ok(mut statistics) => statistics.set_engine(engine),
+            Err(e) => eprintln!("statistics: {e}"),
+        }
+    }
+
+    fn end_trip_for_car_switch(&self, config: crate::measure::TripConfigArg) -> Option<Value> {
+        match self.trip.lock() {
+            Ok(mut trip) => Some(trip.end_for_car_switch(config)),
+            Err(e) => {
+                eprintln!("trip: {e}");
+                None
+            }
+        }
+    }
+
     fn trip_metrics(&self) -> [Option<f64>; 8] {
         self.trip.lock().map_or([None; 8], |trip| trip.metrics())
     }

@@ -125,6 +125,7 @@ impl Worker {
 
     fn truck_connected_event(&mut self, adapter: &str, transport: &str, protocol: &str) {
         self.watch_link();
+        self.car_recent_connected();
         self.runtime_derived_values.clear();
         self.battery = Default::default();
         let mut route = self.route.clone();

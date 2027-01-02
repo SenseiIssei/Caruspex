@@ -243,6 +243,8 @@ impl Worker {
         );
         if let Some(plan) = way_back {
             self.plan_reconnect(plan);
+        } else {
+            self.watch.forget_before_break();
         }
     }
 
@@ -255,7 +257,12 @@ impl Worker {
         self.cal_poll_custom.clear();
         self.trip_poll_pids.clear();
         self.sync_background_service();
+        self.save_car_recent();
         self.end_live();
+        // The connection ended, but the car may come back: what was read
+        // stays until another car is there. Only the fault watch puts its
+        // codes aside for an automatic reconnection.
+        self.watch.connection_ended();
         self.end_below_empty(false);
         self.forget_car_quiet();
         self.forget_can_link();

@@ -87,10 +87,36 @@ it("keeps the answer times of a search while the page was never opened", () => {
   emit("connected", { adapter: "", transport: "", protocol: "", again: true });
   expect(ecuRecord.get().allTimes).toEqual({ [unitKey(times)]: times });
   emit("connected", { adapter: "", transport: "", protocol: "", again: false });
+  expect(ecuRecord.get().allTimes).toEqual({ [unitKey(times)]: times });
+  emit("car_switched", { car: "other", previous: VIN, trip: null });
   expect(ecuRecord.get().allTimes).toEqual({});
 
   emit("uds_unit_times", times);
   expect(ecuRecord.get().allTimes).toEqual({ [unitKey(times)]: times });
   emit("uds_scan_started", { total: 1, generic: false });
   expect(ecuRecord.get().allTimes).toEqual({});
+});
+
+it("keeps the control units on a new connection and clears them when the car switches", () => {
+  for (const next of [
+    { car: "other", previous: VIN, trip: null },
+    // An unrecognised car: the worker names the car before as both.
+    { car: VIN, previous: VIN, trip: null },
+  ]) {
+    emit("uds_scan_started", { total: 1, generic: false });
+    emit("uds_ecu_result", { row: row(0x7e0, "Engine") });
+    emit("uds_scan_finished", { present: 1, withFaults: 0, cancelled: true, note: "" });
+    const before = ecuRecord.get();
+    expect(before.rows.length).toBe(1);
+
+    emit("connected", { adapter: "", transport: "", protocol: "", again: false });
+    const connected = ecuRecord.get();
+    expect(connected.rows).toEqual(before.rows);
+    expect(connected.selected).toEqual(before.selected);
+    expect(connected.status).toEqual(before.status);
+    expect(connected.connections).toBe(before.connections);
+
+    emit("car_switched", next);
+    expect(ecuRecord.get()).toMatchObject({ rows: [], selected: null, status: "", emptyText: "", left: "", allTimes: {}, connections: before.connections + 1 });
+  }
 });

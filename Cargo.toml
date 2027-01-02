@@ -54,7 +54,7 @@ caruspex-tune = { path = "crates/caruspex-tune" }
 caruspex-mcp = { path = "crates/caruspex-mcp" }
 
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
 log = "0.4"
 serialport = "4"
 libloading = "0.9"

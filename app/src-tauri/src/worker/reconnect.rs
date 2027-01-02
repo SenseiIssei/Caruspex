@@ -191,6 +191,7 @@ impl Worker {
     /// Somebody connects or disconnects by hand.
     pub(super) fn forget_reconnect(&mut self) {
         self.reconnect_timer.stop();
+        self.watch.forget_before_break();
         self.carried_tries = 0;
         if self.reconnect.take().is_some() {
             self.emit("reconnecting", json!({ "active": false }));
@@ -231,6 +232,7 @@ impl Worker {
         }
         if cut_short {
             // The plan is gone with it: nobody tries any more.
+            self.watch.forget_before_break();
             self.emit("reconnecting", json!({ "active": false }));
             return;
         }

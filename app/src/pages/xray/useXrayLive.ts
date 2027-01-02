@@ -1,7 +1,7 @@
 // The live values that hang on their part in the X-ray view.
 import { useEffect, useState } from "react";
 import type { LiveRow } from "../../api";
-import { useInterval } from "../../lib/hooks";
+import { useCarSwitch, useInterval } from "../../lib/hooks";
 import { anyLive, startLive, stopLive, useLiveRun } from "../../state/liveRun";
 import { live } from "../../state/session";
 import { LIVE_KEYS } from "./names";
@@ -28,6 +28,7 @@ export function useXrayLive({ active, connected, supported }: { active: boolean;
   useEffect(() => {
     if (!connected) setLiveRows([]);
   }, [connected]);
+  useCarSwitch(() => setLiveRows([]));
   const liveOn = useLiveRun("xray");
   const toggleLive = () => {
     if (liveOn) {

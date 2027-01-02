@@ -225,7 +225,7 @@ pub(super) struct FuelTotalsStore {
     /// The totals are the ones of the demo car or of a recording. They are
     /// never written, whatever car is chosen in the garage.
     pretend: bool,
-    written: Option<Instant>,
+    pub(super) written: Option<Instant>,
     pub(super) integrator: FuelEconomyIntegrator,
     inputs: Inputs,
     /// The newest time a reading or a round had, in seconds.
@@ -321,10 +321,14 @@ impl Worker {
         if self.fuel_totals.loaded_car == self.own.car && self.fuel_totals.pretend == pretend {
             return;
         }
+        self.car_recent_prepare_mode_change();
         if !self.fuel_totals.loaded_car.is_empty() || self.fuel_totals.pretend != pretend {
             self.end_below_empty(false);
         }
         self.save_fuel_totals();
+        let mode_changed = !self.own.car.is_empty()
+            && self.fuel_totals.loaded_car == self.own.car
+            && self.fuel_totals.pretend != pretend;
         let mut integrator = FuelEconomyIntegrator::new();
         if !self.own.car.is_empty()
             && !pretend
@@ -354,6 +358,9 @@ impl Worker {
         self.fuel_totals.integrator = integrator;
         self.fuel_totals.loaded_car.clone_from(&self.own.car);
         self.fuel_totals.pretend = pretend;
+        if mode_changed {
+            self.car_recent_mode_changed();
+        }
     }
 
     /// Takes over what the garage says about the tank of the car.
@@ -446,6 +453,7 @@ impl Worker {
     /// go as well, and it is not written down again.
     pub(super) fn set_garage_cars(&mut self, ids: Vec<String>) {
         self.garage_cars = Some(ids);
+        self.car_recent_garage_changed();
         if self.is_deleted(&self.fuel_totals.loaded_car) {
             self.fuel_totals.integrator = FuelEconomyIntegrator::new();
             self.fuel_totals.integrator.trip_running = self.trip_running;
@@ -473,10 +481,28 @@ impl Worker {
     /// that car's persisted entry is updated and the active integrator stays
     /// untouched.
     pub(super) fn reset_fuel_totals(&mut self, scope: FuelResetScope, car: Option<&str>) {
+        self.reset_fuel_totals_inner(scope, car);
+        if scope == FuelResetScope::Recent {
+            let target = car.unwrap_or(&self.own.car).to_string();
+            self.forget_saved_recent_windows(&target);
+        }
+    }
+
+    fn reset_fuel_totals_inner(&mut self, scope: FuelResetScope, car: Option<&str>) {
         let target = match car {
             Some("") => return,
             Some(c) => c,
             None => {
+                // Disconnected, the interface names no car: the reset is for
+                // the car whose totals are in memory.
+                if self.own.car.is_empty()
+                    && !self.last_garage_car.is_empty()
+                    && self.fuel_totals.loaded_car == self.last_garage_car
+                {
+                    Self::apply_reset(&mut self.fuel_totals.integrator, scope);
+                    self.save_fuel_totals();
+                    return;
+                }
                 self.ensure_fuel_totals_loaded();
                 Self::apply_reset(&mut self.fuel_totals.integrator, scope);
                 if scope == FuelResetScope::Trip && self.own.car.is_empty() {
@@ -525,6 +551,7 @@ impl Worker {
             return;
         }
         self.save_fuel_totals();
+        self.save_car_recent();
     }
 
     /// Standard PIDs that can supply the fuel rate.

@@ -5364,7 +5364,7 @@ fn background_service_stays_while_any_reason_is_active() {
     let dir = std::env::temp_dir().join(format!("caruspex-bg-reasons-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let cfg = CurveConfig {
+    let mut cfg = CurveConfig {
         name: "fuel".into(),
         x: SensorRef {
             pack: String::new(),
@@ -5384,7 +5384,7 @@ fn background_service_stays_while_any_reason_is_active() {
         collect: true,
         raw_capture: false,
     };
-    save_curve(&dir, "car-bg", cfg).unwrap();
+    save_curve(&dir, "car-bg", cfg.clone()).unwrap();
 
     let (mut worker, _sink) = demo_worker();
     worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
@@ -5407,11 +5407,12 @@ fn background_service_stays_while_any_reason_is_active() {
     );
     assert!(worker.background_service_wanted());
 
-    // Calibration ends, the trip still needs the service.
-    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
-        car: "car-none".into(),
-        ..Default::default()
-    }));
+    // Calibration ends, the trip still needs the service. Collection is
+    // turned off for the same car, because choosing another car ends the trip.
+    cfg.collect = false;
+    save_curve(&dir, "car-bg", cfg).unwrap();
+    worker.calibration.borrow().shared().bump_config();
+    worker.handle(Job::SyncCalibration);
     assert_eq!(
         worker.background_reasons(),
         vec![BackgroundReason::TripComputer]

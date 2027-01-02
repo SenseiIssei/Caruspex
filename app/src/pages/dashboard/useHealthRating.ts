@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { HealthFindingRow, Level } from "../../api";
 import { t, translator } from "../../i18n";
-import { useAppEvent, useBackendEvent } from "../../lib/hooks";
+import { useAppEvent, useBackendEvent, useCarSwitch } from "../../lib/hooks";
 import { gradeCaption, rate } from "../../lib/rating";
 import { unreadText, unreadUnits } from "../../lib/unitFaults";
 import { codesOf, recordCheck, session, useSession, type SessionState } from "../../state/session";
@@ -64,6 +64,10 @@ export function useHealthRating({
   });
 
   useBackendEvent("closed", () => setExternal(null));
+  useCarSwitch(() => {
+    cleared.current = false;
+    setExternal(null);
+  });
   const codes = codesOf(faults);
   const checked = external && external.codes === codes ? external : null;
   useEffect(() => {

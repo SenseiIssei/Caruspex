@@ -529,6 +529,10 @@ export interface DemoClockState {
 }
 
 export interface Events {
+  // The worker saved and forgot the previous Garage car. With a connection,
+  // trip is what the trip computer counted for the previous car before it
+  // was reset; without one it is null.
+  car_switched: { car: string; previous: string; trip: TripSummary | null };
   // Chains that read each other do not run; the way from one to the next.
   chain_warning: { path: string };
   // Input and output of each enabled stage of one override chain, after a change.

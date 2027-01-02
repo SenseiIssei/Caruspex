@@ -39,6 +39,7 @@ import { addCheck, addLimits, addUsual, carKey, dropFuelSearches, findCar, garag
 import { carValue, connectSession } from "./carAccess";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
+import { usedCarStore } from "./usedCar";
 
 const MW = "caruspex::MainWindow";
 
@@ -359,7 +360,7 @@ function scoreForGarage(): number {
 // Stores the current check in the garage, once the car and faults are known.
 export function recordCheck(): void {
   const s = session.get();
-  const carId = activeCarId(s);
+  const carId = settledCarId();
   if (!carId || !s.haveFaults) return;
   noteReturned(carId, s.faults);
   addCheck(carId, {
@@ -404,6 +405,20 @@ export function reportFindings(): ReportFinding[] {
 }
 
 // --- Wiring ---------------------------------------------------------------------------------
+
+// The connection and what belongs to it. The car's results, and which car
+// they are of, stay until another car is there.
+function resetConnection(): Partial<SessionState> {
+  const { carId, vin, unitVin, identity, calibration, ecuName, j1939Units, j1939Ids, haveFaults, faults, newFaults,
+    watchUnread, status, freezeCode, freezeRows, freezeFrames, monitors, score, scoreCaption, findings, healthFindings, udsEcus,
+    udsOtherBuses, udsLeftOut, lineUnits } = session.get();
+  return {
+    ...resetVehicle(),
+    carId, vin, unitVin, identity, calibration, ecuName, j1939Units, j1939Ids, haveFaults, faults, newFaults,
+    watchUnread, status, freezeCode, freezeRows, freezeFrames, monitors, score, scoreCaption, findings, healthFindings, udsEcus,
+    udsOtherBuses, udsLeftOut, lineUnits,
+  };
+}
 
 function resetVehicle(): Partial<SessionState> {
   live.clear();
@@ -470,8 +485,11 @@ async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: st
   const saved = carValue("Model", findCar(selectedId || vin));
   if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
+  const ended = connectionsEnded;
   const car = await identifyVin(vin, saved);
   const { vin: now, carId } = session.get();
+  // The connection ended meanwhile: the lookup says nothing about a car now.
+  if (ended !== connectionsEnded) return;
   if (now !== vin) return;
   // The owner chose another car of the garage meanwhile: its model counts.
   if (selectedId && carId && carId !== selectedId) return onVin(vin, { selectedId: carId });
@@ -547,10 +565,98 @@ function afterBreak(carId: string): void {
   carBefore = null;
 }
 
+// Results read from one car. The connection, its supported values and the
+// identity of the newly selected car stay.
+function resetCarResults(): Partial<SessionState> {
+  fullCheck = null;
+  usedCarStore.set({ result: null, when: 0 });
+  live.clear();
+  liveFrames.markAll();
+  return {
+    unitVin: null,
+    j1939Units: [],
+    j1939Ids: [],
+    haveFaults: false,
+    faults: [],
+    newFaults: [],
+    watchUnread: false,
+    status: null,
+    freezeCode: "",
+    freezeRows: [],
+    freezeFrames: [],
+    monitors: [],
+    calibration: "",
+    ecuName: "",
+    score: -1,
+    scoreCaption: "",
+    findings: [],
+    healthFindings: [],
+    udsEcus: [],
+    udsOtherBuses: [],
+    udsLeftOut: [],
+    lineUnits: [],
+  };
+}
+
+// The interface knows of another car before the worker does. Nothing of the
+// previous car is cleared yet: the worker saves it, resets and confirms with
+// car_switched. Until then nothing is stored for a car, because a late answer
+// of the previous car would land in the history of the new one.
+function leaveCar(next: string): void {
+  if (!next) return;
+  const before = shownCar ? garageStore.get().cars.find((c) => carKey(c) === shownCar) : undefined;
+  if (!before) {
+    // No car of the Garage before: the first car known.
+    settleCar(next);
+    return;
+  }
+  if (shownCar === next || findCar(next) === before) {
+    // The same car again.
+    settleCar(next);
+    return;
+  }
+  // Another car. Nothing is stored for a car until the worker confirms it.
+  unsettled = true;
+  emitApp("car:left");
+}
+
+// A new connection started and its car is not known yet.
+// Nothing is stored for a car until the car is known.
+let unsettled = false;
+// How often a connection ended, to drop a VIN lookup that finishes after it.
+let connectionsEnded = 0;
+
+// The Garage car whose results are shown. It stays when a disconnect or a
+// new connection forgets the selected car, so another car can be told apart.
+let shownCar = "";
+
+// The car whose results may be stored now, empty while it is not known.
+function settledCarId(): string {
+  // Without a car before, what is read is the first car known.
+  return unsettled && shownCar ? "" : activeCarId();
+}
+
+// The car is known again, and it is the one whose results are shown.
+function settleCar(car: string): void {
+  unsettled = false;
+  const known = findCar(car);
+  shownCar = known ? carKey(known) : car;
+}
+
 function setVin(raw: string, fingerprint?: CarFingerprint): void {
   const clean = raw.trim().toUpperCase();
-  if (!clean || clean === session.get().vin) return;
+  if (!clean) return;
   const known = findCar(clean);
+  const next = known ? carKey(known) : clean;
+  if (clean === session.get().vin) {
+    // The same VIN again, as after a reconnect: the car is known again.
+    leaveCar(next);
+    if (known && !session.get().carId) session.set({ carId: next });
+    if (known && fingerprint) updateCarFingerprint(next, fingerprint);
+    if (!known && !findCar(session.get().carId)) void onVin(clean, { fingerprint });
+    return;
+  }
+  leaveCar(next);
   session.set({ vin: clean, carId: known ? carKey(known) : "", pendingIdPrompt: null });
   void onVin(clean, { fingerprint });
 }
@@ -567,6 +673,7 @@ export function selectGarageCar(
   const car = findCar(id);
   const { vin, carId } = session.get();
   // Without a VIN the model hangs on the garage car.
+  leaveCar(id);
   session.set({ carId: id, pendingIdPrompt: null, ...(vin || carId === id ? {} : { identity: null }) });
   if (!vin) void identifySaved(id);
   if (!vin && session.get().unitVin) void import("./unitVin").then((m) => m.takeUnitVin());
@@ -625,8 +732,16 @@ export function startSession(): void {
   on("connected", ({ adapter, transport, protocol, rawCan, olderVag, port, stnBuses, route, j1939, again }) => {
     const { newFaults } = session.get();
     if (!again) carBefore = null;
+    // The car of every connection is not known yet, also when a lost link
+    // came back by itself: nothing is stored for a car until it is known.
+    // What was read from the car before stays on screen.
+    unsettled = true;
     session.set({
-      ...resetVehicle(),
+      ...resetConnection(),
+      // The car of a new connection is not known yet. A new connection by
+      // hand also forgets the identity of the car before; an automatic one
+      // keeps it until the car is asked.
+      ...(again ? {} : { carId: "", vin: "", identity: null }),
       // Back by itself: what came up on this drive still counts.
       ...(again ? { newFaults } : {}),
       connected: true,
@@ -656,6 +771,12 @@ export function startSession(): void {
     appendLog(error);
   });
 
+  on("car_switched", ({ car }) => {
+    session.set(resetCarResults());
+    settleCar(car);
+    remindServices(false);
+  });
+
   on("closed", ({ lost, reconnecting }) => {
     const s = session.get();
     const carId = activeCarId(s);
@@ -663,8 +784,10 @@ export function startSession(): void {
     carBefore = lost ? carId || carBefore || "" : null;
     const retrying = Boolean(lost && reconnecting);
     dropFuelSearches();
+    // Nothing is reset: the results stay until another car is there.
+    connectionsEnded++;
     session.set({
-      ...resetVehicle(),
+      ...resetConnection(),
       ...(lost ? { newFaults } : {}),
       reconnecting: retrying,
       recording: false,
@@ -702,7 +825,7 @@ export function startSession(): void {
   // The list still shows what stood in the memory; the new one follows.
   on("memory_cleared", () => {
     const { faults } = session.get();
-    const carId = activeCarId();
+    const carId = settledCarId();
     if (carId) noteCleared(carId, faults);
     // The check from before names faults that are gone now.
     fullCheck = null;
@@ -732,8 +855,8 @@ export function startSession(): void {
     const clean = vin.trim().toUpperCase();
     const known = findCar(clean);
     afterBreak(known ? carKey(known) : clean);
-    session.set({ freezeCode, freezeRows });
     setVin(vin);
+    session.set({ freezeCode, freezeRows });
   });
 
   on("vehicle_identified", (ev) => {
@@ -754,7 +877,18 @@ export function startSession(): void {
     }
     // Unmatched, tied, or moved dedicated adapter: do not write to any car
     // until the owner decides.
-    session.set({ pendingIdPrompt: ev });
+    // The car was asked and not recognised: it counts as another car. The
+    // results of the car before are cleared, with its identity, VIN and id,
+    // so the interface names no car until the owner decides. They are saved
+    // with that car. The worker clears its own memory and reports it with
+    // car_switched, which clears what the pages keep.
+    session.set({
+      ...resetCarResults(),
+      identity: null,
+      vin: "",
+      carId: "",
+      pendingIdPrompt: ev,
+    });
   });
 
   on("fuel_source_detected", (ev) => {
@@ -770,13 +904,13 @@ export function startSession(): void {
   on("freeze_frames", ({ frames }) => session.set({ freezeFrames: frames }));
 
   on("identity", ({ vin, calibration, ecuName }) => {
-    session.set({ calibration, ecuName });
     setVin(vin);
+    session.set({ calibration, ecuName });
   });
 
   on("monitor_results", ({ rows }) => {
     session.set({ monitors: rows });
-    const carId = activeCarId();
+    const carId = settledCarId();
     if (carId) addLimits(carId, rows);
   });
   // A scan of another bus (MS-CAN, SW-CAN of an OBDLink) keeps the units
@@ -863,7 +997,7 @@ export function startSession(): void {
       return;
     }
     session.set({ healthFindings: row.findings });
-    const carId = activeCarId();
+    const carId = settledCarId();
     if (carId && row.usual) addUsual(carId, row.usual);
     fullCheck = { carId: activeCarId(), score: row.score, codes: codesNow(), at: Date.now() };
     toast(t(MW, "Gesundheitscheck fertig: %1 Punkte.", row.score), row.grade === 0 ? "success" : "warning");

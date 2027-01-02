@@ -5,7 +5,7 @@ import { call } from "../../api";
 import type { FaultUnit } from "../../api";
 import { CarZone } from "../../api";
 import { codeForHelp } from "../../lib/faultHelp";
-import { useBackendEvent } from "../../lib/hooks";
+import { useBackendEvent, useCarSwitch } from "../../lib/hooks";
 import { useStore } from "../../lib/store";
 import { recorded } from "./recorded";
 import { faultKey, hasFaults, scanState, unitName, unitOf, unitState } from "../../lib/unitFaults";
@@ -45,6 +45,10 @@ export function useXrayUnits({
   useBackendEvent("uds_scan_finished", () => {
     const next = scanQueue.current.shift();
     if (next !== undefined) setTimeout(() => void call("scan_uds", { family: next }), 400);
+  });
+  // Another car does not continue the scans queued for the car before.
+  useCarSwitch(() => {
+    scanQueue.current = [];
   });
 
   const otherBuses = useSession((s) => s.udsOtherBuses);

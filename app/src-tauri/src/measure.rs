@@ -64,6 +64,22 @@ impl Trip {
             live_window_seconds: config.live_window_seconds,
         });
     }
+    /// Another car was chosen: the trip ends here and its last summary goes
+    /// to the car that drove it. The next car starts with an empty, stopped
+    /// trip computer and its own engine and price.
+    pub fn end_for_car_switch(&mut self, config: TripConfigArg) -> Value {
+        self.running = false;
+        let summary = summary_json(&self.computer.summary());
+        let previous = *self.computer.config();
+        self.computer = TripComputer::new(TripConfig {
+            fuel: fuel_type(config.fuel),
+            displacement_litres: config.displacement_litres,
+            fuel_price_per_litre: config.fuel_price_per_litre,
+            ..previous
+        });
+        summary
+    }
+
     pub fn set_price(&mut self, per_litre: f64, from_now: bool) {
         self.computer.set_price(per_litre, from_now);
     }
@@ -148,6 +164,35 @@ impl Default for Statistics {
 
 pub(crate) type StatisticsState = Mutex<Statistics>;
 
+/// What the statistics page counted for one car.
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SavedStatistics {
+    pub fuel: i32,
+    pub displacement_litres: f64,
+    pub distance_km: f64,
+    pub fuel_litres: f64,
+    pub engine_seconds: f64,
+    pub source: i32,
+}
+
+impl SavedStatistics {
+    fn validate(&self) -> Result<(), String> {
+        let values = [
+            self.displacement_litres,
+            self.distance_km,
+            self.fuel_litres,
+            self.engine_seconds,
+        ];
+        if !(0..=2).contains(&self.fuel)
+            || !(0..=3).contains(&self.source)
+            || !values.iter().all(|v| v.is_finite() && *v >= 0.0)
+        {
+            return Err("damaged drive statistics".into());
+        }
+        Ok(())
+    }
+}
+
 fn feed_computer(computer: &mut TripComputer, row: &LiveRow) {
     if row.is_missing() {
         computer.forget_sample(row.pid);
@@ -159,6 +204,66 @@ fn feed_computer(computer: &mut TripComputer, row: &LiveRow) {
 impl Statistics {
     pub fn feed(&mut self, row: &LiveRow) {
         feed_computer(&mut self.computer, row);
+    }
+
+    /// The fuel and distance of the statistics page, to keep for a car.
+    pub fn saved(&self) -> SavedStatistics {
+        let t = self.totals();
+        SavedStatistics {
+            fuel: match self.config.fuel {
+                FuelType::Unknown => 0,
+                FuelType::Petrol => 1,
+                FuelType::Diesel => 2,
+            },
+            displacement_litres: self.config.displacement_litres,
+            distance_km: t.distance_km,
+            fuel_litres: t.fuel_litres,
+            engine_seconds: t.engine_seconds,
+            source: match t.source {
+                FuelSource::None => 0,
+                FuelSource::FuelRate => 1,
+                FuelSource::MassAirFlow => 2,
+                FuelSource::SpeedDensity => 3,
+            },
+        }
+    }
+
+    /// Goes on with what was kept for the car. With `add_current`, what was
+    /// read before the car was recognised stays and is added.
+    pub fn restore(&mut self, saved: &SavedStatistics, add_current: bool) -> Result<(), String> {
+        saved.validate()?;
+        let source = match saved.source {
+            1 => FuelSource::FuelRate,
+            2 => FuelSource::MassAirFlow,
+            3 => FuelSource::SpeedDensity,
+            _ => FuelSource::None,
+        };
+        let mut before = Totals {
+            distance_km: saved.distance_km,
+            fuel_litres: saved.fuel_litres,
+            engine_seconds: saved.engine_seconds,
+            source,
+        };
+        if add_current {
+            let current = std::mem::take(&mut self.before);
+            before.distance_km += current.distance_km;
+            before.fuel_litres += current.fuel_litres;
+            before.engine_seconds += current.engine_seconds;
+            if current.source != FuelSource::None {
+                before.source = current.source;
+            }
+            self.before = before;
+        } else {
+            let config = TripConfig {
+                fuel: fuel_type(saved.fuel),
+                displacement_litres: saved.displacement_litres,
+                ..TripConfig::default()
+            };
+            self.config = config;
+            self.computer = TripComputer::new(config);
+            self.before = before;
+        }
+        Ok(())
     }
 
     /// Starts again at zero, with the same engine.

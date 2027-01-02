@@ -2772,6 +2772,560 @@ fn only_a_pack_of_a_traction_battery_gives_battery_values() {
     assert!(worker.battery_rows_after(&other, &readings).is_empty());
 }
 
+#[test]
+fn switching_cars_saves_kept_state_and_resets_the_rest() {
+    const LOOSE: i32 = COUNT + 1;
+    let folder = Folder::new("switch-reset");
+    let (mut worker, sink) = started(&folder, "car-a", true, "RMAX(car{TankCapacity})");
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(LOOSE, "Loose", "", "RMAX(car{TankCapacity})"));
+    let car = |id: &str, tank: f64| OwnValues {
+        car: id.into(),
+        tank_litres: Some(tank),
+        keep: [COUNT].into(),
+        chains: with_chain(
+            "spn:96",
+            vec![
+                WorkerChainStage {
+                    keep_state: true,
+                    ..stage(0, "RMAX(INPUT())")
+                },
+                stage(1, "RMAX(INPUT())"),
+            ],
+        )
+        .chains,
+        ..OwnValues::default()
+    };
+    let values = |worker: &mut Worker| {
+        let (_, readings, _) = worker.ask_custom(&[COUNT, LOOSE]);
+        readings
+            .iter()
+            .map(|r| {
+                assert!(r.ok, "{}", r.error);
+                r.value.value
+            })
+            .collect::<Vec<_>>()
+    };
+    let chain =
+        |worker: &mut Worker, input: f64| worker.run_spn_chains([(96, input)].into(), &[96])[&96];
+
+    worker.handle(Job::SetOwnValues(car("car-a", 30.0)));
+    worker.handle(Job::StartCustomPoll(vec![COUNT, LOOSE]));
+    assert_eq!(values(&mut worker), [30.0, 30.0]);
+    assert_eq!(chain(&mut worker, 9.0), Some(9.0));
+
+    // Changing settings of the same car keeps its state.
+    worker.handle(Job::SetOwnValues(car("car-a", 5.0)));
+    assert_eq!(values(&mut worker), [30.0, 30.0]);
+    assert_eq!(chain(&mut worker, 1.0), Some(9.0));
+
+    worker.runtime_derived_values.insert(1, 2.0);
+    worker.round_derived_values.insert(1, Some(2.0));
+    worker.cluster_km = Some(123.0);
+    worker.live_waiting.push(crate::rows::LiveRow::default());
+    sink.take();
+
+    worker.handle(Job::SetOwnValues(car("car-b", 10.0)));
+    assert!(worker.equation_state.is_empty());
+    assert!(worker.runtime_derived_values.is_empty());
+    assert!(worker.round_derived_values.is_empty());
+    assert_eq!(worker.cluster_km, None);
+    assert!(worker.live_waiting.is_empty());
+    let saved: serde_json::Value = serde_json::from_str(&folder.text()).unwrap();
+    assert_eq!(saved["car-a"].as_array().unwrap().len(), 2, "{saved}");
+    assert!(saved.get("car-b").is_none());
+
+    assert_eq!(values(&mut worker), [10.0, 10.0]);
+    assert_eq!(chain(&mut worker, 2.0), Some(2.0));
+
+    worker.handle(Job::SetOwnValues(car("car-a", 5.0)));
+    assert_eq!(values(&mut worker), [30.0, 5.0]);
+    // The first stage is kept and goes on with 9; the second starts anew
+    // with that 9. Then a higher input shows both are working.
+    assert_eq!(chain(&mut worker, 1.0), Some(9.0));
+    worker.handle(Job::SetOwnValues(car("car-c", 1.0)));
+    assert_eq!(chain(&mut worker, 1.0), Some(1.0));
+}
+
+#[test]
+fn switching_cars_restores_the_fuel_totals_of_each_car() {
+    use caruspex_record::BuiltInDerived as D;
+    let folder = Folder::new("switch-fuel");
+    let (mut worker, _) = worker();
+    worker.route.kind = "serial".into();
+    worker.fuel_totals.keep_in(Some(&folder.0));
+
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    drive(&mut worker, &[(0x0D, 72.0)], 0.0, 100.0);
+    near(derived(&worker, D::DistanceAllTime), 2.0);
+
+    worker.handle(Job::SetOwnValues(of_car("car-b")));
+    near(derived(&worker, D::DistanceAllTime), 0.0);
+    drive(&mut worker, &[(0x0D, 36.0)], 200.0, 300.0);
+    near(derived(&worker, D::DistanceAllTime), 1.0);
+
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    near(derived(&worker, D::DistanceAllTime), 2.0);
+    worker.handle(Job::SetOwnValues(of_car("car-b")));
+    near(derived(&worker, D::DistanceAllTime), 1.0);
+}
+
+#[test]
+fn disconnecting_keeps_what_is_held_for_the_car() {
+    let folder = Folder::new("switch-disconnect");
+    let (mut worker, sink) = started(&folder, "car-a", true, HIGHEST);
+    assert_eq!(read(&mut worker), 3.0);
+    worker.runtime_derived_values.insert(1, 2.0);
+    worker.cluster_km = Some(123.0);
+
+    worker.end_connection();
+
+    // The same car may come back: what was read stays until another car.
+    // The equation state ends with the measurement, as before.
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.cluster_km, Some(123.0));
+    assert!(folder.text().contains("car-a"));
+    sink.take();
+}
+
+/// A lost link, then the interface forgets the car (car: "") and names a car
+/// again after connecting. The same car goes on; another car is a switch.
+#[test]
+fn naming_no_car_after_a_lost_link_is_not_a_switch() {
+    use caruspex_record::RecentFuelWindows;
+    let folder = Folder::new("lost-link-no-car");
+    let (mut worker, sink) = recent_worker(&folder);
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    drive(&mut worker, &CAR_A_DRIVE, 0.0, 100.0);
+    sink.feed(&CAR_A_DRIVE, 0, 100);
+    worker.runtime_derived_values.insert(1, 2.0);
+    worker.cluster_km = Some(123.0);
+    let a = worker.fuel_totals.integrator.save_recent_windows();
+    let a_stats = sink.statistics.lock().unwrap().summary();
+    let switched = |sink: &RecentSink| {
+        sink.events
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(name, _)| name == "car_switched")
+            .count()
+    };
+
+    // The link is lost and may come back by itself.
+    worker.watch.start_for_test();
+    worker.end_connection();
+    assert!(worker.watch.has_before_break());
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    assert!(worker.watch.has_before_break());
+    assert_eq!(switched(&sink), 0);
+    assert_eq!(worker.last_garage_car, "car-a");
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.cluster_km, Some(123.0));
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    assert_eq!(sink.statistics.lock().unwrap().summary(), a_stats);
+
+    // The same car again: everything goes on.
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(switched(&sink), 0);
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    assert_eq!(sink.statistics.lock().unwrap().summary(), a_stats);
+
+    // Another car after the break: saved, reset, restored, then reported.
+    worker.watch.start_for_test();
+    worker.end_connection();
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    worker.handle(Job::SetOwnValues(of_car("car-b")));
+    assert_eq!(switched(&sink), 1);
+    assert!(!worker.watch.has_before_break());
+    assert!(worker.runtime_derived_values.is_empty());
+    assert_eq!(worker.cluster_km, None);
+    near(
+        sink.statistics.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        0.0,
+    );
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(switched(&sink), 2);
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    assert_eq!(sink.statistics.lock().unwrap().summary(), a_stats);
+}
+
+#[test]
+fn the_first_identification_keeps_what_the_connection_read() {
+    let (mut worker, _) = worker();
+    worker.runtime_derived_values.insert(1, 2.0);
+    worker.cluster_km = Some(123.0);
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.cluster_km, Some(123.0));
+
+    // Naming no car, as the interface does after a disconnect, keeps it.
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.cluster_km, Some(123.0));
+}
+
+#[derive(Default)]
+struct RecentSink {
+    statistics: std::sync::Mutex<crate::measure::Statistics>,
+    trip: std::sync::Mutex<crate::measure::Trip>,
+    events: std::sync::Mutex<Vec<(String, serde_json::Value)>>,
+}
+
+impl Sink for RecentSink {
+    fn emit(&self, event: &str, payload: serde_json::Value) {
+        self.events.lock().unwrap().push((event.into(), payload));
+    }
+    fn live(&self, row: &crate::rows::LiveRow) {
+        self.trip.lock().unwrap().feed(row);
+        self.statistics.lock().unwrap().feed(row);
+    }
+    fn forget_car_statistics(&self) {
+        self.statistics.lock().unwrap().reset();
+        self.events.lock().unwrap().push((
+            "test:car_statistics_cleared".into(),
+            serde_json::Value::Null,
+        ));
+    }
+    fn car_statistics(&self) -> Result<Option<crate::measure::SavedStatistics>, String> {
+        Ok(Some(self.statistics.lock().unwrap().saved()))
+    }
+    fn restore_car_statistics(
+        &self,
+        saved: crate::measure::SavedStatistics,
+        add_current: bool,
+    ) -> Result<(), String> {
+        self.statistics.lock().unwrap().restore(&saved, add_current)
+    }
+}
+
+impl RecentSink {
+    fn feed(&self, rows: &[(i32, f64)], from: u32, to: u32) {
+        for t in from..=to {
+            for &(pid, value) in rows {
+                self.live(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: f64::from(t),
+                    ..Default::default()
+                });
+            }
+        }
+    }
+}
+
+fn recent_worker(folder: &Folder) -> (Worker, Arc<RecentSink>) {
+    let (mut worker, _) = worker();
+    let sink = Arc::new(RecentSink::default());
+    worker.sink = sink.clone();
+    worker.route.kind = "serial".into();
+    worker.fuel_totals.keep_in(Some(&folder.0));
+    worker.car_recent.keep_in(Some(&folder.0));
+    (worker, sink)
+}
+
+const CAR_A_DRIVE: [(i32, f64); 2] = [(0x0D, 72.0), (0x5E, 7.2)];
+const CAR_B_DRIVE: [(i32, f64); 2] = [(0x0D, 36.0), (0x5E, 7.2)];
+
+#[test]
+fn each_car_gets_its_recent_windows_and_drive_statistics_back() {
+    use caruspex_record::RecentFuelWindows;
+    let folder = Folder::new("switch-recent");
+    let (mut worker, sink) = recent_worker(&folder);
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    drive(&mut worker, &CAR_A_DRIVE, 0.0, 100.0);
+    sink.feed(&CAR_A_DRIVE, 0, 100);
+    let a = worker.fuel_totals.integrator.save_recent_windows();
+    let a_stats = sink.statistics.lock().unwrap().summary();
+    assert!(!a.recent.is_empty());
+    near(a_stats["distanceKm"].as_f64().unwrap(), 2.0);
+
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    worker.handle(Job::SetOwnValues(OwnValues {
+        tank_litres: Some(20.0),
+        ..of_car("car-a")
+    }));
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+
+    worker.handle(Job::SetOwnValues(of_car("car-b")));
+    assert_eq!(
+        worker.fuel_totals.integrator.save_recent_windows(),
+        Default::default()
+    );
+    near(
+        sink.statistics.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        0.0,
+    );
+    drive(&mut worker, &CAR_B_DRIVE, 200.0, 300.0);
+    sink.feed(&CAR_B_DRIVE, 200, 300);
+    let b = worker.fuel_totals.integrator.save_recent_windows();
+
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    assert_eq!(sink.statistics.lock().unwrap().summary(), a_stats);
+
+    // The time between counts for nothing.
+    sink.feed(&CAR_A_DRIVE, 1000, 1001);
+    let after = sink.statistics.lock().unwrap().summary()["distanceKm"]
+        .as_f64()
+        .unwrap();
+    near(after, 2.02);
+
+    worker.handle(Job::SetOwnValues(of_car("car-b")));
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), b);
+    near(
+        sink.statistics.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        1.0,
+    );
+
+    // A new start of the app reads the same data.
+    let (mut second, second_sink) = recent_worker(&folder);
+    second.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(second.fuel_totals.integrator.save_recent_windows(), a);
+    near(
+        second_sink.statistics.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        2.02,
+    );
+}
+
+#[test]
+fn disconnecting_keeps_recent_windows_and_statistics_for_the_next_connection() {
+    use caruspex_record::RecentFuelWindows;
+    let folder = Folder::new("disconnect-recent");
+    let (mut worker, sink) = recent_worker(&folder);
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    drive(&mut worker, &CAR_A_DRIVE, 0.0, 100.0);
+    sink.feed(&CAR_A_DRIVE, 0, 100);
+    let a = worker.fuel_totals.integrator.save_recent_windows();
+
+    worker.end_connection();
+    worker.end_connection();
+    // The disconnect keeps the recent windows in memory.
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+
+    let open = |worker: &mut Worker| {
+        worker.handle(Job::OpenTransport {
+            transport: Box::new(DemoTransport::new(DemoOptions {
+                latency_scale: 0.0,
+                engine_start_seconds: 0.0,
+                ..DemoOptions::default()
+            })),
+            protocol_order: "6".into(),
+        })
+    };
+    open(&mut worker);
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    near(
+        sink.statistics.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        2.0,
+    );
+
+    // The interface forgets the car after a disconnect and names it again
+    // after connecting.
+    worker.end_connection();
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    open(&mut worker);
+    worker.route.kind = "serial".into();
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    near(
+        sink.statistics.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        2.0,
+    );
+
+    // A reset while disconnected must not bring the old windows back.
+    worker.end_connection();
+    worker.handle(Job::ResetFuelTotals {
+        scope: crate::worker::FuelResetScope::Recent,
+        car: None,
+    });
+    worker.handle(Job::SaveStatisticsReset);
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(
+        worker.fuel_totals.integrator.save_recent_windows(),
+        Default::default()
+    );
+    near(
+        sink.statistics.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        0.0,
+    );
+}
+
+#[test]
+fn demo_data_does_not_replace_saved_recent_data_and_deleted_cars_lose_it() {
+    use caruspex_record::RecentFuelWindows;
+    let folder = Folder::new("demo-recent");
+    let (mut worker, sink) = recent_worker(&folder);
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    drive(&mut worker, &CAR_A_DRIVE, 0.0, 100.0);
+    sink.feed(&CAR_A_DRIVE, 0, 100);
+    let a = worker.fuel_totals.integrator.save_recent_windows();
+
+    worker.route.kind = "demo".into();
+    worker.ensure_fuel_totals_loaded();
+    assert_eq!(
+        worker.fuel_totals.integrator.save_recent_windows(),
+        Default::default()
+    );
+    drive(&mut worker, &CAR_B_DRIVE, 200.0, 300.0);
+    sink.feed(&CAR_B_DRIVE, 200, 300);
+    worker.route.kind = "serial".into();
+    worker.ensure_fuel_totals_loaded();
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    near(
+        sink.statistics.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        2.0,
+    );
+
+    worker.save_car_recent();
+    crate::worker::car_recent_only_cars(&folder.0, |_| false);
+    assert!(!crate::worker::car_recent_path(&folder.0).exists());
+
+    // Invalid saved windows change nothing.
+    let mut bad = a.clone();
+    bad.recent[0].distance_km = -1.0;
+    assert!(
+        worker
+            .fuel_totals
+            .integrator
+            .restore_recent_windows(bad)
+            .is_err()
+    );
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+}
+
+#[derive(Default)]
+struct TripSink {
+    trip: std::sync::Mutex<crate::measure::Trip>,
+    events: std::sync::Mutex<Vec<(String, serde_json::Value)>>,
+}
+
+impl Sink for TripSink {
+    fn emit(&self, event: &str, payload: serde_json::Value) {
+        self.events.lock().unwrap().push((event.into(), payload));
+    }
+    fn end_trip_for_car_switch(
+        &self,
+        config: crate::measure::TripConfigArg,
+    ) -> Option<serde_json::Value> {
+        Some(self.trip.lock().unwrap().end_for_car_switch(config))
+    }
+    fn trip_metrics(&self) -> [Option<f64>; 8] {
+        self.trip.lock().unwrap().metrics()
+    }
+}
+
+#[test]
+fn switching_cars_ends_the_trip_and_gives_it_to_the_previous_car() {
+    let (mut worker, _) = worker();
+    let sink = Arc::new(TripSink::default());
+    worker.sink = sink.clone();
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    sink.trip.lock().unwrap().start();
+    worker.handle(Job::SetTripRunning(true));
+    for t in 0..=100 {
+        sink.trip.lock().unwrap().feed(&crate::rows::LiveRow {
+            pid: 0x0D,
+            value: 72.0,
+            time: f64::from(t),
+            ..Default::default()
+        });
+    }
+
+    // Other settings of the same car leave the trip running.
+    worker.handle(Job::SetOwnValues(OwnValues {
+        tank_litres: Some(40.0),
+        ..of_car("car-a")
+    }));
+    assert!(worker.trip_running);
+    near(
+        sink.trip.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        2.0,
+    );
+
+    worker.handle(Job::SetOwnValues(OwnValues {
+        engine_fuel: Some(2.0),
+        ..of_car("car-b")
+    }));
+    let events = sink.events.lock().unwrap().clone();
+    let switched: Vec<_> = events
+        .iter()
+        .filter(|(name, _)| name == "car_switched")
+        .collect();
+    assert_eq!(switched.len(), 1);
+    assert_eq!(switched[0].1["previous"], "car-a");
+    assert_eq!(switched[0].1["car"], "car-b");
+    near(switched[0].1["trip"]["distanceKm"].as_f64().unwrap(), 2.0);
+
+    assert!(!worker.trip_running);
+    assert!(!worker.fuel_totals.integrator.trip_running);
+    assert!(worker.trip_poll_pids.is_empty());
+    assert_eq!(worker.sink.trip_metrics(), [None; 8]);
+    for t in 101..=110 {
+        sink.trip.lock().unwrap().feed(&crate::rows::LiveRow {
+            pid: 0x0D,
+            value: 72.0,
+            time: f64::from(t),
+            ..Default::default()
+        });
+    }
+    near(
+        sink.trip.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        0.0,
+    );
+}
+
+#[test]
+fn the_interface_forgetting_the_car_after_a_disconnect_is_not_a_switch() {
+    let (mut worker, _) = worker();
+    let sink = Arc::new(TripSink::default());
+    worker.sink = sink.clone();
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    sink.trip.lock().unwrap().start();
+    for t in 0..=10 {
+        sink.trip.lock().unwrap().feed(&crate::rows::LiveRow {
+            pid: 0x0D,
+            value: 72.0,
+            time: f64::from(t),
+            ..Default::default()
+        });
+    }
+    worker.end_connection();
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    let events = sink.events.lock().unwrap();
+    assert!(!events.iter().any(|(name, _)| name == "car_switched"));
+    near(
+        sink.trip.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        0.2,
+    );
+}
+
 fn fuel_row(pid: i32, value: f64, time: f64) -> crate::rows::LiveRow {
     crate::rows::LiveRow {
         pid,
@@ -2955,6 +3509,48 @@ fn the_fuel_plan_changes_with_the_formulas_and_not_on_every_tick() {
     assert!(!w.fuel_totals.speed_in_plan);
 }
 
+#[test]
+fn readings_before_the_car_is_named_are_not_saved_under_the_last_car() {
+    use caruspex_record::RecentFuelWindows;
+    let folder = Folder::new("unnamed-recent");
+    let (mut worker, sink) = recent_worker(&folder);
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    drive(&mut worker, &CAR_A_DRIVE, 0.0, 100.0);
+    sink.feed(&CAR_A_DRIVE, 0, 100);
+    let a = worker.fuel_totals.integrator.save_recent_windows();
+    let a_stats = sink.statistics.lock().unwrap().summary();
+    assert!(!a.recent.is_empty());
+    near(a_stats["distanceKm"].as_f64().unwrap(), 2.0);
+
+    worker.end_connection();
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    let saved_before = std::fs::read(folder.0.join("car_recent.json")).unwrap();
+
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(DemoTransport::new(DemoOptions {
+            latency_scale: 0.0,
+            engine_start_seconds: 0.0,
+            ..DemoOptions::default()
+        })),
+        protocol_order: "6".into(),
+    });
+    worker.route.kind = "serial".into();
+    assert!(worker.own.car.is_empty());
+    drive(&mut worker, &CAR_B_DRIVE, 200.0, 240.0);
+    sink.feed(&CAR_B_DRIVE, 200, 240);
+    worker.fuel_totals.written =
+        Some(std::time::Instant::now() - std::time::Duration::from_secs(121));
+    worker.save_fuel_totals_when_due();
+
+    let saved_after = std::fs::read(folder.0.join("car_recent.json")).unwrap();
+    assert_eq!(
+        saved_after, saved_before,
+        "readings of a car that is not named yet were saved under the last car"
+    );
+    let saved: serde_json::Value = serde_json::from_slice(&saved_after).unwrap();
+    assert!(saved.get("car-a").is_some(), "{saved}");
+}
+
 /// A car of the garage at a real connection, with 60 l of tank.
 fn with_tank(reserve: Option<f64>) -> OwnValues {
     OwnValues {
@@ -3021,6 +3617,62 @@ fn below_empty_fuel_and_distance_are_counted_and_the_reserve_is_learned() {
     near(events[0]["litres"].as_f64().unwrap(), 0.8);
     worker.handle(Job::Close);
     assert!(learned(&sink).is_empty());
+}
+
+#[test]
+fn switching_cars_ends_below_empty_count_before_clearing_the_car() {
+    for through_no_car in [false, true] {
+        let (mut worker, _) = worker();
+        let sink = Arc::new(RecentSink::default());
+        worker.sink = sink.clone();
+        worker.route.kind = "serial".into();
+        worker.handle(Job::SetOwnValues(with_tank(None)));
+        run_below_empty(&mut worker, 0.0, 100.0);
+        assert!(worker.below_empty_counts());
+        worker.runtime_derived_values.insert(1, 2.0);
+        if through_no_car {
+            worker.handle(Job::SetOwnValues(OwnValues::default()));
+            assert!(worker.below_empty_counts());
+        }
+        sink.events.lock().unwrap().clear();
+
+        worker.handle(Job::SetOwnValues(OwnValues {
+            car: "car-b".into(),
+            ..with_tank(None)
+        }));
+        let events = sink.events.lock().unwrap().clone();
+        let positions = |name: &str| -> Vec<usize> {
+            events
+                .iter()
+                .enumerate()
+                .filter(|(_, (event, _))| event == name)
+                .map(|(i, _)| i)
+                .collect()
+        };
+        let learned = positions("fuel_reserve_learned");
+        let cleared = positions("test:car_statistics_cleared");
+        let switched = positions("car_switched");
+        assert_eq!(learned.len(), 1, "{events:?}");
+        assert!(!cleared.is_empty(), "{events:?}");
+        assert_eq!(switched.len(), 1, "{events:?}");
+        assert!(learned[0] < cleared[0], "{events:?}");
+        assert!(learned[0] < switched[0], "{events:?}");
+        let reserve = &events[learned[0]].1;
+        assert_eq!(reserve["carId"], "car-a");
+        near(reserve["litres"].as_f64().unwrap(), 0.2);
+        assert!(worker.runtime_derived_values.is_empty());
+        assert!(!worker.below_empty_counts());
+        assert_eq!(worker.own.car, "car-b");
+
+        // Only the events after the switch are checked here.
+        sink.events.lock().unwrap().clear();
+        worker.end_below_empty(false);
+        assert_eq!(
+            Collect::named(&sink.events.lock().unwrap(), "fuel_reserve_learned").len(),
+            0
+        );
+        assert!(!worker.below_empty_counts());
+    }
 }
 
 #[test]
