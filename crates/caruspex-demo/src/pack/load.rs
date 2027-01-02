@@ -4690,6 +4690,7 @@ fn find_signal_cycle(
         out
     };
     let mut state: BTreeMap<PackNode, State> = BTreeMap::new();
+    let mut next_cache: BTreeMap<PackNode, Vec<PackNode>> = BTreeMap::new();
     let starts = signals
         .keys()
         .cloned()
@@ -4703,7 +4704,9 @@ fn find_signal_cycle(
         let mut path: Vec<PackNode> = vec![start.clone()];
         state.insert(start, State::Visiting);
         while let Some((node, next)) = stack.last_mut() {
-            let refs = next_of(node);
+            let refs = next_cache
+                .entry(node.clone())
+                .or_insert_with(|| next_of(node));
             if *next >= refs.len() {
                 state.insert(node.clone(), State::Done);
                 stack.pop();

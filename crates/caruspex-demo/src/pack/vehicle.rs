@@ -2729,9 +2729,77 @@ fn collect_all_formulas(
     out
 }
 
+fn signal_deps(sig: &Signal, slot: &str, out: &mut Vec<String>) {
+    match sig {
+        Signal::Formula(eq) => out.extend(eq.pack_signal_refs().0),
+        Signal::Curve { input, .. } => out.push(input.clone()),
+        Signal::Noise { input: Some(n), .. } | Signal::Slosh { input: Some(n), .. } => {
+            out.push(n.clone())
+        }
+        Signal::Hold { signal, .. } => out.push(signal.clone()),
+        Signal::Steps {
+            base: Some(base), ..
+        } => match base.as_ref() {
+            SignalOrName::Name(n) => out.push(n.clone()),
+            SignalOrName::Signal(s) => {
+                let child = nested_slot_name(slot, "steps.base");
+                if is_stored_signal(s) {
+                    out.push(child);
+                } else {
+                    signal_deps(s, &child, out);
+                }
+            }
+        },
+        Signal::If {
+            signal,
+            then,
+            otherwise,
+            ..
+        } => {
+            out.push(signal.clone());
+            for (branch, seg) in [(then.as_ref(), "if.then"), (otherwise.as_ref(), "if.else")] {
+                match branch {
+                    SignalOrName::Name(n) => out.push(n.clone()),
+                    SignalOrName::Signal(s) => {
+                        let child = nested_slot_name(slot, seg);
+                        if is_stored_signal(s) {
+                            out.push(child);
+                        } else {
+                            signal_deps(s, &child, out);
+                        }
+                    }
+                }
+            }
+        }
+        Signal::Math { args, .. } => {
+            for (i, a) in args.iter().enumerate() {
+                match a {
+                    SignalOrName::Name(n) => out.push(n.clone()),
+                    SignalOrName::Signal(s) => {
+                        let child = nested_slot_name(slot, &format!("math.{i}"));
+                        if is_stored_signal(s) {
+                            out.push(child);
+                        } else {
+                            signal_deps(s, &child, out);
+                        }
+                    }
+                }
+            }
+        }
+        Signal::Chain { base, stages, .. } => {
+            signal_deps(base, slot, out);
+            for st in stages {
+                out.extend(st.external_signal_refs());
+            }
+        }
+        _ => {}
+    }
+}
+
 /// Topological order of formula signals (named and nested) by their
-/// current-step `val{...}` and enclosing `if` guard dependencies (ignoring
-/// `FEEDBACK` previous-step references).
+/// current-step val references and enclosing if guard dependencies (ignoring
+/// FEEDBACK previous-step references). The walk is iterative, so a long
+/// chain does not grow the call stack.
 fn topological_formula_order(
     signals: &BTreeMap<String, Signal>,
     formulas: &BTreeMap<String, CollectedFormula<'_>>,
@@ -2739,88 +2807,13 @@ fn topological_formula_order(
     if formulas.is_empty() {
         return Vec::new();
     }
-    let mut visited = std::collections::BTreeSet::new();
-    let mut order = Vec::with_capacity(formulas.len());
-    fn visit(
+    fn deps_of(
         name: &str,
         signals: &BTreeMap<String, Signal>,
         formulas: &BTreeMap<String, CollectedFormula<'_>>,
-        visited: &mut std::collections::BTreeSet<String>,
-        order: &mut Vec<String>,
-    ) {
-        if !visited.insert(name.to_string()) {
-            return;
-        }
-        fn signal_deps(sig: &Signal, slot: &str, out: &mut Vec<String>) {
-            match sig {
-                Signal::Formula(eq) => out.extend(eq.pack_signal_refs().0),
-                Signal::Curve { input, .. } => out.push(input.clone()),
-                Signal::Noise { input: Some(n), .. } | Signal::Slosh { input: Some(n), .. } => {
-                    out.push(n.clone())
-                }
-                Signal::Hold { signal, .. } => out.push(signal.clone()),
-                Signal::Steps {
-                    base: Some(base), ..
-                } => match base.as_ref() {
-                    SignalOrName::Name(n) => out.push(n.clone()),
-                    SignalOrName::Signal(s) => {
-                        let child = nested_slot_name(slot, "steps.base");
-                        if is_stored_signal(s) {
-                            out.push(child);
-                        } else {
-                            signal_deps(s, &child, out);
-                        }
-                    }
-                },
-                Signal::If {
-                    signal,
-                    then,
-                    otherwise,
-                    ..
-                } => {
-                    out.push(signal.clone());
-                    for (branch, seg) in
-                        [(then.as_ref(), "if.then"), (otherwise.as_ref(), "if.else")]
-                    {
-                        match branch {
-                            SignalOrName::Name(n) => out.push(n.clone()),
-                            SignalOrName::Signal(s) => {
-                                let child = nested_slot_name(slot, seg);
-                                if is_stored_signal(s) {
-                                    out.push(child);
-                                } else {
-                                    signal_deps(s, &child, out);
-                                }
-                            }
-                        }
-                    }
-                }
-                Signal::Math { args, .. } => {
-                    for (i, a) in args.iter().enumerate() {
-                        match a {
-                            SignalOrName::Name(n) => out.push(n.clone()),
-                            SignalOrName::Signal(s) => {
-                                let child = nested_slot_name(slot, &format!("math.{i}"));
-                                if is_stored_signal(s) {
-                                    out.push(child);
-                                } else {
-                                    signal_deps(s, &child, out);
-                                }
-                            }
-                        }
-                    }
-                }
-                Signal::Chain { base, stages, .. } => {
-                    signal_deps(base, slot, out);
-                    for st in stages {
-                        out.extend(st.external_signal_refs());
-                    }
-                }
-                _ => {}
-            }
-        }
+    ) -> Vec<String> {
+        let mut deps = Vec::new();
         if let Some(f) = formulas.get(name) {
-            let mut deps = Vec::new();
             if let Some(eq) = f.eq {
                 deps.extend(eq.pack_signal_refs().0);
             }
@@ -2833,20 +2826,36 @@ fn topological_formula_order(
             for g in &f.guards {
                 deps.push(g.signal.clone());
             }
-            for dep in deps {
-                visit(&dep, signals, formulas, visited, order);
-            }
-            order.push(name.to_string());
         } else if let Some(sig) = signals.get(name) {
-            let mut deps = Vec::new();
             signal_deps(sig, name, &mut deps);
-            for dep in deps {
-                visit(&dep, signals, formulas, visited, order);
+        }
+        deps
+    }
+    let mut visited = std::collections::BTreeSet::new();
+    let mut order = Vec::with_capacity(formulas.len());
+    for start in formulas.keys() {
+        if visited.contains(start) {
+            continue;
+        }
+        let mut stack: Vec<(String, bool)> = vec![(start.clone(), false)];
+        while let Some((name, expanded)) = stack.pop() {
+            if expanded {
+                if formulas.contains_key(&name) {
+                    order.push(name);
+                }
+                continue;
+            }
+            if !visited.insert(name.clone()) {
+                continue;
+            }
+            stack.push((name.clone(), true));
+            let deps = deps_of(&name, signals, formulas);
+            for dep in deps.into_iter().rev() {
+                if !visited.contains(&dep) {
+                    stack.push((dep, false));
+                }
             }
         }
-    }
-    for name in formulas.keys() {
-        visit(name, signals, formulas, &mut visited, &mut order);
     }
     order
 }
@@ -3145,23 +3154,27 @@ fn build_formula_plan(
     let pinned = pinned_signals(pack);
     let plain_formula = |name: &str| matches!(pack.signals.get(name), Some(Signal::Formula(_)));
 
-    loop {
-        let mut readers: BTreeMap<String, Vec<String>> = BTreeMap::new();
-        let mut feedback_reads: std::collections::BTreeSet<String> =
-            std::collections::BTreeSet::new();
-        for (reader, _) in &active {
-            if let Some(eq) = eqs.get(reader) {
-                let (current, feedback) = eq.pack_signal_refs();
-                for r in current {
-                    readers.entry(r).or_default().push(reader.clone());
-                }
-                feedback_reads.extend(feedback);
+    let mut readers: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut feedback_counts: BTreeMap<String, usize> = BTreeMap::new();
+    for (reader, _) in &active {
+        if let Some(eq) = eqs.get(reader) {
+            let (current, feedback) = eq.pack_signal_refs();
+            for r in current {
+                readers.entry(r).or_default().push(reader.clone());
+            }
+            for r in feedback {
+                *feedback_counts.entry(r).or_default() += 1;
             }
         }
+    }
+    loop {
         let mut folded_one = false;
         for idx in 0..active.len() {
             let (cand, cand_key) = active[idx].clone();
-            if pinned.contains(&cand) || !plain_formula(&cand) || feedback_reads.contains(&cand) {
+            if pinned.contains(&cand)
+                || !plain_formula(&cand)
+                || feedback_counts.get(&cand).copied().unwrap_or(0) > 0
+            {
                 continue;
             }
             let Some(cand_readers) = readers.get(&cand) else {
@@ -3191,7 +3204,29 @@ fn build_formula_plan(
             let Some(inlined) = cons_eq.inline_pack_signal(&cand, cand_eq) else {
                 continue;
             };
+            let (old_current, old_feedback) = cons_eq.pack_signal_refs();
+            let consumer = consumer.clone();
             eqs.insert(consumer.clone(), inlined);
+            let (new_current, new_feedback) =
+                eqs.get(&consumer).expect("consumer").pack_signal_refs();
+            for r in old_current {
+                if let Some(list) = readers.get_mut(&r) {
+                    if let Some(pos) = list.iter().position(|name| name == &consumer) {
+                        list.remove(pos);
+                    }
+                }
+            }
+            for r in new_current {
+                readers.entry(r).or_default().push(consumer.clone());
+            }
+            for r in old_feedback {
+                if let Some(count) = feedback_counts.get_mut(&r) {
+                    *count = count.saturating_sub(1);
+                }
+            }
+            for r in new_feedback {
+                *feedback_counts.entry(r).or_default() += 1;
+            }
             if let Some(eq) = eqs.remove(&cand) {
                 folded.insert(
                     cand.clone(),
@@ -4068,5 +4103,30 @@ mod costly_runtime_tests {
         assert_eq!(costly.len(), 1, "{problems:?}");
         assert!(costly[0].contains("POISSON"), "{problems:?}");
         assert!(costly[0].starts_with("a:"), "{problems:?}");
+    }
+}
+
+#[cfg(test)]
+mod long_formula_chain_tests {
+    use super::*;
+    use crate::pack::load::parse_pack;
+
+    #[test]
+    fn a_chain_of_several_thousand_formula_signals_loads_and_runs() {
+        let n = 4000;
+        let mut signals = String::from("\"f0\": {\"formula\": \"1\"}");
+        for i in 1..n {
+            signals.push_str(&format!(
+                ",\"f{i}\": {{\"formula\": \"val{{f{}}}\" }}",
+                i - 1
+            ));
+        }
+        let json = format!(
+            "{{\"format\":1,\"id\":\"long-chain\",\"protocol\":\"6\",\"signals\":{{{signals}}},\"units\":[]}}"
+        );
+        let pack = Arc::new(parse_pack(&json).expect("long chain"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(0.1);
+        assert_eq!(rt.signal(&format!("f{}", n - 1), 0.1), 1.0);
     }
 }
