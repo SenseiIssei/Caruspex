@@ -69,7 +69,7 @@ Bluetooth LE на новых адаптерах обеих моделей вык
 
 ## Известные ограничения
 
-- **OBDLink MX+ на iPhone**: только с версией из TestFlight, с настоящим ещё не проверено, см. [Телефоны и планшеты](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink MX+ на iPhone**: только с версией из TestFlight, см. [Телефоны и планшеты](Phones-and-tablets.md#iphone-and-ipad).
 - **OBDLink LX на iPhone**: невозможно. Он использует классический Bluetooth, который Apple открывает только одобренным адаптерам.
 - **K+DCAN**: только режим K-line, без D-CAN.
 - **CAN FD**: только через SocketCAN, J2534 и candleLight.

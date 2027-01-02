@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # Scegliere un adattatore
 
 L'adattatore è la spina tra la presa diagnostica dell'auto e il tuo computer o telefono. Quale va bene dipende dall'**auto** e
@@ -45,7 +45,7 @@ Gli adattatori OBDLink hanno un chip STN che sa fare tutto quello che fa un ELM3
 chiede fino a 24 valori in tempo reale in una volta invece di 6, e alcuni modelli raggiungono le reti di carrozzeria
 aggiuntive di Ford (MS-CAN) e General Motors (SW-CAN).
 
-> Su un iPhone la versione di TestFlight può usare l'**OBDLink MX+**, ma non è ancora stata provata con uno vero. L'**OBDLink LX non funziona con un iPhone in Caruspex**, perché usa il Bluetooth classico. L'OBDLink CX usa il Bluetooth LE.
+> Su un iPhone la versione di TestFlight può usare l'**OBDLink MX+**. L'**OBDLink LX non funziona con un iPhone in Caruspex**, perché usa il Bluetooth classico. L'OBDLink CX usa il Bluetooth LE.
 
 ## Cosa non funziona
 
