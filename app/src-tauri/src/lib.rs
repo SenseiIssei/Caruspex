@@ -390,6 +390,11 @@ pub fn run() {
         .register_uri_scheme_protocol(pdf::SCHEME, pdf::serve)
         .setup(move |app| {
             let handle = app.handle().clone();
+            // macOS adds its own full screen item to the View menu, which does
+            // nothing in a window without a system frame (macMenu.ts has one).
+            #[cfg(target_os = "macos")]
+            objc2_foundation::NSUserDefaults::standardUserDefaults()
+                .setBool_forKey(false, objc2_foundation::ns_string!("NSFullScreenMenuItemEverywhere"));
             #[cfg(target_os = "linux")]
             if let Some(bell) = doorbell {
                 let app = handle.clone();

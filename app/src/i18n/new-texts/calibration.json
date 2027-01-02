@@ -2950,5 +2950,101 @@
    "id": "Pada diesel, konsumsi bahan bakar tidak bisa dihitung dari massa udara. Gunakan 015E sebagai sensor aliran.",
    "he": "במנוע דיזל אי אפשר לחשב את צריכת הדלק ממסת האוויר. השתמשו ב-015E כחיישן הזרימה."
   }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Relative Messungen (%1)",
+  "en": "Relative observations (%1)",
+  "tr": {
+   "es": "Mediciones relativas (%1)",
+   "fr": "Mesures relatives (%1)",
+   "pt": "Medições relativas (%1)",
+   "it": "Misurazioni relative (%1)",
+   "nl": "Relatieve metingen (%1)",
+   "pl": "Pomiary względne (%1)",
+   "cs": "Relativní měření (%1)",
+   "ru": "Относительные измерения (%1)",
+   "uk": "Відносні вимірювання (%1)",
+   "tr": "Göreli ölçümler (%1)",
+   "ar": "القياسات النسبية (%1)",
+   "zh": "相对测量（%1）",
+   "ja": "相対測定 (%1)",
+   "ko": "상대 측정(%1)",
+   "hi": "सापेक्ष माप (%1)",
+   "id": "Pengukuran relatif (%1)",
+   "he": "מדידות יחסיות (%1)"
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Absolute Messungen (%1)",
+  "en": "Absolute observations (%1)",
+  "tr": {
+   "es": "Mediciones absolutas (%1)",
+   "fr": "Mesures absolues (%1)",
+   "pt": "Medições absolutas (%1)",
+   "it": "Misurazioni assolute (%1)",
+   "nl": "Absolute metingen (%1)",
+   "pl": "Pomiary bezwzględne (%1)",
+   "cs": "Absolutní měření (%1)",
+   "ru": "Абсолютные измерения (%1)",
+   "uk": "Абсолютні вимірювання (%1)",
+   "tr": "Mutlak ölçümler (%1)",
+   "ar": "القياسات المطلقة (%1)",
+   "zh": "绝对测量（%1）",
+   "ja": "絶対測定 (%1)",
+   "ko": "절대 측정(%1)",
+   "hi": "निरपेक्ष माप (%1)",
+   "id": "Pengukuran absolut (%1)",
+   "he": "מדידות מוחלטות (%1)"
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Beim Fahren: Fahrten werden nur aufgezeichnet, für eine spätere oder externe Auswertung",
+  "en": "While driving: drives are only recorded, for later or offline analysis",
+  "tr": {
+   "es": "Al conducir: los trayectos solo se registran, para analizarlos más tarde o sin conexión",
+   "fr": "Pendant la conduite : les trajets sont seulement enregistrés, pour une analyse ultérieure ou hors ligne",
+   "pt": "Ao conduzir: os trajetos são apenas registados, para análise posterior ou offline",
+   "it": "Durante la guida: i viaggi vengono solo registrati, per un'analisi successiva o offline",
+   "nl": "Tijdens het rijden: ritten worden alleen opgenomen, voor latere of offline analyse",
+   "pl": "Podczas jazdy: przejazdy są tylko zapisywane, do późniejszej analizy lub analizy offline",
+   "cs": "Při jízdě: jízdy se pouze zaznamenávají, pro pozdější nebo offline analýzu",
+   "ru": "Во время движения: поездки только записываются, для последующего или автономного анализа",
+   "uk": "Під час руху: поїздки лише записуються, для пізнішого або автономного аналізу",
+   "tr": "Sürüş sırasında: sürüşler yalnızca kaydedilir, daha sonra veya çevrimdışı analiz için",
+   "ar": "أثناء القيادة: تُسجَّل الرحلات فقط، لتحليلها لاحقًا أو دون اتصال",
+   "zh": "行驶时：行程仅被记录，供以后或离线分析",
+   "ja": "走行中: 走行は記録されるだけで、後からまたはオフラインで分析するためのものです",
+   "ko": "주행 중: 주행은 기록만 되며, 나중에 또는 오프라인에서 분석하기 위한 것입니다",
+   "hi": "चलते समय: यात्राएँ केवल दर्ज की जाती हैं, बाद के या ऑफ़लाइन विश्लेषण के लिए",
+   "id": "Saat berkendara: perjalanan hanya direkam, untuk dianalisis nanti atau secara offline",
+   "he": "בזמן נסיעה: הנסיעות רק נרשמות, לניתוח מאוחר יותר או לא מקוון"
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Messungen aus älteren Versionen werden nicht mehr verwendet.",
+  "en": "Measurements from older versions are not used any more.",
+  "tr": {
+   "es": "Las mediciones de versiones anteriores ya no se usan.",
+   "fr": "Les mesures des versions précédentes ne sont plus utilisées.",
+   "pt": "As medições de versões anteriores já não são usadas.",
+   "it": "Le misurazioni delle versioni precedenti non vengono più usate.",
+   "nl": "Metingen van oudere versies worden niet meer gebruikt.",
+   "pl": "Pomiary ze starszych wersji nie są już używane.",
+   "cs": "Měření ze starších verzí se už nepoužívají.",
+   "ru": "Измерения из более старых версий больше не используются.",
+   "uk": "Вимірювання зі старіших версій більше не використовуються.",
+   "tr": "Eski sürümlerden gelen ölçümler artık kullanılmıyor.",
+   "ar": "لم تعد القياسات من الإصدارات الأقدم مستخدمة.",
+   "zh": "旧版本的测量数据不再使用。",
+   "ja": "以前のバージョンの測定値はもう使われません。",
+   "ko": "이전 버전의 측정값은 더 이상 사용되지 않습니다.",
+   "hi": "पुराने संस्करणों के माप अब उपयोग नहीं होते।",
+   "id": "Pengukuran dari versi lama tidak digunakan lagi.",
+   "he": "מדידות מגרסאות קודמות אינן בשימוש עוד."
+  }
  }
 ]

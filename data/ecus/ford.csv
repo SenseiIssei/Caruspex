@@ -33,6 +33,8 @@
 #           the scan at an adapter with the second pair.
 # Added 2026-12-30: 745 from the OBDb signal set of the Ford Escape (acf42a33797b, CC BY-SA 4.0), only
 #   the address, asked at the Escape of these years alone.
+# Changed 2027-01-02: 724, 751 and 765 answered on an F-150 of 2017 too (report 713), so they no longer
+#   carry the name of a single model.
 family,kind,request,response,bits,name_de,name_en,note,scan
 FORD,engine,7E0,7E8,11,Motorsteuerung (PCM),Powertrain control (PCM),ISO; opendbc; OBDb,
 FORD,gearbox,7E1,7E9,11,Getriebesteuerung (TCM),Transmission control (TCM),ISO; OBDb,
@@ -57,7 +59,7 @@ FORD,gateway,716,71E,11,Gateway,Gateway,Mustang Mach-E; mme-record; nepeat Fusio
 FORD,other,723,72B,11,BECMB / EPM,BECMB / EPM,Mustang Mach-E; mme-record; nepeat Fusion Energi 2018 (answered there; BECMB on the Mach-E and EPM on the Fusion),
 FORD,climate,733,73B,11,Klimaanlage,Climate control,Mustang Mach-E; mme-record,
 FORD,airbag,737,73F,11,Airbag (RCM),Airbag (RCM),Mustang Mach-E; mme-record; nepeat Fusion Energi 2018 (answered there on pins 3 and 11),
-FORD,other,724,72C,11,SCCM,SCCM,Mustang Mach-E; mme-record,
+FORD,other,724,72C,11,SCCM,SCCM,Mustang Mach-E; mme-record; F-150 2017 (answered there),
 FORD,other,725,72D,11,WACM,WACM,Mustang Mach-E; mme-record,
 FORD,other,727,72F,11,ACM,ACM,Mustang Mach-E; mme-record; nepeat Fusion Energi 2018 (answered there),
 FORD,other,731,739,11,RFA,RFA,Mustang Mach-E; mme-record,
@@ -68,7 +70,7 @@ FORD,other,744,74C,11,DSM,DSM,Mustang Mach-E; mme-record; nepeat Fusion Energi 2
 FORD,other,750,758,11,PACM,PACM,Mustang Mach-E; mme-record,
 FORD,other,754,75C,11,TCU,TCU,Mustang Mach-E; mme-record; nepeat Fusion Energi 2018 (update file),
 FORD,other,762,76A,11,SCMF,SCMF,Mustang Mach-E; mme-record,
-FORD,other,765,76D,11,OCS,OCS,Mustang Mach-E; mme-record,
+FORD,other,765,76D,11,OCS,OCS,Mustang Mach-E; mme-record; F-150 2017 (answered there),
 FORD,other,775,77D,11,RGTM,RGTM,Mustang Mach-E; mme-record,
 FORD,other,783,78B,11,DSP,DSP,Mustang Mach-E; mme-record,
 FORD,other,7A1,7A9,11,GFM,GFM,Mustang Mach-E; mme-record,
@@ -84,5 +86,5 @@ FORD,other,6F3,6FB,11,SODCMD,SODCMD,Mustang Mach-E; mme-record,Ford|Mustang Mach
 FORD,parking,736,73E,11,Einparkhilfe,Parking aid,nepeat Fusion Energi 2018 (SAPP; answered there),
 FORD,gearbox,711,719,11,Elektronischer Wählhebel,Electronic shift module,nepeat Fusion Energi 2018 (TRCM; update file),
 FORD,infotainment,7D5,7DD,11,DACMC,DACMC,nepeat Fusion Energi 2018 (update file),
-FORD,other,751,759,11,RFR,RFR,nepeat Fusion Energi 2018 (update file),
+FORD,other,751,759,11,RFR,RFR,nepeat Fusion Energi 2018 (update file); F-150 2017 (answered there),
 FORD,battery,745,74D,11,Hochvoltbatterie,High voltage battery,Escape Hybrid 2005 to 2007; OBDb,Ford|Escape|I

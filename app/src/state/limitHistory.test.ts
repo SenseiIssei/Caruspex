@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { MonitorRow } from "../api";
-import { addLimits, garageStore, importGarage, serialiseGarage, touchCar } from "./garage";
+import { addLimits, garageStore, touchCar } from "./garage";
+import { importGarage, serialiseGarage } from "./garageBackup";
 import { MAX_READINGS, headroom, limitTrends } from "./limitHistory";
 
 const VIN = "WVWZZZ1KZ6W000001";

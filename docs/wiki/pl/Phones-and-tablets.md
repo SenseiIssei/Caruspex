@@ -40,13 +40,13 @@ Aplikacja jest testowana przez [TestFlight](https://testflight.apple.com/join/R3
 | adaptery Wi-Fi | kable USB, KKL i sieciowe, interfejsy CAN na kablu |
 | interfejsy CAN (SLCAN, GVRET) i adaptery ENET z własnym Wi-Fi | |
 | samochód demo i nagrania | |
-| OBDLink MX+, jeszcze nie sprawdzony z prawdziwym, patrz niżej | |
+| OBDLink MX+, patrz niżej | |
 
 - iOS pyta raz o **Bluetooth** i raz o **sieć lokalną**. Potrzebne są oba, zależnie od adaptera.
 - **ENET przez Wi-Fi**: wpisz adres auta. Na iPhonie aplikacja nie może przeszukiwać sieci, żeby go znaleźć.
 - Nie paruj adaptera w ustawieniach iOS. Adaptery Bluetooth LE są wyszukiwane w aplikacji. OBDLink CX i
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) proszą o parowanie przy łączeniu.
-- Wyjątkiem jest **OBDLink MX+**: najpierw sparuj go w ustawieniach iPhone'a w sekcji Bluetooth, a potem wyszukaj w Caruspexie. Wersja z TestFlight może go używać, ale nikt jeszcze nie sprawdził tego z prawdziwym MX+. Forki i wersje zbudowane samodzielnie nie mogą go używać, o to trzeba samemu zapytać OBDLink.
+- Wyjątkiem jest **OBDLink MX+**: najpierw sparuj go w ustawieniach iPhone'a w sekcji Bluetooth, a potem wyszukaj w Caruspexie. Wersja z TestFlight może go używać, a na iPhonie odczytano nim Forda F-150. Forki i wersje zbudowane samodzielnie nie mogą go używać, o to trzeba samemu zapytać OBDLink.
 - Pliki są w aplikacji Pliki pod "Na moim iPhonie", "Caruspex".
 
 ## Pomoc w testach
