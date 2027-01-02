@@ -3162,3 +3162,153 @@ fn detected_fuel_stage_converts_its_source_with_the_cars_tank_size() {
     let seen = only(&rows(&mut worker, &sink, 6), 0x2F);
     assert!(seen.is_empty(), "{seen:?}");
 }
+
+// --- Imported definitions that override a standard PID (#720) -----------------
+
+const RPM_DEF: i32 = USER_KEY_BASE + 30;
+const RPM_DEF_2: i32 = USER_KEY_BASE + 31;
+const READS_RPM: i32 = USER_KEY_BASE + 32;
+const READS_SHORT: i32 = USER_KEY_BASE + 33;
+const READS_RAW: i32 = USER_KEY_BASE + 34;
+
+fn rpm_definition(key: i32, name: &str, equation: &str) -> CustomPid {
+    CustomPid {
+        header: String::new(),
+        unit: "1/min".into(),
+        ..pid(key, name, "010C", equation)
+    }
+}
+
+fn last(seen: &[(i64, f64, String)], key: i32) -> Option<f64> {
+    only(seen, key).last().copied()
+}
+
+#[test]
+fn an_imported_definition_overrides_its_standard_pid_in_either_spelling() {
+    let (mut worker, sink) = worker();
+    worker.user_pids.lock().unwrap().extend([
+        rpm_definition(RPM_DEF, "Engine speed (OBD)", "((A*256)+B)/4 + 1000"),
+        pid(READS_RPM, "Reads rpm", "", "[010C]"),
+        pid(READS_SHORT, "Reads short", "", "[0C]"),
+        pid(READS_RAW, "Reads raw", "", "RAW(010C)"),
+    ]);
+    worker.rebuild_chains();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    // The definition is not polled for its own sake.
+    worker.handle(Job::StartCustomPoll(vec![
+        READS_RPM,
+        READS_SHORT,
+        READS_RAW,
+    ]));
+    let seen = rows(&mut worker, &sink, 6);
+    let shown = last(&seen, 0x0C).expect("chain delivered [010C]");
+    let raw = last(&seen, READS_RAW).expect("RAW(010C)");
+    assert!(shown > 1000.0, "{seen:?}");
+    // RAW(010C) is read in the custom round, the chain a moment later.
+    assert!((shown - raw - 1000.0).abs() < 2.0, "{seen:?}");
+    let before = only(&seen, 0x0C);
+    let previous = before[before.len() - 2];
+    assert_eq!(last(&seen, READS_RPM), Some(previous), "{seen:?}");
+    assert_eq!(last(&seen, READS_SHORT), Some(previous), "{seen:?}");
+
+    // Polled as well, the same values.
+    worker.handle(Job::StartCustomPoll(vec![
+        RPM_DEF,
+        READS_RPM,
+        READS_SHORT,
+        READS_RAW,
+    ]));
+    let seen = rows(&mut worker, &sink, 6);
+    let shown = last(&seen, 0x0C).expect("chain delivered [010C]");
+    let before = only(&seen, 0x0C);
+    let previous = before[before.len() - 2];
+    assert!(shown > 1000.0, "{seen:?}");
+    assert_eq!(last(&seen, READS_RPM), Some(previous), "{seen:?}");
+    assert_eq!(last(&seen, READS_SHORT), Some(previous), "{seen:?}");
+
+    // Turned off for this car, the PID is the car's own value again.
+    worker.handle(Job::SetOwnValues(off(&[RPM_DEF])));
+    let seen = rows(&mut worker, &sink, 6);
+    let shown = last(&seen, 0x0C).expect("the car's [010C]");
+    assert!(shown < 1000.0, "{seen:?}");
+    assert!(
+        last(&seen, READS_RPM).is_some_and(|v| v < 1000.0),
+        "{seen:?}"
+    );
+    assert!(
+        last(&seen, READS_RAW).is_some_and(|raw| raw < 1000.0),
+        "{seen:?}"
+    );
+}
+
+#[test]
+fn an_override_without_an_answer_does_not_fall_back_to_the_car() {
+    let (mut worker, sink) = worker();
+    // A control unit that does not answer this request.
+    let silent = CustomPid {
+        header: "7E6".into(),
+        ..rpm_definition(RPM_DEF, "Silent rpm", "((A*256)+B)/4")
+    };
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .extend([silent, pid(READS_RPM, "Reads rpm", "", "[010C]")]);
+    worker.rebuild_chains();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.handle(Job::StartCustomPoll(vec![READS_RPM]));
+    worker.send_waiting();
+    sink.take();
+    let seen = rows(&mut worker, &sink, 6);
+    // No value, and not the car's engine speed.
+    let reads: Vec<_> = seen
+        .iter()
+        .filter(|r| r.0 == i64::from(READS_RPM))
+        .collect();
+    assert!(
+        !reads.is_empty() && reads.iter().all(|r| !r.2.is_empty()),
+        "{seen:?}"
+    );
+    assert!(only(&seen, 0x0C).is_empty(), "{seen:?}");
+}
+
+#[test]
+fn of_several_definitions_the_first_overrides_and_garage_chains_follow() {
+    let (mut worker, sink) = worker();
+    worker.user_pids.lock().unwrap().extend([
+        rpm_definition(RPM_DEF, "First rpm", "((A*256)+B)/4 + 1000"),
+        rpm_definition(RPM_DEF_2, "Second rpm", "((A*256)+B)/4 + 5000"),
+        pid(READS_RPM, "Reads rpm", "", "[010C]"),
+        pid(READS_RAW, "Reads raw", "", "RAW(010C)"),
+    ]);
+    let mut own = with_chain("pid:010C", vec![stage(0, "INPUT() + 1")]);
+    worker.handle(Job::SetOwnValues(own.clone()));
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.handle(Job::StartCustomPoll(vec![READS_RPM, READS_RAW]));
+    let seen = rows(&mut worker, &sink, 6);
+    let raw = last(&seen, READS_RAW).expect("RAW(010C)");
+    let shown = only(&seen, 0x0C);
+    // The first definition, plus the stage after it.
+    assert!(shown.iter().all(|&v| v > 1000.0 && v < 2000.0), "{seen:?}");
+    assert_eq!(
+        last(&seen, READS_RPM),
+        Some(shown[shown.len() - 2]),
+        "{seen:?}"
+    );
+    let _ = raw;
+    // Nothing of the derived stage is kept with the car's settings.
+    assert_eq!(worker.own.chains, own.chains);
+    // The first one turned off, the second one overrides.
+    own.off.insert(RPM_DEF);
+    worker.handle(Job::SetOwnValues(own));
+    let seen = rows(&mut worker, &sink, 6);
+    let raw = last(&seen, READS_RAW).expect("RAW(010C)");
+    let shown = only(&seen, 0x0C);
+    assert!(shown.iter().all(|&v| v > 5000.0 && v < 6000.0), "{seen:?}");
+    let _ = raw;
+    assert_eq!(
+        last(&seen, READS_RPM),
+        Some(shown[shown.len() - 2]),
+        "{seen:?}"
+    );
+}
