@@ -706,7 +706,6 @@ fn optional_tank_size_source<'de, D: serde::Deserializer<'de>>(
     })
 }
 
-
 /// A stage that stands in for a standard PID (state/garage.ts knows the same).
 fn is_stand_in_stage(st: &GarageChainStage) -> bool {
     !st.source.is_empty()
@@ -779,7 +778,11 @@ fn convert_legacy_stand_ins(car: &mut GarageCar) {
 fn add_fuel_source_stage(own: &mut GarageOwnValues, fuel: &GarageFuelSource) -> bool {
     let unit = fuel.unit.to_lowercase();
     let active = fuel.enabled && !fuel.needs_confirmation && !fuel.standard;
-    if !active || fuel.pack.is_empty() || fuel.request.is_empty() || !["%", "l", "gal"].contains(&unit.as_str()) {
+    if !active
+        || fuel.pack.is_empty()
+        || fuel.request.is_empty()
+        || !["%", "l", "gal"].contains(&unit.as_str())
+    {
         return false;
     }
     let target = "pid:012F";
@@ -2289,7 +2292,6 @@ mod fuel_source_garage_tests {
     }
 }
 
-
 #[cfg(test)]
 mod legacy_stand_in_tests {
     use super::*;
@@ -2337,7 +2339,10 @@ mod legacy_stand_in_tests {
         assert_eq!(rpm[0].source, "pack|ford|C410F1|221003|RPM");
         assert_eq!(rpm[0].stand_in_mode, "always");
         assert!(rpm[0].enabled);
-        assert_eq!(cars[0].own_values.as_ref().unwrap().off, vec!["own|C410F1|2216C2|Oil"]);
+        assert_eq!(
+            cars[0].own_values.as_ref().unwrap().off,
+            vec!["own|C410F1|2216C2|Oil"]
+        );
         // Saved without the old list, and loading that again changes nothing.
         let text = serialise(&cars);
         assert!(!text.contains("standIns"), "{text}");
@@ -2360,7 +2365,10 @@ mod legacy_stand_in_tests {
         let (cars, lost) = parse(file);
         assert!(!lost);
         let fuel = stages(&cars, "pid:012F");
-        assert_eq!(fuel.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), vec!["stand-in", "smooth"]);
+        assert_eq!(
+            fuel.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(),
+            vec!["stand-in", "smooth"]
+        );
         assert_eq!(fuel[0].source, "own|C410F1|2216C1|Fuel");
         // 0.42.0 did not add a stand-in whose value a stage of the chain already read.
         let rpm = stages(&cars, "pid:010C");
@@ -2376,7 +2384,10 @@ mod legacy_stand_in_tests {
         let (cars, lost) = parse(file);
         assert!(!lost);
         let fuel = stages(&cars, "pid:012F");
-        assert_eq!(fuel.iter().map(|s| s.owner.as_str()).collect::<Vec<_>>(), vec!["fuel_detect", "user"]);
+        assert_eq!(
+            fuel.iter().map(|s| s.owner.as_str()).collect::<Vec<_>>(),
+            vec!["fuel_detect", "user"]
+        );
         assert_eq!(fuel[0].source, "pack|ford|C410F1|2216C2|Fuel litres");
         assert_eq!(fuel[0].formula, "INPUT() * 100 / car{TankCapacity}");
         // The stand-in of the owner wins over the detected source, as in 0.42.0.
