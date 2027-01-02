@@ -363,9 +363,8 @@ pub struct CustomPidReader<'a> {
     current: String,
     equations: HashMap<String, TorqueEquation>,
     signals: HashMap<String, Vec<CanSignal>>,
-    /// `BARO()`: the last barometric pressure from PID 0133 in psi, and
-    /// whether 0133 was already asked in this round.
-    baro_psi: Option<f64>,
+    /// `BARO()`: whether 0133 was already asked in this round. The last
+    /// pressure is kept by the connection, see [`Elm327::baro_kpa`].
     baro_asked: bool,
     /// The named tables of the car, for `INTERP(expr:'name')`.
     lookup_tables: LookupTables,
@@ -454,7 +453,6 @@ impl<'a> CustomPidReader<'a> {
             current: String::new(),
             equations: HashMap::new(),
             signals: HashMap::new(),
-            baro_psi: None,
             baro_asked: false,
             lookup_tables: LookupTables::new(),
             sources: Sources::default(),
@@ -1300,18 +1298,14 @@ impl EquationValues for RoundValues<'_> {
     }
 }
 
-/// Standard sea level pressure in psi, used for BARO() when PID 0133 is not
-/// answered.
-const SEA_LEVEL_PSI: f64 = 14.6959;
 /// kPa to psi.
 const KPA_TO_PSI: f64 = 0.145_037_737_7;
 
 impl CustomPidReader<'_> {
     /// The barometric pressure in psi for BARO(): PID 0133 (kPa) read once
-    /// per round at the default address, else the last one read, else
-    /// standard sea level pressure. Torque uses 0133 the same way and falls
-    /// back to the phone's pressure sensor or 14.6 psi.
-    fn barometric_psi(&mut self) -> f64 {
+    /// per round at the default address, else the last one read on this
+    /// connection, else None.
+    fn barometric_psi(&mut self) -> Option<f64> {
         if !self.baro_asked {
             self.baro_asked = true;
             if self.supported_pids.is_empty() || self.supported_pids.contains(&0x33) {
@@ -1323,11 +1317,14 @@ impl CustomPidReader<'_> {
                     && let Some(&kpa) = data.first()
                     && kpa > 0
                 {
-                    self.baro_psi = Some(f64::from(kpa) * KPA_TO_PSI);
+                    self.uds.elm().set_baro_kpa(kpa);
                 }
             }
         }
-        self.baro_psi.unwrap_or(SEA_LEVEL_PSI)
+        self.uds
+            .elm()
+            .baro_kpa()
+            .map(|kpa| f64::from(kpa) * KPA_TO_PSI)
     }
 
     /// Evaluates the values set aside in `later`, after the others are read.
@@ -1349,7 +1346,7 @@ impl CustomPidReader<'_> {
             .enumerate()
             .any(|(i, l)| l.is_some() && self.equation(&pids[i].equation).uses_baro());
         let baro = if needs_baro {
-            Some(self.barometric_psi())
+            self.barometric_psi()
         } else {
             None
         };

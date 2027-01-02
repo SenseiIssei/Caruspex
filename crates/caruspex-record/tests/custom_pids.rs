@@ -2532,16 +2532,200 @@ fn baro_and_references_to_other_values_are_computed_after_the_round() {
     }
     assert_ne!(readings[5].error, "The references form a circle.");
 
-    // Without PID 0133, BARO() is the standard sea level pressure.
+    // Without PID 0133, BARO() gives the invalid marker.
     let mut car = ScriptCar::new();
     car.set_frames("7E4|220103", &["7EC046201031E"]);
     let readings = CustomPidReader::new(&mut car.elm).read_all(&pids[3..4]);
+    assert!(!readings[0].ok);
+    assert!(readings[0].invalid);
+    assert!(readings[0].value.value.is_nan());
+    assert_eq!(readings[0].value.text, "#");
+}
+
+// Canonical CAN answers to 0133: 7E8 03 41 33 <kPa>, padded by AA.
+const BARO_99: &str = "7E803413363AAAAAAAA";
+const BARO_85: &str = "7E803413355AAAAAAAA";
+
+fn baro_pids() -> Vec<CustomPid> {
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Air pressure,AP,,BARO(),0,20,psi,\n\
+        Boost,BO,220103,A-BARO(),-20,30,psi,7E4\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 2);
+    pids
+}
+
+fn baro_car() -> ScriptCar {
+    let car = ScriptCar::new();
+    assert!(car.connected);
+    car.set_frames("7E4|220103", &["7EC046201031E"]); // 30 psi
+    car
+}
+
+/// One round with a new reader, as live polling does.
+fn baro_round(car: &mut ScriptCar) -> Vec<caruspex_record::CustomReading> {
+    CustomPidReader::new(&mut car.elm).read_all(&baro_pids())
+}
+
+fn assert_baro(readings: &[caruspex_record::CustomReading], kpa: f64) {
+    let psi = kpa * 0.145_037_737_7;
+    assert_eq!(readings.len(), 2);
     assert!(readings[0].ok, "{}", readings[0].error);
     assert!(
-        approx(readings[0].value.value, 30.0 - 14.6959),
-        "{}",
+        approx(readings[0].value.value, psi),
+        "{} instead of {psi}",
         readings[0].value.value
     );
+    assert!(readings[1].ok, "{}", readings[1].error);
+    assert!(
+        approx(readings[1].value.value, 30.0 - psi),
+        "{} instead of {}",
+        readings[1].value.value,
+        30.0 - psi
+    );
+}
+
+fn assert_no_baro(readings: &[caruspex_record::CustomReading]) {
+    assert_eq!(readings.len(), 2);
+    for r in readings {
+        assert!(!r.ok && r.invalid, "{r:?}");
+        assert!(r.value.value.is_nan(), "{r:?}");
+        assert_eq!(r.value.text, "#", "{r:?}");
+    }
+}
+
+#[test]
+fn baro_is_the_pressure_the_car_answers_to_0133() {
+    let _lang = language(Language::English);
+    for headers in [false, true] {
+        let mut car = baro_car();
+        car.elm.set_headers(headers);
+        car.set_frames("7DF|0133", &[BARO_99]);
+        car.clear_sent();
+        assert_baro(&baro_round(&mut car), 99.0);
+        assert_eq!(car.count("0133"), 1); // once for both formulas
+
+        car.elm.set_headers(headers);
+        car.set_frames("7DF|0133", &[BARO_85]);
+        assert_baro(&baro_round(&mut car), 85.0);
+    }
+}
+
+#[test]
+fn baro_is_invalid_when_the_car_never_answers_0133() {
+    let _lang = language(Language::English);
+    let mut car = baro_car();
+    // NO DATA, zero pressure, an answer without data, a negative answer and
+    // the answer to another PID all give no pressure.
+    let answers: [&[&str]; 6] = [
+        &[],
+        &["7E803413300AAAAAAAA"],
+        &["7E8024133AAAAAAAAAA"],
+        &["7E8037F0112AAAAAAAA"],
+        &["7E803410D32AAAAAAAA"],
+        &[],
+    ];
+    for answer in answers {
+        if answer.is_empty() {
+            car.remove_frames("7DF|0133");
+        } else {
+            car.set_frames("7DF|0133", answer);
+        }
+        assert_no_baro(&baro_round(&mut car));
+    }
+
+    // A car that reports its supported PIDs without 0133 is not asked.
+    car.clear_sent();
+    let readings = {
+        let mut reader = CustomPidReader::new(&mut car.elm);
+        reader.set_supported_pids(BTreeSet::from([0x0C, 0x0D]));
+        reader.read_all(&baro_pids())
+    };
+    assert_no_baro(&readings);
+    assert_eq!(car.count("0133"), 0);
+
+    // The first real answer gives the pressure.
+    car.set_frames("7DF|0133", &[BARO_99]);
+    assert_baro(&baro_round(&mut car), 99.0);
+}
+
+#[test]
+fn baro_keeps_the_last_answered_0133_for_the_whole_connection() {
+    let _lang = language(Language::English);
+    let mut car = baro_car();
+    car.set_frames("7DF|0133", &[BARO_99]);
+    assert_baro(&baro_round(&mut car), 99.0);
+
+    car.remove_frames("7DF|0133");
+    for _ in 0..5 {
+        assert_baro(&baro_round(&mut car), 99.0);
+    }
+    for answer in [
+        "7E803413300AAAAAAAA",
+        "7E8024133AAAAAAAAAA",
+        "7E8037F0112AAAAAAAA",
+    ] {
+        car.set_frames("7DF|0133", &[answer]);
+        assert_baro(&baro_round(&mut car), 99.0);
+    }
+
+    // Borrowing the adapter for other units and giving it back continues the
+    // same connection.
+    car.remove_frames("7DF|0133");
+    let port = car.elm.lend_transport().unwrap();
+    car.elm.take_up_again(port).unwrap();
+    assert_baro(&baro_round(&mut car), 99.0);
+
+    car.set_frames("7DF|0133", &[BARO_85]);
+    {
+        let mut reader = CustomPidReader::new(&mut car.elm);
+        assert_baro(&reader.read_all(&baro_pids()), 85.0);
+    }
+    car.remove_frames("7DF|0133");
+    assert_baro(&baro_round(&mut car), 85.0);
+}
+
+#[test]
+fn a_new_connection_starts_without_a_kept_barometric_pressure() {
+    let _lang = language(Language::English);
+    let mut car = baro_car();
+
+    // Disconnect, then connect the same adapter again.
+    car.set_frames("7DF|0133", &[BARO_99]);
+    assert_baro(&baro_round(&mut car), 99.0);
+    car.elm.disconnect();
+    assert_eq!(car.elm.baro_kpa(), None);
+    car.remove_frames("7DF|0133");
+    let next = car.transport();
+    car.elm.connect(next, "6").unwrap();
+    assert_no_baro(&baro_round(&mut car));
+
+    // Connect again without disconnecting before.
+    car.set_frames("7DF|0133", &[BARO_85]);
+    assert_baro(&baro_round(&mut car), 85.0);
+    car.remove_frames("7DF|0133");
+    let next = car.transport();
+    car.elm.connect(next, "6").unwrap();
+    assert_no_baro(&baro_round(&mut car));
+
+    // Another adapter's connection shares nothing with this one.
+    car.set_frames("7DF|0133", &[BARO_99]);
+    assert_baro(&baro_round(&mut car), 99.0);
+    let mut other = baro_car();
+    assert_no_baro(&baro_round(&mut other));
+
+    // A connection to a truck is a new connection too.
+    let truck = car.transport();
+    let _ = car.elm.connect_j1939(truck, &[]);
+    assert_eq!(car.elm.baro_kpa(), None);
+
+    car.remove_frames("7DF|0133");
+    let next = car.transport();
+    car.elm.connect(next, "6").unwrap();
+    assert_no_baro(&baro_round(&mut car));
+    car.set_frames("7DF|0133", &[BARO_85]);
+    assert_baro(&baro_round(&mut car), 85.0);
 }
 
 #[test]
