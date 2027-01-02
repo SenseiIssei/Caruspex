@@ -73,8 +73,18 @@ fn rows(worker: &mut Worker, sink: &Collect, ticks: usize) -> Vec<(i64, f64, Str
     worker.send_waiting();
     Collect::live_rows(&sink.take())
         .iter()
-        // Rows that only say a value is gone (the blank marker) are no readings.
-        .filter(|r| r["text"].as_str() != Some("\u{a0}"))
+        .filter(|r| {
+            // Rows that say a standard PID is gone (the blank marker) are no
+            // readings. Every numeric row stays, a real 0 too.
+            let gone = r["text"].as_str() == Some("\u{a0}")
+                && r["reason"]
+                    .as_str()
+                    .is_some_and(|reason| !reason.is_empty())
+                && r["pid"]
+                    .as_i64()
+                    .is_some_and(|pid| (0..0x100).contains(&pid));
+            !gone
+        })
         .map(|r| {
             (
                 r["pid"].as_i64().unwrap(),
