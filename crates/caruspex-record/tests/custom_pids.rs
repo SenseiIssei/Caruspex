@@ -3684,3 +3684,37 @@ fn curve_hooks_note_input_only_for_named_inline_and_chain_owner() {
         ]
     );
 }
+
+#[test]
+fn coalesce_and_has_fallback_for_invalid_values_from_ecu_answers() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Ratio,RT,220103,60/A,0,100,,7E4\n\
+        Fallback,FB,220103,COALESCE(60/A:14.7),0,100,,7E4\n\
+        Present,PR,220103,HAS(60/A),0,1,,7E4\n\
+        Through other,TH,,COALESCE(val{Ratio}:14.7),0,100,,\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 4);
+
+    for (frame, valid, expected) in [
+        ("7EC0462010300", false, 14.7),
+        ("7EC0462010305", true, 12.0),
+        ("7EC0462010303", true, 20.0),
+    ] {
+        let mut car = ScriptCar::new();
+        car.set_frames("7E4|220103", &[frame]);
+        let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+        assert_eq!(readings.len(), 4);
+        assert_eq!(readings[0].ok, valid, "{readings:?}");
+        if !valid {
+            assert_eq!(readings[0].value.text, "#");
+        }
+        for i in [1, 3] {
+            assert!(readings[i].ok, "{readings:?}");
+            assert!(approx(readings[i].value.value, expected), "{readings:?}");
+        }
+        assert!(readings[2].ok, "{readings:?}");
+        assert_eq!(readings[2].value.value, if valid { 1.0 } else { 0.0 });
+    }
+}

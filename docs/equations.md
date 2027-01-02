@@ -128,8 +128,26 @@ A text stands in single quotes: `if val{Oil pressure} lt 0.5 and [0C] gt 500 the
 
 | Written | Result |
 | --- | --- |
-| `COALESCE(a:b:...)` | the first one that is there |
-| `HAS(a)` | 1 if a is there, else 0 |
+| `COALESCE(a:b:...)` | the first one that has a valid value |
+| `HAS(a)` | 1 if a has a valid value, else 0 |
+
+When a value is missing (`-`) or has no valid result (`#`), there is nothing to show or to calculate with. `COALESCE`
+gives another value in its place, and `HAS` tells whether there is a value at all.
+
+- `COALESCE(a:b:...)` works out its arguments from the first to the last and gives the first valid one. The arguments after
+  it are not worked out. If no argument has a valid value, the result shows what the last argument shows.
+- `HAS(a)` gives 0 for no data (`-`) and for no valid result (`#`), and 1 for a valid value.
+- A number that is not finite, such as the result of `(0-1)^0.5`, is no valid result (`#`).
+- 0 and an empty text are valid values.
+
+```text
+COALESCE(BARO():14.7)    the air pressure, or 14.7 psi when BARO() has no valid value
+COALESCE(60/A:0)         60 divided by A, or 0 when A is 0 or missing
+```
+
+Without such a fallback, a missing value stays `-` and no valid result stays `#`.
+
+`COALESCE` also hides a formula that is simply wrong, such as a division by zero. Put it around the one value that can be missing, not around the whole formula.
 
 A comparison or condition with a missing value is missing as well, not false.
 
@@ -154,7 +172,7 @@ These go on from reading to reading. A value that nothing reads any more starts 
 | `LATCH(x:take)` | takes x while take is not 0, and gives that value back afterwards |
 | `RESET(x:again)` | while again is not 0, everything over time inside x starts from the current reading |
 
-`HOLD` and `LATCH` have no value as long as there is nothing to give back. If the condition of `LATCH` or `RESET` is missing in a
+`HOLD` and `LATCH` have no value as long as there is nothing to give back. If the condition of `LATCH` or `RESET` is missing or has no valid result in a
 round, it counts as not met: what was gathered stays.
 
 ```text
@@ -233,7 +251,7 @@ separate value that `expr` refers to with `val{...}` or `[...]`, and it does not
   follows the median that still holds the old readings. To start the median again as well, write `TMED` inside the same
   `RESET`: `RESET(SLEW(0.05:TMED(30:[012F])):...)`.
 
-`RESET` starts again on every reading, as long as its condition is not 0. If the condition is missing in a round, it
+`RESET` starts again on every reading, as long as its condition is not 0. If the condition is missing or has no valid result in a round, it
 counts as not met, and nothing starts again.
 
 ### Going on from here next time
@@ -271,8 +289,9 @@ AtStop = LATCH(val{Fuel level}:val{Speed} lt 1)
   58 while the sensor reports a fault.
 - `LATCH` takes the value while its condition is not 0, and gives the value it took last while the condition is 0.
   `AtStop` keeps the level from the last stop while the vehicle moves.
-- If the condition of `HOLD` is missing, `HOLD` is missing as well. If the condition of `LATCH` is missing, it counts as
+- If the condition of `HOLD` is missing, `HOLD` is missing as well. If the condition of `LATCH` is missing or has no valid result, it counts as
   not met.
+- If `LATCH` is to take a value and that value is missing or has no valid result, `LATCH` gives the value it took last.
 
 ### TMED with 0 seconds
 
