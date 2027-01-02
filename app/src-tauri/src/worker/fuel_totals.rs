@@ -595,6 +595,10 @@ impl Worker {
             } else if row.pid == 0x44 {
                 // [0144] changes the rate worked out from [0110].
                 self.fuel_totals.forget_input(row.pid);
+            } else if row.pid == J1939_KEY_BASE + 185 {
+                // Truck economy fails on its own and is forgotten whether
+                // the integrator is on or off.
+                self.fuel_totals.forget_input(row.pid);
             } else if row.pid == 0x2F {
                 self.fuel_totals.miss_level();
             }

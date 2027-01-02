@@ -3881,13 +3881,44 @@ fn failed_fuel_rate_answers_forget_only_that_input() {
                 "input {pid:02X}, integrator on: {integrator_on}"
             );
             if pid == 0x5E {
-                assert_eq!(run.value(BuiltInDerived::FuelRate), None);
+                let rate = run.value(BuiltInDerived::FuelRate);
+                if integrator_on {
+                    // [0110] and [0144] still answer: 40 g/s of air at an
+                    // equivalence ratio of 0.5 gives the next fuel source.
+                    let maf = 40.0 * 3.6 / (14.7 * 0.5 * 0.745);
+                    assert!(
+                        rate.is_some_and(|v| (v - maf).abs() < 1e-6),
+                        "fuel rate from [0110]: {rate:?}, expected {maf}"
+                    );
+                } else {
+                    // While the integrator is off no other reading is fed.
+                    assert_eq!(rate, None);
+                }
             }
             run.set(pid, Some(rate_data(pid)));
             let mut own = run.w.own.clone();
             own.integrator_on = true;
             run.w.handle(Job::SetOwnValues(own));
         }
+
+        // With no fuel source left, there is no fuel rate.
+        run.poll();
+        assert_eq!(run.value(BuiltInDerived::FuelRate), Some(4.0));
+        let mut own = run.w.own.clone();
+        own.integrator_on = integrator_on;
+        run.w.handle(Job::SetOwnValues(own));
+        for pid in [0x5E, 0x10, 0x0B, 0x9D] {
+            run.set(pid, None);
+        }
+        run.poll();
+        for pid in [0x5E, 0x10, 0x0B, 0x9D] {
+            assert_eq!(run.cached(pid), None, "input {pid:02X}");
+        }
+        assert_eq!(
+            run.value(BuiltInDerived::FuelRate),
+            None,
+            "all fuel sources failed, integrator on: {integrator_on}"
+        );
     }
 }
 
@@ -4106,13 +4137,13 @@ fn truck_error_frames_forget_the_fuel_values_it_sent() {
     let level = run.w.fuel_totals.cached_input(0x2F);
     assert!(level.is_some_and(|v| (v - 80.0).abs() < 1e-6), "{level:?}");
 
-    // The truck broadcasts fuel rate and economy: a page that asks for
-    // something else does not forget them.
+    // The truck broadcasts all its values: changing or clearing the page
+    // does not stop listening or forget any of them.
     run.w.handle(Job::StartLive(vec![0x2F, 0x05]));
     run.w.handle(Job::StartLive(Vec::new()));
     assert_eq!(run.cached(183), Some(5.0));
     assert_eq!(run.cached(185), Some(4.0));
-    assert_eq!(run.w.fuel_totals.cached_input(0x2F), None);
+    assert_eq!(run.w.fuel_totals.cached_input(0x2F), level);
     run.w.handle(Job::StartLive(vec![0x2F]));
 
     run.send("00 FE", "00 08", "C8");
@@ -4127,6 +4158,17 @@ fn truck_error_frames_forget_the_fuel_values_it_sent() {
     run.send("C8 00", "00 FE", "C8");
     assert_eq!(run.cached(183), Some(10.0));
     assert_eq!(run.cached(185), None);
+
+    // The truck sends an error for the fuel level (spn{96}): the third in
+    // a row forgets it.
+    for _ in 0..2 {
+        run.send("C8 00", "00 08", "FE");
+        assert_eq!(run.w.fuel_totals.cached_input(0x2F), level);
+    }
+    run.send("C8 00", "00 08", "FE");
+    assert_eq!(run.w.fuel_totals.cached_input(0x2F), None);
+    run.send("C8 00", "00 08", "C8");
+    assert_eq!(run.w.fuel_totals.cached_input(0x2F), level);
 
     // Disconnected, nothing of the truck is kept.
     run.w.handle(Job::Close);
