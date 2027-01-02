@@ -168,7 +168,7 @@ impl EquationFault {
         }
     }
 
-    /// What COALESCE and HAS catch.
+    /// Whether there was no data, as opposed to no valid result.
     pub(super) fn is_missing(&self) -> bool {
         !matches!(self, Self::Invalid(_))
     }
@@ -1792,13 +1792,23 @@ impl Evaluator<'_> {
         Ok(self.number(index)? != 0.0)
     }
 
-    /// A condition without a value counts as not met. One reading that is
-    /// missing must not wipe or stop what was gathered over weeks.
+    /// A condition without a value, or with no valid result, counts as not
+    /// met. One such reading must not wipe or stop what was gathered over weeks.
     fn is_known_true(&mut self, index: usize) -> Result<bool, EquationFault> {
-        match self.is_true(index) {
-            Err(e) if e.is_missing() => Ok(false),
-            other => other,
+        match self.number(index) {
+            Ok(n) => Ok(n.is_finite() && n != 0.0),
+            Err(_) => Ok(false),
         }
+    }
+
+    /// An argument of COALESCE or HAS. A number that is not finite is invalid
+    /// here, as it is at the end of the whole equation.
+    fn eval_candidate(&mut self, index: usize) -> Evaluated {
+        let value = self.eval(index)?;
+        if value.number().is_some_and(|n| !n.is_finite()) {
+            return Err(not_finite());
+        }
+        Ok(value)
     }
 
     fn eval(&mut self, index: usize) -> Evaluated {
@@ -1907,19 +1917,16 @@ impl Evaluator<'_> {
                 })
             }
             Op::Coalesce => {
-                let mut found = self.eval(node.args[0]);
+                let mut found = self.eval_candidate(node.args[0]);
                 for &next in &node.args[1..] {
-                    if !matches!(&found, Err(e) if e.is_missing()) {
+                    if found.is_ok() {
                         break;
                     }
-                    found = self.eval(next);
+                    found = self.eval_candidate(next);
                 }
                 found
             }
-            Op::Has => match self.eval(node.args[0]) {
-                Err(e) if e.is_missing() => truth(false),
-                other => other.and_then(|_| truth(true)),
-            },
+            Op::Has => truth(self.eval_candidate(node.args[0]).is_ok()),
             Op::Str => bounded(written(self.eval(node.args[0])?)),
             Op::Num => match self.eval(node.args[0])? {
                 EquationValue::Text { text, .. } => parse_number(&text)
@@ -1989,8 +1996,8 @@ impl Evaluator<'_> {
                     }
                     return Ok(value);
                 }
-                // Nothing to take right now: what was taken before stays.
-                Err(e) if latch && e.is_missing() => {}
+                // Nothing valid to take right now: what was taken before stays.
+                Err(_) if latch => {}
                 Err(e) => return Err(e),
             }
         }

@@ -349,7 +349,7 @@ fn equations_missing_values_has_coalesce_and_stateful() {
         parsed.evaluate_value_with(&[], &values)
     };
 
-    // HAS returns 1 when present, 0 when missing, and propagates errors.
+    // HAS returns 1 when present, 0 when missing or invalid.
     assert_eq!(
         eval_with("HAS(val{A})"),
         Ok(Some(EquationValue::Number(1.0)))
@@ -362,7 +362,10 @@ fn equations_missing_values_has_coalesce_and_stateful() {
         eval_with("if HAS(val{A}) and HAS(val{B}) then val{A} - val{B} else 0"),
         Ok(Some(EquationValue::Number(0.0)))
     );
-    assert!(eval_with("HAS(1 / 0)").is_err());
+    assert_eq!(
+        eval_with("HAS(1 / 0)"),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
 
     // COALESCE picks first present argument, short-circuits, or returns None.
     assert_eq!(

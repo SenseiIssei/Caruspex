@@ -213,7 +213,7 @@ fn missing_values() {
     number("HAS(val{Speed})", &[], 1.0);
     number("COALESCE(C:7)", &[1], 7.0); // a byte the answer does not have
     number("COALESCE(if 0 then 1:8)", &[], 8.0);
-    invalid("COALESCE(1/0:3)"); // wrong is not missing
+    number("COALESCE(1/0:3)", &[], 3.0); // no valid result is skipped as well
     // The message tells a wrong name from a value without an answer.
     let why = |e: &str| run(e, &[]).unwrap_err().into_reason();
     assert!(why("val{Gone}").contains("Gone"));
