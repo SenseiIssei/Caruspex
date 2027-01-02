@@ -62,7 +62,8 @@ LAZY_DEMO = ("a chunk of the demo build", 2400 * KB, 640 * KB)
 # 290 KB (54 KB gzip) for hi on 2 January 2027, with the menu bar of macOS: the next
 # page would not have fitted, and scripts of three bytes a letter should not be
 # squeezed (Telugu had words run together for it). Only the chosen language is loaded.
-LANGUAGE = ("a language catalog", 340 * KB, 70 * KB)
+# 339 KB for my later that day; written out in full it would have been 354 KB.
+LANGUAGE = ("a language catalog", 400 * KB, 80 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.
