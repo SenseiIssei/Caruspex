@@ -514,6 +514,29 @@ impl<'a> CustomPidReader<'a> {
         &self.asks
     }
 
+    /// Asks for PID 0133 for BARO() and notes whether the car answered.
+    fn ask_baro(&mut self, baro: &CustomPid) -> Answer {
+        let answer = self.ask(baro);
+        let kpa = answer
+            .as_ref()
+            .ok()
+            .and_then(|data| data.first().copied())
+            .filter(|&k| k > 0);
+        if self.sent {
+            let outcome = match (&answer, kpa) {
+                (_, Some(_)) => AskOutcome::Value,
+                (Ok(_), None) => AskOutcome::Replied,
+                (Err(_), None) if self.uds.refused().is_some() => AskOutcome::Replied,
+                (Err(_), None) => AskOutcome::Silent,
+            };
+            if outcome != AskOutcome::Silent {
+                self.asks.replied = true;
+            }
+            self.asks.standard.entry(0x33).or_insert(outcome);
+        }
+        answer
+    }
+
     /// Asks one standard Mode 01 PID for a formula and notes the outcome.
     fn ask_standard(&mut self, number: u8) -> Option<f64> {
         let request = CustomPid {
@@ -1530,25 +1553,10 @@ impl CustomPidReader<'_> {
                     request: "0133".to_string(),
                     ..CustomPid::default()
                 };
-                let answer = self.ask(&baro);
-                let kpa = answer
-                    .as_ref()
-                    .ok()
-                    .and_then(|data| data.first().copied())
-                    .filter(|&k| k > 0);
-                if self.sent {
-                    let outcome = match (&answer, kpa) {
-                        (_, Some(_)) => AskOutcome::Value,
-                        (Ok(_), None) => AskOutcome::Replied,
-                        (Err(_), None) if self.uds.refused().is_some() => AskOutcome::Replied,
-                        (Err(_), None) => AskOutcome::Silent,
-                    };
-                    if outcome != AskOutcome::Silent {
-                        self.asks.replied = true;
-                    }
-                    self.asks.standard.entry(0x33).or_insert(outcome);
-                }
-                if let Some(kpa) = kpa {
+                if let Ok(data) = self.ask_baro(&baro)
+                    && let Some(&kpa) = data.first()
+                    && kpa > 0
+                {
                     self.baro_psi = Some(f64::from(kpa) * KPA_TO_PSI);
                 }
             }

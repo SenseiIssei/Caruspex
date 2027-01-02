@@ -3811,22 +3811,104 @@ fn answered_state_of_baro() {
     assert_eq!(answered_of(&readings, 0), (true, true), "{readings:?}");
     assert_eq!(baro_ask, Some(caruspex_record::AskOutcome::Value));
 
-    // 0133 silent: BARO() still gives the sea level pressure, but no input
-    // from the car gave a value.
+    // 0133 silent: no input from the car gave a value. What BARO() itself
+    // gives without a pressure is not part of the answered state.
     let mut car = ScriptCar::new();
     let mut reader = CustomPidReader::new(&mut car.elm);
     let readings = reader.read_all(&list);
+    assert_eq!(
+        reader.round_asks().standard.get(&0x33).copied(),
+        Some(caruspex_record::AskOutcome::Silent)
+    );
+    assert!(!reader.round_asks().replied);
     drop(reader);
     assert_eq!(car.count("0133"), 1);
-    assert_eq!(answered_of(&readings, 0), (true, false), "{readings:?}");
+    assert!(!readings[0].answered, "{readings:?}");
 
     // 0133 refused: the car replied, but gave no value.
     let mut car = ScriptCar::new();
     car.set_frames("7DF|0133", &["7E8037F0112"]);
     let mut reader = CustomPidReader::new(&mut car.elm);
     let readings = reader.read_all(&list);
-    assert_eq!(answered_of(&readings, 0), (true, false), "{readings:?}");
+    assert!(!readings[0].answered, "{readings:?}");
+    assert_eq!(
+        reader.round_asks().standard.get(&0x33).copied(),
+        Some(caruspex_record::AskOutcome::Replied)
+    );
     assert!(reader.round_asks().replied, "a refusal is a reply");
+}
+
+#[test]
+fn answered_state_of_baro_counts_only_the_answer_of_this_round() {
+    use caruspex_record::AskOutcome;
+    let _lang = german();
+    let list = [calc(30, "Pressure", "BARO()")];
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|0133", &["7E803413364"]);
+    let frames = car.frames.clone();
+    {
+        let mut reader = CustomPidReader::new(&mut car.elm);
+        let readings = reader.read_all(&list);
+        assert_eq!(answered_of(&readings, 0), (true, true), "{readings:?}");
+        let first = readings[0].value.value;
+        let later: [(Option<&str>, AskOutcome); 4] = [
+            (None, AskOutcome::Silent),
+            (Some("7E803413300"), AskOutcome::Replied),
+            (Some("7E8024133"), AskOutcome::Replied),
+            (Some("7E8037F0112"), AskOutcome::Replied),
+        ];
+        for (frame, outcome) in later {
+            match frame {
+                Some(frame) => {
+                    frames
+                        .lock()
+                        .unwrap()
+                        .insert("7DF|0133".to_string(), vec![frame.to_string()]);
+                }
+                None => {
+                    frames.lock().unwrap().remove("7DF|0133");
+                }
+            }
+            let readings = reader.read_all(&list);
+            // The pressure kept from the earlier round is not a new answer.
+            assert_eq!(
+                answered_of(&readings, 0),
+                (true, false),
+                "{frame:?}: {readings:?}"
+            );
+            assert_eq!(readings[0].value.value, first, "{frame:?}");
+            assert_eq!(
+                reader.round_asks().standard.get(&0x33).copied(),
+                Some(outcome)
+            );
+            assert_eq!(
+                reader.round_asks().replied,
+                outcome != AskOutcome::Silent,
+                "{frame:?}"
+            );
+        }
+        frames
+            .lock()
+            .unwrap()
+            .insert("7DF|0133".to_string(), vec!["7E803413355".to_string()]);
+        let readings = reader.read_all(&list);
+        assert_eq!(answered_of(&readings, 0), (true, true), "{readings:?}");
+        assert_eq!(
+            reader.round_asks().standard.get(&0x33).copied(),
+            Some(AskOutcome::Value)
+        );
+    }
+
+    // A car without 0133 is not asked, and nothing is recorded.
+    let mut car = ScriptCar::new();
+    car.clear_sent();
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    reader.set_supported_pids(BTreeSet::from([0x0C, 0x0D]));
+    let readings = reader.read_all(&list);
+    assert!(!readings[0].answered, "{readings:?}");
+    assert!(!reader.round_asks().standard.contains_key(&0x33));
+    drop(reader);
+    assert_eq!(car.count("0133"), 0);
 }
 
 #[test]
