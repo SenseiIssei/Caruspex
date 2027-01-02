@@ -363,4 +363,5 @@ impl Transport for RetainedTransport {
     fn lost_reason(&self) -> Option<String> {
         self.lock().lost_reason()
     }
+    // iso_tp_batch is not forwarded: a borrow cannot leave the lock. The demo car and recordings have none.
 }
