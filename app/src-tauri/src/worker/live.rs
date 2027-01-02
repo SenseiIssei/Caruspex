@@ -462,8 +462,10 @@ impl Worker {
                 pids: &[],
                 custom: false,
             };
+            caruspex_record::start_curve_samples();
             let rows = self.chain_rows(&came, &[], &[]);
-            self.send_polled(rows);
+            let curve_samples = caruspex_record::take_curve_samples();
+            self.send_polled_with_curves(rows, &[], &curve_samples);
             return;
         }
         // Up to six PIDs per tick: on CAN they go out as one request,
@@ -527,8 +529,10 @@ impl Worker {
             .map(|(pid, _)| *pid)
             .collect();
         self.note_fuel_economy_gaps(&rows, &missing);
+        caruspex_record::start_curve_samples();
         rows.extend(self.chain_rows(&Came::Asked { pids, custom }, &[], &[]));
-        self.send_polled(rows);
+        let curve_samples = caruspex_record::take_curve_samples();
+        self.send_polled_with_curves(rows, &[], &curve_samples);
         // After the readings are fed, so that a pause before this tick does
         // not raise the limit before the readings it lies between (#681).
         if !self.car_is_quiet() {
@@ -565,8 +569,10 @@ impl Worker {
     /// where a page asked for them, and under the key of the standard PID
     /// where they stand in for one. `all`: these are all values of the loop.
     fn custom_round(&mut self, keys: &[i32], all: bool) {
+        caruspex_record::start_curve_samples();
         let (list, readings, answered) = self.ask_custom(keys);
         let mut rows = self.chain_rows(&Came::Custom { all }, &list, &readings);
+        let curve_samples = caruspex_record::take_curve_samples();
         let asked: Vec<_> = list
             .iter()
             .zip(&readings)
@@ -587,10 +593,11 @@ impl Worker {
             .filter(|(pid, r)| r.ok && !self.custom_poll_keys.contains(&pid.key))
             .map(|(pid, r)| (pid.clone(), r.clone()))
             .unzip();
-        if !cal_list.is_empty() {
-            let cal_rows = Self::reading_rows(&cal_list, cal_readings).0;
-            self.collect_calibration(&cal_rows);
-        }
+        let cal_rows = if !cal_list.is_empty() {
+            Self::reading_rows(&cal_list, cal_readings).0
+        } else {
+            Vec::new()
+        };
         let battery = self.battery_rows_after(&list, &readings);
         let (list, readings): (Vec<_>, Vec<_>) = list
             .into_iter()
@@ -601,7 +608,7 @@ impl Worker {
         self.keep_custom_for_ai(&readings);
         rows.append(&mut Self::reading_rows(&list, readings).0);
         rows.extend(battery);
-        self.send_polled(rows);
+        self.send_polled_with_curves(rows, &cal_rows, &curve_samples);
         // After the readings are fed, as for the standard inputs (#681).
         if !self.car_is_quiet() {
             self.note_cycle_custom();
@@ -769,13 +776,6 @@ impl Worker {
         }
         list.truncate(asked);
         readings.truncate(asked);
-        for (pid, r) in list.iter().zip(&readings) {
-            if let Some(raw) = r.uncalibrated {
-                self.uncalibrated.insert(pid.key, raw);
-            } else {
-                self.uncalibrated.remove(&pid.key);
-            }
-        }
         for (key, reason) in held {
             let at = list.iter().position(|p| p.key == key);
             if let Some(r) = at.map(|i| &mut readings[i])

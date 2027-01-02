@@ -687,8 +687,6 @@ pub struct Worker {
     raw_log: Option<caruspex_record::RawLog>,
     /// Per-curve calibration data collection (calibration/collector.rs).
     calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
-    /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
-    uncalibrated: std::collections::HashMap<i32, f64>,
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
@@ -995,7 +993,6 @@ impl Worker {
             calibration: std::cell::RefCell::new(
                 crate::calibration::collector::Collector::default(),
             ),
-            uncalibrated: std::collections::HashMap::new(),
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
@@ -1399,25 +1396,29 @@ impl Worker {
         self.calibration.borrow_mut().keep_in(dir);
     }
 
-    /// Passes live readings (using pre-INTERP raw values when available) to
-    /// the calibration collectors. This runs with every tick of a
-    /// measurement: a car without a curve ends it at once.
+    /// Passes live readings and curve hook inputs to the calibration
+    /// collectors. This runs with every tick of a measurement: a car without
+    /// a curve ends it at once.
     fn collect_calibration(&self, rows: &[LiveRow]) {
+        self.collect_calibration_with_curves(rows, &[], &[]);
+    }
+
+    fn collect_calibration_with_curves(
+        &self,
+        rows: &[LiveRow],
+        extra_rows: &[LiveRow],
+        curve_samples: &[caruspex_record::CurveSample],
+    ) {
         let mut calibration = self.calibration.borrow_mut();
         if !calibration.follows(&self.own.car) {
             return;
         }
-        for row in rows {
-            if !calibration.uses(row.pid) {
-                continue;
-            }
-            let raw = self
-                .uncalibrated
-                .get(&row.pid)
-                .copied()
-                .unwrap_or(row.value);
-            calibration.take(row, raw);
-        }
+        let t = rows
+            .last()
+            .or_else(|| extra_rows.last())
+            .map(|r| r.time)
+            .unwrap_or_else(clock::sample_seconds);
+        calibration.take_tick(rows, extra_rows, curve_samples, t);
     }
 
     fn emit_live(&self, rows: &[LiveRow]) {
@@ -1435,14 +1436,19 @@ impl Worker {
     /// browser: the first goes out at once, the next ones together, ten
     /// times a second. No value is lost, each keeps the time it was read
     /// at, and the trip computer gets it right away.
-    fn send_polled(&mut self, mut rows: Vec<LiveRow>) {
+    fn send_polled_with_curves(
+        &mut self,
+        mut rows: Vec<LiveRow>,
+        extra_cal_rows: &[LiveRow],
+        curve_samples: &[caruspex_record::CurveSample],
+    ) {
         // Read together, so one time for all: a recording puts them in one
         // line.
         if let Some(time) = rows.last().map(|r| r.time) {
             rows.iter_mut().for_each(|r| r.time = time);
         }
         self.feed_fuel_economy(&rows);
-        self.collect_calibration(&rows);
+        self.collect_calibration_with_curves(&rows, extra_cal_rows, curve_samples);
         for row in &rows {
             self.sink.live(row);
         }
@@ -2048,7 +2054,6 @@ impl Worker {
                 self.trip_running = false;
                 self.fuel_totals.integrator.trip_running = false;
                 self.calibration.borrow_mut().finish();
-                self.uncalibrated.clear();
                 self.close_adapter();
             }
             Job::StartRecording(path) => self.start_recording(&path),

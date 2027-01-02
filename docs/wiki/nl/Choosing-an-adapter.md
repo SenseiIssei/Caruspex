@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # Een adapter kiezen
 
 De adapter is de stekker tussen de diagnoseaansluiting van de auto en je computer of telefoon. Welke past, hangt af van de
@@ -46,7 +46,7 @@ OBDLink-adapters hebben een STN-chip die alles kent wat een ELM327 doet en meer.
 keer mee op in plaats van 6, en sommige modellen bereiken de extra carrosserienetwerken van Ford (MS-CAN) en General Motors
 (SW-CAN).
 
-> Op een iPhone kan de versie uit TestFlight de **OBDLink MX+** gebruiken, maar dat is nog niet met een echte geprobeerd. De **OBDLink LX werkt in Caruspex niet met een iPhone**, omdat hij klassieke Bluetooth gebruikt. De OBDLink CX gebruikt Bluetooth LE.
+> Op een iPhone kan de versie uit TestFlight de **OBDLink MX+** gebruiken. De **OBDLink LX werkt in Caruspex niet met een iPhone**, omdat hij klassieke Bluetooth gebruikt. De OBDLink CX gebruikt Bluetooth LE.
 
 ## Wat niet werkt
 

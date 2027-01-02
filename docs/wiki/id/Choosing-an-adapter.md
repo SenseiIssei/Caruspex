@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # Memilih adaptor
 
 Adaptor adalah colokan di antara soket diagnosis mobil dan komputer atau ponselmu. Mana yang cocok tergantung pada
@@ -43,7 +43,7 @@ membandingkan apa yang *dilaporkan* adaptor dengan bagaimana ia *berperilaku*. C
 Adaptor OBDLink punya chip STN yang mengenal semua yang bisa dilakukan ELM327 dan lebih banyak lagi. Dengannya Caruspex meminta sampai 24 nilai langsung
 sekaligus, bukan 6, dan beberapa model menjangkau jaringan bodi tambahan milik Ford (MS-CAN) dan General Motors (SW-CAN).
 
-> Di iPhone, versi dari TestFlight bisa memakai **OBDLink MX+**, tetapi belum dicoba dengan yang asli. **OBDLink LX tidak jalan dengan iPhone di Caruspex**, karena memakai Bluetooth klasik. OBDLink CX memakai Bluetooth LE.
+> Di iPhone, versi dari TestFlight bisa memakai **OBDLink MX+**. **OBDLink LX tidak jalan dengan iPhone di Caruspex**, karena memakai Bluetooth klasik. OBDLink CX memakai Bluetooth LE.
 
 ## Yang tidak jalan
 

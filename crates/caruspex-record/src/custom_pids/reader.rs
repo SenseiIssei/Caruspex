@@ -92,10 +92,6 @@ pub struct CustomReading {
     /// Not worked out on purpose, because one of its sources must not be
     /// read. Set by the caller, who knows which; `error` says why.
     pub withheld: bool,
-    /// Pre-calibration reading when the equation uses a named `INTERP` table
-    /// from `lookup_tables`, so calibration collectors never feed a curve back
-    /// into new observations.
-    pub uncalibrated: Option<f64>,
     /// It shows a setting of the car in the garage or works with one, see
     /// [`Sources::from_garage`](super::Sources::from_garage). Set by the
     /// caller, who knows the whole list.
@@ -1013,36 +1009,6 @@ impl<'a> CustomPidReader<'a> {
         take(result, pid, out)
     }
 
-    /// Evaluates the equation with pass-through `INTERP` tables so callers
-    /// that collect calibration data always get the raw pre-curve reading.
-    fn uncalibrated_for(
-        &mut self,
-        pid: &CustomPid,
-        answer: &Answer,
-        values: &dyn EquationValues,
-        now_secs: f64,
-    ) -> Option<f64> {
-        if self.lookup_tables.is_empty() || !pid.equation.to_ascii_uppercase().contains("INTERP(") {
-            return None;
-        }
-        let Ok(data) = answer else {
-            return None;
-        };
-        if says_nothing(data) {
-            return None;
-        }
-        let resolved = self.resolved(pid);
-        let eq = self.equation(&resolved.equation);
-        let passthrough = self.lookup_tables.passthrough();
-        match eq.value_with_tables(data, values, None, resolved.key, now_secs, &passthrough) {
-            Ok(EquationValue::Number(v)) if v.is_finite() => Some(v),
-            Ok(EquationValue::Text {
-                number: Some(v), ..
-            }) if v.is_finite() => Some(v),
-            _ => None,
-        }
-    }
-
     /// One value, the simple way. A value that needs the extended session
     /// is not read here, see [`Self::read_all_with`].
     pub fn read(&mut self, pid: &CustomPid) -> Result<LiveValue, String> {
@@ -1295,7 +1261,6 @@ impl<'a> CustomPidReader<'a> {
                     state.as_deref_mut(),
                     now_secs,
                 );
-                reading.uncalibrated = self.uncalibrated_for(pid, answer, &NoValues, now_secs);
                 reading.answered = answer.is_ok();
                 reading.session = result.is_ok() && in_session && pid.session != 0;
                 reading.settle(result);
@@ -1691,7 +1656,6 @@ impl CustomPidReader<'_> {
                                 && standard.get(&n).copied().flatten().is_some()
                         })
                 });
-                let mut uncal = None;
                 let result = match kind {
                     Later::Monitored(frames) => {
                         let r = self.decode_monitored(&pids[i], frames, &mut value);
@@ -1701,7 +1665,6 @@ impl CustomPidReader<'_> {
                     Later::Answer(answer, session) => {
                         answered |= answer.is_ok();
                         in_session = *session && pids[i].session != 0;
-                        uncal = self.uncalibrated_for(&pids[i], answer, &values, now_secs);
                         self.decode_with(
                             &pids[i],
                             answer,
@@ -1726,7 +1689,6 @@ impl CustomPidReader<'_> {
                 };
                 let reading = &mut out[i];
                 reading.value = value;
-                reading.uncalibrated = uncal;
                 reading.answered = answered;
                 reading.session = result.is_ok() && in_session;
                 reading.settle(result);

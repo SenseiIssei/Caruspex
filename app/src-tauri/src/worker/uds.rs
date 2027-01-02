@@ -1,7 +1,9 @@
 // Control units over UDS: the scan of every unit the family knows (also on
 // the MS-CAN and SW-CAN of an OBDLink) and clearing a single unit.
 use std::sync::atomic::Ordering;
+use std::time::Duration;
 
+use caruspex_advice::connect_help::LinkKind;
 use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
@@ -15,7 +17,7 @@ use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
 use caruspex_protocols::functions::Way;
 use caruspex_protocols::{
-    Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
+    Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey, unit_times,
 };
 use caruspex_vehicles::catalog::{
     self, VehicleGeneration, code_brand, match_vin, vin_never_over_can,
@@ -34,6 +36,13 @@ use caruspex_analysis::used_car::UnitFault;
 
 /// The engine unit on 11 bit CAN.
 const ENGINE: u32 = 0x7E0;
+
+/// The measurement of a silence gives up after this.
+const LONGEST_SILENCE: Duration = Duration::from_secs(10);
+/// A unit that answers this soon after a request to all units is not silent.
+const AT_ONCE: Duration = Duration::from_millis(1500);
+/// So many units are measured, each takes some seconds.
+const MEASURED_UNITS: usize = 3;
 
 /// What a control unit is told apart by.
 pub(super) fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
@@ -333,6 +342,56 @@ impl Worker {
         }
     }
 
+    /// How fast this unit answers and how long it says nothing after a request
+    /// to all units, for the details of the unit. Takes as long as the silence,
+    /// so only for one that did not answer at first.
+    fn measure_unit(&mut self, def: &EcuDefinition) {
+        self.elm.send("0100", 1000);
+        let cancel = self.cancel.clone();
+        let is_cancelled = move || cancel.load(Ordering::SeqCst);
+        let Some(times) = unit_times(&mut self.elm, def, LONGEST_SILENCE, &is_cancelled) else {
+            return;
+        };
+        let silent = if times.silent < AT_ONCE {
+            Some(Duration::ZERO)
+        } else {
+            // Over a slow adapter the first question may come too late to tell.
+            (times.ignored >= usize::from(silence::MISSES)).then_some(times.silent)
+        };
+        let (request, response) = def.ids();
+        self.emit(
+            "uds_unit_times",
+            json!({
+                "request": request,
+                "response": response,
+                "answerMs": times.answer_ms,
+                "silentMs": silent.map(|t| t.as_millis() as u64),
+            }),
+        );
+    }
+
+    /// Measures these units of the list, `asked` questions into the scan.
+    fn measure_units(&mut self, list: &[EcuDefinition], units: &[usize], asked: usize) {
+        for (at, &index) in units.iter().enumerate() {
+            // Without an adapter every question takes its full time.
+            if self.cancelled() || self.elm.silent() || self.elm.link_lost() {
+                break;
+            }
+            let def = &list[index];
+            self.emit(
+                "uds_scan_progress",
+                json!({
+                    "name": def.name,
+                    "index": asked + at,
+                    "total": asked + units.len(),
+                    "request": def.ids().0,
+                    "kind": def.kind as i32,
+                }),
+            );
+            self.measure_unit(def);
+        }
+    }
+
     /// The address list of the brand the car turns out to be, "" when it has
     /// none or tells nothing. The page asks for it while it does not know the
     /// brand itself, as in the first seconds after connecting.
@@ -580,6 +639,8 @@ impl Worker {
         // behind its end, after one wait for all of them. Nothing goes to all
         // units in between, that would start the silence again.
         let mut silent: Vec<usize> = Vec::new();
+        // Those of them that answered then.
+        let mut late: Vec<usize> = Vec::new();
         let mut turn = 0;
         // The units before UDS: how many of them were asked so far, and what
         // the search left out on their account.
@@ -740,6 +801,9 @@ impl Worker {
                 with_faults += 1;
             }
             self.unit_found(&uds_row(ecu, bus));
+            if again {
+                late.push(index);
+            }
             // The first answer of an Opel, a Jeep or a newer Volvo tells where
             // the others are.
             let mut more = more_units_of_these_electrics(&ecu.definition);
@@ -857,6 +921,13 @@ impl Worker {
         if !over {
             self.back_to_high_speed();
             self.take_unit_vin(&told);
+            // The scan is complete here. Cancel only ends the measurement, which
+            // comes last because it sends requests to all units again. A
+            // recording holds no answers to these questions.
+            if self.facts.kind != LinkKind::Replay && self.elm.stn_bus() == StnBus::HighSpeed {
+                late.truncate(MEASURED_UNITS);
+                self.measure_units(&list, &late, turn);
+            }
         }
         // Nothing found and the adapter to blame: "no unit answered" would
         // put it on the car (issue 137).

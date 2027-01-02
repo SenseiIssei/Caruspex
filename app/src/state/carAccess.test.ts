@@ -78,7 +78,10 @@ describe("values of the active vehicle", () => {
   });
 
   it("keeps the settings of cars from being read directly by their consumers", () => {
-    const storage = new Set(["state/carAccess.ts", "state/garage.ts"]);
+    // The Garage keeps its cars in garage.ts; garageBackup.ts is the part of
+    // that storage, split out to load later, that exports, restores and merges
+    // the stored fields of any car, including those coming from a backup file.
+    const storage = new Set(["state/carAccess.ts", "state/garage.ts", "state/garageBackup.ts"]);
     const direct = /\??\.(tankLitres|tankSizeSource|engineFuel|displacementLitres|fuelSource|lookupTables|xrayModel|xrayModelTurned|dedicatedAdapters)\b/;
     const found: string[] = [];
     const sources = import.meta.glob<string>("/src/**/*.{ts,tsx}", { query: "?raw", import: "default", eager: true });
