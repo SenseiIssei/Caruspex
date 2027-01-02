@@ -2544,6 +2544,36 @@ fn baro_and_references_to_other_values_are_computed_after_the_round() {
     );
 }
 
+/// A Mode 22 value without a header that needs the extended session is not
+/// read: entering the session needs the address of one control unit, and a
+/// value without a header names none. So it never reaches the session
+/// request, which applies the broadcast order as well.
+#[test]
+fn session_value_without_header_is_not_read_without_an_address() {
+    use caruspex_record::ExtendedSessions;
+    let _lang = language(Language::English);
+    let value = CustomPid {
+        name: "Level".into(),
+        request: "221001".into(),
+        equation: "A".into(),
+        session: 3,
+        ..CustomPid::default()
+    };
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    assert!(car.elm.set_headers(true));
+    car.set_frames("7DF|1003", &["7E8025003", "7E9025003"]);
+    car.set_frames("7DF|221001", &["7E90462100128", "7E80462100164"]);
+    let mut sessions = ExtendedSessions::new();
+    car.clear_sent();
+    let readings = CustomPidReader::new(&mut car.elm)
+        .read_all_with(std::slice::from_ref(&value), Some(&mut sessions));
+    assert!(!readings[0].ok, "{readings:?}");
+    assert_eq!(readings[0].error, "Invalid address.", "{readings:?}");
+    assert_eq!(car.count("221001"), 0);
+    assert_eq!(car.count("1003"), 0);
+}
+
 #[test]
 fn lookup_dynamic_bounds_and_brace_bits_accept_cross_pid_references() {
     let _lang = language(Language::English);
@@ -3760,7 +3790,6 @@ fn custom_value_without_header_without_engine_or_with_ff() {
     let mut car = ScriptCar::new();
     assert!(car.connected);
     assert!(car.elm.set_headers(true));
-    let mut reader = CustomPidReader::new(&mut car.elm);
 
     // 7EA: 40 km/h, 7E9: 50 km/h, no engine.
     for frames in [
@@ -3768,7 +3797,11 @@ fn custom_value_without_header_without_engine_or_with_ff() {
         ["7E903410D32", "7EA03410D28"],
     ] {
         car.set_frames("7DF|010D", &frames);
-        assert_eq!(reader.read(&speed).expect("speed reads").value, 50.0);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&speed)
+            .expect("speed reads")
+            .value;
+        assert_eq!(value, 50.0);
     }
 
     // The engine answers FF, the transmission 40 km/h.
@@ -3777,6 +3810,10 @@ fn custom_value_without_header_without_engine_or_with_ff() {
         ["7E903410D28", "7E803410DFF"],
     ] {
         car.set_frames("7DF|010D", &frames);
-        assert_eq!(reader.read(&speed).expect("speed reads").value, 40.0);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&speed)
+            .expect("speed reads")
+            .value;
+        assert_eq!(value, 40.0);
     }
 }

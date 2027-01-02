@@ -704,6 +704,12 @@ impl<'a> CustomPidReader<'a> {
     /// control unit, as before.
     fn ask_broadcast(&mut self, request: &[u8]) -> Answer {
         let positives = self.uds.request_all(request, REQUEST_TIMEOUT_MS)?;
+        Ok(Self::broadcast_answer(request, &positives))
+    }
+
+    /// The positive answer of a broadcast reply that the standard reader
+    /// takes (see the method above).
+    fn broadcast_answer(request: &[u8], positives: &[(String, Vec<u8>)]) -> Vec<u8> {
         let echo = &request[1..];
         let mut result = ElmResult::default();
         // Which positive answer each message is.
@@ -721,9 +727,9 @@ impl<'a> CustomPidReader<'a> {
         let Some(&i) = broadcast_answer_order(&result).first() else {
             // No answer matches the request: the first one, as before, and
             // the check after the request reports the mismatch.
-            return Ok(positives[0].1.clone());
+            return positives[0].1.clone();
         };
-        Ok(positives[answers[i]].1.clone())
+        positives[answers[i]].1.clone()
     }
 
     /// Whether a value names no header and its request goes to the broadcast
@@ -806,6 +812,7 @@ impl<'a> CustomPidReader<'a> {
     /// The same in the extended session: only the requests the allow list of
     /// [`Uds::session_request`] knows (22 here) go out.
     fn ask_session(&mut self, pid: &CustomPid) -> Result<Vec<u8>, UdsRefusal> {
+        let broadcast = self.broadcast_without_header(pid);
         let resolved = self.resolved(pid);
         let pid = &resolved;
         let refused = |message: String| UdsRefusal { nrc: None, message };
@@ -818,7 +825,12 @@ impl<'a> CustomPidReader<'a> {
             }
         };
         self.address(pid).map_err(refused)?;
-        let response = self.uds.session_request(&request, REQUEST_TIMEOUT_MS)?;
+        let response = if broadcast {
+            let positives = self.uds.session_request_all(&request, REQUEST_TIMEOUT_MS)?;
+            Self::broadcast_answer(&request, &positives)
+        } else {
+            self.uds.session_request(&request, REQUEST_TIMEOUT_MS)?
+        };
         let echo = request.len() - 1;
         if response.len() < echo || response[..echo] != request[1..] {
             return Err(refused(

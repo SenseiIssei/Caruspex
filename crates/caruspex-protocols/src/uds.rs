@@ -1447,6 +1447,39 @@ impl<'a> Uds<'a> {
         }
     }
 
+    /// Like [`Uds::session_request`], but every positive answer of the reply,
+    /// each with the id of the control unit that sent it (empty while
+    /// headers are off), in the order the reply has them. With extended
+    /// addressing the one answer comes back alone.
+    pub fn session_request_all(
+        &mut self,
+        bytes: &[u8],
+        timeout_ms: u64,
+    ) -> Result<Vec<(String, Vec<u8>)>, UdsRefusal> {
+        if !session_request_allowed(bytes) {
+            return Err(UdsRefusal {
+                nrc: None,
+                message: l(
+                    "Dieser Dienst ist beim Lesen in der erweiterten Sitzung gesperrt.",
+                    "This service is blocked while reading in the extended session.",
+                )
+                .to_string(),
+            });
+        }
+        let ex = self.exchange_with(bytes, timeout_ms, true);
+        if !ex.positive {
+            return Err(UdsRefusal {
+                nrc: ex.nrc,
+                message: ex.error,
+            });
+        }
+        if ex.positives.is_empty() {
+            // Extended addressing: the one answer of the addressed unit.
+            return Ok(vec![(String::new(), ex.data)]);
+        }
+        Ok(ex.positives)
+    }
+
     /// 3E 00. True if the selected ECU answered.
     pub fn tester_present(&mut self) -> bool {
         // Any answer counts, a refusal too: then the ECU is there but does not
