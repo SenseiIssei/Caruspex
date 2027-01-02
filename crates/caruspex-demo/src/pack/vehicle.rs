@@ -948,7 +948,7 @@ impl PackRuntime {
                     return;
                 };
                 if let Some(i) = self.unit_index(&unit) {
-                    self.units[i].delay_ms = m.clamp(0.0, 60_000.0);
+                    self.units[i].delay_ms = m.clamp(0.0, super::load::MAX_DELAY_MS);
                 }
             }
             Action::SetSignal { signal, value } => {
@@ -3955,5 +3955,48 @@ mod event_formula_tests {
                 bp.id
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod delay_cap_tests {
+    use super::*;
+    use crate::pack::Protocol;
+    use crate::pack::load::parse_pack;
+
+    fn reply_delay(json: &str, t: f64) -> f64 {
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(t);
+        let replies = rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x01, 0x00], t);
+        assert!(!replies.is_empty(), "no reply");
+        replies[0].delay_ms
+    }
+
+    const UNIT: &str = r#""units":[{"name":"ECM","request_header":"7E0","response_header":"7E8","mode01":{"supported":["00"],"values":{"00":{"bytes":"BE1FA813"}}}}]"#;
+
+    #[test]
+    fn delay_above_60_seconds_is_kept_up_to_one_hour() {
+        let fixed = format!(
+            r#"{{"format":1,"id":"delay-fixed","protocol":"6","signals":{{}},
+            "events":[{{"at_s":0.1,"delay":{{"unit":"ECM","ms":120000}}}}],{UNIT}}}"#
+        );
+        let before = reply_delay(&fixed, 0.0);
+        let after = reply_delay(&fixed, 0.2);
+        assert!(
+            (after - before - 120_000.0).abs() < 1.0,
+            "fixed delay before {before} after {after}"
+        );
+
+        let formula = format!(
+            r#"{{"format":1,"id":"delay-formula","protocol":"6","signals":{{}},
+            "events":[{{"at_s":0.1,"delay":{{"unit":"ECM","ms":"7200000"}}}}],{UNIT}}}"#
+        );
+        let before = reply_delay(&formula, 0.0);
+        let after = reply_delay(&formula, 0.2);
+        assert!(
+            (after - before - 3_600_000.0).abs() < 1.0,
+            "formula delay before {before} after {after}"
+        );
     }
 }

@@ -150,19 +150,48 @@ fn kind(v: &Value) -> &'static str {
     }
 }
 
+/// Largest note, in bytes. The same limit as equation texts.
+const MAX_NOTE_BYTES: usize = 1024;
+
+fn check_note(value: &Value, path: &str, p: &mut Problems) {
+    let Some(text) = value.as_str() else {
+        p.repairable(
+            path,
+            format!("\"note\" must be a string, found {}", kind(value)),
+            "ignore the field",
+        );
+        return;
+    };
+    if text.len() > MAX_NOTE_BYTES {
+        p.repairable(
+            path,
+            format!(
+                "\"note\" must not be longer than {MAX_NOTE_BYTES} bytes, found {}",
+                text.len()
+            ),
+            "ignore the field",
+        );
+    }
+}
+
+fn reject_note_in_map(key: &str, path: &str, what: &str, p: &mut Problems) -> bool {
+    if key != "note" {
+        return false;
+    }
+    p.fatal(
+        path,
+        format!("\"note\" belongs inside a {what} definition, not directly in the {what}s map"),
+    );
+    true
+}
+
 /// Reports keys that the schema does not know. They are ignored.
 fn known_keys(map: &Map<String, Value>, allowed: &[&str], path: &str, p: &mut Problems) {
     for (key, value) in map {
         // A "note" is a comment for people who read the pack. It is not
         // stored and changes nothing.
         if key == "note" {
-            if !value.is_string() {
-                p.repairable(
-                    &format!("{path}.note"),
-                    format!("\"note\" must be a string, found {}", kind(value)),
-                    "ignore the field",
-                );
-            }
+            check_note(value, &format!("{path}.note"), p);
             continue;
         }
         if !allowed.contains(&key.as_str()) {
@@ -3626,6 +3655,9 @@ fn parse_variants(
             if let Some(sm) = object(sigv, &spath, p) {
                 for (sname, sv) in sm {
                     let ipath = format!("{spath}.{sname}");
+                    if reject_note_in_map(sname, &ipath, "signal", p) {
+                        continue;
+                    }
                     if let Some(sig) = parse_signal(sv, &ipath, p) {
                         check_builtins(&sig, has_schedule, &ipath, p);
                         let mut srefs = Vec::new();
@@ -4039,7 +4071,7 @@ const EVENT_ACTIONS: &[&str] = &[
 ];
 
 /// Largest adapter delay an event may set, in milliseconds (one hour).
-const MAX_DELAY_MS: f64 = 3_600_000.0;
+pub(super) const MAX_DELAY_MS: f64 = 3_600_000.0;
 
 /// A seconds field of an event action: finite and not negative.
 fn event_seconds(map: &Map<String, Value>, key: &str, path: &str, p: &mut Problems) -> Option<f64> {
@@ -5897,6 +5929,9 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         match s.as_object() {
             Some(sm) => {
                 for (key, value) in sm {
+                    if reject_note_in_map(key, &format!("signals.{key}"), "signal", &mut p) {
+                        continue;
+                    }
                     let before = p.list.len();
                     match parse_signal(value, &format!("signals.{key}"), &mut p) {
                         Some(signal) => {
@@ -6127,6 +6162,9 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
     {
         for (cname, cval) in cmap {
             let cpath = format!("pack.curves.{cname}");
+            if reject_note_in_map(cname, &cpath, "curve", &mut p) {
+                continue;
+            }
             if let Some(cm) = object(cval, &cpath, &mut p) {
                 known_keys(cm, &["points", "interp"], &cpath, &mut p);
                 let Some(pts_val) = cm.get("points") else {
@@ -6950,6 +6988,72 @@ mod note_tests {
             "{found:?}"
         );
     }
+}
+
+#[test]
+fn note_in_the_middle_of_a_signals_or_curves_map_is_a_clear_error() {
+    let cases = [
+        (
+            r#"{"format":1,"id":"x","protocol":"6","units":[],
+                "signals":{"a":{"const":1},"note":"misplaced","b":{"const":2}}}"#,
+            "signals.note",
+            "signal",
+        ),
+        (
+            r#"{"format":1,"id":"x","protocol":"6","units":[],
+                "signals":{"a":{"const":1}},
+                "variants":{"v":{"signals":{"note":"misplaced","a":{"const":2}}}}}"#,
+            "variants.v.signals.note",
+            "signal",
+        ),
+        (
+            r#"{"format":1,"id":"x","protocol":"6","units":[],
+                "curves":{"c":{"points":[[0,0],[1,1]]},"note":"misplaced"}}"#,
+            "pack.curves.note",
+            "curve",
+        ),
+    ];
+    for (text, path, what) in cases {
+        let err = VehiclePack::from_json_with(text, false).expect_err("misplaced note");
+        let found = &err.problems;
+        assert!(
+            found.iter().any(|p| p.path == path
+                && p.message
+                    .contains(&format!("\"note\" belongs inside a {what} definition"))
+                && !p.message.contains("expected")),
+            "{path}: {found:?}"
+        );
+        assert!(
+            !found
+                .iter()
+                .any(|p| p.path == path && p.message.contains("must be")),
+            "{path}: {found:?}"
+        );
+    }
+}
+
+#[test]
+fn note_longer_than_1024_bytes_is_reported() {
+    let long = "n".repeat(1025);
+    let text = format!(
+        r#"{{"format":1,"id":"x","protocol":"6","units":[],
+            "signals":{{"a":{{"const":1,"note":"{long}"}}}}}}"#
+    );
+    let err = VehiclePack::from_json_with(&text, false).expect_err("long note");
+    assert!(
+        err.problems.iter().any(|p| p.path == "signals.a.note"
+            && p.message.contains("must not be longer than 1024 bytes")),
+        "{:?}",
+        err.problems
+    );
+    let ok = "n".repeat(1024);
+    let text = format!(
+        r#"{{"format":1,"id":"x","protocol":"6","units":[],
+            "signals":{{"a":{{"const":1,"note":"{ok}"}}}}}}"#
+    );
+    let loaded = VehiclePack::from_json_with(&text, false)
+        .unwrap_or_else(|e| panic!("1024 byte note refused: {e}"));
+    assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
 }
 
 #[cfg(test)]
