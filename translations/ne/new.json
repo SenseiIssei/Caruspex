@@ -1538,7 +1538,7 @@
 "caruspex::UpdateConsent|Caruspex kann beim Start und alle sechs Stunden bei GitHub nachsehen, ob es eine neue Version gibt. GitHub sieht dabei die IP-Adresse dieses Geräts und die Version von Caruspex, sonst nichts. In den Einstellungen lässt sich das jederzeit ändern.": "नयाँ भर्सन छ कि छैन भनेर Caruspex ले सुरु हुँदा र हरेक छ घण्टामा GitHub लाई सोध्न सक्छ। त्यति बेला GitHub ले यो डिभाइसको IP एड्रेस र Caruspex को भर्सन देख्छ, अरू केही होइन। सेटिङमा यो जुनसुकै बेला बदल्न सक्नुहुन्छ।",
 "caruspex::UpdateConsent|Ja, nach Updates suchen": "हो, अपडेट खोज्नुहोस्",
 "caruspex::UpdateConsent|Nach Updates suchen?": "अपडेट खोज्ने?",
-"caruspex::UpdateConsent|Nein": "होइन",
+"caruspex::UpdateConsent|Nein": "पर्दैन",
 "caruspex::UpdateDialog|%1 MB geladen": "%1 MB डाउनलोड भयो",
 "caruspex::UpdateDialog|%1 von %2 MB geladen": "%2 MB मध्ये %1 डाउनलोड भयो",
 "caruspex::UpdateDialog|Caruspex %1 ist da": "Caruspex %1 आयो",
