@@ -447,10 +447,18 @@ fn fast_forward_at_the_start_logs_until_the_end_and_jump_still_skips() {
         &["--pids", "0C", "--seconds", "7"],
     )
     .success();
-    let times: Vec<String> = r.rows().into_iter().map(|r| r[0].clone()).collect();
-    assert_eq!(
-        times,
-        vec!["0.000", "1.000", "4.500", "5.500", "6.500"],
-        "{r:#?}"
-    );
+    let plain_jump = scripted(
+        &mut Files::new("jump-without-fast-forward"),
+        r#"[
+          {"set_signal": {"name": "rpm", "value": 1000}},
+          {"at_s": 1.5, "jump": 3}
+        ]"#,
+        &["--pids", "0C", "--seconds", "7"],
+    )
+    .success();
+    assert_eq!(r.rows(), plain_jump.rows(), "{r:#?}\n{plain_jump:#?}");
+    for row in r.rows() {
+        let t: f64 = row[0].parse().unwrap();
+        assert!(!(t > 1.5 && t < 4.5), "{r:#?}");
+    }
 }
