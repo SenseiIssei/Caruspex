@@ -98,6 +98,7 @@
 .faults-check-icon { color: var(--accent); margin-top: 3px; }
 .faults-frame-row { display: flex; align-items: baseline; gap: 12px; padding: 2px 0; border-bottom: 1px solid var(--row-line); }
 .faults-frame-row:last-child { border-bottom: 0; }
+.faults-frame-row > .subtle { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 
 .faults-footer { line-height: 1.5; }
 

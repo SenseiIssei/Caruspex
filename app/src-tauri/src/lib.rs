@@ -17,7 +17,7 @@ mod crash;
 mod custom_pids;
 mod demo_choice;
 pub mod demo_config;
-pub mod demo_script;
+pub use caruspex_demo::demo_script;
 #[cfg(target_os = "linux")]
 mod first_window;
 mod fuel_prices;
@@ -402,6 +402,11 @@ pub fn run() {
             }
             #[cfg(target_os = "ios")]
             ios::set_app(handle.clone());
+            // The APK of the last update is installed or was not wanted.
+            #[cfg(target_os = "android")]
+            if let Some(folder) = commands::apk_folder(&handle) {
+                let _ = std::fs::remove_dir_all(folder);
+            }
             let (config_dir, data_dir) = match profile_dir() {
                 Some(dir) => (dir.join("config"), dir.join("data")),
                 None => (app.path().app_config_dir()?, app.path().data_dir()?),
@@ -623,6 +628,7 @@ pub fn run() {
             commands::bluetooth_access,
             commands::request_bluetooth_access,
             commands::open_app_settings,
+            commands::open_install_settings,
             commands::open_ble,
             commands::open_replay,
             commands::close_adapter,

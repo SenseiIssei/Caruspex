@@ -19,6 +19,8 @@ Caruspex použije seznam adres rozpoznané značky. Můžete také prohledat vš
 
 - **Jednotka, která neodpovídá**, možná prostě není v autě namontovaná, nebo spí. Některé jednotky po dotazu na všechny jednotky
   zhruba pět sekund mlčí. Pokud nějaká, která by tam měla být, chybí, Caruspex počká a zeptá se jí ještě jednou.
+- **Doba odpovědi a mlčení**: když jednotka odpověděla až na opakovaný dotaz, mohou její podrobnosti ukazovat, jak dlouho mlčela a
+  jak rychle odpovídá, včetně času, který potřebuje adaptér. Toto mlčení není závada.
 - **Jednotka, která odmítne**, se zobrazí jako "nelze přečíst", nikdy jako "žádné závady". Výsledek vyjmenuje jednotky, které se nepodařilo přečíst.
 - **Když se během skenu přeruší spojení**, jednotky po tomto místě se zobrazí jako "nedotázáno", ne jako "nenamontováno".
 - **Auta bez CAN** často dovolí adaptéru ELM327 dosáhnout jen k motoru. Závady motoru, živé hodnoty a připravenost tam fungují i tak.

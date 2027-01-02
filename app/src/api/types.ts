@@ -1635,7 +1635,8 @@ export interface BluetoothAccess {
 export interface UpdateInfo {
   version: string;
   // The release page, or where this copy gets its update by hand when
-  // canInstall is false: the download page, the dmg, the APK, TestFlight.
+  // canInstall is false: the download page, the dmg, TestFlight. On Android
+  // always the APK.
   url: string;
   // The change list in the interface language (German or English part).
   notes: string;
@@ -1647,7 +1648,9 @@ export interface UpdateInfo {
 
 // What install_update did: "quit" (the app ends, the new version starts) or
 // "page" (this copy cannot be replaced, the download is open in the browser).
-export type UpdateOutcome = "quit" | "page";
+// Android: "asked" (its installer is open and asks) or "notAllowed" (Caruspex
+// may not open it yet, nothing was loaded).
+export type UpdateOutcome = "quit" | "page" | "asked" | "notAllowed";
 
 export interface FileFilter {
   name: string;

@@ -76,7 +76,7 @@
 .stat-tile.clickable { cursor: pointer; }
 .stat-tile.clickable:hover { background: var(--surface-high); }
 .stat-tile-top { display: flex; align-items: center; gap: 8px; }
-.stat-tile-caption { flex: 1 1 auto; color: var(--text-muted); font-size: var(--text-small); font-weight: 600; min-width: 0; }
+.stat-tile-caption { flex: 1 1 auto; color: var(--text-muted); font-size: var(--text-small); font-weight: 600; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .stat-tile-value { display: flex; align-items: baseline; gap: 6px; }
 .stat-tile-number { font-family: var(--font-display); font-size: var(--text-number); font-weight: 700; }
 .stat-tile-scale { height: 3px; margin-top: auto; border-radius: 2px; background: var(--track); overflow: hidden; }

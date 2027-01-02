@@ -38,8 +38,8 @@ shows the preset and the timing settings and offers:
 | `--demo-app-processing real\|encoded\|zero` | measured, fixed or no time for processing in the app |
 | `--demo-idle paced\|skip` | wait out idle time, or move straight to the next event |
 | `--demo-start-date <date>` | the calendar date of run time 0 |
-| `--demo-script <file>` | run harness commands at given run times (only the app) |
-| `--demo-record-costs <file>` | write what the app takes for its work, for `--demo-cost-profile` (only the app) |
+| `--demo-script <file>` | run harness commands at given run times |
+| `--demo-record-costs <file>` | write the measured processing times to a file, with real processing, for `--demo-cost-profile` |
 | `--demo-log-scheduling` | write the scheduling log of the simulator |
 | `--demo-debug-clock-events` | send every event of the clock, to find out why it misbehaves; a lot of data |
 | `--replay-pacing realtime\|fast` | the starting playback of a recording |
@@ -53,6 +53,8 @@ or scripted. Otherwise it stands still, so an app that nobody uses keeps no core
 second, however fast run time goes, and asks for the state of the clock five times a second. Events of the clock and of a
 script (`<script>.events.jsonl`) come only with `--demo-debug-clock-events` or `"debug_clock_events": true` in the startup
 configuration file.
+
+The command line tool runs the same harness scripts with `caruspex_cli log --demo-clock --demo-script <file>` and records costs with `--demo-record-costs <file>`. It has no window and rejects script commands that control the time control panel. If a script command fails, the command line tool stops with an error. A fast forward in the command line tool polls and writes every log line on its way, as in the app; a jump skips the polls in between.
 
 A pause takes effect at once, or when the running check has ended. A fast forward, a jump and a step move a
 paused clock, and it is paused again afterwards.

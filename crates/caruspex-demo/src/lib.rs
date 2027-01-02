@@ -61,6 +61,8 @@ pub mod a2;
 mod adapter;
 pub mod bmw;
 mod codec;
+pub mod cost_recorder;
+pub mod demo_script;
 pub mod pack;
 mod route;
 pub mod run_clock;
@@ -386,6 +388,11 @@ impl DemoTransport {
         self.d.set_signal_override(signal, value);
     }
 
+    /// Whether `set_signal_override` can change signals: only for a vehicle pack.
+    pub fn accepts_signal_overrides(&self) -> bool {
+        self.d.pack.is_some()
+    }
+
     pub fn prepare_reconnect(&mut self) {
         self.pending_delivery_ns = None;
         self.pending_latency_ms = 0.0;
@@ -683,6 +690,14 @@ impl SharedDemoTransport {
             .set_signal_override(signal, value);
     }
 
+    /// Whether `set_signal_override` can change signals: only for a vehicle pack.
+    pub fn accepts_signal_overrides(&self) -> bool {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .accepts_signal_overrides()
+    }
+
     pub fn prepare_reconnect(&self) {
         self.0
             .lock()
@@ -737,5 +752,52 @@ impl Transport for SharedDemoTransport {
 
     fn name(&self) -> String {
         self.0.lock().unwrap_or_else(|e| e.into_inner()).name()
+    }
+}
+
+#[cfg(test)]
+mod retained_transport_tests {
+    use super::*;
+    use caruspex_link::transport::RetainedTransport;
+
+    fn retained(vehicle: DemoVehicle) -> RetainedTransport {
+        RetainedTransport::new(Box::new(DemoTransport::new(DemoOptions {
+            vehicle,
+            latency_scale: 0.0,
+            ..DemoOptions::default()
+        })))
+    }
+
+    #[test]
+    fn retained_transport_reports_the_demo_car_only_behind_every_clone() {
+        let first = retained(DemoVehicle::Car);
+        assert!(first.is_demo_car());
+        assert!(first.clone().is_demo_car());
+
+        let truck = retained(DemoVehicle::Truck);
+        assert!(!truck.is_demo_car());
+        assert!(!truck.clone().is_demo_car());
+
+        let tcp = RetainedTransport::new(Box::new(caruspex_link::TcpTransport::new()));
+        assert!(!tcp.is_demo_car());
+        assert!(!tcp.clone().is_demo_car());
+    }
+
+    #[test]
+    fn retained_transport_clones_share_the_demo_exchange() {
+        let mut direct = DemoTransport::new(DemoOptions {
+            latency_scale: 0.0,
+            ..DemoOptions::default()
+        });
+        assert!(direct.write(b"ATI\r"));
+        let expected = direct.read(1000);
+        assert!(!expected.is_empty());
+
+        let mut first = retained(DemoVehicle::Car);
+        let mut second = first.clone();
+        assert_eq!(first.name(), direct.name());
+        assert!(first.write(b"ATI\r"));
+        assert_eq!(second.read(1000), expected);
+        assert_eq!(first.name(), second.name());
     }
 }

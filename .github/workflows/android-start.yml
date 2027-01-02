@@ -96,39 +96,56 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           (yes || true) | sdkmanager --install emulator platform-tools "$IMAGE" >/dev/null
           echo no | avdmanager create avd --name start --package "$IMAGE" --device pixel_5
-          nohup emulator -avd start -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
-            -feature -Vulkan -memory 3072 > emulator.log 2>&1 &
-          timeout 120 adb wait-for-device || { cat emulator.log; exit 1; }
+          cat > emulator.sh <<'END'
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd start -no-window -no-audio -no-boot-anim -no-snapshot \
+            -wipe-data -gpu swiftshader_indirect -feature -Vulkan -memory 3072 >> emulator.log 2>&1 &
+          timeout 120 adb wait-for-device || exit 1
           for _ in $(seq 120); do
-            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
             sleep 3
           done
-          [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]
+          exit 1
+          END
+          bash emulator.sh || { cat emulator.log; exit 1; }
 
       - name: First start
-        timeout-minutes: 8
+        timeout-minutes: 18
         run: |
-          adb install caruspex-x86_64.apk
-          # Does not always work there, and then it does not matter.
-          adb logcat -c || true
-          adb shell monkey -p dev.senseiissei.caruspex -c android.intent.category.LAUNCHER 1
-          sleep 45
           # Under load adb sometimes hangs up.
           again() { for _ in 1 2 3 4 5; do timeout 30 "$@" && return; sleep 5; done; return 1; }
-          again adb logcat -d > logcat.txt
-          again adb shell screencap -p /data/local/tmp/first-start.png
-          again adb pull /data/local/tmp/first-start.png first-start.png
-          timeout 30 adb shell dumpsys meminfo dev.senseiissei.caruspex | sed -n 1,40p
-          if grep -E 'UnsatisfiedLinkError|CANNOT LINK|AndroidRuntime: Process: dev.senseiissei.caruspex|>>> dev.senseiissei.caruspex' logcat.txt; then
-            echo "::error::The app did not start." >&2
-            exit 1
+          first_start() {
+            timeout 120 adb install caruspex-x86_64.apk || return 1
+            # Does not always work there, and then it does not matter.
+            timeout 30 adb logcat -c || true
+            timeout 60 adb shell monkey -p dev.senseiissei.caruspex -c android.intent.category.LAUNCHER 1 || return 1
+            sleep 45
+            again adb logcat -d > logcat.txt || return 1
+            again adb shell screencap -p /data/local/tmp/first-start.png || return 1
+            again adb pull /data/local/tmp/first-start.png first-start.png || return 1
+            timeout 30 adb shell dumpsys meminfo dev.senseiissei.caruspex | sed -n 1,40p
+            if grep -E 'UnsatisfiedLinkError|CANNOT LINK|AndroidRuntime: Process: dev.senseiissei.caruspex|>>> dev.senseiissei.caruspex' logcat.txt; then
+              echo "::error::The app did not start." >&2
+              return 1
+            fi
+            again adb shell pidof dev.senseiissei.caruspex
+          }
+          if ! first_start; then
+            # The emulator itself crashes now and then while it draws. Only then
+            # once more: an app that is gone in a running one is a real failure.
+            if pgrep -f qemu-system >/dev/null; then exit 1; fi
+            echo "::warning::The emulator has ended by itself, once more with a new one."
+            bash emulator.sh
+            first_start
           fi
-          again adb shell pidof dev.senseiissei.caruspex
 
       - name: The emulator, when it went wrong
         if: failure()
         run: |
           timeout 10 adb devices || true
+          # What ended the app often comes after the first log.
+          timeout 60 adb logcat -d -b main,system,crash,events > logcat-late.txt || true
+          grep -aE 'am_(proc_died|kill|crash|anr)|Fatal signal|FATAL EXCEPTION|WATCHDOG|lowmemorykiller: Kill' logcat-late.txt | tail -40 || true
           pgrep -af qemu || echo "The emulator has ended."
           free -m
           sudo dmesg | tail -5
@@ -141,6 +158,7 @@ jobs:
           path: |
             first-start.png
             logcat.txt
+            logcat-late.txt
             emulator.log
           if-no-files-found: ignore
           retention-days: 7

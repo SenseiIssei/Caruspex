@@ -12,7 +12,7 @@ A new version lights a button in the title bar and never interrupts you.
 |---|---|
 | Windows, AppImage, macOS | one click in the app, or by itself if you switch that on |
 | .deb | the app shows that a newer version exists and opens the releases page |
-| Android | the app shows that there is a new version and the browser downloads the APK; open it to install |
+| Android | the app downloads the APK and Android asks whether to install it; without the permission for that the browser downloads it |
 | iPhone test version | the app shows it and opens TestFlight |
 
 An update is only installed when its signature matches one of **two public keys built into the app**: the release key, or a
