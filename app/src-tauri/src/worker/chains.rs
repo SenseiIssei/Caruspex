@@ -312,14 +312,16 @@ pub(super) enum Came<'a> {
 type Trace = Vec<[ChainValue; 2]>;
 
 /// What the car gave, as a chain takes it. A text value, such as the status
-/// text of [0103], enters as the text shown to the user, without a number, so
-/// arithmetic on it is invalid.
+/// text of [0103], enters like a `LABEL`: the text shown to the user, and the
+/// status number the car sent. Comparisons such as `INPUT() eq 2` and
+/// arithmetic use that number, whatever the language of the text.
 fn carried(value: &LiveValue) -> Option<EquationValue> {
     if !value.text.is_empty() {
+        let number = Some(value.value).filter(|v| v.is_finite());
         Some(EquationValue::Text {
             text: value.text.clone(),
-            number: None,
-            from_label: false,
+            number,
+            from_label: number.is_some(),
         })
     } else {
         Some(value.value)

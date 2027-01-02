@@ -53,7 +53,6 @@ vi.mock("../../state/ownValues", async (original) => {
 import { call } from "../../api";
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { createManualCar, findCar, garageStore, setOwnValues } from "../../state/garage";
-import { isTextChainTarget } from "../../state/chainEditing";
 import { cleanOwnValues } from "../../state/ownValues";
 import { carValue } from "../../state/carAccess";
 import { ChainsTab } from "./ChainsTab";
@@ -178,27 +177,19 @@ describe("ChainsTab text-valued standard PIDs", () => {
     }) as typeof call);
   });
 
-  it("uses the first value of each standard PID, as the worker does", () => {
-    for (const key of ["pid:0103", "pid:03", "pid:3"]) expect(isTextChainTarget(key, table)).toBe(true);
-    expect(isTextChainTarget("pid:01Ab", [info(0xab, "Text", true)])).toBe(true);
-    for (const key of ["pid:012F", "pid:0142", "pid:0203", "pid:003", "spn:3", "val:pid:0103"]) {
-      expect(isTextChainTarget(key, table)).toBe(false);
-    }
-  });
-
-  it("refuses to choose a text-valued standard PID and says why", async () => {
+  it("chooses a text-valued standard PID such as [0103] and saves a stage on it", async () => {
     render();
     await settle();
     expect(warnings()).toBe(0);
     await choose("pid:0103");
-    expect(target().props.value).toBe("pid:012F");
-    expect(input().props.value).toBe("pid:0103");
-    expect(warnings()).toBe(1);
-    expect(saved()).toEqual({});
+    expect(target().props.value).toBe("pid:0103");
+    expect(warnings()).toBe(0);
+    await addStage();
+    expect(saved()["pid:0103"]?.map((s) => s.formula)).toEqual(["8"]);
 
     await choose("pid:03");
-    expect(target().props.value).toBe("pid:012F");
-    expect(warnings()).toBe(1);
+    expect(target().props.value).toBe("pid:03");
+    expect(warnings()).toBe(0);
 
     await choose("pid:0142");
     expect(target().props.value).toBe("pid:0142");
@@ -207,46 +198,52 @@ describe("ChainsTab text-valued standard PIDs", () => {
     expect(saved()["pid:0142"]?.map((s) => s.formula)).toEqual(["8"]);
   });
 
-  it("refuses a text-valued standard PID before the PID table has loaded", async () => {
+  it("chooses a text-valued standard PID before the PID table has loaded", async () => {
     render();
     // Choose before running any further render with the loaded table.
     await choose("pid:0103");
-    expect(target().props.value).toBe("pid:012F");
-    expect(warnings()).toBe(1);
+    expect(target().props.value).toBe("pid:0103");
+    expect(warnings()).toBe(0);
+    await addStage();
+    expect(saved()["pid:0103"]?.map((s) => s.formula)).toEqual(["8"]);
   });
 
-  it("keeps a saved chain on a text-valued standard PID and shows the same sentence", async () => {
+  it("keeps a saved chain on a text-valued standard PID and lets the user change it", async () => {
     setOwnValues(id, { ...none, chains: { "pid:0103": [stage("a"), stage("b")] } });
-    const before = structuredClone(garageStore.get());
     render();
     await settle();
-    expect(warnings()).toBe(1);
+    expect(warnings()).toBe(0);
     expect(textOf(tree)).toContain("[0103]");
-    expect(garageStore.get()).toEqual(before);
 
     await select("pid:0103");
-    expect(warnings()).toBe(1);
-    expect(button("Stufe hinzufügen").props.disabled).toBe(true);
-    for (const b of buttons("Bearbeiten")) expect(b.props.disabled).toBe(true);
+    expect(warnings()).toBe(0);
+    expect(button("Stufe hinzufügen").props.disabled).not.toBe(true);
+    for (const b of buttons("Bearbeiten")) expect(b.props.disabled).not.toBe(true);
     for (const c of collect(tree).filter((el) => el.type === Check)) {
-      if (textOf(c.props.children) === "Aktiv") expect(c.props.disabled).toBe(true);
+      if (textOf(c.props.children) === "Aktiv") expect(c.props.disabled).not.toBe(true);
     }
     await addStage();
+    expect(saved()["pid:0103"]?.map((s) => s.formula)).toEqual(["7", "7", "8"]);
+
+    // Switching a stage off is saved.
     for (const c of collect(tree).filter((el) => el.type === Check)) {
-      if (textOf(c.props.children) === "Aktiv") c.props.onChange!(false);
+      if (textOf(c.props.children) === "Aktiv") {
+        c.props.onChange!(false);
+        break;
+      }
     }
     await settle();
-    expect(garageStore.get()).toEqual(before);
+    expect(saved()["pid:0103"]?.map((s) => s.enabled)).toEqual([false, true, true]);
 
     // Editing another chain keeps the saved text chain.
     await select("pid:012F");
     await addStage();
     expect(saved()["pid:012F"]).toHaveLength(1);
-    expect(saved()["pid:0103"]).toEqual(cleanOwnValues({ chains: { "pid:0103": [stage("a"), stage("b")] } }).chains["pid:0103"]);
+    expect(saved()["pid:0103"]).toHaveLength(3);
 
-    // The user can still remove the saved chain explicitly.
+    // The user can remove the saved chain.
     await select("pid:0103");
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3; i++) {
       buttons("Entfernen")[0]!.props.onClick!();
       await settle();
     }
@@ -254,15 +251,14 @@ describe("ChainsTab text-valued standard PIDs", () => {
     expect(saved()["pid:012F"]).toHaveLength(1);
   });
 
-  it("does not save a PID chain when the PID table cannot be read", async () => {
+  it("saves a PID chain when the PID table cannot be read", async () => {
     failTable = true;
     render();
     await settle();
     await choose("pid:0103");
-    expect(target().props.value).toBe("pid:012F");
+    expect(target().props.value).toBe("pid:0103");
     await addStage();
-    expect(saved()).toEqual({});
-    expect(textOf(tree)).toContain("PID table unavailable");
-    expect(find((el) => el.type === TextInput && el.props.id === "chain-formula").props.value).toBe("8");
+    expect(saved()["pid:0103"]?.map((s) => s.formula)).toEqual(["8"]);
+    expect(warnings()).toBe(0);
   });
 });

@@ -4,7 +4,7 @@
 // and the previous chains stay. Each stage shows its last input and output.
 import { useEffect, useMemo, useState } from "react";
 import { call, on } from "../../api";
-import type { CustomRow, GarageCar, GarageLocalHelper, PidInfo } from "../../api";
+import type { CustomRow, GarageCar, GarageLocalHelper } from "../../api";
 import { Button, Check, Note, Select, TextInput } from "../../components/ui";
 import { localeNumber, translator } from "../../i18n";
 import { carValue } from "../../state/carAccess";
@@ -18,7 +18,7 @@ import {
   type ChainStage,
   type OwnValues,
 } from "../../state/ownValues";
-import { chainSources, isTextChainTarget, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
+import { chainSources, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
 import { derivedRows } from "../../state/derivedCatalog";
 
 const tr = translator("caruspex::GaragePage");
@@ -54,9 +54,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   const imported = useImported();
   const [packSources, setPackSources] = useState<CustomRow[]>([]);
   const [pidNames, setPidNames] = useState<Record<string, string>>({});
-  const [pids, setPids] = useState<PidInfo[]>([]);
-  const [refusedTarget, setRefusedTarget] = useState("");
-  const [pidError, setPidError] = useState("");
   const [target, setTarget] = useState("pid:012F");
   const [newTarget, setNewTarget] = useState("");
   const [formula, setFormula] = useState("");
@@ -84,7 +81,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
         const names: Record<string, string> = {};
         for (const row of rows) names["pid:01" + row.pid.toString(16).toUpperCase().padStart(2, "0")] ??= row.name;
         setPidNames(names);
-        setPids(rows);
       })
       .catch(() => undefined);
     return () => {
@@ -109,8 +105,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
 
   useEffect(() => {
     setCycle("");
-    setRefusedTarget("");
-    setPidError("");
     resetEditor();
   }, [id]);
 
@@ -128,10 +122,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   const stages = values.chains[target] ?? [];
   const trace = traces[target] ?? [];
 
-  const textTargets = [...new Set([...Object.keys(values.chains), target])]
-    .filter((key) => isTextChainTarget(key, pids));
-  const textTarget = isTextChainTarget(target, pids);
-
   // Chains from an import or a backup can read each other as well.
   useEffect(() => {
     let alive = true;
@@ -145,37 +135,10 @@ export function ChainsTab({ car }: { car: GarageCar }) {
     };
   }, [values, allSources]);
 
-  const loadPids = async (): Promise<PidInfo[]> => {
-    if (pids.length > 0) return pids;
-    const rows = await call("pid_table");
-    if (!Array.isArray(rows)) throw new Error("pid_table");
-    setPids(rows);
-    setPidError("");
-    return rows;
-  };
 
   // Saves only when the change creates no cycle; otherwise the previous
   // chains stay and the cycle path is shown.
-  const save = async (next: OwnValues, removing = false) => {
-    if (!removing) {
-      const changed = Object.entries(next.chains)
-        .filter(([key, list]) => key.startsWith("pid:") && list !== values.chains[key])
-        .map(([key]) => key);
-      if (changed.length > 0) {
-        let rows: PidInfo[];
-        try {
-          rows = await loadPids();
-        } catch (e) {
-          setPidError(String(e));
-          return;
-        }
-        const refused = changed.find((key) => isTextChainTarget(key, rows));
-        if (refused !== undefined) {
-          setRefusedTarget(refused);
-          return;
-        }
-      }
-    }
+  const save = async (next: OwnValues) => {
     const chains = forCheck(next, allSources);
     let path: string | null;
     try {
@@ -205,19 +168,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   const addStage = async () => {
     const text = formula.trim();
     if (!text && !source) return;
-    if (target.startsWith("pid:")) {
-      let rows: PidInfo[];
-      try {
-        rows = await loadPids();
-      } catch (e) {
-        setPidError(String(e));
-        return;
-      }
-      if (isTextChainTarget(target, rows)) {
-        setRefusedTarget(target);
-        return;
-      }
-    }
     const before = editing ? stages.find((s) => s.id === editing) : undefined;
     const parsedFactor = Number(factorText);
     const parsedOffset = Number(offsetText);
@@ -249,20 +199,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   const addTarget = async () => {
     const text = newTarget.trim();
     if (!/^(pid:[0-9A-Fa-f]{2,4}|spn:\d+|val:.+)$/.test(text)) return;
-    if (text.startsWith("pid:")) {
-      let rows: PidInfo[];
-      try {
-        rows = await loadPids();
-      } catch (e) {
-        setPidError(String(e));
-        return;
-      }
-      if (isTextChainTarget(text, rows)) {
-        setRefusedTarget(text);
-        return;
-      }
-    }
-    setRefusedTarget("");
     setTarget(text);
     setNewTarget("");
   };
@@ -273,17 +209,10 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       <div className="form-grid garage-form">
         <label htmlFor="chain-target">{tr("Zielwert")}</label>
         <div className="garage-form-control">
-          <Select id="chain-target" value={target} onChange={(next) => { setRefusedTarget(""); setTarget(next); }} options={targets.map((x) => ({ value: x, label: targetLabel(x) }))} />
+          <Select id="chain-target" value={target} onChange={setTarget} options={targets.map((x) => ({ value: x, label: targetLabel(x) }))} />
         </div>
       </div>
 
-      {textTargets.map((key) => (
-        <Note key={key} tone="var(--warn)">
-          {textTargets.length > 1 || key !== target ? targetLabel(key) + ": " : null}
-          {tr("Dieser Wert ist ein Text, eine Kette braucht eine Zahl.")}
-        </Note>
-      ))}
-      {pidError ? <Note tone="var(--warn)">{pidError}</Note> : null}
       {resting && !cycle ? <Note tone="var(--warn)">{tr("Ketten, die sich im Kreis lesen, ruhen: %1", resting)}</Note> : null}
       {stages.length === 0 ? <p className="subtle">{tr("Für diesen Wert gibt es noch keine Stufe.")}</p> : null}
       <ol className="garage-stages">
@@ -307,22 +236,21 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 </span>
               </div>
               <div className="garage-bar">
-                <Check checked={s.enabled} disabled={textTarget} onChange={(on) => (s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on)))}>
+                <Check checked={s.enabled} onChange={(on) => (s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on)))}>
                   {tr("Aktiv")}
                 </Check>
                 {stages.length > 1 ? (
                   <>
-                    <Button small disabled={textTarget || i === 0} onClick={() => void save(moveChainStage(values, target, s.id, -1))}>
+                    <Button small disabled={i === 0} onClick={() => void save(moveChainStage(values, target, s.id, -1))}>
                       {tr("Nach oben")}
                     </Button>
-                    <Button small disabled={textTarget || i === stages.length - 1} onClick={() => void save(moveChainStage(values, target, s.id, 1))}>
+                    <Button small disabled={i === stages.length - 1} onClick={() => void save(moveChainStage(values, target, s.id, 1))}>
                       {tr("Nach unten")}
                     </Button>
                   </>
                 ) : null}
                 <Button
                   small
-                  disabled={textTarget}
                   onClick={() => {
                     setEditing(s.id);
                     setFormula(s.formula ?? "");
@@ -338,7 +266,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 >
                   {tr("Bearbeiten")}
                 </Button>
-                <Button small variant="ghost" icon="trash" onClick={() => (s.owner === "fuel_detect" ? changeFuelStage(id, undefined) : void save(removeChainStage(values, target, s.id), true))}>
+                <Button small variant="ghost" icon="trash" onClick={() => (s.owner === "fuel_detect" ? changeFuelStage(id, undefined) : void save(removeChainStage(values, target, s.id)))}>
                   {tr("Entfernen")}
                 </Button>
               </div>
@@ -412,7 +340,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       </details>
 
       <div className="garage-bar">
-        <Button variant="primary" disabled={textTarget} onClick={() => void addStage()}>
+        <Button variant="primary" onClick={() => void addStage()}>
           {editing ? tr("Stufe speichern") : tr("Stufe hinzufügen")}
         </Button>
       </div>
@@ -425,14 +353,11 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       <details className="fold">
         <summary>{tr("Anderer Zielwert")}</summary>
         <div className="garage-bar">
-          <TextInput aria-label={tr("Anderer Zielwert")} value={newTarget} onChange={(next) => { setNewTarget(next); setRefusedTarget(""); }} placeholder="pid:0105" />
+          <TextInput aria-label={tr("Anderer Zielwert")} value={newTarget} onChange={setNewTarget} placeholder="pid:0105" />
           <Button small onClick={() => void addTarget()}>
             {tr("Zielwert wählen")}
           </Button>
         </div>
-        {refusedTarget && isTextChainTarget(refusedTarget, pids) && !textTargets.includes(refusedTarget) ? (
-          <Note tone="var(--warn)">{tr("Dieser Wert ist ein Text, eine Kette braucht eine Zahl.")}</Note>
-        ) : null}
       </details>
     </div>
   );

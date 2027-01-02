@@ -374,7 +374,9 @@ the recording and the other formulas see.
 - A chain carries text as well as numbers. A stage `INPUT()` passes a text on
   unchanged, and a source stage or a stand-in can replace a text with a text,
   for example on the fuel system status `[0103]`. The text of the car enters the
-  chain as the text shown to the user. A `LABEL` or quoted `LOOKUP` result keeps
+  chain like a `LABEL`: the text shown to the user, and the status number the car
+  sent. `INPUT() eq 2` and arithmetic such as `INPUT() + 1` use that number.
+  Comparing `INPUT()` with the text depends on the language of the app. A `LABEL` or quoted `LOOKUP` result keeps
   its text and its carried number for the next stage. A chain whose stage gives
   such a result shows the text, where it showed the carried number before.
 - A stage whose factor is 1 and offset is 0, without a unit conversion between

@@ -3236,20 +3236,29 @@ fn a_stand_in_replaces_a_text_pid_with_a_text() {
 }
 
 #[test]
-fn arithmetic_on_a_text_in_a_chain_is_invalid_and_label_keeps_its_text() {
+fn arithmetic_on_the_cars_text_uses_its_status_number_and_label_keeps_its_text() {
     let (mut worker, sink) = text_worker();
     worker.handle(Job::StartLive(vec![0x03]));
     let native = text_rows(&mut worker, &sink, 4);
-    let car = last_of(&native, 0x03)
-        .expect("demo car answers [0103]")
-        .2
-        .clone();
+    let status = last_of(&native, 0x03).expect("demo car answers [0103]");
+    assert!(!status.2.is_empty(), "{native:?}");
+    let status = status.1;
+    assert!(status.is_finite(), "{native:?}");
 
+    // The car's text enters like a LABEL, with its status number.
     set_chain(&mut worker, "pid:0103", &["INPUT() + 1"]);
     let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.1, status + 1.0, "{seen:?}");
+
+    // A text without a number, from a source stage, is still invalid in arithmetic.
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:0103",
+        vec![text_source(0, TEXT_STATUS), stage(1, "INPUT() + 1")],
+    )));
+    let seen = text_rows(&mut worker, &sink, 6);
     let row = last_of(&seen, 0x03).expect("invalid chain end is shown");
     assert_eq!(row.2, "#", "{seen:?}");
-    assert_ne!(row.2, car);
 
     set_chain(&mut worker, "pid:0103", &["LABEL(1:'warm')", "INPUT()"]);
     let seen = text_rows(&mut worker, &sink, 4);
@@ -3260,6 +3269,41 @@ fn arithmetic_on_a_text_in_a_chain_is_invalid_and_label_keeps_its_text() {
     let seen = text_rows(&mut worker, &sink, 4);
     let row = last_of(&seen, 0x03).expect("LABEL arithmetic delivered");
     assert_eq!(row.1, 5.0, "{seen:?}");
+}
+
+#[test]
+fn the_cars_text_compares_with_its_status_number_in_a_chain() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::StartLive(vec![0x03]));
+    let native = text_rows(&mut worker, &sink, 4);
+    let status = last_of(&native, 0x03)
+        .expect("demo car answers [0103]")
+        .1;
+    assert!(status.is_finite(), "{native:?}");
+
+    set_chain(
+        &mut worker,
+        "pid:0103",
+        &[&format!("INPUT() eq {status}")],
+    );
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.1, 1.0, "{seen:?}");
+
+    set_chain(
+        &mut worker,
+        "pid:0103",
+        &[&format!("INPUT() eq {}", status + 1.0)],
+    );
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.1, 0.0, "{seen:?}");
+
+    // NUM gives the status number as well.
+    set_chain(&mut worker, "pid:0103", &["NUM(INPUT())"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.1, status, "{seen:?}");
 }
 
 #[test]
@@ -3282,8 +3326,8 @@ fn a_formula_reads_the_text_of_a_text_chain_end() {
     assert_eq!(row.1, 1.0, "{seen:?}");
 
 #[test]
-fn a_chain_on_a_text_valued_standard_pid_is_left_out() {
-    let (mut worker, _) = worker();
+fn a_chain_on_a_text_valued_standard_pid_is_kept_and_runs() {
+    let (mut worker, sink) = worker();
     // [0103] fuel system status answers with text, [012F] with a number.
     let mut chains = with_chain("pid:0103", vec![stage(0, "7")]).chains;
     chains.extend(with_chain("pid:012F", vec![stage(0, "7")]).chains);
@@ -3291,10 +3335,17 @@ fn a_chain_on_a_text_valued_standard_pid_is_left_out() {
         chains,
         ..OwnValues::default()
     }));
-    assert!(!worker.own.chains.contains_key("pid:0103"));
+    assert!(worker.own.chains.contains_key("pid:0103"));
     assert!(worker.own.chains.contains_key("pid:012F"));
-    assert!(!worker.is_chained(0x03));
+    assert!(worker.is_chained(0x03));
     assert!(worker.is_chained(0x2F));
+    worker.handle(Job::StartLive(vec![0x03, 0x2F]));
+    let seen = text_rows(&mut worker, &sink, 6);
+    let status = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(status.1, 7.0, "{seen:?}");
+    assert!(status.3, "marked as a chain end: {seen:?}");
+    let level = last_of(&seen, 0x2F).expect("chain delivered [012F]");
+    assert_eq!(level.1, 7.0, "{seen:?}");
 }
 
 #[test]
