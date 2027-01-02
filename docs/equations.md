@@ -50,7 +50,7 @@ INTERP(a:'fuel_level')
 | `val{Name}` | the value with this name or short name |
 | `[22C218]` | the value with this ModeAndPID |
 | `[0C]`, `[010C]` | the standard PID as the car answers it, here the engine speed. It need not be in the list. A value that stands in for the PID is not used here, read it by its name with `val{Name}` |
-| `BARO()` | the air pressure in psi |
+| `BARO()` | the air pressure in psi, see [Air pressure](#air-pressure) |
 | `car{TankCapacity}` | the tank size of the car in the Garage, in litres |
 | `car{FuelType}` | the fuel of the engine of the car in the Garage: 1 petrol, 2 diesel |
 | `car{Displacement}` | the engine size of the car in the Garage, in litres |
@@ -83,6 +83,14 @@ below the formula, and the command line lists it as `unclearReferences`. A name 
 
 Built-in values keep their English names in every language, so use those in a formula you want to share. The translated
 name works too, while the app is in that language.
+
+### Air pressure
+
+Not every car reports its air pressure, and the air pressure changes with altitude and weather. A fixed pressure in its place would look like a measured one and make values such as boost wrong.
+
+The standard PID [0133] is the barometric pressure in kPa. `BARO()` asks for it once per polling round and converts it to psi. The last pressure the car answered is kept for the whole connection, so a round without an answer to 0133, or an answer of 0 kPa, uses that pressure. A newer answer replaces it. Ending the connection forgets the pressure, and a new connection starts without it.
+
+Until the car has answered 0133 on the current connection, `BARO()` and the formulas that use it show the invalid marker (`#`), never 0. A car whose list of supported PIDs does not include 0133 is not asked for it.
 
 ## Conditions
 

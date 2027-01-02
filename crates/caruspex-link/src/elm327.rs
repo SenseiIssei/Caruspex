@@ -987,6 +987,8 @@ pub struct Elm327 {
     answer_counts: Vec<AnswerCount>,
     /// See [`Elm327::tried_pids`].
     tried_pids: Vec<i32>,
+    /// See [`Elm327::baro_kpa`].
+    baro_kpa: Option<u8>,
     /// See [`Elm327::groups`].
     groups: Groups,
     /// Raised by another thread to end the exchange in flight
@@ -1106,6 +1108,7 @@ impl Elm327 {
             count_hint_misses: 0,
             answer_counts: Vec::new(),
             tried_pids: Vec::new(),
+            baro_kpa: None,
             groups: Groups::default(),
             interrupt: None,
             hold: None,
@@ -1143,6 +1146,16 @@ impl Elm327 {
 
     pub fn set_tried_pids(&mut self, pids: Vec<i32>) {
         self.tried_pids = pids;
+    }
+
+    /// The last barometric pressure the car answered to PID 0133, in kPa.
+    /// Kept for this connection; None until the car answers it here.
+    pub fn baro_kpa(&self) -> Option<u8> {
+        self.baro_kpa
+    }
+
+    pub fn set_baro_kpa(&mut self, kpa: u8) {
+        self.baro_kpa = Some(kpa);
     }
 
     /// What is known on this connection about requests for several PIDs.
@@ -1371,9 +1384,11 @@ impl Elm327 {
     pub fn take_up_again(&mut self, transport: Box<dyn Transport>) -> Result<(), String> {
         let protocol = self.protocol_id.to_string();
         let (groups, tried, headers) = (self.groups, self.tried_pids.clone(), self.headers);
+        let baro_kpa = self.baro_kpa;
         self.connect(transport, &protocol)?;
         self.groups = groups;
         self.tried_pids = tried;
+        self.baro_kpa = baro_kpa;
         if headers {
             self.set_headers(true);
         }
@@ -2554,6 +2569,7 @@ impl Elm327 {
         self.count_hint_misses = 0;
         self.answer_counts.clear();
         self.tried_pids.clear();
+        self.baro_kpa = None;
         self.groups = Groups::default();
         self.trace = ConnectTrace::default();
         // What the adapter was told before is not known until its reset.
@@ -2836,6 +2852,7 @@ impl Elm327 {
         }
         self.silent = false;
         self.lost = false;
+        self.baro_kpa = None;
         self.transport = None;
         self.connected = false;
         self.headers = false;

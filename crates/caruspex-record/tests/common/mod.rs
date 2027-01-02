@@ -338,6 +338,23 @@ impl ScriptCar {
     pub(crate) fn clear_sent(&self) {
         self.sent.lock().unwrap().clear();
     }
+
+    pub(crate) fn remove_frames(&self, key: &str) {
+        self.frames.lock().unwrap().remove(key);
+    }
+
+    /// A transport of this car, for connecting the same adapter again.
+    pub(crate) fn transport(&self) -> Box<dyn Transport> {
+        Box::new(EcuScript {
+            frames: self.frames.clone(),
+            sent: self.sent.clone(),
+            pending: Vec::new(),
+            header: "7DF".into(),
+            headers: false,
+            raw: false,
+            held: Vec::new(),
+        })
+    }
 }
 
 // ---------------------------------------------------------------------------

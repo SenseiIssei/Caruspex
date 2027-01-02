@@ -395,12 +395,13 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             continue;
         }
         // A derived value has no ModeAndPID: its equation only combines
-        // other values with val{...} or [pid]. It is kept with an empty
-        // request and computed after the values it refers to.
+        // other values with val{...} or [pid], or shows BARO(). It is kept
+        // with an empty request and computed after the answers of the round.
         if request.is_empty() {
             let equation = TorqueEquation::new(&pid.equation);
-            let derived =
-                equation.ok() && equation.uses_references() && equation.bytes_needed() == 0;
+            let derived = equation.ok()
+                && (equation.uses_references() || equation.uses_baro())
+                && equation.bytes_needed() == 0;
             if derived {
                 let min_text = cell(COL_MIN);
                 let max_text = cell(COL_MAX);

@@ -105,6 +105,7 @@ impl Elm327 {
         transport: Box<dyn Transport>,
         rates_kbit: &[u32],
     ) -> Result<u32, String> {
+        self.baro_kpa = None;
         if !self.can_allowed {
             // Refused before the trace is started afresh.
             self.trace.car_did_not_answer = false;
