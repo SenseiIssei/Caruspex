@@ -17,10 +17,91 @@ use std::path::{Path, PathBuf};
 
 mod traditional;
 
-const CODES: [&str; 18] = [
-    "es", "fr", "pt", "it", "nl", "pl", "cs", "ru", "uk", "tr", "ar", "zh", "zh-Hant", "ja", "ko",
-    "hi", "id", "he",
+/// Name in the code, code, native name, right to left. These are complete:
+/// the CI fails when one of them lacks a text.
+const COMPLETE: [(&str, &str, &str, bool); 20] = [
+    ("German", "de", "Deutsch", false),
+    ("English", "en", "English", false),
+    ("Spanish", "es", "Español", false),
+    ("French", "fr", "Français", false),
+    ("Portuguese", "pt", "Português", false),
+    ("Italian", "it", "Italiano", false),
+    ("Dutch", "nl", "Nederlands", false),
+    ("Polish", "pl", "Polski", false),
+    ("Czech", "cs", "Čeština", false),
+    ("Russian", "ru", "Русский", false),
+    ("Ukrainian", "uk", "Українська", false),
+    ("Turkish", "tr", "Türkçe", false),
+    ("Arabic", "ar", "العربية", true),
+    ("Chinese", "zh", "简体中文", false),
+    ("TraditionalChinese", "zh-Hant", "繁體中文", false),
+    ("Japanese", "ja", "日本語", false),
+    ("Korean", "ko", "한국어", false),
+    ("Hindi", "hi", "हिन्दी", false),
+    ("Indonesian", "id", "Bahasa Indonesia", false),
+    ("Hebrew", "he", "עברית", true),
 ];
+
+/// One language of the program.
+struct Language {
+    variant: String,
+    code: String,
+    native: String,
+    right_to_left: bool,
+    complete: bool,
+}
+
+/// The languages above, then by code every folder with a `language.json`:
+/// {"variant": "Swedish", "native": "Svenska", "rightToLeft": false}.
+fn languages(root: &Path) -> Vec<Language> {
+    let mut all: Vec<Language> = COMPLETE
+        .iter()
+        .map(|&(variant, code, native, right_to_left)| Language {
+            variant: variant.to_string(),
+            code: code.to_string(),
+            native: native.to_string(),
+            right_to_left,
+            complete: true,
+        })
+        .collect();
+    let mut folders: Vec<PathBuf> = fs::read_dir(root)
+        .unwrap()
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.join("language.json").is_file())
+        .collect();
+    folders.sort();
+    for folder in folders {
+        let text = fs::read_to_string(folder.join("language.json")).unwrap();
+        let info: serde_json::Value = serde_json::from_str(&text).unwrap();
+        all.push(Language {
+            variant: info["variant"].as_str().expect("variant").to_string(),
+            code: folder.file_name().unwrap().to_str().unwrap().to_string(),
+            native: info["native"].as_str().expect("native").to_string(),
+            right_to_left: info["rightToLeft"].as_bool().unwrap_or(false),
+            complete: false,
+        });
+    }
+    all
+}
+
+/// The enum `Language` and its table, for lib.rs.
+fn write_languages(out_dir: &Path, all: &[Language]) {
+    let mut code = String::from(
+        "#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]\n#[repr(u8)]\npub enum Language {\n",
+    );
+    for l in all {
+        code += &format!("    {},\n", l.variant);
+    }
+    code += &format!("}}\n\nconst TABLE: [LanguageInfo; {}] = [\n", all.len());
+    for l in all {
+        code += &format!(
+            "    LanguageInfo {{ id: Language::{}, code: {:?}, native_name: {:?}, right_to_left: {}, complete: {} }},\n",
+            l.variant, l.code, l.native, l.right_to_left, l.complete
+        );
+    }
+    code += "];\n";
+    fs::write(out_dir.join("languages.rs"), code).unwrap();
+}
 
 fn json_files(dir: &Path, prefix: &str) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = fs::read_dir(dir)
@@ -98,6 +179,10 @@ fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../translations");
     println!("cargo:rerun-if-changed={}", root.display());
     let out_dir = PathBuf::from(std::env::var("OUT_DIR").unwrap());
+    let all = languages(&root);
+    write_languages(&out_dir, &all);
+    // German and English stand in the code.
+    let translated = &all[2..];
 
     let mut en_by_id: BTreeMap<String, String> = BTreeMap::new();
     for file in json_files(&root.join("source"), "core_") {
@@ -121,10 +206,11 @@ fn main() {
         "const TEXTS: usize = {};\nstatic ENGLISH: Packed = {};\nstatic PACKED: [(&str, Packed); {}] = [\n",
         english.len(),
         pack(&out_dir, "en", english.iter().copied()),
-        CODES.len()
+        translated.len()
     );
     let words = traditional::Words::read(&root);
-    for code in CODES {
+    for language in translated {
+        let code = language.code.as_str();
         // Traditional Chinese has no files of its own.
         let folder = if code == "zh-Hant" { "zh" } else { code };
         let mut map: BTreeMap<&str, String> = BTreeMap::new();
@@ -135,10 +221,12 @@ fn main() {
                 if let (Some(en), Some(text)) = (en_by_id.get(id), text.as_str())
                     && !text.is_empty()
                 {
-                    let text = match code {
-                        "ar" | "he" => degrees_in_order(text),
-                        "zh-Hant" => words.convert(text),
-                        _ => text.to_string(),
+                    let text = if language.right_to_left {
+                        degrees_in_order(text)
+                    } else if code == "zh-Hant" {
+                        words.convert(text)
+                    } else {
+                        text.to_string()
                     };
                     map.insert(en.as_str(), text);
                 }
