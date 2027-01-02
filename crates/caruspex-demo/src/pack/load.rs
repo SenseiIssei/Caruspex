@@ -5548,9 +5548,6 @@ fn tmp_warnings(
 
 const POWER_PRECEDENCE_WARNING: &str = "'^' binds more loosely than +, -, * and / (Torque precedence, so 1 - x^2 means (1 - x)^2); add parentheses to make the grouping explicit";
 
-/// Visits every `Signal::Formula` inside `sig`, including formulas nested
-/// inside `math`, `if`, `steps`, and `chain`.
-
 fn costly_distribution_warnings(
     signals: &BTreeMap<String, Signal>,
     events: &[Event],
@@ -5597,6 +5594,8 @@ fn costly_distribution_warnings(
     warnings
 }
 
+/// Visits every `Signal::Formula` inside `sig`, including formulas nested
+/// inside `math`, `if`, `steps`, and `chain`.
 fn visit_signal_formulas(sig: &Signal, f: &mut impl FnMut(&caruspex_equation::TorqueEquation)) {
     match sig {
         Signal::Formula(eq) => f(eq),

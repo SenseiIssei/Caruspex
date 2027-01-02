@@ -3210,10 +3210,10 @@ fn build_formula_plan(
             let (new_current, new_feedback) =
                 eqs.get(&consumer).expect("consumer").pack_signal_refs();
             for r in old_current {
-                if let Some(list) = readers.get_mut(&r) {
-                    if let Some(pos) = list.iter().position(|name| name == &consumer) {
-                        list.remove(pos);
-                    }
+                if let Some(list) = readers.get_mut(&r)
+                    && let Some(pos) = list.iter().position(|name| name == &consumer)
+                {
+                    list.remove(pos);
                 }
             }
             for r in new_current {

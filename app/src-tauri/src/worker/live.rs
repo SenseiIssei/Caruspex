@@ -891,10 +891,11 @@ impl Worker {
         }
     }
 
-    /// The loop that importing these values would create, named by its path.
-    fn import_dependency_cycle(&self, parsed: &[CustomPid]) -> Option<String> {
+    /// Imported formulas that are in a loop or read one, after merging them
+    /// with the saved values.
+    fn imported_loop_skips(&self, parsed: &[CustomPid]) -> Vec<(i32, String, Vec<String>)> {
         let before = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
-        let mut candidate = before.clone();
+        let mut candidate = before;
         let merged = crate::custom_pids::merge(&mut candidate, parsed.to_vec());
         candidate.extend(BuiltInDerived::all_pids());
         let chains = self
@@ -908,27 +909,8 @@ impl Worker {
                 ))
             })
             .collect();
-        let cycle = caruspex_record::dependency_cycle(&chains, &candidate)?;
-        let mut previous = before;
-        previous.extend(BuiltInDerived::all_pids());
-        if caruspex_record::dependency_cycle(&chains, &previous).is_some()
-            && !merged.iter().any(|p| {
-                cycle
-                    .path
-                    .iter()
-                    .any(|n| n == &format!("val{{{}}}", p.name))
-            })
-        {
-            return None;
-        }
-        Some(format!(
-            "{} {}",
-            w(
-                "Die Verweise bilden einen Kreis.",
-                "The references form a circle.",
-            ),
-            cycle
-        ))
+        let imported: std::collections::BTreeSet<i32> = merged.iter().map(|p| p.key).collect();
+        caruspex_record::imported_formulas_in_or_reading_loops(&chains, &candidate, &imported)
     }
 
     pub(super) fn import_custom_csv(&mut self, path: &str) {
@@ -946,14 +928,47 @@ impl Worker {
         self.put_by();
         let (parsed, mut problems) =
             parse_torque_csv(&String::from_utf8_lossy(&data), USER_KEY_BASE);
-        if !parsed.is_empty()
-            && let Some(cycle) = self.import_dependency_cycle(&parsed)
-        {
-            self.emit(
-                "custom_imported",
-                json!({ "rows": [], "errors": [cycle], "unclear": false }),
-            );
-            return;
+        let mut parsed = parsed;
+        if !parsed.is_empty() {
+            let skipped = self.imported_loop_skips(&parsed);
+            if !skipped.is_empty() {
+                let skip_keys: std::collections::BTreeSet<i32> =
+                    skipped.iter().map(|(key, _, _)| *key).collect();
+                let mut candidate = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
+                let merged = crate::custom_pids::merge(&mut candidate, parsed.clone());
+                let skip_ids: std::collections::BTreeSet<(String, String, String)> = merged
+                    .iter()
+                    .filter(|p| skip_keys.contains(&p.key))
+                    .map(|p| {
+                        (
+                            p.name.trim().to_ascii_lowercase(),
+                            p.request.trim().to_ascii_uppercase(),
+                            p.header.trim().to_ascii_uppercase(),
+                        )
+                    })
+                    .collect();
+                parsed.retain(|p| {
+                    !skip_ids.contains(&(
+                        p.name.trim().to_ascii_lowercase(),
+                        p.request.trim().to_ascii_uppercase(),
+                        p.header.trim().to_ascii_uppercase(),
+                    ))
+                });
+                for (_, name, path) in &skipped {
+                    let path = if path.is_empty() {
+                        name.clone()
+                    } else {
+                        path.join(" -> ")
+                    };
+                    problems.push(format!(
+                        "{}: {name} ({path})",
+                        w(
+                            "Nicht importiert, weil die Verweise einen Kreis bilden",
+                            "Not imported because the references form a circle",
+                        )
+                    ));
+                }
+            }
         }
         // Values of a unit that can set off this car's alarm are marked, the
         // page does not tick them by itself.

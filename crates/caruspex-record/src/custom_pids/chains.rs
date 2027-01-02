@@ -733,6 +733,90 @@ pub fn dependency_cycle(
         .map(|cycle| graph.error(cycle, &[]))
 }
 
+/// Imported formulas that are in a loop, or that read a formula in a loop,
+/// with the loop path that caused each one to be left out.
+pub fn imported_formulas_in_or_reading_loops(
+    chains: &BTreeMap<ChainTarget, Vec<ChainStage>>,
+    pool: &[CustomPid],
+    imported_keys: &BTreeSet<i32>,
+) -> Vec<(i32, String, Vec<String>)> {
+    let (graph, _) = graph(chains, pool, &[]);
+    let mut nodes: Vec<GraphNode> = graph
+        .chains
+        .keys()
+        .cloned()
+        .map(GraphNode::Target)
+        .collect();
+    nodes.extend(graph.pool.keys.keys().copied().map(GraphNode::Custom));
+    for (target, stages) in graph.chains {
+        for idx in 0..stages.len() {
+            nodes.push(GraphNode::Stage(target.clone(), idx));
+        }
+    }
+    let mut edges: HashMap<GraphNode, Vec<GraphNode>> = HashMap::new();
+    for node in &nodes {
+        edges.insert(node.clone(), graph.next(node));
+    }
+    let mut loop_nodes: HashSet<GraphNode> = HashSet::new();
+    for start in &nodes {
+        let mut stack = edges.get(start).cloned().unwrap_or_default();
+        let mut seen = HashSet::new();
+        let mut reaches_self = false;
+        while let Some(node) = stack.pop() {
+            if &node == start {
+                reaches_self = true;
+                break;
+            }
+            if !seen.insert(node.clone()) {
+                continue;
+            }
+            if let Some(next) = edges.get(&node) {
+                stack.extend(next.iter().cloned());
+            }
+        }
+        if reaches_self {
+            loop_nodes.insert(start.clone());
+        }
+    }
+    let mut readers: HashMap<GraphNode, Vec<GraphNode>> = HashMap::new();
+    for (from, next) in &edges {
+        for to in next {
+            readers.entry(to.clone()).or_default().push(from.clone());
+        }
+    }
+    let mut blocked = loop_nodes.clone();
+    let mut stack: Vec<GraphNode> = loop_nodes.iter().cloned().collect();
+    while let Some(node) = stack.pop() {
+        if let Some(list) = readers.get(&node) {
+            for reader in list {
+                if blocked.insert(reader.clone()) {
+                    stack.push(reader.clone());
+                }
+            }
+        }
+    }
+    let cycles = graph.cycles(true);
+    let mut out = Vec::new();
+    for key in imported_keys {
+        let node = GraphNode::Custom(*key);
+        if !blocked.contains(&node) {
+            continue;
+        }
+        let name = graph
+            .pool
+            .by_key(*key)
+            .map(|p| p.name.clone())
+            .unwrap_or_else(|| format!("custom#{key}"));
+        let path = cycles
+            .iter()
+            .find(|cycle| cycle.contains(&node) || cycle.iter().any(|n| blocked.contains(n)))
+            .map(|cycle| graph.error(cycle, &[]).path)
+            .unwrap_or_default();
+        out.push((*key, name, path));
+    }
+    out
+}
+
 /// Checks the enabled chains and everything they use for dependency cycles.
 /// Returns the exclusive helper map on success, or the complete cycle path on
 /// failure.

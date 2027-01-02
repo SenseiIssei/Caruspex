@@ -3,7 +3,7 @@ use std::collections::{BTreeMap, HashMap};
 use caruspex_record::{
     ChainStage, ChainTarget, CustomPid, EquationState, EquationValue, EquationValues, LocalHelper,
     OutsideConsumer, StageValues, TorqueEquation, USER_KEY_BASE, chains_in_cycles, check_cycles,
-    dependency_cycle, detect_legacy_self_refs,
+    dependency_cycle, detect_legacy_self_refs, imported_formulas_in_or_reading_loops,
 };
 
 #[derive(Default)]
@@ -401,5 +401,24 @@ fn an_unrelated_formula_loop_does_not_hide_a_loop_that_a_chain_uses() {
     assert!(
         !warning.contains("val{A}") && !warning.contains("val{B}"),
         "{warning}"
+    );
+}
+
+#[test]
+fn imported_loop_members_and_their_readers_are_left_out() {
+    let mut pool = Vec::new();
+    for k in 0..200 {
+        pool.push(custom(USER_KEY_BASE + k, &format!("Good {k}"), "[010C]"));
+    }
+    pool.push(custom(USER_KEY_BASE + 200, "Loop A", "val{Loop B}+1"));
+    pool.push(custom(USER_KEY_BASE + 201, "Loop B", "val{Loop A}+1"));
+    pool.push(custom(USER_KEY_BASE + 202, "Reads Loop", "val{Loop A}+2"));
+    let imported: std::collections::BTreeSet<i32> = pool.iter().map(|p| p.key).collect();
+    let skipped = imported_formulas_in_or_reading_loops(&BTreeMap::new(), &pool, &imported);
+    let names: Vec<&str> = skipped.iter().map(|(_, name, _)| name.as_str()).collect();
+    assert_eq!(names, vec!["Loop A", "Loop B", "Reads Loop"], "{skipped:?}");
+    assert!(
+        skipped.iter().all(|(_, _, path)| !path.is_empty()),
+        "{skipped:?}"
     );
 }
