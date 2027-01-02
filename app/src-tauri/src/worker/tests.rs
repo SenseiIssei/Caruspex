@@ -4981,7 +4981,6 @@ fn calibration_polls_without_a_page_and_keeps_live_state_false() {
             integrated_unit: "gal".into(),
         }),
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 95.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -5095,7 +5094,6 @@ fn calibration_custom_key_stand_in_feeds_collector_under_custom_key() {
         },
         rate: None,
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 100.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -5191,7 +5189,6 @@ fn calibration_poll_resumes_after_one_shot_scan() {
         },
         rate: None,
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 95.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -5254,7 +5251,6 @@ fn background_service_wanted_tracks_connection_and_active_collection() {
         },
         rate: None,
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 95.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -5378,7 +5374,6 @@ fn background_service_stays_while_any_reason_is_active() {
         },
         rate: None,
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 95.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -5490,7 +5485,6 @@ fn watching_a_curve_in_the_tab_is_no_background_reason() {
             },
             rate: None,
             output_unit: "gal".into(),
-            trusted_range: Some([0.0, 95.0]),
             monotonic: "increasing".into(),
             capacity: None,
             collectors: CollectorModes::default(),
