@@ -390,43 +390,71 @@ export function standardPidOfRequest(request: string): number | null {
 /** The owner of a chain stage derived from an imported definition. */
 export const DEFINITION_OWNER = "definition";
 
+/** Whether the header of a definition addresses another control unit than
+ *  the one that answers the standard PID. An empty header, "Auto", and the
+ *  engine (PCM, ECM) or the broadcast of standard OBD-II requests do not.
+ *  Such a definition is not offered as the value of the PID; adding it by
+ *  hand as a stage stays possible (#720). */
+export function headerOfOtherUnit(header: string): boolean {
+  let text = header.trim().toUpperCase();
+  if (text.startsWith("0X")) text = text.slice(2);
+  if (text === "" || text === "AUTO" || text === "PCM" || text === "ECM") return false;
+  const sameUnit = [
+    "7DF",
+    "7E0",
+    "18DB33F1",
+    "18DA10F1",
+    "DB33F1",
+    "DA10F1",
+    "616AF1",
+    "686AF1",
+    "C233F1",
+    "C133F1",
+    "C410F1",
+    "6C10F1",
+    "6810F1",
+    "8110F1",
+    "8010F1",
+    "8210F1",
+  ];
+  return !sameUnit.includes(text);
+}
+
 export interface DefinitionOverride {
   /** The standard PID, as "pid:010C". */
   target: string;
-  /** The definition used: the first one in the imported list. */
+  /** The imported definition offered as the first stage. */
   row: CustomRow;
-  /** Other imported definitions with the same request, turned on or off. */
-  others: CustomRow[];
 }
 
-/** The imported definitions that override a standard PID for this car, by
- *  target. Only imported definitions count, and none turned off for the car.
- *  The backend derives the same stages when it builds the chains. */
+/** The imported definitions offered as the first stage of a standard PID for
+ *  this car. Only imported definitions count, none turned off for the car,
+ *  and none whose header addresses another control unit. Several definitions
+ *  of the same PID are all offered. They are switched off until the owner
+ *  switches one on, which stores it as a stage of the chain. */
 export function definitionOverrides(values: OwnValues, imported: readonly CustomRow[]): DefinitionOverride[] {
-  const groups = new Map<string, { on: CustomRow[]; off: CustomRow[] }>();
+  const out: DefinitionOverride[] = [];
   for (const row of imported) {
-    if (row.pack !== "") continue;
+    if (row.pack !== "" || isOff(values, row) || headerOfOtherUnit(row.header)) continue;
     const pid = standardPidOfRequest(row.request);
     if (pid === null) continue;
-    const target = "pid:01" + pid.toString(16).toUpperCase().padStart(2, "0");
-    const group = groups.get(target) ?? { on: [], off: [] };
-    (isOff(values, row) ? group.off : group.on).push(row);
-    groups.set(target, group);
-  }
-  const out: DefinitionOverride[] = [];
-  for (const [target, group] of groups) {
-    const [row, ...rest] = group.on;
-    if (row) out.push({ target, row, others: [...rest, ...group.off] });
+    out.push({ target: "pid:01" + pid.toString(16).toUpperCase().padStart(2, "0"), row });
   }
   return out;
 }
 
-/** The chain stage an override is shown as. Derived, never stored. */
-export const definitionStage = (o: DefinitionOverride): ChainStage => ({
-  id: DEFINITION_OWNER + "-" + o.row.key,
-  owner: DEFINITION_OWNER,
-  source: refOf(o.row),
-  factor: 1,
-  offset: 0,
-  enabled: true,
-});
+/** The chain stage an offered definition is shown as. Switched off unless
+ *  the owner stored it as a stage of the chain. */
+export const definitionStage = (o: DefinitionOverride, stored?: ChainStage): ChainStage =>
+  stored ?? {
+    id: DEFINITION_OWNER + "-" + o.row.key,
+    owner: DEFINITION_OWNER,
+    source: refOf(o.row),
+    factor: 1,
+    offset: 0,
+    enabled: false,
+  };
+
+/** The stored stage of an offered definition, if the owner switched it on. */
+export const storedDefinitionStage = (stages: readonly ChainStage[], o: DefinitionOverride): ChainStage | undefined =>
+  stages.find((s) => s.owner === DEFINITION_OWNER && s.source === refOf(o.row));

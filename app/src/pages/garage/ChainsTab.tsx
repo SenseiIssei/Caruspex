@@ -17,7 +17,7 @@ import {
   definitionStage,
   loadPackSources,
   refOf,
-  switchValue,
+  storedDefinitionStage,
   useImported,
   type ChainStage,
   type OwnValues,
@@ -92,10 +92,10 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   }, [id]);
 
   const allSources = useMemo(() => chainSources([...imported, ...packSources]), [imported, packSources]);
-  // Imported definitions that override a standard PID: shown as the first
-  // stage, derived here and never stored (#720).
+  // Imported definitions offered as the first stage of a standard PID,
+  // switched off until the owner switches one on (#720).
   const overrides = useMemo(() => definitionOverrides(values, imported), [values, imported]);
-  const override = overrides.find((o) => o.target === target);
+  const offered = overrides.filter((o) => o.target === target);
 
   const resetEditor = () => {
     setFormula("");
@@ -127,7 +127,11 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   };
   const targets = [...new Set([...TARGETS, ...Object.keys(values.chains), ...overrides.map((o) => o.target)])];
   const stored = values.chains[target] ?? [];
-  const stages = override ? [definitionStage(override), ...stored] : stored;
+  const offeredStages = offered.map((o) => definitionStage(o, storedDefinitionStage(stored, o)));
+  const stages = [
+    ...offeredStages,
+    ...stored.filter((s) => !offeredStages.includes(s)),
+  ];
   const trace = traces[target] ?? [];
 
   // Chains from an import or a backup can read each other as well.
@@ -145,10 +149,20 @@ export function ChainsTab({ car }: { car: GarageCar }) {
 
   // Saves only when the change creates no cycle; otherwise the previous
   // chains stay and the cycle path is shown.
-  // Turns the definition of a generated stage off for this car.
-  const turnOffDefinition = (stage: ChainStage) => {
-    const row = imported.find((r) => refOf(r) === stage.source);
-    if (row) setOwnValues(id, switchValue(values, row, false, imported));
+  // Switching an offered definition on stores it as the first stage of the
+  // chain; switching it off or removing it takes that stored stage out, and
+  // the definition is offered again, switched off.
+  const switchDefinitionStage = (stage: ChainStage, on: boolean) => {
+    if (!on) {
+      void save(removeChainStage(values, target, stage.id));
+      return;
+    }
+    const list = values.chains[target] ?? [];
+    if (list.some((s) => s.id === stage.id)) {
+      void save(toggleChainStage(values, target, stage.id, true));
+      return;
+    }
+    void save(upsertChainStage(values, target, { ...stage, enabled: true }, "start"));
   };
 
   const save = async (next: OwnValues) => {
@@ -227,11 +241,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       </div>
 
       {resting && !cycle ? <Note tone="var(--warn)">{tr("Ketten, die sich im Kreis lesen, ruhen: %1", resting)}</Note> : null}
-      {override && override.others.length > 0 ? (
-        <Note tone="var(--warn)">
-          {tr("Mehrere importierte Definitionen fragen %1 ab. %2 wird verwendet: die erste in der Liste der importierten Werte.", targetCode(target), override.row.name)}
-        </Note>
-      ) : null}
       {stages.length === 0 ? <p className="subtle">{tr("Für diesen Wert gibt es noch keine Stufe.")}</p> : null}
       <ol className="garage-stages">
         {stages.map((s, i) => {
@@ -257,7 +266,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 <Check
                   checked={s.enabled}
                   onChange={(on) =>
-                    s.owner === DEFINITION_OWNER ? (on ? undefined : turnOffDefinition(s)) : s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on))
+                    s.owner === DEFINITION_OWNER ? switchDefinitionStage(s, on) : s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on))
                   }
                 >
                   {tr("Aktiv")}
@@ -295,7 +304,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                   small
                   variant="ghost"
                   icon="trash"
-                  onClick={() => (s.owner === DEFINITION_OWNER ? turnOffDefinition(s) : s.owner === "fuel_detect" ? changeFuelStage(id, undefined) : void save(removeChainStage(values, target, s.id)))}
+                  onClick={() => (s.owner === DEFINITION_OWNER ? switchDefinitionStage(s, false) : s.owner === "fuel_detect" ? changeFuelStage(id, undefined) : void save(removeChainStage(values, target, s.id)))}
                 >
                   {tr("Entfernen")}
                 </Button>

@@ -1,30 +1,6 @@
 [
   {
     "context": "caruspex::GaragePage",
-    "de": "Mehrere importierte Definitionen fragen %1 ab. %2 wird verwendet: die erste in der Liste der importierten Werte.",
-    "en": "Several imported definitions ask for %1. %2 is used: the first one in the list of imported values.",
-    "tr": {
-      "es": "Varias definiciones importadas consultan %1. Se usa %2: la primera de la lista de valores importados.",
-      "fr": "Plusieurs définitions importées demandent %1. %2 est utilisée : la première de la liste des valeurs importées.",
-      "pt": "Várias definições importadas consultam %1. É usada %2: a primeira da lista de valores importados.",
-      "it": "Più definizioni importate richiedono %1. Viene usata %2: la prima nell'elenco dei valori importati.",
-      "nl": "Meerdere geïmporteerde definities vragen %1 op. %2 wordt gebruikt: de eerste in de lijst met geïmporteerde waarden.",
-      "pl": "Kilka zaimportowanych definicji odpytuje %1. Używana jest %2: pierwsza na liście zaimportowanych wartości.",
-      "cs": "Několik importovaných definic se dotazuje na %1. Použije se %2: první v seznamu importovaných hodnot.",
-      "ru": "Несколько импортированных определений запрашивают %1. Используется %2: первое в списке импортированных значений.",
-      "uk": "Кілька імпортованих визначень запитують %1. Використовується %2: перше у списку імпортованих значень.",
-      "tr": "Birden fazla içe aktarılmış tanım %1 değerini soruyor. %2 kullanılıyor: içe aktarılan değerler listesindeki ilk tanım.",
-      "ar": "تطلب عدة تعريفات مستوردة %1. يُستخدم %2: الأول في قائمة القيم المستوردة.",
-      "zh": "多个导入的定义请求 %1。使用 %2：导入值列表中的第一个。",
-      "ja": "複数のインポート済み定義が %1 を要求しています。%2 を使用します: インポート済みの値のリストの先頭です。",
-      "ko": "여러 가져온 정의가 %1을(를) 요청합니다. %2을(를) 사용합니다: 가져온 값 목록의 첫 번째입니다.",
-      "hi": "कई आयातित परिभाषाएँ %1 माँगती हैं। %2 का उपयोग होता है: आयातित मानों की सूची में पहली।",
-      "id": "Beberapa definisi yang diimpor meminta %1. %2 digunakan: yang pertama dalam daftar nilai yang diimpor.",
-      "he": "כמה הגדרות מיובאות מבקשות את %1. נעשה שימוש ב-%2: הראשונה ברשימת הערכים המיובאים."
-    }
-  },
-  {
-    "context": "caruspex::GaragePage",
     "de": "aus der importierten Definition %1",
     "en": "from the imported definition %1",
     "tr": {

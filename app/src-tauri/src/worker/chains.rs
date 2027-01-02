@@ -500,36 +500,26 @@ impl Worker {
         self.take_chains(chains);
     }
 
-    /// An imported definition whose request is a standard Mode 01 request
-    /// overrides that PID: it is the first stage of the PID's chain, in place
-    /// of what the car says (#720). Derived here, never stored. A definition
-    /// turned off for this car does not override. Of several, the first in
-    /// the imported list counts.
+    /// An imported definition whose request is a standard Mode 01 request is
+    /// offered as the first stage of that PID's chain, switched off (#720).
+    /// It overrides the PID only once the owner switched it on, which stores
+    /// it as a stage of the chain with the owner `definition`. Nothing is
+    /// derived into the chains here, so an import changes no value by itself
+    /// and older saved lists are not converted. A stored stage whose
+    /// definition is gone, or turned off for this car, does not override.
     fn put_definition_overrides(&self, chains: &mut BTreeMap<ChainTarget, Vec<ChainStage>>) {
-        let Ok(imported) = self.user_pids.lock().map(|list| list.clone()) else {
-            return;
-        };
-        let mut done = BTreeSet::new();
-        for pid in &imported {
-            if !pid.pack.is_empty() || self.own.off.contains(&pid.key) {
-                continue;
-            }
-            let Some(number) = standard_pid(&pid.request) else {
-                continue;
-            };
-            if !done.insert(number) {
-                continue;
-            }
-            let stage = ChainStage {
-                id: format!("definition-{}", pid.key),
-                owner: DEFINITION_OWNER.to_string(),
-                source_key: Some(pid.key),
-                ..ChainStage::default()
-            };
-            chains
-                .entry(ChainTarget::StandardPid(i32::from(number)))
-                .or_default()
-                .insert(0, stage);
+        let imported = self
+            .user_pids
+            .lock()
+            .map(|list| list.clone())
+            .unwrap_or_default();
+        for stages in chains.values_mut() {
+            stages.retain(|stage| {
+                stage.owner != DEFINITION_OWNER
+                    || stage.source_key.is_some_and(|key| {
+                        !self.own.off.contains(&key) && imported.iter().any(|pid| pid.key == key)
+                    })
+            });
         }
     }
 
