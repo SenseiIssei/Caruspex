@@ -129,6 +129,9 @@ jobs:
         if: failure()
         run: |
           timeout 10 adb devices || true
+          # What ended the app often comes after the first log.
+          timeout 60 adb logcat -d -b main,system,crash,events > logcat-late.txt || true
+          grep -aE 'am_(proc_died|kill|crash|anr)|Fatal signal|FATAL EXCEPTION|WATCHDOG|lowmemorykiller: Kill' logcat-late.txt | tail -40 || true
           pgrep -af qemu || echo "The emulator has ended."
           free -m
           sudo dmesg | tail -5
@@ -141,6 +144,7 @@ jobs:
           path: |
             first-start.png
             logcat.txt
+            logcat-late.txt
             emulator.log
           if-no-files-found: ignore
           retention-days: 7
