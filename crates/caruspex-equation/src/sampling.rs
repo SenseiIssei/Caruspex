@@ -502,17 +502,16 @@ fn gamma_q(a: f64, x: f64) -> f64 {
 }
 
 fn gamma_p_series(a: f64, x: f64) -> f64 {
-    const MAX_ITERS: usize = 300;
     const EPS: f64 = 1e-14;
     let gln = ln_gamma(a);
     let mut ap = a;
     let mut term = 1.0 / a;
     let mut sum = term;
-    for _ in 0..MAX_ITERS {
+    loop {
         ap += 1.0;
         term *= x / ap;
         sum += term;
-        if term.abs() <= sum.abs() * EPS {
+        if term.abs() <= sum.abs() * EPS || !term.is_finite() || !sum.is_finite() {
             break;
         }
     }
@@ -521,7 +520,6 @@ fn gamma_p_series(a: f64, x: f64) -> f64 {
 }
 
 fn gamma_q_cf(a: f64, x: f64) -> f64 {
-    const MAX_ITERS: usize = 300;
     const EPS: f64 = 1e-14;
     const TINY: f64 = 1e-300;
     let gln = ln_gamma(a);
@@ -529,7 +527,8 @@ fn gamma_q_cf(a: f64, x: f64) -> f64 {
     let mut c = 1.0 / TINY;
     let mut d = if b.abs() < TINY { 1.0 / TINY } else { 1.0 / b };
     let mut h = d;
-    for i in 1..=MAX_ITERS {
+    let mut i = 1usize;
+    loop {
         let an = -(i as f64) * (i as f64 - a);
         b += 2.0;
         d = an * d + b;
@@ -543,9 +542,10 @@ fn gamma_q_cf(a: f64, x: f64) -> f64 {
         d = 1.0 / d;
         let del = d * c;
         h *= del;
-        if (del - 1.0).abs() <= EPS {
+        if (del - 1.0).abs() <= EPS || !h.is_finite() {
             break;
         }
+        i += 1;
     }
     let log_val = a * x.ln() - x - gln;
     (log_val.exp() * h).clamp(0.0, 1.0)
@@ -569,7 +569,6 @@ fn reg_inc_beta(a: f64, b: f64, x: f64) -> f64 {
 }
 
 fn beta_cf(a: f64, b: f64, x: f64) -> f64 {
-    const MAX_ITERS: usize = 300;
     const EPS: f64 = 1e-14;
     const TINY: f64 = 1e-300;
     let qab = a + b;
@@ -582,7 +581,8 @@ fn beta_cf(a: f64, b: f64, x: f64) -> f64 {
     }
     d = 1.0 / d;
     let mut h = d;
-    for m in 1..=MAX_ITERS {
+    let mut m = 1usize;
+    loop {
         let mf = m as f64;
         let m2 = 2.0 * mf;
         let aa = mf * (b - mf) * x / ((qam + m2) * (a + m2));
@@ -609,9 +609,10 @@ fn beta_cf(a: f64, b: f64, x: f64) -> f64 {
         d = 1.0 / d;
         let del = d * c;
         h *= del;
-        if (del - 1.0).abs() <= EPS {
+        if (del - 1.0).abs() <= EPS || !h.is_finite() {
             break;
         }
+        m += 1;
     }
     h
 }
@@ -1176,5 +1177,27 @@ mod tests {
             ),
             Err(SampleError::ZeroMass)
         );
+    }
+
+    #[test]
+    fn large_poisson_gamma_and_binomial_cdfs_converge() {
+        let cases = [
+            (poisson_cdf(1_000, 1_000.0), 0.508409367168506),
+            (poisson_cdf(10_000, 10_000.0), 0.5026595812190077),
+            (poisson_cdf(100_000, 100_000.0), 0.5008410430993401),
+            (poisson_cdf(1_000_000, 1_000_000.0), 0.5002659614862837),
+            (gamma_p(10_000.0, 10_000.0), 0.5013298083399552),
+            (gamma_p(50_000.0, 50_000.0), 0.5005947081047933),
+            (gamma_p(100_000.0, 100_000.0), 0.5004205221103651),
+            (binomial_cdf(500, 1_000, 0.5), 0.5126125090891801),
+            (binomial_cdf(50_000, 100_000, 0.5), 0.5012615631070979),
+            (binomial_cdf(500_000, 1_000_000, 0.5), 0.5003989421806672),
+        ];
+        for (actual, expected) in cases {
+            assert!(
+                (actual - expected).abs() < 1e-6,
+                "CDF {actual} differs from {expected}"
+            );
+        }
     }
 }
