@@ -2556,6 +2556,26 @@ fn baro_pids() -> Vec<CustomPid> {
     pids
 }
 
+#[test]
+fn a_row_that_only_shows_baro_needs_no_mode_and_pid() {
+    let _lang = language(Language::English);
+    let pids = baro_pids();
+    assert_eq!(pids[0].request, "");
+    assert_eq!(pids[0].equation, "BARO()");
+    // Saved lists are read again through the same parser.
+    let (again, errors) = parse_torque_csv(&write_torque_csv(&pids), USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(again.len(), 2);
+
+    // A formula without a request that reads data bytes is still refused.
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Byte,BY,,A+BARO(),0,20,psi,\n\
+        Plain,PL,,A,0,20,,\n";
+    let (refused, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(refused.is_empty(), "{refused:?}");
+    assert_eq!(errors.len(), 2, "{errors:?}");
+}
+
 fn baro_car() -> ScriptCar {
     let car = ScriptCar::new();
     assert!(car.connected);
