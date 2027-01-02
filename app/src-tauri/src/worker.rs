@@ -1423,10 +1423,6 @@ impl Worker {
     /// browser: the first goes out at once, the next ones together, ten
     /// times a second. No value is lost, each keeps the time it was read
     /// at, and the trip computer gets it right away.
-    fn send_polled(&mut self, rows: Vec<LiveRow>) {
-        self.send_polled_with_curves(rows, &[], &[]);
-    }
-
     fn send_polled_with_curves(
         &mut self,
         mut rows: Vec<LiveRow>,
