@@ -40,13 +40,13 @@ La app está en pruebas mediante [TestFlight](https://testflight.apple.com/join/
 | adaptadores Wi-Fi | USB, cables KKL y de red, interfaces CAN con cable |
 | interfaces CAN (SLCAN, GVRET) y adaptadores ENET con su propio Wi-Fi | |
 | coche de demostración y grabaciones | |
-| OBDLink MX+, aún no probado con uno real, ver abajo | |
+| OBDLink MX+, ver abajo | |
 
 - iOS pregunta una vez por el **Bluetooth** y otra por la **red local**. Se necesitan ambos, según el adaptador.
 - **ENET por Wi-Fi**: escribe la dirección del coche. En un iPhone, una app no puede buscarlo en la red.
 - No emparejes el adaptador en los ajustes de iOS. Los adaptadores Bluetooth LE se encuentran dentro de la app. El OBDLink CX y el
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) piden emparejamiento al conectar.
-- La excepción es el **OBDLink MX+**: empareja primero el adaptador en los ajustes del iPhone, en Bluetooth, y después búscalo en Caruspex. La versión de TestFlight puede usarlo, pero nadie lo ha probado todavía con un MX+ real. Los forks y las versiones que compiles tú no pueden usarlo: para eso tendrías que preguntar tú a OBDLink.
+- La excepción es el **OBDLink MX+**: empareja primero el adaptador en los ajustes del iPhone, en Bluetooth, y después búscalo en Caruspex. La versión de TestFlight puede usarlo, y con él se ha leído un Ford F-150 en un iPhone. Los forks y las versiones que compiles tú no pueden usarlo: para eso tendrías que preguntar tú a OBDLink.
 - Los archivos están en la app Archivos, en "En mi iPhone", "Caruspex".
 
 ## Ayudar con una prueba

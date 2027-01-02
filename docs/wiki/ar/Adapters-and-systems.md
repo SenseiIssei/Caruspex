@@ -69,7 +69,7 @@
 
 ## حدود معروفة
 
-- **OBDLink MX+ على iPhone**: بنسخة TestFlight فقط، ولم يُجرَّب بعد مع جهاز حقيقي، انظر [الهواتف والأجهزة اللوحية](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink MX+ على iPhone**: بنسخة TestFlight فقط، انظر [الهواتف والأجهزة اللوحية](Phones-and-tablets.md#iphone-and-ipad).
 - **OBDLink LX على iPhone**: غير ممكن. يستخدم البلوتوث الكلاسيكي الذي لا تفتحه Apple إلا للمحوّلات المعتمدة.
 - **K+DCAN**: وضع K-Line فقط، لا D-CAN.
 - **CAN FD**: عبر SocketCAN وJ2534 وcandleLight فقط.

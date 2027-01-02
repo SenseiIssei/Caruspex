@@ -64,7 +64,7 @@ Di iPhone dan di komputer, Caruspex menunggu angka tersebut hingga 30 detik. Lan
 
 ## Batasan yang diketahui
 
-- **OBDLink MX+ di iPhone**: hanya dengan versi dari TestFlight dan belum dicoba dengan yang asli, lihat [Ponsel dan tablet](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink MX+ di iPhone**: hanya dengan versi dari TestFlight, lihat [Ponsel dan tablet](Phones-and-tablets.md#iphone-and-ipad).
 - **OBDLink LX di iPhone**: tidak bisa. Adaptor ini memakai Bluetooth klasik, yang oleh Apple hanya dibuka untuk adaptor yang disetujui.
 - **K+DCAN**: hanya mode K-line, bukan D-CAN.
 - **CAN FD**: hanya lewat SocketCAN, J2534, dan candleLight.

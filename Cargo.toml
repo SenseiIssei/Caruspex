@@ -23,7 +23,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.41.0"
+version = "0.42.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/SenseiIssei/Caruspex"
@@ -34,7 +34,7 @@ rust-version = "1.94"   # what tauri-plugin-dialog 2.9 needs (tauri 2.13: 1.92)
 # worked out in gen/android/app/build.gradle.kts too; it stands here because
 # F-Droid can only read it, not calculate it. tools/release.sh sets both.
 [workspace.metadata.android]
-version-code = 41000
+version-code = 42000
 
 [workspace.dependencies]
 caruspex-i18n = { path = "crates/caruspex-i18n" }
