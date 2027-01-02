@@ -3793,3 +3793,103 @@ fn curve_hooks_note_input_only_for_named_inline_and_chain_owner() {
         ]
     );
 }
+
+#[test]
+fn answered_state_of_baro() {
+    let _lang = german();
+    let list = [calc(30, "Pressure", "BARO()")];
+    // 0133 answered: 100 kPa.
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|0133", &["7E803413364"]);
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    let readings = reader.read_all(&list);
+    assert_eq!(car.count("0133"), 1);
+    assert_eq!(answered_of(&readings, 0), (true, true), "{readings:?}");
+    assert_eq!(
+        reader.round_asks().standard.get(&0x33),
+        Some(&caruspex_record::AskOutcome::Value)
+    );
+    drop(reader);
+
+    // 0133 silent: BARO() still gives the sea level pressure, but no input
+    // from the car gave a value.
+    let mut car = ScriptCar::new();
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    let readings = reader.read_all(&list);
+    assert_eq!(car.count("0133"), 1);
+    assert_eq!(answered_of(&readings, 0), (true, false), "{readings:?}");
+    drop(reader);
+
+    // 0133 refused: the car replied, but gave no value.
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|0133", &["7E8037F0112"]);
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    let readings = reader.read_all(&list);
+    assert_eq!(answered_of(&readings, 0), (true, false), "{readings:?}");
+    assert!(reader.round_asks().replied, "a refusal is a reply");
+}
+
+#[test]
+fn an_own_value_that_decodes_to_no_value_does_not_count_as_given() {
+    let _lang = german();
+    let source = CustomPid {
+        key: 40,
+        name: "Source".into(),
+        request: "221001".into(),
+        header: "7E0".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let no_result = CustomPid {
+        equation: "if A lt 0 then 1".into(),
+        ..source.clone()
+    };
+    let list = [no_result, calc(41, "Reads", "val{Source}")];
+    // The unit answers, but the equation of the source has no result.
+    let mut car = ScriptCar::new();
+    car.set_frames("7E0|221001", &["7E80462010032"]);
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    let readings = reader.read_all(&list);
+    assert!(!readings[0].ok, "{readings:?}");
+    assert_eq!(
+        reader.round_asks().own.get(&40),
+        Some(&caruspex_record::AskOutcome::Replied),
+        "{readings:?}"
+    );
+    assert_eq!(answered_of(&readings, 1), (false, false), "{readings:?}");
+    drop(reader);
+
+    // The same answer with a result: given, and the value that reads it is answered.
+    let list = [source, calc(41, "Reads", "val{Source}")];
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    let readings = reader.read_all(&list);
+    assert_eq!(
+        reader.round_asks().own.get(&40),
+        Some(&caruspex_record::AskOutcome::Value)
+    );
+    assert_eq!(answered_of(&readings, 1), (true, true), "{readings:?}");
+}
+
+#[test]
+fn a_request_that_was_never_sent_is_not_recorded_as_silent() {
+    let _lang = german();
+    // Service 2E writes, so the request never goes out.
+    let blocked = CustomPid {
+        key: 50,
+        name: "Blocked".into(),
+        request: "2E100101".into(),
+        header: "7E0".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let list = [blocked, calc(51, "Reads", "val{Blocked}+[010D]")];
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|010D", &["7E803410D32"]);
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    let readings = reader.read_all(&list);
+    assert!(!readings[0].ok, "{readings:?}");
+    assert_eq!(car.count("2E100101"), 0);
+    assert_eq!(reader.round_asks().own.get(&50), None, "{readings:?}");
+    // Only 010D was asked, and it gave a value.
+    assert_eq!(answered_of(&readings, 1), (false, true), "{readings:?}");
+}

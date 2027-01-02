@@ -3521,3 +3521,121 @@ fn a_detected_fuel_source_switched_off_or_removed_leaves_no_old_fuel_level() {
         );
     }
 }
+
+#[test]
+fn answered_state_of_truck_spn_inputs() {
+    const READS_SPN: i32 = USER_KEY_BASE + 30;
+    let (mut worker, sink) = worker();
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(READS_SPN, "Reads SPN", "", "spn{110}"));
+    let answered = |worker: &mut Worker, outcome: Option<caruspex_record::AskOutcome>| {
+        worker.chains.spn_asks.clear();
+        if let Some(outcome) = outcome {
+            worker.chains.spn_asks.insert(110, outcome);
+        }
+        let (list, readings, _) = worker.ask_custom(&[READS_SPN]);
+        let at = list.iter().position(|p| p.key == READS_SPN).unwrap();
+        readings[at].answered
+    };
+    assert!(
+        answered(&mut worker, Some(caruspex_record::AskOutcome::Value)),
+        "the truck sent SPN 110"
+    );
+    assert!(
+        !answered(&mut worker, Some(caruspex_record::AskOutcome::Replied)),
+        "the truck sent SPN 110 as an error"
+    );
+    assert!(
+        !answered(&mut worker, None),
+        "SPN 110 did not come from the truck"
+    );
+    sink.take();
+}
+
+#[test]
+fn answered_state_follows_chains_through_short_and_english_names() {
+    const BY_SHORT: i32 = USER_KEY_BASE + 31;
+    const BY_ENGLISH: i32 = USER_KEY_BASE + 32;
+    let (mut worker, sink) = worker();
+    // A short name of an own value.
+    worker.user_pids.lock().unwrap()[0].short_name = "OL".into();
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(BY_SHORT, "By short", "", "val{Twice}"));
+    set_chain(&mut worker, "val:Twice", &["val{OL} * 2"]);
+    let (_, readings, _) = worker.ask_custom(&[BY_SHORT]);
+    assert!(readings[0].ok, "{readings:?}");
+    assert!(
+        readings[0].answered,
+        "the chain reads Oil level by its short name: {readings:?}"
+    );
+
+    // The English name of a value of the demo pack, while the app speaks German.
+    let oil_temp = caruspex_record::pack_values_en("caruspex-demo")
+        .into_iter()
+        .find(|v| v.name_en == "Oil temperature")
+        .unwrap()
+        .pid
+        .key;
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(BY_ENGLISH, "By English", "", "val{Twice}"));
+    set_chain(
+        &mut worker,
+        "val:Twice",
+        &["val{Oil temperature} * 2"],
+    );
+    caruspex_i18n::with_language(caruspex_i18n::Language::German, || {
+        let (list, readings, _) = worker.ask_custom(&[BY_ENGLISH]);
+        let at = list.iter().position(|p| p.key == BY_ENGLISH).unwrap();
+        assert!(
+            list.iter().any(|p| p.key == oil_temp),
+            "the pack value comes into the round: {list:?}"
+        );
+        assert!(readings[at].ok, "{readings:?}");
+        assert!(
+            readings[at].answered,
+            "the chain reads the pack value by its English name: {readings:?}"
+        );
+    });
+    sink.take();
+}
+
+#[test]
+fn a_stand_in_chain_takes_the_answered_state_of_its_vehicle_data() {
+    const READS_SPEED: i32 = USER_KEY_BASE + 33;
+    let (mut worker, sink) = worker();
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(READS_SPEED, "Reads speed", "", "[010D]"));
+    let answered = |worker: &mut Worker| {
+        let (list, readings, _) = worker.ask_custom(&[READS_SPEED]);
+        let at = list.iter().position(|p| p.key == READS_SPEED).unwrap();
+        (readings[at].ok, readings[at].answered)
+    };
+    // A stand-in stage on 010D that takes the oil level.
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:010D",
+        vec![stand_in(OIL, true)],
+    )));
+    assert_eq!(answered(&mut worker), (true, true), "the oil level answered");
+
+    // The stand-in takes a value the car refuses: not answered, although
+    // 010D itself is not what the chain is built from.
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:010D",
+        vec![stand_in(SILENT, true)],
+    )));
+    let (_, silent) = answered(&mut worker);
+    assert!(!silent, "the refused source gives no answered state");
+    sink.take();
+}
