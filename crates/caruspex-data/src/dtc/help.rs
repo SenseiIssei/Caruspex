@@ -669,6 +669,7 @@ mod tests {
 
     #[test]
     fn nobody_is_sent_to_an_airbag_connector() {
+        let _lang = crate::test_support::english();
         for system in [DtcSystem::Airbag, DtcSystem::Hybrid] {
             let (_, checks) = help_for(FaultKind::Open, system);
             assert_eq!(checks, [HANDS_OFF.get()]);
