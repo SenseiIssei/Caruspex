@@ -3847,10 +3847,21 @@ fn an_own_value_that_decodes_to_no_value_does_not_count_as_given() {
     let list = [no_result, calc(41, "Reads", "val{Source}")];
     // The unit answers, but the equation of the source has no result.
     let mut car = ScriptCar::new();
-    car.set_frames("7E0|221001", &["7E80462010032"]);
+    car.set_frames("7E0|221001", &["7E80462100132"]);
     let mut reader = CustomPidReader::new(&mut car.elm);
     let readings = reader.read_all(&list);
     assert!(!readings[0].ok, "{readings:?}");
+    assert!(
+        readings[0].missing
+            && readings[0].value.value.is_nan()
+            && readings[0].value.text == "-"
+            && !readings[0].answered,
+        "{readings:?}"
+    );
+    assert!(
+        readings[1].missing && readings[1].value.value.is_nan() && readings[1].value.text == "-",
+        "{readings:?}"
+    );
     assert_eq!(
         reader.round_asks().own.get(&40),
         Some(&caruspex_record::AskOutcome::Replied),
