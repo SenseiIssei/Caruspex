@@ -54,7 +54,7 @@ second, however fast run time goes, and asks for the state of the clock five tim
 script (`<script>.events.jsonl`) come only with `--demo-debug-clock-events` or `"debug_clock_events": true` in the startup
 configuration file.
 
-The command line tool runs the same harness scripts with `caruspex_cli log --demo-clock --demo-script <file>` and records costs with `--demo-record-costs <file>`. It has no window and rejects script commands that control the time control panel. If a script command fails, the command line tool stops with an error.
+The command line tool runs the same harness scripts with `caruspex_cli log --demo-clock --demo-script <file>` and records costs with `--demo-record-costs <file>`. It has no window and rejects script commands that control the time control panel. If a script command fails, the command line tool stops with an error. A fast forward in the command line tool polls and writes every log line on its way, as in the app; a jump skips the polls in between.
 
 A pause takes effect at once, or when the running check has ended. A fast forward, a jump and a step move a
 paused clock, and it is paused again afterwards.

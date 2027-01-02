@@ -375,3 +375,82 @@ fn records_costs_of_polling_as_a_reusable_profile() {
     assert_eq!(conflict.code, 2, "{conflict:#?}");
     assert!(conflict.err.contains("same file"), "{conflict:#?}");
 }
+
+#[test]
+fn fast_forward_logs_every_poll_in_order_with_script_commands() {
+    let mut f = Files::new("fast-forward");
+    let events = r#",
+        {"at_s": 2, "set_signal": {"name": "rpm", "value": 2000}},
+        {"at_s": 3, "stop_live": true},
+        {"at_s": 4, "start_live": ["0C"]},
+        {"at_s": 4, "set_signal": {"name": "rpm", "value": 4000}},
+        {"at_s": 5, "disconnect": true},
+        {"at_s": 6, "connect": true},
+        {"at_s": 7, "set_signal": {"name": "rpm", "value": 7000}}]"#;
+    let initial = r#"[{"set_signal": {"name": "rpm", "value": 1000}}"#;
+    let normal = scripted(
+        &mut f,
+        &(initial.to_string() + events),
+        &["--pids", "0C", "--seconds", "9"],
+    )
+    .success();
+    assert_eq!(
+        normal.rows(),
+        vec![
+            row("0.000", &["1000"]),
+            row("1.000", &["1000"]),
+            row("2.000", &["2000"]),
+            row("4.000", &["4000"]),
+            row("6.000", &["4000"]),
+            row("7.000", &["7000"]),
+            row("8.000", &["7000"]),
+        ],
+        "{normal:#?}"
+    );
+    for fast in [
+        r#""at_s": 0.5, "fast_forward_to": 7"#,
+        r#""at_s": 1, "fast_forward_by": 6.5"#,
+    ] {
+        let script = format!("{initial}, {{{fast}}}{events}");
+        let r = scripted(&mut f, &script, &["--pids", "0C", "--seconds", "9"]).success();
+        assert_eq!(r.rows(), normal.rows(), "{script}\n{r:#?}");
+    }
+}
+
+#[test]
+fn fast_forward_at_the_start_logs_until_the_end_and_jump_still_skips() {
+    let mut f = Files::new("fast-forward-start");
+    for start in [
+        r#"{"fast_forward_to": 8}"#,
+        r#"{"at_s": 0, "fast_forward_to": 8}"#,
+    ] {
+        let script = format!(r#"[{{"set_signal": {{"name": "rpm", "value": 1000}}}}, {start}]"#);
+        let r = scripted(&mut f, &script, &["--pids", "0C", "--seconds", "3"]).success();
+        assert_eq!(
+            r.rows(),
+            vec![
+                row("0.000", &["1000"]),
+                row("1.000", &["1000"]),
+                row("2.000", &["1000"]),
+            ],
+            "{script}\n{r:#?}"
+        );
+    }
+
+    let r = scripted(
+        &mut f,
+        r#"[
+          {"set_signal": {"name": "rpm", "value": 1000}},
+          {"at_s": 0.5, "fast_forward_to": 6},
+          {"at_s": 1.5, "jump": 3}
+        ]"#,
+        &["--pids", "0C", "--seconds", "7"],
+    )
+    .success();
+    let times: Vec<String> = r.rows().into_iter().map(|r| r[0].clone()).collect();
+    assert_eq!(
+        times,
+        vec!["0.000", "1.000", "4.500", "5.500", "6.500"],
+        "{r:#?}"
+    );
+}

@@ -107,6 +107,26 @@ pub(crate) fn load_cli_script(path: &str) -> Result<Vec<ScriptCommand>, String> 
     caruspex_demo::demo_script::parse_script(&source).map_err(|e| format!("{e} ({path})"))
 }
 
+/// The log of the command line, which a fast forward polls on its way.
+pub(crate) trait LogPolls {
+    /// Chooses the columns when a fast forward runs before the log starts.
+    fn prepare(&mut self, obd: &mut Obd2<'_>, harness: &CliHarness) -> Result<(), String>;
+    /// The next poll, or none when the log has ended.
+    fn next_poll(&self) -> Option<u64>;
+    fn poll(&mut self, obd: &mut Obd2<'_>, harness: &mut CliHarness) -> Result<(), String>;
+}
+
+#[derive(Default)]
+pub(crate) struct PollContext<'a> {
+    pub(crate) logger: Option<&'a mut (dyn LogPolls + 'a)>,
+}
+
+impl PollContext<'_> {
+    fn next_poll(&self) -> Option<u64> {
+        self.logger.as_ref().and_then(|l| l.next_poll())
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct CliSimulation {
     pub vehicle: Option<SharedDemoTransport>,
@@ -247,13 +267,17 @@ impl CliHarness {
         self.live && !self.disconnected && !self.cable_off
     }
 
-    pub(crate) fn start(&mut self, obd: &mut Obd2<'_>) -> Result<(), String> {
+    pub(crate) fn start(
+        &mut self,
+        obd: &mut Obd2<'_>,
+        polls: &mut PollContext<'_>,
+    ) -> Result<(), String> {
         for command in std::mem::take(&mut self.initial) {
-            self.execute(&command, obd)?;
+            self.execute(&command, obd, polls)?;
         }
         // The connection itself may already have used some run time.
         let now = self.clock.now_ns_checked()?;
-        self.run_due(obd, now)
+        self.run_due(obd, now, polls)
     }
 
     fn vehicle(&self) -> Result<&SharedDemoTransport, String> {
@@ -269,15 +293,25 @@ impl CliHarness {
         }
     }
 
-    fn run_due(&mut self, obd: &mut Obd2<'_>, limit_ns: u64) -> Result<(), String> {
+    fn run_due(
+        &mut self,
+        obd: &mut Obd2<'_>,
+        limit_ns: u64,
+        polls: &mut PollContext<'_>,
+    ) -> Result<(), String> {
         while let Some(command) = self.pending.pop_due(limit_ns, &mut self.scheduler) {
-            self.execute(&command, obd)?;
+            self.execute(&command, obd, polls)?;
         }
         Ok(())
     }
 
-    fn execute(&mut self, command: &ScriptCommand, obd: &mut Obd2<'_>) -> Result<(), String> {
-        self.action(&command.action, obd).map_err(|error| {
+    fn execute(
+        &mut self,
+        command: &ScriptCommand,
+        obd: &mut Obd2<'_>,
+        polls: &mut PollContext<'_>,
+    ) -> Result<(), String> {
+        self.action(&command.action, obd, polls).map_err(|error| {
             format!(
                 "demo script command {} at {:.3} s: {error}",
                 command.text,
@@ -286,7 +320,12 @@ impl CliHarness {
         })
     }
 
-    fn action(&mut self, action: &ScriptAction, obd: &mut Obd2<'_>) -> Result<(), String> {
+    fn action(
+        &mut self,
+        action: &ScriptAction,
+        obd: &mut Obd2<'_>,
+        polls: &mut PollContext<'_>,
+    ) -> Result<(), String> {
         let clock = self.clock.clone();
         let replay = self.sim.replay.is_some();
         match action {
@@ -308,14 +347,14 @@ impl CliHarness {
                 let target = clock.jump_seconds(*seconds)?;
                 let _skipped = self.pending.drop_before(target, &mut self.scheduler);
                 self.advance_vehicle();
-                self.run_due(obd, target)?;
+                self.run_due(obd, target, polls)?;
             }
             ScriptAction::FastForwardBy(seconds) => {
                 let target = clock.fast_forward_by_target(*seconds)?;
-                self.fast_forward(obd, target)?;
+                self.fast_forward(obd, target, polls)?;
             }
             ScriptAction::FastForwardTo(seconds) => {
-                self.fast_forward(obd, secs_to_ns(*seconds)?)?;
+                self.fast_forward(obd, secs_to_ns(*seconds)?, polls)?;
             }
             ScriptAction::Step => {
                 let _guard = clock.enter_harness_step();
@@ -329,7 +368,7 @@ impl CliHarness {
                         clock.reach_scheduled_ns(next)?;
                     }
                     self.advance_vehicle();
-                    self.run_due(obd, clock.now_ns())?;
+                    self.run_due(obd, clock.now_ns(), polls)?;
                 }
             }
             ScriptAction::Connect => {
@@ -438,36 +477,60 @@ impl CliHarness {
         Ok(next)
     }
 
-    fn fast_forward(&mut self, obd: &mut Obd2<'_>, target: u64) -> Result<(), String> {
+    fn fast_forward(
+        &mut self,
+        obd: &mut Obd2<'_>,
+        target: u64,
+        polls: &mut PollContext<'_>,
+    ) -> Result<(), String> {
         let clock = self.clock.clone();
         let _move = clock.allow_move_while_paused();
         clock.begin_fast_forward(target)?;
         let result = (|| {
+            if let Some(logger) = polls.logger.as_mut() {
+                logger.prepare(obd, self)?;
+            }
             let mut previous = None;
             loop {
                 let next = self.next_event()?;
                 let before = clock.now_ns_checked()?;
                 let count = self.pending.len();
-                match next {
-                    Some(event) if event <= target => {
-                        if event > before {
-                            clock.skip_to_ns(event)?;
-                        }
-                        self.advance_vehicle();
-                        self.run_due(obd, event)?;
+                // Script commands and simulator events of the same run time
+                // run before the poll, as they do without a fast forward.
+                let poll = polls
+                    .next_poll()
+                    .filter(|&p| p <= target && next.is_none_or(|event| p < event));
+                if let Some(poll) = poll {
+                    if poll > before {
+                        clock.skip_to_ns(poll)?;
                     }
-                    _ => {
-                        if before < target {
-                            clock.skip_to_ns(target)?;
+                    self.advance_vehicle();
+                    if let Some(logger) = polls.logger.as_mut() {
+                        logger.poll(obd, self)?;
+                    }
+                } else {
+                    match next {
+                        Some(event) if event <= target => {
+                            if event > before {
+                                clock.skip_to_ns(event)?;
+                            }
                             self.advance_vehicle();
+                            self.run_due(obd, event, polls)?;
                         }
-                        break;
+                        _ => {
+                            if before < target {
+                                clock.skip_to_ns(target)?;
+                                self.advance_vehicle();
+                            }
+                            break;
+                        }
                     }
                 }
                 let state = (
                     clock.now_ns_checked()?,
                     self.next_event()?,
                     self.pending.len(),
+                    polls.next_poll(),
                 );
                 if state.0 <= before && state.2 >= count && previous == Some(state) {
                     return Err(
@@ -477,7 +540,7 @@ impl CliHarness {
                 }
                 previous = Some(state);
             }
-            self.run_due(obd, clock.now_ns())
+            self.run_due(obd, clock.now_ns(), polls)
         })();
         let ended = clock.end_fast_forward();
         result?;
@@ -485,7 +548,12 @@ impl CliHarness {
     }
 
     /// Waits for the next poll, stopping at every script command on the way.
-    pub(crate) fn wait_until(&mut self, obd: &mut Obd2<'_>, target_ns: u64) -> Result<(), String> {
+    pub(crate) fn wait_until(
+        &mut self,
+        obd: &mut Obd2<'_>,
+        target_ns: u64,
+        polls: &mut PollContext<'_>,
+    ) -> Result<(), String> {
         if !self.has_script {
             return crate::demo_clock::wait_until_run_ns(&self.clock, target_ns);
         }
@@ -494,7 +562,7 @@ impl CliHarness {
             if self.pending.next_time_ns().is_some_and(|t| t <= now) {
                 self.advance_vehicle();
             }
-            self.run_due(obd, now)?;
+            self.run_due(obd, now, polls)?;
             let now = self.clock.now_ns_checked()?;
             if now >= target_ns {
                 return Ok(());
