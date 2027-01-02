@@ -14,7 +14,7 @@ use super::random::{derive, unit_at};
 use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
 use super::signal::{
     DiagClearState, FormulaValues, SignalCtx, encode_fields, encode_value, eval_cmp, eval_named,
-    eval_signal_at, nested_slot_name,
+    nested_slot_name,
 };
 use crate::codec::{put_dtc, range_reachable, support_mask};
 use crate::sim::CRANK_SECONDS;
@@ -3742,7 +3742,7 @@ mod formula_runtime_tests {
         };
         let pack = Arc::new(parse_pack(json).expect("text pack"));
         for fold in [true, false] {
-            let mut rt = PackRuntime::new_with_folding(pack.clone(), 7, 0.0);
+            let mut rt = PackRuntime::new_with_folding(pack.clone(), 7, 0.0, fold);
             assert_eq!(
                 rt.signal_value("direct", 50.0),
                 text("direct", Some(3.0), true)
