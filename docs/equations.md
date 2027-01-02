@@ -49,7 +49,7 @@ INTERP(a:'fuel_level')
 | --- | --- |
 | `val{Name}` | the value with this name or short name |
 | `[22C218]` | the value with this ModeAndPID |
-| `[0C]`, `[010C]` | the standard PID as the car answers it, here the engine speed. It need not be in the list. A value that stands in for the PID is not used here, read it by its name with `val{Name}` |
+| `[0C]`, `[010C]` | the standard PID, here the engine speed: the end of its chain if it has one, otherwise what the car answers. It need not be in the list. An imported definition whose request is this PID can be switched on as the first stage of its chain, and then both spellings read that definition, through the stages after it |
 | `BARO()` | the air pressure in psi, see [Air pressure](#air-pressure) |
 | `car{TankCapacity}` | the tank size of the car in the Garage, in litres |
 | `car{FuelType}` | the fuel of the engine of the car in the Garage: 1 petrol, 2 diesel |
@@ -376,6 +376,18 @@ the recording and the other formulas see.
   values the truck sends. Own formulas outside of such a chain do not have them.
 - A chain that gives no value shows none. It never falls back to what the car says.
 - An older stand-in for the same value runs before the first stage.
+- An imported definition whose request is a standard PID, such as `010C`,
+  is offered as the first stage of the chain of that PID, marked as coming
+  from that definition and switched off. It is not stored until it is
+  switched on, and then it is stored as a stage of the chain. Switched on,
+  it stands in for what the car says. A definition turned off for the car is
+  not offered. A definition whose header addresses another control unit is
+  not offered either; it can still be added by hand as a stage. If several
+  imported definitions have the same request, all of them are offered. A
+  definition of a pack that is only offered, and not imported, is not
+  offered. Switching the stage off or removing it takes the stored stage
+  out again. If the switched-on definition gives no value, the PID has
+  none. `RAW(010C)` still reads what the car says.
 - Chains that read each other in a circle do not run. The others go on.
 - **Keep state** saves what a stage or a helper holds over time, as described
   above for own values.

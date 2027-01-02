@@ -1309,7 +1309,12 @@ impl EquationValues for RoundValues<'_> {
         {
             return (*val).map(EquationValue::Number);
         }
-        if let Some(i) = self.round.by_request(pid) {
+        // A standard PID is the end of its chain or what the car says. An
+        // imported definition with the same request overrides it as the first
+        // stage of its chain, never through this lookup (#720).
+        if standard_pid(pid).is_none()
+            && let Some(i) = self.round.by_request(pid)
+        {
             return value_of(i, self.out);
         }
         let number = standard_pid(pid)?;
@@ -1446,7 +1451,7 @@ impl CustomPidReader<'_> {
                 let Some(number) = standard_pid(&reference) else {
                     continue;
                 };
-                if standard.contains_key(&number) || round.by_request(&reference).is_some() {
+                if standard.contains_key(&number) {
                     continue;
                 }
                 let value = if let Some(&cached) = raw_standard.get(&number) {

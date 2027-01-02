@@ -1,0 +1,26 @@
+[
+  {
+    "context": "caruspex::GaragePage",
+    "de": "aus der importierten Definition %1",
+    "en": "from the imported definition %1",
+    "tr": {
+      "es": "de la definición importada %1",
+      "fr": "de la définition importée %1",
+      "pt": "da definição importada %1",
+      "it": "dalla definizione importata %1",
+      "nl": "uit de geïmporteerde definitie %1",
+      "pl": "z zaimportowanej definicji %1",
+      "cs": "z importované definice %1",
+      "ru": "из импортированного определения %1",
+      "uk": "з імпортованого визначення %1",
+      "tr": "içe aktarılan %1 tanımından",
+      "ar": "من التعريف المستورد %1",
+      "zh": "来自导入的定义 %1",
+      "ja": "インポート済み定義 %1 から",
+      "ko": "가져온 정의 %1에서",
+      "hi": "आयातित परिभाषा %1 से",
+      "id": "dari definisi yang diimpor %1",
+      "he": "מההגדרה המיובאת %1"
+    }
+  }
+]

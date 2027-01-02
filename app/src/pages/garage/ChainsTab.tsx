@@ -11,9 +11,13 @@ import { carValue } from "../../state/carAccess";
 import { carKey, setFuelData, setOwnValues } from "../../state/garage";
 import { changeFuelStage } from "../../state/fuelSourceState";
 import {
+  DEFINITION_OWNER,
   cleanOwnValues,
+  definitionOverrides,
+  definitionStageSkipped,
   loadPackSources,
   refOf,
+  shownChainStages,
   useImported,
   type ChainStage,
   type OwnValues,
@@ -92,6 +96,10 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   }, [id]);
 
   const allSources = useMemo(() => chainSources([...imported, ...packSources]), [imported, packSources]);
+  // Imported definitions offered as the first stage of a standard PID,
+  // switched off until the owner switches one on (#720).
+  const overrides = useMemo(() => definitionOverrides(values, imported), [values, imported]);
+  const offered = overrides.filter((o) => o.target === target);
 
   const resetEditor = () => {
     setFormula("");
@@ -123,8 +131,11 @@ export function ChainsTab({ car }: { car: GarageCar }) {
     const name = pidNames[key] ?? derivedRows().find((row) => "val:" + row.name === key)?.label;
     return name ? `${name} ${targetCode(key)}` : targetCode(key);
   };
-  const targets = [...new Set([...TARGETS, ...Object.keys(values.chains)])];
-  const stages = values.chains[target] ?? [];
+  const targets = [...new Set([...TARGETS, ...Object.keys(values.chains), ...overrides.map((o) => o.target)])];
+  const stored = values.chains[target] ?? [];
+  const stages = shownChainStages(stored, offered);
+  // The definitions come first, offered or stored, so "Move up" stops below them.
+  const firstOwn = stages.findIndex((s) => s.owner !== DEFINITION_OWNER);
   const trace = traces[target] ?? [];
 
   const textTargets = [...new Set([...Object.keys(values.chains), target])]
@@ -155,6 +166,22 @@ export function ChainsTab({ car }: { car: GarageCar }) {
 
   // Saves only when the change creates no cycle; otherwise the previous
   // chains stay and the cycle path is shown.
+  // Switching an offered definition on stores it as the first stage of the
+  // chain; switching it off or removing it takes that stored stage out, and
+  // the definition is offered again, switched off.
+  const switchDefinitionStage = (stage: ChainStage, on: boolean) => {
+    if (!on) {
+      void save(removeChainStage(values, target, stage.id), true);
+      return;
+    }
+    const list = values.chains[target] ?? [];
+    if (list.some((s) => s.id === stage.id)) {
+      void save(toggleChainStage(values, target, stage.id, true));
+      return;
+    }
+    void save(upsertChainStage(values, target, { ...stage, enabled: true }, "start"));
+  };
+
   const save = async (next: OwnValues, removing = false) => {
     if (!removing) {
       const changed = Object.entries(next.chains)
@@ -295,7 +322,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 <strong className={s.formula ? "ltr mono" : undefined}>{s.formula || source || s.id}</strong>
                 <span className="small subtle">
                   {[
-                    s.owner === "user" ? "" : s.owner,
+                    s.owner === DEFINITION_OWNER ? tr("aus der importierten Definition %1", s.source ? (imported.find((row) => refOf(row) === s.source)?.name ?? s.source) : "") : s.owner === "user" ? "" : s.owner,
                     s.factor !== 1 || s.offset !== 0 ? `× ${localeNumber(s.factor, 3)} + ${localeNumber(s.offset, 3)}` : "",
                     s.keepState ? tr("Zustand behalten") : "",
                     s.helpers && s.helpers.length > 0 ? `${tr("Hilfswerte")}: ${s.helpers.map((h) => h.name).join(", ")}` : "",
@@ -306,12 +333,18 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 </span>
               </div>
               <div className="garage-bar">
-                <Check checked={s.enabled} disabled={textTarget} onChange={(on) => (s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on)))}>
+                <Check
+                  checked={s.enabled && !definitionStageSkipped(values, imported, s)}
+                  disabled={textTarget}
+                  onChange={(on) =>
+                    s.owner === DEFINITION_OWNER ? switchDefinitionStage(s, on) : s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on))
+                  }
+                >
                   {tr("Aktiv")}
                 </Check>
-                {stages.length > 1 ? (
+                {stages.length > 1 && s.owner !== DEFINITION_OWNER ? (
                   <>
-                    <Button small disabled={textTarget || i === 0} onClick={() => void save(moveChainStage(values, target, s.id, -1))}>
+                    <Button small disabled={textTarget || i === 0 || i === firstOwn} onClick={() => void save(moveChainStage(values, target, s.id, -1))}>
                       {tr("Nach oben")}
                     </Button>
                     <Button small disabled={textTarget || i === stages.length - 1} onClick={() => void save(moveChainStage(values, target, s.id, 1))}>
@@ -319,6 +352,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                     </Button>
                   </>
                 ) : null}
+                {s.owner === DEFINITION_OWNER ? null : (
                 <Button
                   small
                   disabled={textTarget}
@@ -337,7 +371,13 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 >
                   {tr("Bearbeiten")}
                 </Button>
-                <Button small variant="ghost" icon="trash" onClick={() => (s.owner === "fuel_detect" ? changeFuelStage(id, undefined) : void save(removeChainStage(values, target, s.id), true))}>
+                )}
+                <Button
+                  small
+                  variant="ghost"
+                  icon="trash"
+                  onClick={() => (s.owner === DEFINITION_OWNER ? switchDefinitionStage(s, false) : s.owner === "fuel_detect" ? changeFuelStage(id, undefined) : void save(removeChainStage(values, target, s.id), true))}
+                >
                   {tr("Entfernen")}
                 </Button>
               </div>

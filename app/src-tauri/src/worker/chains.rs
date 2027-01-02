@@ -24,6 +24,9 @@ use super::convert::to_row;
 use super::own_values::WorkerChainStage;
 use crate::rows::LiveRow;
 
+/// The owner of a chain stage derived from an imported definition (#720).
+pub(super) const DEFINITION_OWNER: &str = "definition";
+
 /// The chain view of the garage hears of new stage values this often.
 const TELL_EVERY: Duration = Duration::from_millis(500);
 
@@ -489,7 +492,31 @@ impl Worker {
                 chains.insert(target, stages_of(stages));
             }
         }
+        self.put_definition_overrides(&mut chains);
         self.take_chains(chains);
+    }
+
+    /// An imported definition whose request is a standard Mode 01 request is
+    /// offered as the first stage of that PID's chain, switched off (#720).
+    /// It overrides the PID only once the owner switched it on, which stores
+    /// it as a stage of the chain with the owner `definition`. Nothing is
+    /// derived into the chains here, so an import changes no value by itself
+    /// and older saved lists are not converted. A stored stage whose
+    /// definition is gone, or turned off for this car, does not override.
+    fn put_definition_overrides(&self, chains: &mut BTreeMap<ChainTarget, Vec<ChainStage>>) {
+        let imported = self
+            .user_pids
+            .lock()
+            .map(|list| list.clone())
+            .unwrap_or_default();
+        for stages in chains.values_mut() {
+            stages.retain(|stage| {
+                stage.owner != DEFINITION_OWNER
+                    || stage.source_key.is_some_and(|key| {
+                        !self.own.off.contains(&key) && imported.iter().any(|pid| pid.key == key)
+                    })
+            });
+        }
     }
 
     pub(super) fn take_chains(&mut self, mut chains: BTreeMap<ChainTarget, Vec<ChainStage>>) {

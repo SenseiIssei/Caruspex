@@ -935,6 +935,11 @@ impl Worker {
             json!({ "rows": rows, "errors": problems, "unclear": unclear }),
         );
         self.sync_calibration_poll();
+        // An imported definition can override a standard PID (#720).
+        if !rows.is_empty() {
+            self.rebuild_chains();
+            self.share_out();
+        }
         // An imported formula can replace one that is polled now.
         if !rows.is_empty() {
             self.note_fuel_economy_plan();
