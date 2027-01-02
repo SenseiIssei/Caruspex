@@ -5,7 +5,7 @@
 import { carValue } from "../state/carAccess";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
-import type { BrandFamily, UdsEcuRow } from "../api";
+import type { BrandFamily, Events, UdsEcuRow } from "../api";
 import { FaultCauses } from "../components/FaultCauses";
 import { Icon, type IconName } from "../components/Icon";
 import { confirm } from "../components/Modal";
@@ -13,7 +13,7 @@ import { FindingRow } from "../components/Tiles";
 import { toast } from "../components/Toast";
 import { TermStrip } from "../components/Term";
 import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
-import { t, translator } from "../i18n";
+import { localeNumber, t, translator } from "../i18n";
 import { codeForHelp, faultHelp, faultText, type FaultHelp } from "../lib/faultHelp";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { kklOnlyReads, noKklCable } from "../lib/platform";
@@ -85,11 +85,12 @@ function severityTone(severity: number): string {
   }
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+// words: the value is a text of the page, not a number of the unit.
+function Fact({ label, value, words }: { label: string; value: string; words?: boolean }) {
   return (
     <>
       <span className="hint ecu-fact-key">{label}</span>
-      <span className="mono ecu-fact-value ltr">{value}</span>
+      <span className={cx("ecu-fact-value", !words && "mono ltr")}>{value}</span>
     </>
   );
 }
@@ -98,9 +99,11 @@ function Fact({ label, value }: { label: string; value: string }) {
  *  units answer over TP 2.0 and not over UDS (issue 137). */
 export const speaksTp20 = (family: string | null, year: number): boolean => family === "VAG" && year >= 2004 && year <= 2012;
 
+type UnitTimes = Events["uds_unit_times"];
+
 /** A unit of the list: request and answer id (the BMW units share 6F1) and the
  *  bus, because at a Saab the same ids are another unit on each. */
-function unitKey(r: UdsEcuRow): string {
+function unitKey(r: Pick<UdsEcuRow, "request" | "response" | "bus">): string {
   return `${r.request}:${r.response}:${scanBus(r)}`;
 }
 
@@ -133,6 +136,8 @@ export default function EcuPage() {
   const [left, setLeft] = useState<"" | "uds" | "known">("");
   const [brandFamily, setBrandFamily] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  // By unitKey(). Kept when a unit is read again, that does not measure anew.
+  const [allTimes, setAllTimes] = useState<Record<string, UnitTimes>>({});
   const [progress, setProgress] = useState<{ value: number; total: number } | null>(null);
   const [status, setStatus] = useState("");
   // Why there is nothing to show after a scan; before the first one "".
@@ -239,6 +244,7 @@ export default function EcuPage() {
 
   useNewConnection(() => {
     setRows([]);
+    setAllTimes({});
     setSelected(null);
     setStatus("");
     setEmptyText("");
@@ -256,6 +262,7 @@ export default function EcuPage() {
     setLeft("");
     found.current.clear();
     setRows([]);
+    setAllTimes({});
     setSelected(null);
     setEmptyText(tr("Suche läuft ..."));
     setProgress({ value: 0, total });
@@ -279,6 +286,8 @@ export default function EcuPage() {
     // The first unit that answers is shown; later ones only join the list.
     setSelected((current) => (current === null ? unitKey(row) : current));
   });
+
+  useBackendEvent("uds_unit_times", (times) => setAllTimes((all) => ({ ...all, [unitKey(times)]: times })));
 
   useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason, otherBus: rest, left: leftOutNow }) => {
     setRunning(false);
@@ -337,6 +346,7 @@ export default function EcuPage() {
   });
 
   const current = selected === null ? undefined : rows.find((r) => isUnit(r, selected));
+  const times = current && allTimes[unitKey(current)];
 
   const clearUnit = async (r: UdsEcuRow) => {
     const ok = await confirm({
@@ -532,7 +542,22 @@ export default function EcuPage() {
                 {current.softwareVersion ? <Fact label={tr("Software")} value={current.softwareVersion} /> : null}
                 {current.hardwareVersion ? <Fact label={tr("Hardware")} value={current.hardwareVersion} /> : null}
                 {current.serial ? <Fact label={tr("Seriennummer")} value={current.serial} /> : null}
+                {times?.answerMs != null ? (
+                  <Fact words label={tr("Antwortzeit mit Adapter")} value={tr("etwa %1 ms", times.answerMs)} />
+                ) : null}
+                {times?.silentMs != null ? (
+                  <Fact
+                    words
+                    label={tr("Schweigen nach Standardabfragen")}
+                    value={times.silentMs > 0 ? tr("etwa %1 s", localeNumber(times.silentMs / 1000, 1)) : tr("keines")}
+                  />
+                ) : null}
               </div>
+              {times?.silentMs ? (
+                <div className="hint wrap">
+                  {tr("Dieses Steuergerät antwortet nach jeder Standardabfrage, zum Beispiel der Drehzahl, eine Weile nicht. Das ist kein Fehler.")}
+                </div>
+              ) : null}
               {current.note ? <div className="hint wrap">{current.note}</div> : null}
               <hr className="divider" />
               <h3 className="section-title">{tr("Fehlerspeicher")}</h3>

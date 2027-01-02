@@ -2968,15 +2968,21 @@ pub(crate) fn calibration_step_record(
     curve_name: String,
     delta_obs: f64,
     delta_unit: String,
+    full_y_obs: Option<f64>,
 ) -> Result<crate::calibration::collector::StepRecordResult> {
     let base = crate::calibration::store::folder(&state.garage_path);
     let key = crate::calibration::store::read_curve(&base, &car_id, &curve_name)
         .0
         .and_then(|cfg| calibration_resolve_key(&state, &cfg.x));
-    state
-        .worker
-        .calibration()
-        .step_record(&base, &car_id, &curve_name, delta_obs, &delta_unit, key)
+    state.worker.calibration().step_record(
+        &base,
+        &car_id,
+        &curve_name,
+        delta_obs,
+        &delta_unit,
+        full_y_obs,
+        key,
+    )
 }
 
 #[tauri::command]

@@ -70,8 +70,6 @@ struct Stage {
     helpers: Vec<(String, Formula)>,
     source: Option<i32>,
     spec: ChainStage,
-    /// What goes into this stage is the value before a calibration curve.
-    calibrates: bool,
 }
 
 /// The enabled stages of one target.
@@ -164,8 +162,6 @@ impl Chain {
                     })
                     .collect(),
                 source,
-                calibrates: spec.owner == "calibration"
-                    || spec.formula.to_ascii_uppercase().contains("INTERP("),
                 spec,
             };
             out.read_references(&stage, pool, &may_read);
@@ -951,15 +947,15 @@ impl Worker {
             car: &self.car_settings,
             all: &self.chains,
         };
+        let _curve_owner = match chain.target {
+            ChainTarget::StandardPid(pid) => Some(caruspex_record::curve_owner(pid)),
+            _ => None,
+        };
         let mut current = base;
-        let mut before_curve = None;
         let mut trace = Vec::with_capacity(chain.stages.len());
         let mut named_itself = false;
         for stage in &chain.stages {
             let input = current;
-            if stage.calibrates {
-                before_curve = input;
-            }
             current = if let Some(formula) = &stage.formula {
                 let mut locals: HashMap<String, EquationValue> = HashMap::new();
                 let mut work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
@@ -990,14 +986,9 @@ impl Worker {
                     .and_then(|v| stage.spec.scale(v))
             } else {
                 let at = (stage.source).and_then(|k| list.iter().position(|p| p.key == k));
-                at.map(|i| &readings[i]).filter(|r| r.ok).and_then(|r| {
-                    if let Some(raw) = r.uncalibrated
-                        && before_curve.is_none()
-                    {
-                        before_curve = in_unit(&stage.spec, raw, &r.value.unit, unit);
-                    }
-                    in_unit(&stage.spec, r.value.value, &r.value.unit, unit)
-                })
+                at.map(|i| &readings[i])
+                    .filter(|r| r.ok)
+                    .and_then(|r| in_unit(&stage.spec, r.value.value, &r.value.unit, unit))
             };
             trace.push([input, current]);
         }
@@ -1009,12 +1000,6 @@ impl Worker {
         }
         for &(key, at) in chain.helpers.iter().filter(|(_, at)| *at > 0) {
             self.chains.inputs.insert(key, trace[at][0]);
-        }
-        if let ChainTarget::StandardPid(pid) = chain.target {
-            match before_curve {
-                Some(raw) => self.uncalibrated.insert(pid, raw),
-                None => self.uncalibrated.remove(&pid),
-            };
         }
         self.tell_stages(chain, trace);
         current

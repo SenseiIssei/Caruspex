@@ -593,6 +593,25 @@ export function setFuelEmptyReading(id: string, percent: number | undefined): vo
   });
 }
 
+// Where the gauge stops and from where it is reliable, in the percent shown.
+// Undefined removes the value.
+function setFuelGaugeLimit(id: string, key: "fuel_gauge_stops_at_percent:012F" | "fuel_reliable_from_percent:012F", percent: number | undefined): void {
+  changeCar(id, (car) => {
+    const next = { ...car };
+    delete next[key];
+    if (isEmptyReading(percent)) next[key] = percent;
+    return next;
+  });
+}
+
+export function setFuelGaugeStopsAt(id: string, percent: number | undefined): void {
+  setFuelGaugeLimit(id, "fuel_gauge_stops_at_percent:012F", percent);
+}
+
+export function setFuelReliableFrom(id: string, percent: number | undefined): void {
+  setFuelGaugeLimit(id, "fuel_reliable_from_percent:012F", percent);
+}
+
 // The reserve below empty as the owner entered it. Undefined forgets it.
 export function setFuelReserve(id: string, litres: number | undefined): void {
   changeCar(id, (car) => {

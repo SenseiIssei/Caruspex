@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { GarageCar } from "../../api";
 import { unitsStore } from "../../lib/units";
 import { carValue } from "../../state/carAccess";
-import { garageStore, learnFuelReserve, setFuelEmptyReading, setFuelReserve } from "../../state/garage";
+import { carKey, garageStore, learnFuelReserve, setFuelEmptyReading, setFuelGaugeStopsAt, setFuelReliableFrom, setFuelReserve } from "../../state/garage";
 import { importGarage, serialiseGarage } from "../../state/garageBackup";
 import { parseEmptyReading, parseReserve } from "./FuelReserve";
 
@@ -67,5 +67,39 @@ describe("fuel below empty", () => {
     importGarage(text);
     expect(reserve()).toBeUndefined();
     expect(carValue("FuelEmptyReading", car())).toBeUndefined();
+  });
+});
+
+describe("limits of the fuel gauge", () => {
+  it("starts unset, and keeps each value of each car in a backup, also as 0", () => {
+    expect(carValue("FuelGaugeStopsAt", car())).toBeUndefined();
+    expect(carValue("FuelReliableFrom", car())).toBeUndefined();
+    const other = "WVWZZZ1JZ2W000002";
+    garageStore.set({ cars: [base(), { ...base(), vin: other }], loaded: true });
+    setFuelGaugeStopsAt(VIN, 90);
+    setFuelReliableFrom(VIN, 0);
+    setFuelReliableFrom(other, 20.5);
+    const backup = serialiseGarage();
+    garageStore.set({ cars: [], loaded: true });
+    importGarage(backup);
+    expect(car()).toMatchObject({ "fuel_gauge_stops_at_percent:012F": 90, "fuel_reliable_from_percent:012F": 0 });
+    const second = garageStore.get().cars[1]!;
+    expect(carValue("FuelGaugeStopsAt", second)).toBeUndefined();
+    expect(carValue("FuelReliableFrom", second)).toBe(20.5);
+
+    setFuelGaugeStopsAt(carKey(car()), undefined);
+    expect(carValue("FuelGaugeStopsAt", car())).toBeUndefined();
+    expect(carValue("FuelReliableFrom", car())).toBe(0);
+    setFuelReliableFrom(carKey(car()), 100);
+    expect(serialiseGarage()).not.toContain("fuel_gauge_stops_at_percent");
+    expect(carValue("FuelReliableFrom", car())).toBeUndefined();
+  });
+
+  it("leaves out values out of range from a backup", () => {
+    const text = serialiseGarage().replace(/"vin"/, '"fuel_gauge_stops_at_percent:012F": 100, "fuel_reliable_from_percent:012F": -1, "vin"');
+    garageStore.set({ cars: [], loaded: true });
+    importGarage(text);
+    expect(carValue("FuelGaugeStopsAt", car())).toBeUndefined();
+    expect(carValue("FuelReliableFrom", car())).toBeUndefined();
   });
 });
