@@ -34,7 +34,7 @@ export interface EcuRecord {
   emptyText: string;
   // The last search left something out: which button asks the rest.
   left: "" | "uds" | "known";
-  // Counts the new connections, so the page forgets its brand list too.
+  // Counts the car switches, so the page forgets its brand list too.
   connections: number;
   // By unitKey(). Kept when a unit is read again, that does not measure anew.
   allTimes: Record<string, UnitTimes>;
@@ -81,8 +81,7 @@ session.subscribe(() => {
 });
 
 // Another car may be on the line: what the page still shows belongs to the car before.
-on("connected", ({ again }) => {
-  if (again) return;
+on("car_switched", () => {
   ecuRecord.set((r) => ({ rows: [], selected: null, status: "", emptyText: "", left: "", allTimes: {}, connections: r.connections + 1 }));
 });
 
