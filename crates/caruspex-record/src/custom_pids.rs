@@ -64,6 +64,9 @@ use caruspex_link::guard::only_reads;
 mod chains;
 mod csv;
 mod equation;
+// Remove these allowances when the store is connected to the formula functions.
+#[allow(dead_code, unused_imports)]
+pub(crate) mod over_time;
 mod reader;
 mod references;
 
