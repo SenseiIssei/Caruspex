@@ -6,7 +6,7 @@ import { isModelHere, isWayHere } from "./backupPlaces";
 import { joinLimits } from "./limitHistory";
 import { joinUsual } from "./usualValues";
 import { type CarValueName } from "./carAccess";
-import { MAX_BOARDS, REMEMBERED_KINDS, allocateId, assignIds, carKey, cleanChains, cleanFingerprint, commit, contradicts, fuelOrder, garageStore, identitySeed, isEmptyReading, isReserve, joinRepairs, joinScans, mergeFingerprint, sameObdVin, uuid } from "./garage";
+import { type LegacyStandIn, MAX_BOARDS, REMEMBERED_KINDS, allocateId, assignIds, carKey, cleanChains, cleanFingerprint, commit, contradicts, fuelOrder, garageStore, identitySeed, isEmptyReading, isReserve, isStandInStage, joinRepairs, joinScans, legacyStandIns, mergeFingerprint, pidOfTarget, pidTargetKey, sameObdVin, uuid, withFuelSourceStage, withStandInsAsStages } from "./garage";
 
 // The whole garage as the JSON file of the Qt version, and back.
 export function serialiseGarage(cars: GarageCar[] = garageStore.get().cars): string {
@@ -23,9 +23,6 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
     off: texts(v.off),
     along: texts(v.along),
     keep: texts(v.keep),
-    standIns: (Array.isArray(v.standIns) ? v.standIns : [])
-      .filter((s) => Number.isInteger(s?.pid) && typeof s.value === "string")
-      .map((s) => ({ pid: s.pid, value: s.value, always: s.always === true })),
     ...(Object.keys(chains).length > 0 ? { chains } : {}),
     ...(v.collectFuelData === true ? { collectFuelData: true } : {}),
     ...(v.integratorOff === true ? { integratorOff: true } : {}),
@@ -267,8 +264,6 @@ interface MergeItem {
   value: unknown;
 }
 
-type StandIn = GarageOwnValues["standIns"][number];
-
 // The items of a merged list, each with its stable name or id; undefined when
 // the list is given in a form that cannot be read.
 function mergeItems(field: MergeField, value: unknown): MergeItem[] | undefined {
@@ -298,9 +293,6 @@ function mergeItems(field: MergeField, value: unknown): MergeItem[] | undefined 
       label: ref,
       value: { off: own.off.includes(ref), along: own.along.includes(ref), keep: (own.keep ?? []).includes(ref) },
     });
-  }
-  for (const s of own.standIns) {
-    items.push({ key: "standIn:" + s.pid, label: s.pid.toString(16).toUpperCase().padStart(4, "0"), value: s });
   }
   for (const [target, stages] of Object.entries(own.chains ?? {})) items.push({ key: "chain:" + target, label: target, value: stages });
   // Older backups do not know these two, so only what is set counts.
@@ -352,7 +344,7 @@ function mergeList(
   if (!hasItems(field, current)) {
     if (field === "boards") return backup.length > 0 ? backup.map((b) => b.value) : current;
     if (field === "lookupTables") return backup.length > 0 ? Object.fromEntries(backup.map((b) => [b.key, b.value])) : current;
-    return joinOwnValues(raw.ownValues as Partial<GarageOwnValues>);
+    return withStandInsAsStages(joinOwnValues(raw.ownValues as Partial<GarageOwnValues>), legacyStandIns(raw.ownValues));
   }
   const mineItems = mergeItems(field, current) ?? [];
   const replaced = new Map<string, MergeItem>();
@@ -388,7 +380,7 @@ function mergeList(
     return out;
   }
   const own = joinOwnValues(current as Partial<GarageOwnValues>);
-  const out: GarageOwnValues = { off: [], along: [], keep: [], standIns: [] };
+  const out: GarageOwnValues = { off: [], along: [], keep: [] };
   const backupOwn = new Map(backup.filter((b) => b.key.startsWith("ref:")).map((b) => [b.key.slice(4), b.value as { off: boolean; along: boolean; keep: boolean }]));
   const refs = ownRefs(own);
   for (const a of added) if (a.key.startsWith("ref:")) refs.push(a.key.slice(4));
@@ -400,13 +392,62 @@ function mergeList(
     if (flags.along) out.along.push(ref);
     if (flags.keep) out.keep!.push(ref);
   }
-  for (const s of own.standIns) out.standIns.push((replaced.get("standIn:" + s.pid)?.value as StandIn | undefined) ?? s);
-  for (const a of added) if (a.key.startsWith("standIn:")) out.standIns.push(a.value as StandIn);
   if (out.keep!.length === 0) delete out.keep;
   const chains = { ...own.chains };
   for (const item of [...replaced.values(), ...added]) if (item.key.startsWith("chain:")) chains[item.key.slice(6)] = item.value as GarageChainStage[];
   if (Object.keys(chains).length > 0) out.chains = chains;
   for (const key of FUEL_SWITCHES) if (own[key] || added.some((a) => a.key === key)) out[key] = true;
+  if (field === "ownValues") return mergeLegacyStandIns(raw, mine, out, replace);
+  return out;
+}
+
+/** A stand-in stage that came from the separate list of 0.42.0 or older, or
+ *  was saved as a stand-in since: it keeps the original choice. */
+const isListedStandInStage = (st: GarageChainStage): boolean => isStandInStage(st) && !!st.standInMode;
+
+/** Merges the stand-ins of an old backup as 0.42.0 merged its separate list:
+ *  a stand-in of the car stays unless the backup replaces it with one for the
+ *  same PID, and a stand-in only in the backup is added. The result is then
+ *  put into the merged chains as 0.42.0 ran it, as the first stage. */
+function mergeLegacyStandIns(raw: Partial<GarageCar>, mine: GarageCar, merged: GarageOwnValues, replace: boolean): GarageOwnValues {
+  // A backup in the current format keeps all its stand-ins in its chains, so
+  // merging the chains is all there is: a chain of the car that the owner
+  // replaced with the one of the backup does not bring its stand-in back.
+  const backupOwn = raw.ownValues as { standIns?: unknown } | undefined;
+  if (!backupOwn || !Array.isArray(backupOwn.standIns)) return merged;
+  const backup = legacyStandIns(raw.ownValues);
+  const localOwn = mine.ownValues;
+  const local: LegacyStandIn[] = [];
+  for (const [target, list] of Object.entries(localOwn?.chains ?? {})) {
+    const pid = pidOfTarget(target);
+    const st = Array.isArray(list) ? list.find(isListedStandInStage) : undefined;
+    if (Number.isInteger(pid) && st?.source) local.push({ pid, value: st.source, always: st.standInMode === "always" });
+  }
+  if (backup.length === 0 && local.length === 0) return merged;
+  const chains = { ...(merged.chains ?? {}) };
+  const result: LegacyStandIn[] = [];
+  for (const s of local) {
+    const b = backup.find((x) => x.pid === s.pid);
+    if (b && replace && (b.value !== s.value || b.always !== s.always)) {
+      // The replaced stand-in of the car goes, unless the merged chain still
+      // holds it from the backup's own chain.
+      const target = pidTargetKey(s.pid);
+      const backupChain = cleanChains((raw.ownValues as Partial<GarageOwnValues> | undefined)?.chains)[target];
+      const keptByBackup = replace && !!backupChain && stableJson(chains[target]) === stableJson(backupChain);
+      if (!keptByBackup && chains[target]) {
+        const rest = chains[target]!.filter((st) => !(isListedStandInStage(st) && st.source === s.value));
+        if (rest.length > 0) chains[target] = rest;
+        else delete chains[target];
+      }
+      result.push(b);
+    } else result.push(s);
+  }
+  for (const b of backup) if (!local.some((s) => s.pid === b.pid)) result.push(b);
+  const out = withStandInsAsStages({ ...merged, chains }, result);
+  if (out.chains && Object.keys(out.chains).length === 0) {
+    const { chains: _chains, ...rest } = out;
+    return rest;
+  }
   return out;
 }
 
@@ -652,7 +693,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
         services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
         ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
         ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
-        ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: joinOwnValues(c.ownValues) } : {}),
+        ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: withStandInsAsStages(joinOwnValues(c.ownValues), legacyStandIns(c.ownValues)) } : {}),
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
         ...(Array.isArray(c.usual) && c.usual.length ? { usual: joinUsual([], c.usual) } : {}),
         ...ownWords(c),
@@ -691,7 +732,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
         car.id = allocateId(seed, used);
       }
       recordNotices(raw, null, recordLabel(car) || carKey(car), report);
-      cars.push(car);
+      cars.push(withFuelSourceStage(car));
       count++;
       continue;
     }
@@ -717,6 +758,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
     if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.repairs) mine.repairs = joinRepairs(mine.repairs, car.repairs);
     restoreCarSettings(entry, raw, car, mine, report, mode);
+    Object.assign(mine, withFuelSourceStage(mine));
     if (car.connection) mine.connection ??= car.connection;
     if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);
     if (car.dedicatedAdapters?.length) {

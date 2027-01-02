@@ -660,10 +660,99 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
 }
 
 // The owner's switches for imported and pack values (state/ownValues.ts).
+/** Canonical chain target of a standard Mode 01 PID. */
+export const pidTargetKey = (pid: number): string => "pid:01" + pid.toString(16).toUpperCase().padStart(2, "0");
+
+export const pidOfTarget = (target: string): number =>
+  /^pid:01[0-9A-Fa-f]{2}$/.test(target) ? Number.parseInt(target.slice(6), 16) : Number.NaN;
+
+/** A stage that stands in for a standard PID. */
+export const isStandInStage = (st: GarageChainStage): boolean =>
+  !!st && !!st.source && !st.formula && (!!st.standInMode || st.owner === "stand_in" || (st.owner === "user" && (st.id === "stand-in" || st.id.startsWith("stand-in-"))));
+
+/** A stand-in of the separate list that 0.38.0 to 0.42.0 saved. */
+export interface LegacyStandIn {
+  pid: number;
+  value: string;
+  always: boolean;
+}
+
+/** The usable stand-ins of an old separate list, as 0.42.0 read it: the first
+ *  usable entry of a PID counts. */
+export function legacyStandIns(raw: unknown): LegacyStandIn[] {
+  const list = raw && typeof raw === "object" ? (raw as { standIns?: unknown }).standIns : undefined;
+  if (!Array.isArray(list)) return [];
+  const pids = new Set<number>();
+  return (list as Partial<LegacyStandIn>[]).flatMap((s) => {
+    if (!s || !Number.isInteger(s.pid) || s.pid! < 0 || s.pid! > 0xff || typeof s.value !== "string" || !/^(own|pack)\|/.test(s.value) || pids.has(s.pid!)) return [];
+    pids.add(s.pid!);
+    return [{ pid: s.pid!, value: s.value, always: s.always === true }];
+  });
+}
+
+function uniqueStageId(list: readonly GarageChainStage[], base: string): string {
+  let id = base;
+  for (let n = 2; list.some((st) => st.id === id); n++) id = base + "-" + n;
+  return id;
+}
+
+/** The chain stage a stand-in of the old list becomes. */
+export function legacyStandInStage(s: LegacyStandIn, list: readonly GarageChainStage[]): GarageChainStage {
+  return {
+    id: uniqueStageId(list, "stand-in"),
+    owner: "user",
+    source: s.value,
+    factor: 1,
+    offset: 0,
+    enabled: s.always,
+    standInMode: s.always ? "always" : "missing",
+  };
+}
+
+/** Turns old stand-ins into chain stages, as 0.42.0 ran them: a stand-in was
+ *  the first stage of the chain of its PID, unless a stage of that chain
+ *  already read the same value. */
+export function withStandInsAsStages(own: GarageOwnValues, standIns: readonly LegacyStandIn[]): GarageOwnValues {
+  if (standIns.length === 0) return own;
+  const chains = { ...(own.chains ?? {}) };
+  for (const s of standIns) {
+    const target = pidTargetKey(s.pid);
+    const list = chains[target] ?? [];
+    if (list.some((st) => st.source === s.value)) continue;
+    chains[target] = [legacyStandInStage(s, list), ...list];
+  }
+  return { ...own, chains };
+}
+
+/** Saves an active detected fuel source as its fuel_detect stage when the car
+ *  has none yet. A detected fuel source was a stand-in for [012F] too, used
+ *  only while no stand-in of the owner was set for [012F]. */
+export function withFuelSourceStage(car: GarageCar): GarageCar {
+  const fuel = carValue("FuelSource", car);
+  const unit = (fuel?.unit ?? "").toLowerCase();
+  if (!fuel || fuel.enabled === false || fuel.needsConfirmation || fuel.standard || !fuel.pack || !fuel.request || !["%", "l", "gal"].includes(unit)) return car;
+  const raw = carValue("OwnValues", car);
+  const own: GarageOwnValues = { off: [], along: [], ...(raw ?? {}) };
+  const target = "pid:012F";
+  const list = own.chains?.[target] ?? [];
+  if (list.some((st) => st.owner === "fuel_detect")) return car;
+  const formula = unit === "l" ? "INPUT() * 100 / car{TankCapacity}" : unit === "gal" ? "INPUT() * 378.5411784 / car{TankCapacity}" : undefined;
+  const stage: GarageChainStage = {
+    id: uniqueStageId(list, "fuel-source-012F"),
+    owner: "fuel_detect",
+    source: ["pack", fuel.pack, fuel.header ?? "", fuel.request, fuel.name ?? ""].join("|"),
+    ...(formula ? { formula } : {}),
+    factor: 1,
+    offset: 0,
+    enabled: !list.some(isStandInStage),
+  };
+  return { ...car, ownValues: { ...own, chains: { ...(own.chains ?? {}), [target]: [stage, ...list] } } };
+}
+
 export function setOwnValues(vin: string, values: GarageOwnValues): void {
   changeCar(vin, (car) => {
     const { ownValues: _values, ...rest } = car;
-    return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 || Object.keys(values.chains ?? {}).length > 0 || values.collectFuelData === true || values.integratorOff === true ? { ...rest, ownValues: values } : rest;
+    return values.off.length + values.along.length + (values.keep?.length ?? 0) > 0 || Object.keys(values.chains ?? {}).length > 0 || values.collectFuelData === true || values.integratorOff === true ? { ...rest, ownValues: values } : rest;
   });
 }
 
@@ -672,10 +761,10 @@ export function setOwnValues(vin: string, values: GarageOwnValues): void {
 export function setFuelData(vin: string, change: { collectFuelData?: boolean; integratorOff?: boolean }): void {
   changeCar(vin, (car) => {
     const { ownValues, ...rest } = car;
-    const next: GarageOwnValues = { off: [], along: [], standIns: [], ...(ownValues ?? {}), ...change };
+    const next: GarageOwnValues = { off: [], along: [], ...(ownValues ?? {}), ...change };
     if (!next.collectFuelData) delete next.collectFuelData;
     if (!next.integratorOff) delete next.integratorOff;
-    const empty = next.off.length + next.along.length + next.standIns.length + (next.keep?.length ?? 0) === 0 && Object.keys(next.chains ?? {}).length === 0 && !next.collectFuelData && !next.integratorOff;
+    const empty = next.off.length + next.along.length + (next.keep?.length ?? 0) === 0 && Object.keys(next.chains ?? {}).length === 0 && !next.collectFuelData && !next.integratorOff;
     return empty ? rest : { ...rest, ownValues: next };
   });
 }
@@ -1140,6 +1229,7 @@ export function cleanChains(raw: unknown): Record<string, GarageChainStage[]> {
           offset: finite(st.offset, 0),
           enabled: st.enabled !== false,
           ...(st.keepState === true ? { keepState: true } : {}),
+          ...(st.standInMode === "always" || st.standInMode === "missing" ? { standInMode: st.standInMode } : {}),
         },
       ];
     });

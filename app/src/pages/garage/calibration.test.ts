@@ -89,10 +89,16 @@ describe("calibrationPresets", () => {
     const cfg = buildPresetCurve("fuel", car);
     const updated = applyFuelCurveSetup(car, cfg, true);
     expect(updated).not.toBeNull();
-    expect(updated!.ownValues?.standIns).toEqual([
-      { pid: 0x2f, value: "pack|ford|C410F1|2216C1|Fuel Level", always: true },
-    ]);
     expect(updated!.ownValues?.chains?.["pid:012F"]).toEqual([
+      {
+        id: "stand-in",
+        owner: "user",
+        source: "pack|ford|C410F1|2216C1|Fuel Level",
+        factor: 1,
+        offset: 0,
+        enabled: true,
+        standInMode: "always",
+      },
       {
         id: "cal:fuel_level",
         owner: "calibration",
