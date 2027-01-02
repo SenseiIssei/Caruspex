@@ -102,7 +102,7 @@ if <condition> then <value> else <value>
 - A condition is true when it is not 0.
 - From loose to tight: `if`, `or`, `and`, `not`, the comparisons, then the operators above. So
   `if A + 1 lt B and not C gt 0 then 1 else 0` needs no parentheses.
-- Only the branch that is taken is worked out. `if A gt 0 then B/A else 0` never divides by zero.
+- Only the branch that is taken is worked out. `if A gt 0 then B/A else 0` never divides by zero. Stateful functions in an untaken if branch, an unused COALESCE argument, or an unmatched LOOKUP entry do not advance. Both sides of and and or are evaluated every step.
 - `else if` works. Without `else`, a condition that is not met gives no data.
 - `a lt b lt c` is an error. Write `a lt b and b lt c`.
 - `LT`, `GT`, `OR` and `IF` are still byte names where a value is due.
@@ -487,7 +487,7 @@ The following functions are available only in vehicle pack formulas (they are re
 | `STATEENTERED(x)`, `STATEENTERED(x:s)` | 1 on the step `x` changes to a new value (or to `s`), 0 otherwise (0 on the initial step) |
 
 
-Stateful functions (`KEEP`, `FEEDBACK`, `STATE`, `STATETIME`, `STATEPREV`, `STATEENTERED`, `HOLD`, `LATCH`, `TOT`, `SLEW`, `TMED`, `INTEGRAL`, `AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`, `RATE`, `RMIN`, `RMAX`) advance **exactly once every step**, wherever they are written in an equation. `if`, `and`, `or`, `COALESCE` and `LOOKUP` only choose which result is used; an error in a branch that is not taken is ignored and does not fail the result. Reading `val{Name}` only reads that signal's current-step value and never advances anything.
+Stateful functions (`KEEP`, `FEEDBACK`, `STATE`, `STATETIME`, `STATEPREV`, `STATEENTERED`, `HOLD`, `LATCH`, `TOT`, `SLEW`, `TMED`, `INTEGRAL`, `AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`, `RATE`, `RMIN`, `RMAX`) advance **exactly once every step** when they are evaluated. `if`, `and`, `or`, `COALESCE` and `LOOKUP` only choose which result is used. Stateful functions do not advance in an untaken if branch, an unused COALESCE argument, or an unmatched LOOKUP entry. Both sides of and and or are evaluated every step; an error in a branch that is not taken is ignored and does not fail the result. Reading `val{Name}` only reads that signal's current-step value and never advances anything.
 
 **Start values:** the pack loader warns about a function that cannot produce its defined result without a start value and is missing one. Today these functions are `FEEDBACK` and `STATE`, which already require a start value when the equation is parsed. The same lint covers any future function with that requirement. `HOLD`, `LATCH`, `STATEPREV`, `RDLY` and `TDLY` do not warn: they have no value until data arrives, and no value is invented for them.
 

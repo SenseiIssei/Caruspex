@@ -2671,6 +2671,62 @@ impl Evaluator<'_> {
         }
     }
 
+    fn advance_lookup(&mut self, index: usize) {
+        let node = &self.program.nodes[index];
+        let Some(table) = node.lookup.as_deref() else {
+            return;
+        };
+        let entries: Vec<(usize, Option<usize>, usize)> = table
+            .entries
+            .iter()
+            .map(|entry| (entry.low, entry.high, entry.value))
+            .collect();
+        let default = table.default;
+        let Some(&input_idx) = node.args.first() else {
+            return;
+        };
+        self.advance_stateful(input_idx);
+        let Ok(input) = self.eval(input_idx) else {
+            return;
+        };
+        for &(low, high, _value) in &entries {
+            self.advance_stateful(low);
+            if let Some(high) = high {
+                self.advance_stateful(high);
+            }
+        }
+        for &(low, high, value) in &entries {
+            if high.is_none() {
+                let hit = match self.eval(low) {
+                    Ok(EquationValue::Number(key)) => input.number() == Some(key),
+                    Ok(key) => compare(&key, &input).is_ok_and(|o| o.is_some_and(|o| o.is_eq())),
+                    Err(_) => false,
+                };
+                if hit {
+                    self.advance_stateful(value);
+                    return;
+                }
+            }
+        }
+        if let Some(number) = input.number() {
+            for &(low, high, value) in &entries {
+                if let Some(high_node) = high {
+                    let (Ok(a), Ok(b)) = (self.number(low), self.number(high_node)) else {
+                        continue;
+                    };
+                    let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
+                    if number >= lo && number <= hi {
+                        self.advance_stateful(value);
+                        return;
+                    }
+                }
+            }
+        }
+        if let Some(default) = default {
+            self.advance_stateful(default);
+        }
+    }
+
     fn advance_stateful(&mut self, index: usize) {
         if self.memo[index].is_some() {
             return;
@@ -2729,6 +2785,35 @@ impl Evaluator<'_> {
                 }
                 let res = self.eval_node(index);
                 self.memo[index] = Some(res);
+            }
+            Op::If => {
+                let cond = self.program.nodes[index].args[0];
+                self.advance_stateful(cond);
+                match self.is_true(cond) {
+                    Ok(true) => {
+                        if let Some(&then) = self.program.nodes[index].args.get(1) {
+                            self.advance_stateful(then);
+                        }
+                    }
+                    Ok(false) => {
+                        if let Some(&otherwise) = self.program.nodes[index].args.get(2) {
+                            self.advance_stateful(otherwise);
+                        }
+                    }
+                    Err(_) => {}
+                }
+            }
+            Op::Coalesce => {
+                let args = self.program.nodes[index].args.clone();
+                for arg in args {
+                    self.advance_stateful(arg);
+                    if !matches!(self.eval(arg), Err(e) if e.is_missing()) {
+                        break;
+                    }
+                }
+            }
+            Op::Lookup => {
+                self.advance_lookup(index);
             }
             _ => {
                 let n_args = self.program.nodes[index].args.len();
@@ -2855,8 +2940,30 @@ impl Evaluator<'_> {
                     ))
                 }
             }
-            Op::Or => truth(self.is_true(node.args[0])? || self.is_true(node.args[1])?),
-            Op::And => truth(self.is_true(node.args[0])? && self.is_true(node.args[1])?),
+            Op::Or => {
+                let left = self.is_true(node.args[0]);
+                let right = self.is_true(node.args[1]);
+                match left {
+                    Ok(true) => truth(true),
+                    Ok(false) => right.and_then(truth),
+                    Err(e) => {
+                        let _ = right;
+                        Err(e)
+                    }
+                }
+            }
+            Op::And => {
+                let left = self.is_true(node.args[0]);
+                let right = self.is_true(node.args[1]);
+                match left {
+                    Ok(false) => truth(false),
+                    Ok(true) => right.and_then(truth),
+                    Err(e) => {
+                        let _ = right;
+                        Err(e)
+                    }
+                }
+            }
             Op::Not => truth(!self.is_true(node.args[0])?),
             Op::Less
             | Op::LessEqual
@@ -5876,8 +5983,8 @@ mod pack_function_tests {
     }
 
     #[test]
-    fn stateful_functions_advance_once_per_step_even_in_untaken_branches() {
-        // KEEP inside an untaken if/and/or branch still sees the fall and rise.
+    fn stateful_functions_do_not_advance_in_untaken_if_branches() {
+        // KEEP inside an untaken if branch does not advance. Both sides of and/or still advance.
         for (expr, take_off, take_on) in [
             (
                 "if val{take} then KEEP(val{x}:until=val{c}) else 0",
@@ -5911,13 +6018,16 @@ mod pack_function_tests {
                 0.2,
             );
             if expr.starts_with("if") {
-                assert_eq!(got, 30.0, "{expr} should see edge while branch was untaken");
+                assert_eq!(
+                    got, 10.0,
+                    "{expr} should not advance KEEP while the branch is untaken"
+                );
             } else {
                 assert_eq!(got, 1.0, "{expr} should evaluate cleanly");
             }
         }
 
-        // STATE and TOT inside untaken branches still advance once per step.
+        // TOT inside an untaken if branch does not advance.
         let eq_tot = TorqueEquation::new_for_pack("if val{show} then TOT(0:1) else 0");
         let mut st_tot = EquationState::new();
         assert_eq!(
@@ -5930,7 +6040,7 @@ mod pack_function_tests {
         );
         assert_eq!(
             eval_pack(&eq_tot, &mut st_tot, &vals(&[("show", 1.0)]), 2.0),
-            2.0
+            0.0
         );
 
         // Error in an untaken branch (even inside a stateful node) is ignored.
@@ -5957,7 +6067,7 @@ mod pack_function_tests {
             Err(EquationFault::Invalid(_))
         ));
 
-        // RESET inside an untaken branch still resets on its condition.
+        // RESET inside an untaken branch does not reset.
         let eq_rst =
             TorqueEquation::new_for_pack("if val{show} then RESET(TOT(0:1):val{rst}) else 0");
         let mut st_rst = EquationState::new();
@@ -5995,8 +6105,53 @@ mod pack_function_tests {
                 &vals(&[("show", 1.0), ("rst", 0.0)]),
                 3.0
             ),
-            1.0
+            3.0
         );
+    }
+
+    #[test]
+    fn untaken_branches_do_not_collect_and_conditions_evaluate_both_sides() {
+        let eq = TorqueEquation::new("if val{drive} then RAVG(val{rate}) else 0");
+        assert!(eq.ok(), "{}", eq.error());
+        let mut state = EquationState::new();
+        for _ in 0..60 {
+            let _ = eq.value(
+                &[],
+                &vals(&[("drive", 0.0), ("rate", 0.8)]),
+                Some(&mut state),
+                1,
+                0.0,
+            );
+        }
+        let mut got = 0.0;
+        for _ in 0..60 {
+            got = eq
+                .value(
+                    &[],
+                    &vals(&[("drive", 1.0), ("rate", 5.0)]),
+                    Some(&mut state),
+                    1,
+                    0.0,
+                )
+                .unwrap()
+                .number()
+                .unwrap();
+        }
+        assert!((got - 5.0).abs() < 1e-9, "RAVG {got}");
+
+        let left = TorqueEquation::new_for_pack("val{y} and RAVG(val{x})");
+        let right = TorqueEquation::new_for_pack("RAVG(val{x}) and val{y}");
+        let mut a = EquationState::new();
+        let mut b = EquationState::new();
+        for (y, x) in [(0.0, 1.0), (0.0, 3.0), (1.0, 5.0)] {
+            let va = eval_pack(&left, &mut a, &vals(&[("y", y), ("x", x)]), 0.0);
+            let vb = eval_pack(&right, &mut b, &vals(&[("y", y), ("x", x)]), 0.0);
+            assert_eq!(va, vb, "and order changed the result");
+        }
+        let mut restored = a.clone();
+        let va = eval_pack(&left, &mut a, &vals(&[("y", 1.0), ("x", 7.0)]), 0.1);
+        let vb = eval_pack(&left, &mut restored, &vals(&[("y", 1.0), ("x", 7.0)]), 0.1);
+        assert_eq!(va, vb);
     }
 
     #[test]
