@@ -221,7 +221,7 @@ export interface Commands {
   calibration_live_status: Cmd<{ carId: string; curveName: string }, CalibrationLiveStatus>;
   calibration_step_start: Cmd<{ carId: string; curveName: string }, CalibrationStepSession>;
   calibration_step_capture_start: Cmd<{ carId: string; curveName: string }, CalibrationStepSession>;
-  calibration_step_record: Cmd<{ carId: string; curveName: string; deltaObs: number; deltaUnit: string }, CalibrationStepRecordResult>;
+  calibration_step_record: Cmd<{ carId: string; curveName: string; deltaObs: number; deltaUnit: string; fullYObs?: number | null }, CalibrationStepRecordResult>;
   calibration_step_finish: Cmd<None, void>;
   calibration_record_anchor: Cmd<{ carId: string; curveName: string; yObs: number }, CalibrationObservation>;
   // The same for the settings file, which the defaults have replaced.

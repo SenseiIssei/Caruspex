@@ -2950,5 +2950,53 @@
    "id": "Pada diesel, konsumsi bahan bakar tidak bisa dihitung dari massa udara. Gunakan 015E sebagai sensor aliran.",
    "he": "במנוע דיזל אי אפשר לחשב את צריכת הדלק ממסת האוויר. השתמשו ב-015E כחיישן הזרימה."
   }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Relative Messungen (%1)",
+  "en": "Relative observations (%1)",
+  "tr": {
+   "es": "Mediciones relativas (%1)",
+   "fr": "Mesures relatives (%1)",
+   "pt": "Medições relativas (%1)",
+   "it": "Misurazioni relative (%1)",
+   "nl": "Relatieve metingen (%1)",
+   "pl": "Pomiary względne (%1)",
+   "cs": "Relativní měření (%1)",
+   "ru": "Относительные измерения (%1)",
+   "uk": "Відносні вимірювання (%1)",
+   "tr": "Göreli ölçümler (%1)",
+   "ar": "القياسات النسبية (%1)",
+   "zh": "相对测量（%1）",
+   "ja": "相対測定 (%1)",
+   "ko": "상대 측정(%1)",
+   "hi": "सापेक्ष माप (%1)",
+   "id": "Pengukuran relatif (%1)",
+   "he": "מדידות יחסיות (%1)"
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Absolute Messungen (%1)",
+  "en": "Absolute observations (%1)",
+  "tr": {
+   "es": "Mediciones absolutas (%1)",
+   "fr": "Mesures absolues (%1)",
+   "pt": "Medições absolutas (%1)",
+   "it": "Misurazioni assolute (%1)",
+   "nl": "Absolute metingen (%1)",
+   "pl": "Pomiary bezwzględne (%1)",
+   "cs": "Absolutní měření (%1)",
+   "ru": "Абсолютные измерения (%1)",
+   "uk": "Абсолютні вимірювання (%1)",
+   "tr": "Mutlak ölçümler (%1)",
+   "ar": "القياسات المطلقة (%1)",
+   "zh": "绝对测量（%1）",
+   "ja": "絶対測定 (%1)",
+   "ko": "절대 측정(%1)",
+   "hi": "निरपेक्ष माप (%1)",
+   "id": "Pengukuran absolut (%1)",
+   "he": "מדידות מוחלטות (%1)"
+  }
  }
 ]

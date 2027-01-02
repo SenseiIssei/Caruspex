@@ -2120,7 +2120,6 @@ export interface CalibrationCurveConfig {
   x: CalibrationSensorRef;
   rate?: CalibrationRateConfig | null;
   capacity?: CalibrationCapacityConfig | null;
-  trustedRange?: [number, number] | null;
   collectors: CalibrationCollectorModes;
   outputUnit: string;
   monotonic: "increasing" | "decreasing" | "none" | string;
@@ -2146,74 +2145,48 @@ export interface CalibrationCurveList {
   storeFull: boolean;
 }
 
-export interface CalibrationBlockPoint {
-  tS: number;
-  x: number;
-  integral: number;
-  sdX: number;
-  n: number;
-  dtS: number;
-  sRaw: number;
-  mad: number;
-  r1?: number;
-  sSub: number;
-  range: number;
-  vMin: number;
-  aMax: number;
-}
-
 export type CalibrationObservation =
   | {
       id: string;
       excluded: boolean;
-      type: "anchor";
+      type: "absolute";
       x: number;
       yObs: number;
-      sigma: number;
+      sigma?: number;
       xUnit?: string;
       yUnit?: string;
+      drive?: number;
+      startTS?: number;
+      speed?: number;
+      aMax?: number;
+      sigmaQ?: number;
+      tAuto?: number;
+      kAuto?: number;
+      tauInt?: number;
+      n?: number;
     }
   | {
       id: string;
       excluded: boolean;
-      type: "step";
+      type: "relative";
       xStart: number;
       xEnd: number;
       deltaObs: number;
-      sigma: number;
+      sigma?: number;
       xUnit?: string;
       deltaUnit?: string;
-    }
-  | {
-      id: string;
-      excluded: boolean;
-      type: "driving_snippet";
-      drive: number;
-      startsAfterJump: boolean;
-      gap: number;
-      durationS: number;
-      nTrusted: number;
-      points: CalibrationBlockPoint[];
+      drive?: number;
+      startTS?: number;
+      endTS?: number;
+      sdXStart?: number;
+      sdXEnd?: number;
+      speed?: number;
+      aMax?: number;
+      sigmaQ?: number;
+      tAuto?: number;
+      kAuto?: number;
       tauInt?: number;
-      xUnit?: string;
-      integralUnit?: string;
-    }
-  | {
-      id: string;
-      excluded: boolean;
-      type: "settled_stop";
-      drive: number;
-      tS: number;
-      x: number;
-      sdX: number;
-      integral?: number;
-      n: number;
-      durationS: number;
-      sRaw: number;
-      mad: number;
-      range: number;
-      xUnit?: string;
-      integralUnit?: string;
+      n?: number;
     };
 
 export interface CalibrationObservationList {
@@ -2244,5 +2217,6 @@ export interface CalibrationLiveStatus {
 
 export interface CalibrationStepRecordResult {
   observation: CalibrationObservation;
+  anchor?: CalibrationObservation;
   session: CalibrationStepSession;
 }

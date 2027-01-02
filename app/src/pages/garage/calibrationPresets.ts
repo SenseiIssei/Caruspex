@@ -1,6 +1,8 @@
 // Presets and display helpers for the Garage Calibration tab.
 import type { CalibrationCurveConfig, CalibrationObservation, GarageCar } from "../../api";
 import { carValue } from "../../state/carAccess";
+import { upsertChainStage } from "../../state/chainEditing";
+import { cleanOwnValues } from "../../state/ownValues";
 
 export type CalibrationPresetId = "fuel" | "battery" | "temp_pressure" | "custom";
 
@@ -49,7 +51,6 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
         unit: "L",
         fixed: false,
       },
-      trustedRange: [0, 95],
       collectors: {
         integratedRate: true,
         measuredSteps: true,
@@ -90,7 +91,6 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
         unit: "Ah",
         fixed: false,
       },
-      trustedRange: null,
       collectors: {
         integratedRate: true,
         measuredSteps: true,
@@ -115,7 +115,6 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
       },
       rate: null,
       capacity: null,
-      trustedRange: null,
       collectors: {
         integratedRate: false,
         measuredSteps: false,
@@ -139,7 +138,6 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
     },
     rate: null,
     capacity: null,
-    trustedRange: null,
     collectors: {
       integratedRate: false,
       measuredSteps: true,
@@ -159,21 +157,64 @@ export function isBatteryCurve(config: CalibrationCurveConfig): boolean {
 }
 
 export interface GroupedObservations {
-  driving: Extract<CalibrationObservation, { type: "driving_snippet" }>[];
-  stops: Extract<CalibrationObservation, { type: "settled_stop" }>[];
-  steps: Extract<CalibrationObservation, { type: "step" }>[];
-  anchors: Extract<CalibrationObservation, { type: "anchor" }>[];
+  relative: Extract<CalibrationObservation, { type: "relative" }>[];
+  absolute: Extract<CalibrationObservation, { type: "absolute" }>[];
 }
 
 export function groupObservations(list: CalibrationObservation[]): GroupedObservations {
-  const out: GroupedObservations = { driving: [], stops: [], steps: [], anchors: [] };
+  const out: GroupedObservations = { relative: [], absolute: [] };
   for (const obs of list) {
-    if (obs.type === "driving_snippet") out.driving.push(obs);
-    else if (obs.type === "settled_stop") out.stops.push(obs);
-    else if (obs.type === "step") out.steps.push(obs);
-    else out.anchors.push(obs);
+    if (obs.type === "relative") out.relative.push(obs);
+    else out.absolute.push(obs);
   }
   return out;
+}
+
+// When curve setup configures a fuel source other than standard [012F],
+// adds a [012F] stand-in override and a chain stage on pid:012F using the
+// same named curve (and ensures the lookup table entry exists).
+export function applyFuelCurveSetup(
+  car: GarageCar,
+  config: CalibrationCurveConfig,
+  isFuelPreset: boolean,
+): GarageCar | null {
+  const isFuelCurve = isFuelPreset || config.capacity?.source === "tankLitres";
+  if (!isFuelCurve) return null;
+  const req = config.x.request.trim();
+  const pack = (config.x.pack ?? "").trim();
+  const header = (config.x.header ?? "").trim();
+  if (!req) return null;
+  const isStandard012F = pack === "" && /^(?:01)?2F$/i.test(req);
+  if (isStandard012F) return null;
+  const curveName = config.name.trim();
+  if (!curveName) return null;
+
+  const sourceRef = pack
+    ? ["pack", pack, header, req, config.x.name.trim()].join("|")
+    : ["own", header, req, config.x.name.trim()].join("|");
+
+  const own = cleanOwnValues(carValue("OwnValues", car));
+  const standIns = [
+    ...own.standIns.filter((s) => s.pid !== 0x2f),
+    { pid: 0x2f, value: sourceRef, always: true },
+  ];
+  const withStandIn = { ...own, standIns };
+  const nextOwn = upsertChainStage(withStandIn, "pid:012F", {
+    id: `cal:${curveName}`,
+    owner: "calibration",
+    formula: `INTERP(INPUT():'${curveName}')`,
+    factor: 1,
+    offset: 0,
+    enabled: true,
+  });
+  const existingTables = carValue("LookupTables", car) ?? {};
+  const lookupTables =
+    curveName in existingTables ? existingTables : { ...existingTables, [curveName]: [] };
+  return {
+    ...car,
+    ownValues: nextOwn,
+    lookupTables,
+  };
 }
 
 export function formatBytes(bytes: number): string {

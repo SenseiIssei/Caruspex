@@ -394,36 +394,38 @@ export const appHandlers: PartialHandlers = {
     calStepSession = { car: carId, curveName, xStart: 50, xStartSigma: 0.1, stepsRecorded: calStepSession?.stepsRecorded ?? 0 };
     return calStepSession;
   },
-  calibration_step_record: ({ carId, curveName, deltaObs, deltaUnit }) => {
+  calibration_step_record: ({ carId, curveName, deltaObs, deltaUnit, fullYObs }) => {
     const start = calStepSession?.xStart ?? 50;
     const end = start + 10;
     const obs: CalibrationObservation = {
-      id: "step-" + calSeq++,
+      id: "rel-" + calSeq++,
       excluded: false,
-      type: "step",
+      type: "relative",
       xStart: start,
       xEnd: end,
       deltaObs,
-      sigma: 0.1,
       xUnit: "%",
       deltaUnit,
     };
+    const anchor: CalibrationObservation | undefined =
+      fullYObs !== undefined && fullYObs !== null
+        ? { id: "abs-" + calSeq++, excluded: false, type: "absolute", x: end, yObs: fullYObs, xUnit: "%" }
+        : undefined;
     const k = calKey(carId, curveName);
-    calObs.set(k, [...(calObs.get(k) ?? []), obs]);
+    calObs.set(k, [...(calObs.get(k) ?? []), obs, ...(anchor ? [anchor] : [])]);
     calStepSession = { car: carId, curveName, xStart: end, xStartSigma: 0.1, stepsRecorded: (calStepSession?.stepsRecorded ?? 0) + 1 };
-    return { observation: obs, session: calStepSession };
+    return { observation: obs, ...(anchor ? { anchor } : {}), session: calStepSession };
   },
   calibration_step_finish: () => {
     calStepSession = null;
   },
   calibration_record_anchor: ({ carId, curveName, yObs }) => {
     const obs: CalibrationObservation = {
-      id: "anc-" + calSeq++,
+      id: "abs-" + calSeq++,
       excluded: false,
-      type: "anchor",
+      type: "absolute",
       x: 50,
       yObs,
-      sigma: 0.1,
     };
     const k = calKey(carId, curveName);
     calObs.set(k, [...(calObs.get(k) ?? []), obs]);
