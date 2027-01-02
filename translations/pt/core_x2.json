@@ -143,5 +143,7 @@
  "c3603": "Controle da transmissão (endereço PSA)",
  "c3604": "Número de chassi de um carro fabricado para o Japão. A parte antes do hífen indica o modelo: %1. Não contém o ano do modelo.",
  "c3605": "O catálogo ainda não tem o modelo deste número de chassi.",
- "c3606": "O adaptador OpenDIAG não tem porta de dados (porta 0)."
+ "c3606": "O adaptador OpenDIAG não tem porta de dados (porta 0).",
+ "c3607": "O ciclo de consulta está configurado mais rápido do que o carro consegue entregar: uma ronda demorou %1 s, a configuração dá %2 s.",
+ "c3608": "Vários valores têm o mesmo nome: %1."
 }

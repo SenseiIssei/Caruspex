@@ -167,6 +167,15 @@ impl Sink for TauriSink {
         }
     }
 
+    fn polling_cycle(&self, cycle_seconds: f64) {
+        if let Ok(mut trip) = self.trip.lock() {
+            trip.set_polling_cycle(cycle_seconds);
+        }
+        if let Ok(mut statistics) = self.statistics.lock() {
+            statistics.set_polling_cycle(cycle_seconds);
+        }
+    }
+
     fn trip_metrics(&self) -> [Option<f64>; 8] {
         self.trip.lock().map_or([None; 8], |trip| trip.metrics())
     }

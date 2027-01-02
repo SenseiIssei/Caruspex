@@ -143,5 +143,7 @@
  "c3603": "Kontrol transmisi (alamat PSA)",
  "c3604": "Nomor rangka mobil yang dibuat untuk Jepang. Bagian sebelum tanda hubung menunjukkan model: %1. Tahun model tidak tercantum di dalamnya.",
  "c3605": "Katalog belum memiliki model untuk nomor rangka ini.",
- "c3606": "Adaptor OpenDIAG tidak punya port data (port 0)."
+ "c3606": "Adaptor OpenDIAG tidak punya port data (port 0).",
+ "c3607": "Siklus polling diatur lebih cepat daripada yang dapat diberikan mobil: satu putaran memakan %1 dtk, pengaturan memberi %2 dtk.",
+ "c3608": "Beberapa nilai memiliki nama yang sama: %1."
 }

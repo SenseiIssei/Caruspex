@@ -19,10 +19,11 @@ pub const BUILTIN_DERIVED_KEY_BASE: i32 = 0x6000_0000;
 const DIST_STATE_KEY: i32 = 1;
 const FUEL_STATE_KEY: i32 = 2;
 
-/// The longest time between two readings of an input that still counts, in
-/// seconds. Same limit as the trip computer (`max_gap_seconds`), so both show
-/// the same after the computer slept with the connection open.
-pub const MAX_GAP_SECS: f64 = 5.0;
+/// The shortest gap limit, in seconds. The limit itself is 3 times the
+/// polling cycle, at least this and at most 30 s (see [`crate::gap_limit`]).
+/// Same rule as the trip computer, so both show the same after the computer
+/// slept with the connection open.
+pub const MAX_GAP_SECS: f64 = crate::gap_limit::MIN_GAP_LIMIT_SECS;
 
 /// The most segments a recent window keeps. About 25 KB.
 const MAX_RECENT_SEGMENTS: usize = 1024;
@@ -332,7 +333,7 @@ impl EquationValues for SingleRate {
 /// counts only intervals between consecutive good readings of its own input
 /// and skips its own gap events (disconnect, pause, exclusive scan, failed or
 /// invalid reading, backwards clock) and every interval
-/// longer than [`MAX_GAP_SECS`].
+/// longer than the gap limit ([`MAX_GAP_SECS`] at the start).
 /// Totals accumulate continuously independent of whether a trip is running.
 pub struct FuelEconomyIntegrator {
     eq_integral: TorqueEquation,
@@ -343,6 +344,8 @@ pub struct FuelEconomyIntegrator {
     last_fuel_time: Option<f64>,
     speed_open: bool,
     fuel_open: bool,
+    /// The gap limit now, in seconds.
+    gap_limit: f64,
     pub last_speed_kmh: Option<f64>,
     pub last_fuel_rate_lph: Option<f64>,
     pub trip_running: bool,
@@ -373,6 +376,7 @@ impl FuelEconomyIntegrator {
             last_fuel_time: None,
             speed_open: false,
             fuel_open: false,
+            gap_limit: MAX_GAP_SECS,
             last_speed_kmh: None,
             last_fuel_rate_lph: None,
             trip_running: false,
@@ -547,7 +551,7 @@ impl FuelEconomyIntegrator {
             Some(prev) if now_secs > prev => now_secs - prev,
             _ => 0.0,
         };
-        if dt > MAX_GAP_SECS {
+        if dt > self.gap_limit {
             self.state.mark_gap(DIST_STATE_KEY);
             self.speed_open = false;
         }
@@ -581,7 +585,7 @@ impl FuelEconomyIntegrator {
             if self.trip_running {
                 self.totals.distance_trip_km += delta_km;
             }
-            if self.fuel_open && Self::fresh(self.last_fuel_time, now_secs) {
+            if self.fuel_open && Self::fresh(self.last_fuel_time, now_secs, self.gap_limit) {
                 self.add_paired(RecentSegment {
                     dt_secs: dt,
                     distance_km: delta_km,
@@ -605,7 +609,7 @@ impl FuelEconomyIntegrator {
             Some(prev) if now_secs > prev => now_secs - prev,
             _ => 0.0,
         };
-        if dt > MAX_GAP_SECS {
+        if dt > self.gap_limit {
             self.state.mark_gap(FUEL_STATE_KEY);
             self.fuel_open = false;
         }
@@ -635,7 +639,7 @@ impl FuelEconomyIntegrator {
             if self.trip_running {
                 self.totals.fuel_trip_l += delta_l;
             }
-            if self.speed_open && Self::fresh(self.last_speed_time, now_secs) {
+            if self.speed_open && Self::fresh(self.last_speed_time, now_secs, self.gap_limit) {
                 self.add_paired(RecentSegment {
                     dt_secs: 0.0,
                     distance_km: 0.0,
@@ -647,9 +651,22 @@ impl FuelEconomyIntegrator {
         self.fuel_open = true;
     }
 
-    /// Whether the other input was read at most [`MAX_GAP_SECS`] ago.
-    fn fresh(last: Option<f64>, now_secs: f64) -> bool {
-        last.is_some_and(|t| (now_secs - t).abs() <= MAX_GAP_SECS)
+    /// Sets the gap limit, in seconds: 3 times the polling cycle, 5 to 30 s.
+    pub fn set_gap_limit(&mut self, secs: f64) {
+        if secs.is_finite() && secs > 0.0 {
+            self.gap_limit = secs;
+            self.state.set_gap_limit(secs);
+        }
+    }
+
+    /// The gap limit now, in seconds.
+    pub fn gap_limit(&self) -> f64 {
+        self.gap_limit
+    }
+
+    /// Whether the other input was read within its gap limit.
+    fn fresh(last: Option<f64>, now_secs: f64, limit: f64) -> bool {
+        last.is_some_and(|t| (now_secs - t).abs() <= limit)
     }
 
     /// Counts an interval of one input while the other one is read as well.

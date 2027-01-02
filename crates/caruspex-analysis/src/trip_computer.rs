@@ -42,7 +42,8 @@ pub struct TripConfig {
     pub volumetric_efficiency: f64,
     /// 0 = no cost.
     pub fuel_price_per_litre: f64,
-    /// Longer pauses are gaps.
+    /// The shortest gap limit, in seconds. Longer pauses are gaps. The limit
+    /// itself is 3 times the polling cycle, at least this and at most 30 s.
     pub max_gap_seconds: f64,
     /// Smoothing of the live consumption.
     pub live_window_seconds: f64,
@@ -200,6 +201,9 @@ pub struct TripComputer {
     /// A suspicious speed jump, kept until confirmed.
     pending_jump: f64,
     pending_jump_valid: bool,
+    /// The polling cycle the gap limit follows, in seconds. 0: not known,
+    /// the limit is then `max_gap_seconds`.
+    cycle_seconds: f64,
 }
 
 impl Default for TripComputer {
@@ -209,6 +213,26 @@ impl Default for TripComputer {
 }
 
 impl TripComputer {
+    /// The longest interval between readings that still counts: 3 times the
+    /// polling cycle, at least `max_gap_seconds` and at most 30 s.
+    fn gap_limit(&self) -> f64 {
+        if self.cycle_seconds <= 0.0 {
+            return self.config.max_gap_seconds;
+        }
+        crate::gap_limit::gap_limit_for_cycle(self.cycle_seconds)
+            .max(self.config.max_gap_seconds)
+            .min(crate::gap_limit::MAX_GAP_LIMIT_SECS.max(self.config.max_gap_seconds))
+    }
+
+    /// Sets the polling cycle the gap limit follows, in seconds.
+    pub fn set_polling_cycle(&mut self, cycle_seconds: f64) {
+        self.cycle_seconds = if cycle_seconds.is_finite() && cycle_seconds > 0.0 {
+            cycle_seconds
+        } else {
+            0.0
+        };
+    }
+
     pub fn new(mut config: TripConfig) -> Self {
         if config.max_gap_seconds <= 0.0 {
             config.max_gap_seconds = 5.0;
@@ -250,6 +274,7 @@ impl TripComputer {
             last_speed_t: 0.0,
             last_speed_valid: false,
             pending_jump: 0.0,
+            cycle_seconds: 0.0,
             pending_jump_valid: false,
         }
     }
@@ -326,7 +351,9 @@ impl TripComputer {
 
     /// Forgets everything but the configuration.
     pub fn reset(&mut self) {
+        let cycle_seconds = self.cycle_seconds;
         *self = TripComputer::new(self.config);
+        self.cycle_seconds = cycle_seconds;
     }
 
     pub fn add_snapshot(&mut self, values: &[LiveValue], t_seconds: f64) {
@@ -345,7 +372,7 @@ impl TripComputer {
         if !h.valid {
             return None;
         }
-        if t - h.t > self.config.max_gap_seconds {
+        if t - h.t > self.gap_limit() {
             return None;
         }
         Some(*h)
@@ -455,10 +482,7 @@ impl TripComputer {
 
     fn track_speed(&mut self, kmh: f64, t: f64) {
         self.max_speed = self.max_speed.max(kmh);
-        if !self.anchor_valid
-            || t - self.anchor_t > self.config.max_gap_seconds
-            || t < self.anchor_t
-        {
+        if !self.anchor_valid || t - self.anchor_t > self.gap_limit() || t < self.anchor_t {
             self.anchor_t = t;
             self.anchor_v = kmh;
             self.anchor_valid = true;
@@ -506,7 +530,7 @@ impl TripComputer {
             // which means the speed really changed.
             if self.last_speed_valid
                 && t >= self.last_speed_t
-                && t - self.last_speed_t <= self.config.max_gap_seconds
+                && t - self.last_speed_t <= self.gap_limit()
             {
                 let dt = (t - self.last_speed_t).max(0.1);
                 let a = (value - self.last_speed).abs() / 3.6 / dt;
@@ -525,7 +549,7 @@ impl TripComputer {
             self.started = true;
             self.last_tick = t;
         } else if t < self.last_tick {
-            if self.last_tick - t > self.config.max_gap_seconds {
+            if self.last_tick - t > self.gap_limit() {
                 // The clock jumped back: start a new time base, keep the totals.
                 for h in self.held.values_mut() {
                     h.valid = false;
@@ -539,7 +563,7 @@ impl TripComputer {
             }
         } else {
             let dt = t - self.last_tick;
-            if dt > self.config.max_gap_seconds {
+            if dt > self.gap_limit() {
                 self.gap_seconds += dt;
                 self.anchor_valid = false;
             } else {

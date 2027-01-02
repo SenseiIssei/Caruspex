@@ -7,6 +7,7 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use caruspex_i18n::l;
+use caruspex_link::ElmStatus;
 use caruspex_link::elm327::PROTOCOL_ORDER_WITHOUT_CAN;
 use serde_json::json;
 
@@ -345,7 +346,8 @@ impl Worker {
             if self.interrupted() || self.elm.known_lost() || self.elm.silent() {
                 return;
             }
-            if alive.ok() {
+            // A refusal is a reply as well: the car is still there (#681).
+            if alive.ok() || alive.status == ElmStatus::Negative || alive.one_refused {
                 self.car_quiet.quiet_since = None;
                 return;
             }

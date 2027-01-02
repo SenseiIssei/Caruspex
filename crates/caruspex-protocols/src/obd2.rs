@@ -945,6 +945,9 @@ pub fn misfire_counts(results: &[MonitorResult]) -> Vec<MisfireCount> {
 pub struct Obd2<'a> {
     elm: &'a mut Elm327,
     batch_refused: BTreeSet<i32>,
+    /// The last [`Self::read_live_batch`] got a reply from the car, a refusal
+    /// (7F) as well.
+    live_replied: bool,
 }
 
 impl<'a> Obd2<'a> {
@@ -952,6 +955,7 @@ impl<'a> Obd2<'a> {
         Self {
             elm,
             batch_refused: BTreeSet::new(),
+            live_replied: false,
         }
     }
 
@@ -962,7 +966,14 @@ impl<'a> Obd2<'a> {
         Self {
             elm,
             batch_refused: refused,
+            live_replied: false,
         }
+    }
+
+    /// Whether the last [`Self::read_live_batch`] got a reply from the car,
+    /// a refusal as well.
+    pub fn live_replied(&self) -> bool {
+        self.live_replied
     }
 
     /// The adapter underneath, e.g. to switch headers between two reads.
@@ -1494,6 +1505,7 @@ impl<'a> Obd2<'a> {
 
         let mut values: BTreeMap<i32, Vec<LiveValue>> = BTreeMap::new();
         let mut single: Vec<i32> = Vec::new();
+        self.live_replied = false;
         let mut silent = false;
         let groups_known = self.elm.groups();
         if self.elm.is_can() && groups_known != Groups::Swallowed {
@@ -1525,6 +1537,7 @@ impl<'a> Obd2<'a> {
             let mut commands: Vec<String> = groups.iter().map(|g| pid_command(g)).collect();
             commands.extend(early.iter().map(|&pid| pid_command(&[pid])));
             let results = self.elm.request_many(&commands, 0x01, 4000);
+            self.live_replied |= results.iter().any(replied_by_car);
             if results.iter().any(|r| r.status == ElmStatus::AdapterError) {
                 // Silence from the adapter says nothing about the PIDs: they
                 // stay batched, and the singles of this round would only
@@ -1582,6 +1595,7 @@ impl<'a> Obd2<'a> {
         }
         let commands: Vec<String> = single.iter().map(|&pid| pid_command(&[pid])).collect();
         let results = self.elm.request_many(&commands, 0x01, 4000);
+        self.live_replied |= results.iter().any(replied_by_car);
         for (&pid, result) in single.iter().zip(&results) {
             values
                 .entry(pid)
@@ -2138,6 +2152,11 @@ impl<'a> Obd2<'a> {
         }
         Ok(out)
     }
+}
+
+/// The car replied to a live request: with data, or by refusing it (7F).
+fn replied_by_car(result: &ElmResult) -> bool {
+    matches!(result.status, ElmStatus::Ok | ElmStatus::Negative) || result.one_refused
 }
 
 #[cfg(test)]

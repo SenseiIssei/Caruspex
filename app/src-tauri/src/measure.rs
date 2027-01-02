@@ -40,6 +40,8 @@ pub struct TripConfigArg {
 pub struct Trip {
     computer: TripComputer,
     running: bool,
+    /// The polling cycle the gap limit follows, in seconds (#681).
+    cycle_seconds: f64,
 }
 
 impl Default for Trip {
@@ -47,6 +49,7 @@ impl Default for Trip {
         Self {
             computer: TripComputer::new(TripConfig::default()),
             running: false,
+            cycle_seconds: 0.0,
         }
     }
 }
@@ -54,6 +57,12 @@ impl Default for Trip {
 pub(crate) type TripState = Mutex<Trip>;
 
 impl Trip {
+    /// The polling cycle the gap limit follows, in seconds.
+    pub fn set_polling_cycle(&mut self, cycle_seconds: f64) {
+        self.cycle_seconds = cycle_seconds;
+        self.computer.set_polling_cycle(cycle_seconds);
+    }
+
     pub fn reset(&mut self, config: &TripConfigArg) {
         self.computer = TripComputer::new(TripConfig {
             fuel: fuel_type(config.fuel),
@@ -63,6 +72,7 @@ impl Trip {
             max_gap_seconds: config.max_gap_seconds,
             live_window_seconds: config.live_window_seconds,
         });
+        self.computer.set_polling_cycle(self.cycle_seconds);
     }
     pub fn set_price(&mut self, per_litre: f64, from_now: bool) {
         self.computer.set_price(per_litre, from_now);
@@ -124,6 +134,8 @@ pub struct Statistics {
     computer: TripComputer,
     config: TripConfig,
     before: Totals,
+    /// The polling cycle the gap limit follows, in seconds (#681).
+    cycle_seconds: f64,
 }
 
 /// What was counted before the engine was set to something else.
@@ -142,6 +154,7 @@ impl Default for Statistics {
             computer: TripComputer::new(config),
             config,
             before: Totals::default(),
+            cycle_seconds: 0.0,
         }
     }
 }
@@ -159,6 +172,12 @@ fn feed_computer(computer: &mut TripComputer, row: &LiveRow) {
 impl Statistics {
     pub fn feed(&mut self, row: &LiveRow) {
         feed_computer(&mut self.computer, row);
+    }
+
+    /// The polling cycle the gap limit follows, in seconds.
+    pub fn set_polling_cycle(&mut self, cycle_seconds: f64) {
+        self.cycle_seconds = cycle_seconds;
+        self.computer.set_polling_cycle(cycle_seconds);
     }
 
     /// Starts again at zero, with the same engine.
@@ -191,6 +210,8 @@ impl Statistics {
             _ => 1.0,
         };
         self.before = before;
+        let mut computer = computer;
+        computer.set_polling_cycle(self.cycle_seconds);
         self.computer = computer;
         self.config = config;
     }

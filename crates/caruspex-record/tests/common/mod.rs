@@ -291,7 +291,7 @@ impl Transport for EcuScript {
 
 pub(crate) struct ScriptCar {
     pub elm: Elm327,
-    frames: Frames,
+    pub(crate) frames: Frames,
     sent: Log,
     pub connected: bool,
 }

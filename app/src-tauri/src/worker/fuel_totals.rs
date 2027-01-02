@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 
 use caruspex_record::{
     BelowEmpty, BuiltInDerived, ChainTarget, FuelEconomyIntegrator, FuelRateInputs, FuelRateSource,
-    FuelTotalsSnapshot, MAX_GAP_SECS, PairedTotals, compute_distance_to_empty, compute_fuel_rate,
+    FuelTotalsSnapshot, PairedTotals, compute_distance_to_empty, compute_fuel_rate,
     compute_fuel_remaining, compute_reserve_remaining, learned_reserve,
 };
 use serde::{Deserialize, Serialize};
@@ -268,7 +268,10 @@ impl FuelTotalsStore {
 
     /// Whether nothing moves and the engine is off, as far as it is read.
     fn stands_still(&self) -> bool {
-        let rpm = self.fresh(self.inputs.rate.get(&0x0C).copied(), MAX_GAP_SECS);
+        let rpm = self.fresh(
+            self.inputs.rate.get(&0x0C).copied(),
+            self.integrator.gap_limit(),
+        );
         rpm.is_some_and(|rpm| rpm < ENGINE_ON_RPM)
             && self.integrator.last_speed_kmh.is_none_or(|v| v < 1.0)
     }
@@ -299,7 +302,12 @@ impl FuelTotalsStore {
     /// the longest gap does not count: an engine speed of 0 from before the
     /// start must not turn the fuel off for the whole drive.
     fn rate_inputs(&self) -> FuelRateInputs {
-        let held = |key: i32| self.fresh(self.inputs.rate.get(&key).copied(), MAX_GAP_SECS);
+        let held = |key: i32| {
+            self.fresh(
+                self.inputs.rate.get(&key).copied(),
+                self.integrator.gap_limit(),
+            )
+        };
         FuelRateInputs {
             pid_015e_lph: held(0x5E),
             pid_0110_maf_gs: held(0x10),

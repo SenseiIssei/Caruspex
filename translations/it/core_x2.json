@@ -143,5 +143,7 @@
  "c3603": "Comando del cambio (indirizzo PSA)",
  "c3604": "Numero di telaio di un'auto costruita per il Giappone. La parte prima del trattino indica il modello: %1. Non contiene l'anno modello.",
  "c3605": "Il catalogo non ha ancora il modello di questo numero di telaio.",
- "c3606": "L'adattatore OpenDIAG non ha una porta dati (porta 0)."
+ "c3606": "L'adattatore OpenDIAG non ha una porta dati (porta 0).",
+ "c3607": "Il ciclo di interrogazione è impostato più veloce di quanto l'auto possa fornire: un giro ha richiesto %1 s, l'impostazione dà %2 s.",
+ "c3608": "Più valori hanno lo stesso nome: %1."
 }

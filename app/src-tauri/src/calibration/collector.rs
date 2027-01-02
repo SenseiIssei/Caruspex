@@ -183,10 +183,28 @@ struct LiveTracker {
 }
 
 /// State shared between the worker thread and Tauri commands.
-#[derive(Default)]
 pub(crate) struct SharedCalibration {
     config_generation: AtomicU64,
     live: Mutex<LiveTracker>,
+    /// The gap limit a sensor reading is held for, in milliseconds (#681).
+    fresh_ms: AtomicU64,
+}
+
+impl Default for SharedCalibration {
+    fn default() -> Self {
+        Self {
+            config_generation: AtomicU64::new(0),
+            live: Mutex::new(LiveTracker::default()),
+            fresh_ms: AtomicU64::new((FRESH_S * 1000.0) as u64),
+        }
+    }
+}
+
+impl SharedCalibration {
+    /// The gap limit a sensor reading is held for, in seconds.
+    fn fresh_s(&self) -> f64 {
+        self.fresh_ms.load(Ordering::Relaxed) as f64 / 1000.0
+    }
 }
 
 fn steady_scatter_limit(cfg: &CurveConfig) -> f64 {
@@ -292,6 +310,7 @@ impl SharedCalibration {
 
     fn steady_for_key(
         tracker: &LiveTracker,
+        g_fresh: f64,
         key: Option<i32>,
         cfg: &CurveConfig,
     ) -> (Option<f64>, SteadyStatus) {
@@ -310,7 +329,7 @@ impl SharedCalibration {
         let Some(sensor) = tracker
             .samples
             .get(&k)
-            .filter(|s| s.at.elapsed().as_secs_f64() <= FRESH_S)
+            .filter(|s| s.at.elapsed().as_secs_f64() <= g_fresh)
         else {
             return (
                 None,
@@ -362,7 +381,7 @@ impl SharedCalibration {
         let collecting =
             connected && !g.simulated && g.collecting_curves.iter().any(|c| c == curve_name);
         let (current_x, st) = if connected {
-            Self::steady_for_key(&g, key, &cfg)
+            Self::steady_for_key(&g, self.fresh_s(), key, &cfg)
         } else {
             (
                 None,
@@ -452,7 +471,7 @@ impl SharedCalibration {
         if g.connected_car != car || g.simulated {
             return Err(real_car_needed());
         }
-        let (_, st) = Self::steady_for_key(&g, key, &cfg);
+        let (_, st) = Self::steady_for_key(&g, self.fresh_s(), key, &cfg);
         if !st.steady {
             return Err(not_steady(&st));
         }
@@ -505,7 +524,7 @@ impl SharedCalibration {
         if g.connected_car != car || g.simulated {
             return Err(real_car_needed());
         }
-        let (_, st) = Self::steady_for_key(&g, key, &cfg);
+        let (_, st) = Self::steady_for_key(&g, self.fresh_s(), key, &cfg);
         if !st.steady {
             return Err(not_steady(&st));
         }
@@ -597,7 +616,7 @@ impl SharedCalibration {
         if g.simulated {
             return Err(simulated());
         }
-        let (_, st) = Self::steady_for_key(&g, key, &cfg);
+        let (_, st) = Self::steady_for_key(&g, self.fresh_s(), key, &cfg);
         if !st.steady {
             return Err(not_steady(&st));
         }
@@ -615,8 +634,8 @@ struct Held {
 }
 
 impl Held {
-    fn fresh(&self, t: f64) -> Option<f64> {
-        (t - self.t <= FRESH_S && self.value.is_finite()).then_some(self.value)
+    fn fresh(&self, t: f64, fresh_s: f64) -> Option<f64> {
+        (t - self.t <= fresh_s && self.value.is_finite()).then_some(self.value)
     }
 }
 
@@ -752,6 +771,20 @@ impl Collector {
                 && (key == PID_SPEED || self.curves.iter().any(|c| c.rate_key == Some(key))))
     }
 
+    /// Sets the gap limit readings are held for, in seconds (#681).
+    pub(crate) fn set_gap_limit(&mut self, secs: f64) {
+        if secs.is_finite() && secs > 0.0 {
+            self.shared
+                .fresh_ms
+                .store((secs * 1000.0).round() as u64, Ordering::Relaxed);
+        }
+    }
+
+    /// The gap limit readings are held for, in seconds.
+    pub(crate) fn gap_limit(&self) -> f64 {
+        self.shared.fresh_s()
+    }
+
     /// Returns `(standard_pids, custom_keys)` required by active automatic
     /// driving calibration curves for `car`, and by the curve the tab shows.
     /// Empty when simulated or when no car is selected.
@@ -851,7 +884,8 @@ impl Collector {
                 }
             }
         }
-        let speed = self.speed.and_then(|h| h.fresh(t));
+        let gap_limit = self.gap_limit();
+        let speed = self.speed.and_then(|h| h.fresh(t, gap_limit));
         let mut hooked_keys: Vec<i32> = Vec::new();
         let mut hooked_curves = vec![false; self.curves.len()];
         let base = self.dir.clone();
@@ -872,7 +906,7 @@ impl Collector {
                 }
                 for (idx, c) in self.curves.iter_mut().enumerate() {
                     if c.config.name == sample.name && !hooked_curves[idx] {
-                        Self::feed_drive_x(base.as_deref(), &car, c, t, sample.x, speed);
+                        Self::feed_drive_x(base.as_deref(), &car, c, t, sample.x, speed, gap_limit);
                         hooked_curves[idx] = true;
                     }
                 }
@@ -889,7 +923,7 @@ impl Collector {
                     if !hooked_curves[idx]
                         && (c.x_key == Some(sample.owner) || c.x_key == Some(sample.pid_key))
                     {
-                        Self::feed_drive_x(base.as_deref(), &car, c, t, sample.x, speed);
+                        Self::feed_drive_x(base.as_deref(), &car, c, t, sample.x, speed, gap_limit);
                         hooked_curves[idx] = true;
                     }
                 }
@@ -906,10 +940,18 @@ impl Collector {
             {
                 self.shared.push_live(row.pid, row.time, row.value);
             }
-            let row_speed = self.speed.and_then(|h| h.fresh(row.time));
+            let row_speed = self.speed.and_then(|h| h.fresh(row.time, gap_limit));
             for (idx, c) in self.curves.iter_mut().enumerate() {
                 if !hooked_curves[idx] && c.x_key == Some(row.pid) && row.value.is_finite() {
-                    Self::feed_drive_x(base.as_deref(), &car, c, row.time, row.value, row_speed);
+                    Self::feed_drive_x(
+                        base.as_deref(),
+                        &car,
+                        c,
+                        row.time,
+                        row.value,
+                        row_speed,
+                        gap_limit,
+                    );
                     hooked_curves[idx] = true;
                 }
             }
@@ -933,7 +975,8 @@ impl Collector {
                 t,
             });
         }
-        let speed = self.speed.and_then(|h| h.fresh(t));
+        let gap_limit = self.gap_limit();
+        let speed = self.speed.and_then(|h| h.fresh(t, gap_limit));
         let base = self.dir.clone();
         let car = self.loaded_car.clone();
         for c in &mut self.curves {
@@ -944,7 +987,7 @@ impl Collector {
                 });
             }
             if c.x_key == Some(row.pid) && raw_value.is_finite() {
-                Self::feed_drive_x(base.as_deref(), &car, c, t, raw_value, speed);
+                Self::feed_drive_x(base.as_deref(), &car, c, t, raw_value, speed, gap_limit);
             }
         }
     }
@@ -956,13 +999,16 @@ impl Collector {
         t: f64,
         x: f64,
         speed: Option<f64>,
+        gap_limit: f64,
     ) {
         if !x.is_finite() {
             return;
         }
         let gap_ended = c.prev_t.is_some_and(|last| t - last > DRIVE_GAP_S);
-        let paused = c.integrated_t.is_some_and(|t0| t - t0 > FRESH_S)
-            || (c.window_integral_known && c.rate.and_then(|h| h.fresh(t)).is_none());
+        // What flowed during a pause is unknown: the part before it
+        // ends here, or its amount would be too small.
+        let paused = c.integrated_t.is_some_and(|t0| t - t0 > gap_limit)
+            || (c.window_integral_known && c.rate.and_then(|h| h.fresh(t, gap_limit)).is_none());
         if gap_ended || (paused && c.config.rate.is_some()) || c.samples.len() >= DRIVE_SAMPLES_MAX
         {
             match base {
@@ -973,8 +1019,8 @@ impl Collector {
         if let Some(rate_cfg) = &c.config.rate
             && let Some(t0) = c.integrated_t
             && t > t0
-            && t - t0 <= FRESH_S
-            && let Some(r_val) = c.rate.and_then(|h| h.fresh(t))
+            && t - t0 <= gap_limit
+            && let Some(r_val) = c.rate.and_then(|h| h.fresh(t, gap_limit))
         {
             let delta =
                 r_val * (t - t0) * rate_cfg.per_second_factor * f64::from(rate_cfg.direction);

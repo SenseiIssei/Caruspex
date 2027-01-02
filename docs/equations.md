@@ -345,10 +345,21 @@ requested: the first of `[015E]`, `[0110]`, speed density (`[010B]`, `[010F]`,
 input that is requested for its own sake, such as `[010C]`, does not make fuel
 requested.
 
-In your own formulas there is no time-based gap limit: when the computer sleeps
-with the connection open, the whole pause counts as one interval. The distance
-and fuel totals below do have one. They leave out every interval longer than
-5 seconds, as the trip computer does.
+`INTEGRAL(x)` also leaves out an interval that is longer than the gap limit.
+The gap limit follows the polling cycle, the usual time between two readings
+of the same input: it is 3 times the cycle, at least 5 seconds and at most
+30 seconds. The cycle is the configured one, from the interval between two
+queries and the number of ticks until the same input is asked again, or the
+median of the last 5 rounds when that is longer. Until 3 rounds are known,
+it is the configured cycle. Every round counts for the
+median, also a long one, so the limit follows a car that gets slow. The time spent waiting on requests that got no answer is not part of
+a round. So at a configured cycle of 6 seconds the limit
+is 18 seconds, and one missed reply still counts. The distance and fuel
+totals and the trip computer use the same limit.
+
+Before, `INTEGRAL(x)` had no time limit, and a pause with the connection open
+counted as one interval. Such a pause now adds nothing when it is longer than
+the gap limit.
 
 ## Override chains
 

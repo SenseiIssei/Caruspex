@@ -263,6 +263,7 @@ impl Worker {
         self.forget_kkl_obd();
         self.obd_ready = false;
         self.supported.clear();
+        self.poll_cycle.new_connection();
         #[cfg(desktop)]
         {
             self.loan = None;

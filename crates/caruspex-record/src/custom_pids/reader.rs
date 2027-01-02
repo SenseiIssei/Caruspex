@@ -350,6 +350,29 @@ pub(crate) type BeforeFormulas<'a> = Box<
         + 'a,
 >;
 
+/// What became of one request to the car in a round.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AskOutcome {
+    /// The car answered with a value.
+    Value,
+    /// The car replied, but gave no value: it refused, or said it has none.
+    Replied,
+    /// The car did not reply.
+    Silent,
+}
+
+/// What a round asked of the car, for the answered state of calculated values
+/// and for whether the car is still there.
+#[derive(Clone, Debug, Default)]
+pub struct RoundAsks {
+    /// Standard Mode 01 PIDs asked by formulas, by PID.
+    pub standard: HashMap<u8, AskOutcome>,
+    /// Values of the round with a request of their own, by key.
+    pub own: HashMap<i32, AskOutcome>,
+    /// Some request of the round got a reply, a refusal as well.
+    pub replied: bool,
+}
+
 pub struct CustomPidReader<'a> {
     uds: Uds<'a>,
     addressed: bool,
@@ -389,6 +412,13 @@ pub struct CustomPidReader<'a> {
     unit: Option<UnitAnswer>,
     /// The questions to single units on 29-bit CAN, see [`DirectAsk`].
     direct: Vec<DirectAsk>,
+    /// What this round asked of the car.
+    asks: RoundAsks,
+    /// Whether the last request of [`Self::ask`] or [`Self::ask_in_session`]
+    /// went out to the car.
+    sent: bool,
+    /// See [`Self::set_answered_by_caller`].
+    answered_by_caller: bool,
 }
 
 /// One question to a single unit on 29-bit CAN, and the time that had passed
@@ -466,7 +496,90 @@ impl<'a> CustomPidReader<'a> {
             before_formulas: None,
             unit: None,
             direct: Vec::new(),
+            asks: RoundAsks::default(),
+            sent: false,
+            answered_by_caller: false,
         }
+    }
+
+    /// The caller sets the answered state of the calculated values itself,
+    /// with the chains, after the round (#681). Then the reader does not
+    /// work it out, so it is worked out once per round.
+    pub fn set_answered_by_caller(&mut self) {
+        self.answered_by_caller = true;
+    }
+
+    /// What the last round asked of the car.
+    pub fn round_asks(&self) -> &RoundAsks {
+        &self.asks
+    }
+
+    /// Asks for PID 0133 for BARO() and notes whether the car answered.
+    fn ask_baro(&mut self, baro: &CustomPid) -> Answer {
+        let answer = self.ask(baro);
+        let kpa = answer
+            .as_ref()
+            .ok()
+            .and_then(|data| data.first().copied())
+            .filter(|&k| k > 0);
+        if self.sent {
+            let outcome = match (&answer, kpa) {
+                (_, Some(_)) => AskOutcome::Value,
+                (Ok(_), None) => AskOutcome::Replied,
+                (Err(_), None) if self.uds.refused().is_some() => AskOutcome::Replied,
+                (Err(_), None) => AskOutcome::Silent,
+            };
+            if outcome != AskOutcome::Silent {
+                self.asks.replied = true;
+            }
+            self.asks.standard.entry(0x33).or_insert(outcome);
+        }
+        answer
+    }
+
+    /// Asks one standard Mode 01 PID for a formula and notes the outcome.
+    fn ask_standard(&mut self, number: u8) -> Option<f64> {
+        let request = CustomPid {
+            request: format!("01{number:02X}"),
+            ..CustomPid::default()
+        };
+        let answer = self.ask(&request);
+        let decoded = answer.as_ref().ok().and_then(|data| {
+            let spec = caruspex_data::pids::find_pid(i32::from(number))?;
+            let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
+            caruspex_data::pids::decode_pid(spec, &data)
+                .first()
+                .map(|r| r.value)
+        });
+        let outcome = match (&answer, decoded) {
+            (_, Some(_)) => AskOutcome::Value,
+            (Ok(_), None) => AskOutcome::Replied,
+            (Err(_), None) if self.uds.refused().is_some() => AskOutcome::Replied,
+            (Err(_), None) => AskOutcome::Silent,
+        };
+        if outcome != AskOutcome::Silent {
+            self.asks.replied = true;
+        }
+        self.asks.standard.insert(number, outcome);
+        decoded
+    }
+
+    /// Notes the outcome of the request just sent for the value `key`.
+    fn note_own(&mut self, key: i32, answer: &Answer, sent: bool) {
+        if !sent {
+            // Not asked: nothing went out for it.
+            return;
+        }
+        let outcome = match answer {
+            Ok(data) if !says_nothing(data) => AskOutcome::Value,
+            Ok(_) => AskOutcome::Replied,
+            Err(_) if self.uds.refused().is_some() => AskOutcome::Replied,
+            Err(_) => AskOutcome::Silent,
+        };
+        if outcome != AskOutcome::Silent {
+            self.asks.replied = true;
+        }
+        self.asks.own.insert(key, outcome);
     }
 
     /// The questions to single units on 29-bit CAN so far.
@@ -694,6 +807,7 @@ impl<'a> CustomPidReader<'a> {
     }
 
     fn ask(&mut self, pid: &CustomPid) -> Answer {
+        self.sent = false;
         let resolved = self.resolved(pid);
         let pid = &resolved;
         let request = match parse_request_hex(&pid.request) {
@@ -726,6 +840,7 @@ impl<'a> CustomPidReader<'a> {
             return Err(error);
         }
         let sent = self.uds.elm().since_broadcast();
+        self.sent = true;
         let response = self.uds.request(&request, REQUEST_TIMEOUT_MS);
         if let Some(unit) = single_unit(pid) {
             self.direct.push(DirectAsk {
@@ -762,6 +877,7 @@ impl<'a> CustomPidReader<'a> {
     /// The same in the extended session: only the requests the allow list of
     /// [`Uds::session_request`] knows (22 here) go out.
     fn ask_session(&mut self, pid: &CustomPid) -> Result<Vec<u8>, UdsRefusal> {
+        self.sent = false;
         let resolved = self.resolved(pid);
         let pid = &resolved;
         let refused = |message: String| UdsRefusal { nrc: None, message };
@@ -774,6 +890,7 @@ impl<'a> CustomPidReader<'a> {
             }
         };
         self.address(pid).map_err(refused)?;
+        self.sent = true;
         let response = self.uds.session_request(&request, REQUEST_TIMEOUT_MS)?;
         let echo = request.len() - 1;
         if response.len() < echo || response[..echo] != request[1..] {
@@ -1028,6 +1145,7 @@ impl<'a> CustomPidReader<'a> {
         now_secs: f64,
     ) -> Vec<CustomReading> {
         let mut out: Vec<CustomReading> = vec![CustomReading::default(); pids.len()];
+        self.asks = RoundAsks::default();
         // Values whose equation uses BARO(), val{...} or [pid], and derived
         // values without a request: evaluated after all answers are in.
         let mut later: Vec<Option<Later>> = (0..pids.len()).map(|_| None).collect();
@@ -1085,6 +1203,15 @@ impl<'a> CustomPidReader<'a> {
                 continue;
             };
             let frames = heard.get(&id).cloned().unwrap_or_default();
+            let outcome = if frames.is_empty() {
+                AskOutcome::Silent
+            } else {
+                AskOutcome::Value
+            };
+            if outcome != AskOutcome::Silent {
+                self.asks.replied = true;
+            }
+            self.asks.own.insert(pid.key, outcome);
             if self.equation(&pid.equation).uses_references() {
                 later[i] = Some(Later::Monitored(frames));
                 continue;
@@ -1099,7 +1226,7 @@ impl<'a> CustomPidReader<'a> {
             if unit == "listen" {
                 continue;
             }
-            let mut answers: BTreeMap<String, Answer> = BTreeMap::new(); // by request
+            let mut answers: BTreeMap<String, (Answer, bool)> = BTreeMap::new(); // by request, and whether it went out
             // The extended session, when a value of this unit needs it:
             // Ok when the unit is in it, Err with the reason when not.
             let mut session: Option<Result<(), String>> = None;
@@ -1149,9 +1276,11 @@ impl<'a> CustomPidReader<'a> {
                     } else {
                         self.ask(pid)
                     };
-                    answers.insert(pid.request.clone(), answer);
+                    answers.insert(pid.request.clone(), (answer, self.sent));
                 }
-                let answer = &answers[&pid.request];
+                let (answer, sent) = answers[&pid.request].clone();
+                self.note_own(pid.key, &answer, sent);
+                let answer = &answer;
                 if defer {
                     later[i] = Some(Later::Answer(answer.clone(), in_session));
                     continue;
@@ -1171,14 +1300,119 @@ impl<'a> CustomPidReader<'a> {
             }
         }
         self.apply_before_formulas(pids, &mut out, state.as_deref_mut());
+        self.note_decoded(pids, &out);
         if later.iter().any(Option::is_some) {
-            self.finish_later(pids, &mut out, later, state, now_secs);
+            self.finish_later(pids, &mut out, later.clone(), state, now_secs);
+        }
+        self.note_decoded(pids, &out);
+        if !self.answered_by_caller {
+            self.mark_answered(pids, &mut out, &later);
         }
         out
     }
+
+    /// An own value whose answer decoded to no usable value gave none,
+    /// although the car replied (#681).
+    fn note_decoded(&mut self, pids: &[CustomPid], out: &[CustomReading]) {
+        for (pid, reading) in pids.iter().zip(out) {
+            if !reading.ok
+                && let Some(outcome) = self.asks.own.get_mut(&pid.key)
+                && *outcome == AskOutcome::Value
+            {
+                *outcome = AskOutcome::Replied;
+            }
+        }
+    }
+
+    /// The answered state of calculated values (#681): every source is
+    /// followed through named values, and only inputs asked in this round
+    /// count. Every asked input gave a value: answered. An asked input stayed
+    /// silent or gave no value, and the formula has no result: not answered.
+    /// An asked input gave no value, but the formula has a result without it
+    /// (`COALESCE`): answered only if another asked input gave a value. No
+    /// input from the car asked: neither, `answered` false. Standard PIDs
+    /// that a chain delivers are left to the caller, see
+    /// [`Self::chained_sources`].
+    fn mark_answered(
+        &self,
+        pids: &[CustomPid],
+        out: &mut [CustomReading],
+        later: &[Option<Later>],
+    ) {
+        let sources = self.sources.clone();
+        let round = Round {
+            pids,
+            sources: &sources,
+        };
+        for i in 0..pids.len() {
+            if later[i].is_none() {
+                continue;
+            }
+            let mut inputs = Vec::new();
+            let mut seen = vec![i];
+            self.collect_inputs(i, round, &mut seen, &mut inputs);
+            if inputs.is_empty() {
+                if matches!(later[i], Some(Later::Derived)) {
+                    out[i].answered = false;
+                }
+                continue;
+            }
+            let all = inputs.iter().all(|&o| o == AskOutcome::Value);
+            let any = inputs.contains(&AskOutcome::Value);
+            out[i].answered = all || (out[i].ok && any);
+        }
+    }
+
+    /// The outcomes of the car inputs of value `i`, through named values.
+    fn collect_inputs(
+        &self,
+        i: usize,
+        round: Round<'_>,
+        seen: &mut Vec<usize>,
+        inputs: &mut Vec<AskOutcome>,
+    ) {
+        if let Some(&outcome) = self.asks.own.get(&pids_key(round, i)) {
+            inputs.push(outcome);
+        }
+        let pid = &round.pids[i];
+        let eq = TorqueEquation::new(&pid.equation);
+        let refs = references(&pid.equation);
+        let follow = |j: usize, inputs: &mut Vec<AskOutcome>, seen: &mut Vec<usize>| {
+            if !seen.contains(&j) {
+                seen.push(j);
+                self.collect_inputs(j, round, seen, inputs);
+            }
+        };
+        if eq.uses_baro()
+            && let Some(&outcome) = self.asks.standard.get(&0x33)
+        {
+            inputs.push(outcome);
+        }
+        let mut standard = eq.pid_refs();
+        standard.extend(eq.raw_pid_refs());
+        for reference in &standard {
+            if let Some(j) = round.by_request(reference) {
+                follow(j, inputs, seen);
+            } else if let Some(number) = standard_pid(reference)
+                && let Some(&outcome) = self.asks.standard.get(&number)
+            {
+                inputs.push(outcome);
+            }
+        }
+        for name in refs.names.iter().chain(&refs.raw_names) {
+            if let Some(j) = round.by_name(name) {
+                follow(j, inputs, seen);
+            }
+        }
+    }
+}
+
+fn pids_key(round: Round<'_>, i: usize) -> i32 {
+    round.pids[i].key
 }
 
 /// A value that is evaluated after the answers of its round are in.
+#[derive(Clone)]
 enum Later {
     /// Its own answer, and whether it was read in the extended session.
     Answer(Answer, bool),
@@ -1319,7 +1553,7 @@ impl CustomPidReader<'_> {
                     request: "0133".to_string(),
                     ..CustomPid::default()
                 };
-                if let Ok(data) = self.ask(&baro)
+                if let Ok(data) = self.ask_baro(&baro)
                     && let Some(&kpa) = data.first()
                     && kpa > 0
                 {
@@ -1375,17 +1609,7 @@ impl CustomPidReader<'_> {
                     if !self.supported_pids.is_empty() && !self.supported_pids.contains(&number) {
                         None
                     } else {
-                        let request = CustomPid {
-                            request: format!("01{number:02X}"),
-                            ..CustomPid::default()
-                        };
-                        self.ask(&request).ok().and_then(|data| {
-                            let spec = caruspex_data::pids::find_pid(i32::from(number))?;
-                            let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
-                            caruspex_data::pids::decode_pid(spec, &data)
-                                .first()
-                                .map(|r| r.value)
-                        })
+                        self.ask_standard(number)
                     };
                 raw_standard.insert(number, value);
             }
@@ -1402,17 +1626,7 @@ impl CustomPidReader<'_> {
                 {
                     None
                 } else {
-                    let request = CustomPid {
-                        request: format!("01{number:02X}"),
-                        ..CustomPid::default()
-                    };
-                    let decoded = self.ask(&request).ok().and_then(|data| {
-                        let spec = caruspex_data::pids::find_pid(i32::from(number))?;
-                        let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
-                        caruspex_data::pids::decode_pid(spec, &data)
-                            .first()
-                            .map(|r| r.value)
-                    });
+                    let decoded = self.ask_standard(number);
                     raw_standard.insert(number, decoded);
                     decoded
                 };
@@ -1569,6 +1783,7 @@ impl CustomPidReader<'_> {
         session: &mut Option<Result<(), String>>,
         retried: &mut bool,
     ) -> Answer {
+        self.sent = false;
         let Some(keeper) = sessions.as_deref_mut() else {
             return Err(no_session_reason());
         };

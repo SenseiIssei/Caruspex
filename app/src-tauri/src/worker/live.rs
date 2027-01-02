@@ -291,7 +291,7 @@ impl Worker {
 
     /// The pause between two ticks. A curve needs each value about once a
     /// second; standard and own values take turns.
-    fn poll_interval(&self) -> u64 {
+    pub(super) fn poll_interval(&self) -> u64 {
         let set = self.settings.poll_interval_ms.max(0) as u64;
         if self.page_live {
             set
@@ -494,12 +494,29 @@ impl Worker {
     /// values of the chains that read them. `custom`: a round of the own
     /// values comes as well. Says which PIDs the car answered.
     fn read_standard(&mut self, pids: &[i32], custom: bool) -> Vec<(i32, bool)> {
-        let mut values = self.with_obd(|o| o.read_live_batch(pids, false));
+        let (mut values, replied) = self.with_obd(|o| {
+            let values = o.read_live_batch(pids, false);
+            (values, o.live_replied())
+        });
         let came: Vec<(i32, bool)> = pids
             .iter()
             .map(|&pid| (pid, values.iter().any(|v| v.pid == pid)))
             .collect();
-        let answered = values.len();
+        // For the answered state of chains that read these PIDs (#681).
+        for &pid in pids {
+            if let Ok(n) = u8::try_from(pid) {
+                let outcome = if values.iter().any(|v| v.pid == pid && v.value.is_finite()) {
+                    caruspex_record::AskOutcome::Value
+                } else if replied {
+                    caruspex_record::AskOutcome::Replied
+                } else {
+                    caruspex_record::AskOutcome::Silent
+                };
+                self.chains.live_asks.insert(n, outcome);
+            }
+        }
+        // Any reply of the round counts, a refusal as well (#681).
+        let answered = values.len() + usize::from(replied && values.is_empty());
         self.take_native(pids, &mut values);
         #[cfg(desktop)]
         self.keep_for_ai(&values);
@@ -516,6 +533,11 @@ impl Worker {
         rows.extend(self.chain_rows(&Came::Asked { pids, custom }, &[], &[]));
         let curve_samples = caruspex_record::take_curve_samples();
         self.send_polled_with_curves(rows, &[], &curve_samples);
+        // After the readings are fed, so that a pause before this tick does
+        // not raise the limit before the readings it lies between (#681).
+        if !self.car_is_quiet() {
+            self.note_cycle_standard(pids);
+        }
         self.note_car_answers(answered, true);
         came
     }
@@ -587,6 +609,10 @@ impl Worker {
         rows.append(&mut Self::reading_rows(&list, readings).0);
         rows.extend(battery);
         self.send_polled_with_curves(rows, &cal_rows, &curve_samples);
+        // After the readings are fed, as for the standard inputs (#681).
+        if !self.car_is_quiet() {
+            self.note_cycle_custom();
+        }
         // A round of calculated values alone says nothing about the car.
         self.note_car_answers(answered, self.round_asks_car);
         self.note_missed(&asked);
@@ -662,9 +688,11 @@ impl Worker {
         } = self.with_sources(keys);
         // What the chains of these values read comes in the same round.
         self.append_chain_sources(&mut list);
-        self.round_asks_car = list
-            .iter()
-            .any(|p| !p.request.is_empty() || p.equation.contains('['));
+        self.round_asks_car = list.iter().any(|p| {
+            !p.request.is_empty()
+                || (p.equation.contains('[')
+                    || caruspex_record::TorqueEquation::new(&p.equation).uses_baro())
+        });
         // A value that a chain made stays here like one of the garage, and so
         // does every formula that reads it.
         let from_garage = sources.from_garage(
@@ -672,7 +700,7 @@ impl Worker {
             |pid| self.is_chained(i32::from(pid)),
             |pid| self.governed_by_chain(pid),
         );
-        let (mut readings, direct) = {
+        let (mut readings, direct, replied, asks) = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
             // sessions outlive it, so a unit stays in the extended session
@@ -693,7 +721,7 @@ impl Worker {
             let mut reader = CustomPidReader::new(&mut elm);
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.set_lookup_tables(lookup_tables);
-            reader.set_sources(sources);
+            reader.set_sources(sources.clone());
             reader.set_car_settings(active_settings);
             reader.set_before_formulas(Box::new(|list, readings, state| {
                 self.chained_derived_for_round(list, readings, state)
@@ -701,15 +729,20 @@ impl Worker {
             reader.set_supported_pids(supported_u8);
             reader.set_chain_overrides(chain_overrides);
             reader.set_stage_inputs(stage_inputs);
+            // The answered state of the calculated values is set below,
+            // with their chains (#681).
+            reader.set_answered_by_caller();
             reader.set_raw_derived(raw_derived);
             let readings =
                 reader.read_all_with_state(&list, Some(&mut sessions), Some(&mut equation_state));
             let direct = reader.take_direct();
+            let replied = reader.round_asks().replied;
+            let asks = reader.round_asks().clone();
             drop(reader);
             self.elm = elm;
             self.sessions = sessions;
             self.equation_state = equation_state;
-            (readings, direct)
+            (readings, direct, replied, asks)
         };
         // The calculated values have theirs from the round, with their chains,
         // but for those whose chain reads a formula.
@@ -734,7 +767,11 @@ impl Worker {
         for (i, value) in chained {
             readings[i].put(value);
         }
-        let answered = Self::readings_answered(&readings);
+        // Any reply of the round counts, a refusal as well (#681).
+        self.follow_chains_for_answered(&list, &mut readings, &asks, &sources);
+        self.chains.live_asks.clear();
+        self.chains.spn_asks.clear();
+        let answered = Self::readings_answered(&readings) + usize::from(replied);
         for (r, from_garage) in readings.iter_mut().zip(from_garage) {
             if from_garage {
                 r.from_garage = true;

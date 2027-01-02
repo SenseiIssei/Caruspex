@@ -383,9 +383,24 @@ fn a_text_and_what_is_missing_or_wrong_are_never_a_zero() {
             ("", 7.0, true),
         ]
     );
-    // A value that is there without the car says nothing about the car.
+    // The demo car refuses 22FFF1 (7F 22 31). The fallback constant is the
+    // formula's result, but the value itself was not answered by the car.
+    // For whether the car is still there, the refusal is a reply (#681).
     let (_, readings, answered) = worker.ask_custom(&[FALLBACK]);
     assert!(readings[0].ok);
+    assert!(!readings[0].answered);
+    assert_eq!(answered, 1);
+
+    // A value that is there without asking the car says nothing about the car.
+    const CONSTANT: i32 = USER_KEY_BASE + 8;
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(CONSTANT, "Constant", "", "7"));
+    let (_, readings, answered) = worker.ask_custom(&[CONSTANT]);
+    assert!(readings[0].ok);
+    assert!(!readings[0].answered);
     assert_eq!(answered, 0);
     sink.take();
 }
@@ -1061,7 +1076,8 @@ fn integral_gap_events_fire_on_pause_drop_timing_and_quiet_probe() {
     w.obd_ready = true;
     w.cal_poll_pids = vec![0x0D];
 
-    // Seed a custom INTEGRAL(x) slot at t=0 -> t=10 (value 10.0 => area 100.0).
+    // Seed a custom INTEGRAL(x) slot at t=0 -> t=5 (value 10.0 => area 50.0).
+    // 5 s is within the gap limit of 5 s, used before any polling cycle is known.
     let eq = TorqueEquation::new("INTEGRAL(A)");
     let k = 10_001;
     let tables = LookupTables::default();
@@ -1072,19 +1088,19 @@ fn integral_gap_events_fire_on_pause_drop_timing_and_quiet_probe() {
             .unwrap()
     };
     let _ = eval_at(&mut w.equation_state, 0.0);
-    let v1 = eval_at(&mut w.equation_state, 10.0);
-    assert!((v1 - 100.0).abs() < 1e-6);
+    let v1 = eval_at(&mut w.equation_state, 5.0);
+    assert!((v1 - 50.0).abs() < 1e-6);
 
     // Pause (stop_page_live) while background polling stays active must close
     // the custom INTEGRAL(x) slot so the next reading at t=100 adds nothing.
     w.page_live = true;
     w.stop_page_live();
     let v2 = eval_at(&mut w.equation_state, 100.0);
-    assert!((v2 - 100.0).abs() < 1e-6, "pause added across gap: {v2}");
+    assert!((v2 - 50.0).abs() < 1e-6, "pause added across gap: {v2}");
 
-    // Next consecutive good reading at t=110 adds 10 * 10 = 100 -> 200.0.
-    let v3 = eval_at(&mut w.equation_state, 110.0);
-    assert!((v3 - 200.0).abs() < 1e-6);
+    // Next consecutive good reading at t=105 adds 10 * 5 = 50 -> 100.0.
+    let v3 = eval_at(&mut w.equation_state, 105.0);
+    assert!((v3 - 100.0).abs() < 1e-6);
 
     // Starting an exclusive performance run (StartTiming) marks a gap on both
     // the shared integrator and custom INTEGRAL(x).
@@ -1106,7 +1122,7 @@ fn integral_gap_events_fire_on_pause_drop_timing_and_quiet_probe() {
     );
     let v4 = eval_at(&mut w.equation_state, 500.0);
     assert!(
-        (v4 - 200.0).abs() < 1e-6,
+        (v4 - 100.0).abs() < 1e-6,
         "StartTiming bridged custom INTEGRAL gap: {v4}"
     );
 
@@ -2955,6 +2971,243 @@ fn the_fuel_plan_changes_with_the_formulas_and_not_on_every_tick() {
     assert!(!w.fuel_totals.speed_in_plan);
 }
 
+#[test]
+fn an_interval_of_zero_uses_the_median_and_logs_once_when_the_limit_rises() {
+    struct ResetClock;
+    impl Drop for ResetClock {
+        fn drop(&mut self) {
+            super::clock::set_poll_round_time(None);
+        }
+    }
+    let _reset = ResetClock;
+    let (mut worker, sink) = worker();
+    worker.settings.poll_interval_ms = 0;
+    worker.page_live = true;
+    worker.poll_pids = vec![0x0D];
+    worker.poll_cycle = Default::default();
+    let at = |worker: &mut Worker, time: f64| {
+        super::clock::set_poll_round_time(Some(time));
+        worker.note_cycle_standard(&[0x0D]);
+    };
+    let slow_lines = |sink: &Collect| {
+        Collect::named(&sink.take(), "log_line")
+            .iter()
+            .filter(|e| {
+                let line = e["line"].as_str().unwrap_or_default();
+                line.contains("schneller eingestellt") || line.contains("faster than the car")
+            })
+            .count()
+    };
+
+    assert_eq!(worker.poll_interval(), 0);
+    at(&mut worker, 100.0);
+    // Two rounds: until 3 rounds, the configured cycle.
+    at(&mut worker, 103.0);
+    at(&mut worker, 106.0);
+    assert_eq!(worker.poll_cycle.effective(0.0), 0.0);
+    assert_eq!(worker.equation_state.gap_limit(), 5.0);
+    // The third round of 3 s: the median is 3 s, the limit 9 s, one log line.
+    at(&mut worker, 109.0);
+    assert_eq!(worker.poll_cycle.effective(0.0), 3.0);
+    assert_eq!(worker.equation_state.gap_limit(), 9.0);
+    assert_eq!(worker.fuel_totals.integrator.gap_limit(), 9.0);
+    assert_eq!(slow_lines(&sink), 1);
+    // Faster rounds shrink the median again, and no second line.
+    at(&mut worker, 109.5);
+    at(&mut worker, 110.0);
+    at(&mut worker, 110.5);
+    assert_eq!(worker.poll_cycle.effective(0.0), 0.5);
+    assert_eq!(worker.equation_state.gap_limit(), 5.0);
+    at(&mut worker, 113.5);
+    at(&mut worker, 116.5);
+    at(&mut worker, 119.5);
+    assert_eq!(worker.poll_cycle.effective(0.0), 3.0);
+    assert_eq!(slow_lines(&sink), 0);
+    let events = sink.take();
+    assert!(Collect::named(&events, "poll_cycle_warning").is_empty());
+}
+
+#[test]
+fn following_chains_warns_once_about_values_of_the_same_name_and_follows_as_before() {
+    const SECOND: i32 = USER_KEY_BASE + 10;
+    for through_chain in [false, true] {
+        let (mut worker, sink) = worker();
+        if through_chain {
+            set_chain(&mut worker, "val:Twice", &["val{Oil level} * 2"]);
+        } else {
+            set_chain(&mut worker, "val:Oil level", &["INPUT()"]);
+        }
+        let (_, readings, _) = worker.ask_custom(&[TWICE]);
+        assert!(readings[0].answered, "unique name: {readings:?}");
+        sink.take();
+
+        worker
+            .user_pids
+            .lock()
+            .unwrap()
+            .push(pid(SECOND, " oil LEVEL ", "220101", "A"));
+        worker.rebuild_chains();
+        // Only the first value comes into the round; the saved one still
+        // makes the name unclear. The first value is still followed.
+        for _ in 0..2 {
+            let (_, readings, _) = worker.ask_custom(&[TWICE]);
+            assert!(readings[0].answered, "{readings:?}");
+        }
+        let events = sink.take();
+        let logs: Vec<String> = Collect::named(&events, "log_line")
+            .iter()
+            .filter_map(|e| e["line"].as_str().map(str::to_string))
+            .filter(|line| line.contains("221001") && line.contains("220101"))
+            .collect();
+        assert_eq!(logs.len(), 1, "{events:?}");
+        assert!(
+            logs[0].contains("Oil level") && logs[0].contains("oil LEVEL"),
+            "{logs:?}"
+        );
+
+        // Both in the round: the formula follows the first value by key
+        // order, also when a chain reads another of them.
+        let list = worker.user_pids.lock().unwrap().clone();
+        for reversed in [false, true] {
+            let mut round = list.clone();
+            if reversed {
+                round.reverse();
+            }
+            let mut readings = vec![caruspex_record::CustomReading::default(); round.len()];
+            let mut asks = caruspex_record::RoundAsks::default();
+            asks.own.insert(OIL, caruspex_record::AskOutcome::Value);
+            asks.own.insert(SECOND, caruspex_record::AskOutcome::Silent);
+            let at = round.iter().position(|p| p.key == TWICE).unwrap();
+            worker.follow_chains_for_answered(
+                &round,
+                &mut readings,
+                &asks,
+                &caruspex_record::Sources::default(),
+            );
+            // The chain follower resolves names as the formulas do: the
+            // first value by key order, whatever the order of the round.
+            let expected = true;
+            let _ = reversed;
+            assert_eq!(
+                readings[at].answered, expected,
+                "through chain {through_chain}, reversed {reversed}: {readings:?}"
+            );
+        }
+        // The other order is the same set of values: no second warning.
+        let events = sink.take();
+        assert!(
+            Collect::named(&events, "log_line")
+                .iter()
+                .filter_map(|e| e["line"].as_str())
+                .all(|line| !(line.contains("221001") && line.contains("220101"))),
+            "{events:?}"
+        );
+
+        worker.user_pids.lock().unwrap().retain(|p| p.key != SECOND);
+        worker.rebuild_chains();
+        let (_, readings, _) = worker.ask_custom(&[TWICE]);
+        assert!(readings[0].answered, "unique again: {readings:?}");
+    }
+}
+
+#[test]
+fn five_rounds_then_a_pause_add_nothing_for_the_pause() {
+    use caruspex_record::{EquationValue, EquationValues, LookupTables, TorqueEquation};
+    struct EmptyVals;
+    impl EquationValues for EmptyVals {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn named(&self, _: &str) -> Option<EquationValue> {
+            None
+        }
+        fn by_pid(&self, _: &str) -> Option<EquationValue> {
+            None
+        }
+    }
+    struct ResetClock;
+    impl Drop for ResetClock {
+        fn drop(&mut self) {
+            super::clock::set_poll_round_time(None);
+        }
+    }
+    let _reset = ResetClock;
+    let (mut w, sink) = worker();
+    w.settings.poll_interval_ms = 20;
+    w.page_live = true;
+    w.supported = [0x0C, 0x0D, 0x5E, 0x9D].into();
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    sink.take();
+    let mut trip = caruspex_analysis::trip_computer::TripComputer::new(Default::default());
+    let eq = TorqueEquation::new("INTEGRAL(A)");
+    let tables = LookupTables::default();
+    // One tick of polling, then the readings of that time: speed 60 km/h and
+    // fuel rate 4 l/h, as the demo car may stand still.
+    let tick =
+        |w: &mut Worker, trip: &mut caruspex_analysis::trip_computer::TripComputer, t: f64| {
+            super::clock::set_poll_round_time(Some(t));
+            w.poll_tick();
+            w.send_polled_with_curves(
+                vec![fuel_row(0x0D, 60.0, t), fuel_row(0x5E, 4.0, t)],
+                &[],
+                &[],
+            );
+            trip.set_polling_cycle(w.poll_cycle.effective(0.02));
+            trip.add_sample(0x0D, 60.0, t);
+            trip.add_sample(0x5E, 4.0, t);
+            eq.value_with_tables(
+                &[10],
+                &EmptyVals,
+                Some(&mut w.equation_state),
+                10_002,
+                t,
+                &tables,
+            )
+            .unwrap()
+            .number()
+            .unwrap()
+        };
+    // The first tick starts the measuring, then 6 ticks give 5 rounds.
+    let mut t = 100.0;
+    let mut integral_last = 0.0;
+    for _ in 0..7 {
+        integral_last = tick(&mut w, &mut trip, t);
+        t += 0.3;
+    }
+    assert!((w.poll_cycle.effective(0.02) - 0.3).abs() < 1e-9);
+    assert_eq!(w.equation_state.gap_limit(), 5.0);
+    let snap = w.fuel_totals.integrator.snapshot();
+    let (dist, fuel) = (snap.distance_all_time_km, snap.fuel_all_time_l);
+    let trip_before = trip.summary().distance_km;
+    assert!(
+        dist > 0.0 && fuel > 0.0 && trip_before > 0.0,
+        "{dist} {fuel} {trip_before}"
+    );
+
+    // A pause of 20 s.
+    let t = 100.0 + 6.0 * 0.3 + 20.0;
+    let integral_after = tick(&mut w, &mut trip, t);
+    let snap = w.fuel_totals.integrator.snapshot();
+    assert_eq!(
+        snap.distance_all_time_km, dist,
+        "distance added across the pause"
+    );
+    assert_eq!(snap.fuel_all_time_l, fuel, "fuel added across the pause");
+    assert_eq!(
+        trip.summary().distance_km,
+        trip_before,
+        "trip added across the pause"
+    );
+    assert_eq!(
+        integral_after, integral_last,
+        "INTEGRAL added across the pause"
+    );
+    assert!(
+        (w.poll_cycle.effective(0.02) - 0.3).abs() < 1e-9,
+        "the pause moved the median"
+    );
+}
+
 /// A car of the garage at a real connection, with 60 l of tank.
 fn with_tank(reserve: Option<f64>) -> OwnValues {
     OwnValues {
@@ -3267,4 +3520,150 @@ fn a_detected_fuel_source_switched_off_or_removed_leaves_no_old_fuel_level() {
             "remove={remove}: {after:?}"
         );
     }
+}
+
+#[test]
+fn answered_state_of_truck_spn_inputs() {
+    const READS_SPN: i32 = USER_KEY_BASE + 30;
+    let (mut worker, sink) = worker();
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(READS_SPN, "Reads SPN", "", "spn{110}"));
+    let answered = |worker: &mut Worker, outcome: Option<caruspex_record::AskOutcome>| {
+        worker.chains.spn_asks.clear();
+        if let Some(outcome) = outcome {
+            worker.chains.spn_asks.insert(110, outcome);
+        }
+        let (list, readings, _) = worker.ask_custom(&[READS_SPN]);
+        let at = list.iter().position(|p| p.key == READS_SPN).unwrap();
+        readings[at].answered
+    };
+    assert!(
+        answered(&mut worker, Some(caruspex_record::AskOutcome::Value)),
+        "the truck sent SPN 110"
+    );
+    assert!(
+        !answered(&mut worker, Some(caruspex_record::AskOutcome::Replied)),
+        "the truck sent SPN 110 as an error"
+    );
+    assert!(
+        !answered(&mut worker, None),
+        "SPN 110 did not come from the truck"
+    );
+    sink.take();
+}
+
+#[test]
+fn answered_state_follows_chains_through_short_and_english_names() {
+    const BY_SHORT: i32 = USER_KEY_BASE + 31;
+    const BY_ENGLISH: i32 = USER_KEY_BASE + 32;
+    let (mut worker, sink) = worker();
+    // A short name of an own value.
+    worker.user_pids.lock().unwrap()[0].short_name = "OL".into();
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(BY_SHORT, "By short", "", "val{Twice}"));
+    set_chain(&mut worker, "val:Twice", &["val{OL} * 2"]);
+    let (_, readings, _) = worker.ask_custom(&[BY_SHORT]);
+    assert!(readings[0].ok, "{readings:?}");
+    assert!(
+        readings[0].answered,
+        "the chain reads Oil level by its short name: {readings:?}"
+    );
+
+    // The English name of a value of the demo pack, while the app speaks German.
+    // The pack value is asked for in the same round, and the chain of Twice
+    // passes on what Twice reads under that name.
+    let oil_temp = caruspex_record::pack_values_en("caruspex-demo")
+        .into_iter()
+        .find(|v| v.name_en == "Oil temperature")
+        .unwrap()
+        .pid
+        .key;
+    {
+        let mut pids = worker.user_pids.lock().unwrap();
+        let twice = pids.iter_mut().find(|p| p.key == TWICE).unwrap();
+        twice.equation = "val{Oil temperature} * 2".into();
+        pids.push(pid(BY_ENGLISH, "By English", "", "val{Twice}"));
+    }
+    set_chain(&mut worker, "val:Twice", &["INPUT()"]);
+    caruspex_i18n::with_language(caruspex_i18n::Language::German, || {
+        let (list, readings, _) = worker.ask_custom(&[BY_ENGLISH, oil_temp]);
+        let at = list.iter().position(|p| p.key == BY_ENGLISH).unwrap();
+        let pack = list
+            .iter()
+            .position(|p| p.key == oil_temp)
+            .expect("the pack value comes into the round");
+        assert_ne!(
+            list[pack].name, "Oil temperature",
+            "the pack value has a German name"
+        );
+        assert!(readings[pack].ok, "{readings:?}");
+        assert!(readings[pack].answered, "{readings:?}");
+        assert!(readings[at].ok, "{readings:?}");
+        assert!(
+            readings[at].answered,
+            "the chain leads to the pack value by its English name: {readings:?}"
+        );
+        near(readings[at].value.value, readings[pack].value.value * 2.0);
+
+        // Without the pack value in the round, nothing answered.
+        let (list, readings, _) = worker.ask_custom(&[BY_ENGLISH]);
+        let at = list.iter().position(|p| p.key == BY_ENGLISH).unwrap();
+        assert!(!readings[at].ok, "{readings:?}");
+        assert!(!readings[at].answered, "{readings:?}");
+    });
+    sink.take();
+}
+
+#[test]
+fn a_stand_in_chain_takes_the_answered_state_of_its_vehicle_data() {
+    const READS_FUEL: i32 = USER_KEY_BASE + 33;
+    let (mut worker, sink) = worker();
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(READS_FUEL, "Reads fuel", "", "[012F]"));
+    let answered = |worker: &mut Worker, source: i32| {
+        worker.handle(Job::SetOwnValues(with_chain(
+            "pid:012F",
+            vec![stand_in(source, true)],
+        )));
+        let shown = worker.read_chain_once(0x2F);
+        // The formula and the stand-in's source are read in the same round.
+        let (list, readings, _) = worker.ask_custom(&[READS_FUEL, source]);
+        let at = list.iter().position(|p| p.key == READS_FUEL).unwrap();
+        let from = list.iter().position(|p| p.key == source).unwrap();
+        (
+            readings[at].ok,
+            readings[at].answered,
+            readings[at].value.value,
+            readings[from].answered,
+            shown.map(|v| v.value),
+        )
+    };
+    // A stand-in stage on 012F (fuel level, %) that takes the oil level (%).
+    let (ok, answer, value, source_answered, shown) = answered(&mut worker, OIL);
+    assert!(source_answered, "the oil level answered in this round");
+    assert_eq!((ok, answer), (true, true), "the oil level answered");
+    let shown = shown.expect("the chain delivers the oil level");
+    assert!((0.0..=100.0).contains(&shown), "{shown}");
+    near(value, shown);
+
+    // The stand-in takes a value the car refuses: not answered, although
+    // 012F itself is not what the chain is built from.
+    let (ok, answer, _, source_answered, shown) = answered(&mut worker, SILENT);
+    assert!(!source_answered, "the refused source did not answer");
+    assert_eq!(
+        (ok, answer),
+        (false, false),
+        "the refused source gives no answered state"
+    );
+    assert!(shown.is_none(), "{shown:?}");
+    sink.take();
 }

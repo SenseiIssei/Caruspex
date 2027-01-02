@@ -11,6 +11,7 @@ mod generated;
 pub mod drive_log;
 pub mod fuel_economy;
 pub mod fuel_source;
+pub mod gap_limit;
 pub mod json_writer;
 pub mod live_log;
 pub mod mask;
@@ -27,15 +28,15 @@ pub mod twins;
 pub use below_empty::{BelowEmpty, compute_reserve_remaining, learned_reserve};
 pub use car_check::{traffic_facts, zip};
 pub use custom_pids::{
-    AddressBytes, Ambiguity, CAR_KEY_BASE, CarSetting, CarSettings, CarValue, ChainStage,
-    ChainTarget, CurveOwner, CurveSample, CustomPid, CustomPidReader, CustomReading, CycleError,
-    DirectAsk, EquationFault, EquationState, EquationValue, EquationValues, ExclusiveHelperMap,
-    LegacySelfRef, LocalHelper, LookupTables, NoValue, OutsideConsumer, PACK_KEY_BASE, Sources,
-    StageValues, TorqueEquation, USER_KEY_BASE, UnitAnswer, ambiguities, chains_in_cycles,
-    check_cycles, convert_stage_unit, curve_owner, detect_legacy_self_refs, equation_sources,
-    exclusive_helpers, is_custom_key, parse_request_hex, parse_torque_csv, read_custom,
-    single_unit, standard_pid, start_curve_samples, take_curve_samples, values_by_unit,
-    write_torque_csv,
+    AddressBytes, Ambiguity, AskOutcome, CAR_KEY_BASE, CarSetting, CarSettings, CarValue,
+    ChainStage, ChainTarget, CurveOwner, CurveSample, CustomPid, CustomPidReader, CustomReading,
+    CycleError, DirectAsk, EquationFault, EquationState, EquationValue, EquationValues,
+    ExclusiveHelperMap, LegacySelfRef, LocalHelper, LookupTables, NoValue, OutsideConsumer,
+    PACK_KEY_BASE, RoundAsks, Sources, StageValues, TorqueEquation, USER_KEY_BASE, UnitAnswer,
+    ambiguities, chains_in_cycles, check_cycles, convert_stage_unit, curve_owner,
+    detect_legacy_self_refs, equation_sources, exclusive_helpers, is_custom_key, parse_request_hex,
+    parse_torque_csv, read_custom, resolved_by_name, resolved_by_request, single_unit,
+    standard_pid, start_curve_samples, take_curve_samples, values_by_unit, write_torque_csv,
 };
 pub use drive_log::read_drive;
 pub use fuel_economy::{
