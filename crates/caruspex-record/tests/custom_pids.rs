@@ -2748,6 +2748,36 @@ fn a_new_connection_starts_without_a_kept_barometric_pressure() {
     assert_baro(&baro_round(&mut car), 85.0);
 }
 
+/// A Mode 22 value without a header that needs the extended session is not
+/// read: entering the session needs the address of one control unit, and a
+/// value without a header names none. So it never reaches the session
+/// request, which applies the broadcast order as well.
+#[test]
+fn session_value_without_header_is_not_read_without_an_address() {
+    use caruspex_record::ExtendedSessions;
+    let _lang = language(Language::English);
+    let value = CustomPid {
+        name: "Level".into(),
+        request: "221001".into(),
+        equation: "A".into(),
+        session: 3,
+        ..CustomPid::default()
+    };
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    assert!(car.elm.set_headers(true));
+    car.set_frames("7DF|1003", &["7E8025003", "7E9025003"]);
+    car.set_frames("7DF|221001", &["7E90462100128", "7E80462100164"]);
+    let mut sessions = ExtendedSessions::new();
+    car.clear_sent();
+    let readings = CustomPidReader::new(&mut car.elm)
+        .read_all_with(std::slice::from_ref(&value), Some(&mut sessions));
+    assert!(!readings[0].ok, "{readings:?}");
+    assert_eq!(readings[0].error, "Invalid address.", "{readings:?}");
+    assert_eq!(car.count("221001"), 0);
+    assert_eq!(car.count("1003"), 0);
+}
+
 #[test]
 fn lookup_dynamic_bounds_and_brace_bits_accept_cross_pid_references() {
     let _lang = language(Language::English);
@@ -3887,4 +3917,158 @@ fn curve_hooks_note_input_only_for_named_inline_and_chain_owner() {
             },
         ]
     );
+}
+
+/// Several control units answer a broadcast Mode 01 request, and the order
+/// of their answers changes from one request to the next. A custom value
+/// without a header takes the answer the standard reader takes: the
+/// engine's (7E8), whatever the order. A value that names a header keeps
+/// the first answer, as before.
+#[test]
+fn custom_value_without_header_takes_the_engines_answer_in_any_order() {
+    let _lang = language(Language::English);
+    // Engine 7E8: 60 km/h. Transmission 7E9: 40 km/h.
+    let engine_first = ["7E803410D3C", "7E903410D28"];
+    let transmission_first = ["7E903410D28", "7E803410D3C"];
+    let speed = CustomPid {
+        name: "Speed".into(),
+        request: "010D".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let named = CustomPid {
+        header: "7DF".into(),
+        ..speed.clone()
+    };
+
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    assert!(car.elm.set_headers(true));
+    let mut custom = Vec::new();
+    let mut standard = Vec::new();
+    let mut with_header = Vec::new();
+    for round in 0..4 {
+        let frames: &[&str] = if round % 2 == 0 {
+            &transmission_first
+        } else {
+            &engine_first
+        };
+        car.set_frames("7DF|010D", frames);
+        custom.push(
+            CustomPidReader::new(&mut car.elm)
+                .read(&speed)
+                .expect("custom speed reads")
+                .value,
+        );
+        with_header.push(
+            CustomPidReader::new(&mut car.elm)
+                .read(&named)
+                .expect("named speed reads")
+                .value,
+        );
+        standard.push(
+            Obd2::new(&mut car.elm)
+                .read_live(0x0D)
+                .expect("standard speed reads")
+                .value,
+        );
+    }
+    assert_eq!(standard, [60.0, 60.0, 60.0, 60.0]);
+    assert_eq!(custom, standard);
+    // The header 7DF names the broadcast address, so the first answer counts.
+    assert_eq!(with_header, [40.0, 60.0, 40.0, 60.0]);
+}
+
+/// Without an engine answer, the control unit with the lowest address
+/// counts, in any order, as for the standard reader. An answer of nothing
+/// but FF counts only if no control unit says anything else, except a single
+/// byte of FF from the engine, which is a real reading.
+#[test]
+fn custom_value_without_header_without_engine_or_with_ff() {
+    let _lang = language(Language::English);
+    let speed = CustomPid {
+        name: "Speed".into(),
+        request: "010D".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    assert!(car.elm.set_headers(true));
+
+    // 7EA: 40 km/h, 7E9: 50 km/h, no engine.
+    for frames in [
+        ["7EA03410D28", "7E903410D32"],
+        ["7E903410D32", "7EA03410D28"],
+    ] {
+        car.set_frames("7DF|010D", &frames);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&speed)
+            .expect("speed reads")
+            .value;
+        assert_eq!(value, 50.0);
+    }
+
+    // A single byte of FF from the engine is a real reading (here 255 km/h),
+    // for both readers. The transmission reports 40 km/h.
+    for frames in [
+        ["7E803410DFF", "7E903410D28"],
+        ["7E903410D28", "7E803410DFF"],
+    ] {
+        car.set_frames("7DF|010D", &frames);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&speed)
+            .expect("speed reads")
+            .value;
+        let standard = Obd2::new(&mut car.elm)
+            .read_live(0x0D)
+            .expect("standard speed reads")
+            .value;
+        assert_eq!(standard, 255.0);
+        assert_eq!(value, 255.0);
+    }
+
+    // Without the engine, a single byte of FF from the transmission loses to
+    // the answer of 7EA (40 km/h).
+    for frames in [
+        ["7E903410DFF", "7EA03410D28"],
+        ["7EA03410D28", "7E903410DFF"],
+    ] {
+        car.set_frames("7DF|010D", &frames);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&speed)
+            .expect("speed reads")
+            .value;
+        let standard = Obd2::new(&mut car.elm)
+            .read_live(0x0D)
+            .expect("standard speed reads")
+            .value;
+        assert_eq!(standard, 40.0);
+        assert_eq!(value, 40.0);
+    }
+
+    // Engine speed [010C] has two bytes. The engine answers FF FF when it
+    // has no reading; the transmission reports 800 rpm.
+    let rpm = CustomPid {
+        name: "Engine speed".into(),
+        request: "010C".into(),
+        equation: "(A*256+B)/4".into(),
+        ..CustomPid::default()
+    };
+    for frames in [
+        ["7E804410CFFFF", "7E904410C0C80"],
+        ["7E904410C0C80", "7E804410CFFFF"],
+    ] {
+        car.set_frames("7DF|010C", &frames);
+        let value = CustomPidReader::new(&mut car.elm)
+            .read(&rpm)
+            .expect("engine speed reads")
+            .value;
+        let standard = Obd2::new(&mut car.elm)
+            .read_live(0x0C)
+            .expect("standard engine speed reads")
+            .value;
+        assert_eq!(standard, 800.0);
+        assert_eq!(value, 800.0);
+    }
 }
