@@ -42,6 +42,7 @@ impl EquationValues for MapVals {
             EquationValue::Text(text) => caruspex_record::EquationValue::Text {
                 text: text.clone(),
                 number: None,
+                from_label: false,
             },
         })
     }

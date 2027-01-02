@@ -106,9 +106,12 @@ fn write_slot(out: &mut String, slot: &SlotState, now: f64) {
         SlotState::Kept(EquationValue::Number(n)) => {
             let _ = write!(out, "K {n}");
         }
-        SlotState::Kept(EquationValue::Text { text, number }) => {
+        SlotState::Kept(value @ EquationValue::Text { text, number, .. }) => {
             let _ = write!(out, "L x{}", hex(text));
             numbers(out, *number);
+            if value.is_label() {
+                out.push_str(" label");
+            }
         }
         SlotState::PackKeep { .. }
         | SlotState::PackFeedback { .. }
@@ -126,14 +129,16 @@ fn write_slot(out: &mut String, slot: &SlotState, now: f64) {
 fn read_slot(kind: &str, fields: &[&str], now: f64, gap: f64) -> Option<SlotState> {
     if kind == "L" {
         let (text, rest) = fields.split_first()?;
-        let number = match rest {
-            [] => None,
-            [n] => Some(n.parse().ok().filter(|n: &f64| n.is_finite())?),
+        let (number, from_label) = match rest {
+            [] => (None, false),
+            [n] => (Some(n.parse().ok().filter(|n: &f64| n.is_finite())?), false),
+            [n, "label"] => (Some(n.parse().ok().filter(|n: &f64| n.is_finite())?), true),
             _ => return None,
         };
         return Some(SlotState::Kept(EquationValue::Text {
             text: from_hex(text.strip_prefix('x')?)?,
             number,
+            from_label,
         }));
     }
     let v: Option<Vec<f64>> = fields

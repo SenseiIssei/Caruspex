@@ -2545,6 +2545,43 @@ fn baro_and_references_to_other_values_are_computed_after_the_round() {
 }
 
 #[test]
+fn other_values_keep_whether_a_text_comes_from_a_label() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Quoted,QT,220101,LOOKUP(A::100='10'),0,255,,7E4\n\
+        Labelled,LB,220101,LOOKUP(A::100=LABEL(3:'10')),0,255,,7E4\n\
+        Later Quoted,LQ,,LOOKUP(val{Quoted}::100='20'),0,255,,\n\
+        Later Label,LL,,LABEL(val{Quoted}:'30'),0,255,,\n\
+        Alias,AL,,val{Labelled},0,255,,\n\
+        Quoted Number,QN,,NUM(val{Quoted}),0,255,,\n\
+        Label Number,LN,,NUM(val{Alias}),0,255,,\n\
+        Later Quoted Number,LQN,,NUM(val{Later Quoted}),0,255,,\n\
+        Later Label Number,LLN,,NUM(val{Later Label}),0,255,,\n\
+        Label Equal,LE,,val{Labelled} eq 3,0,1,,\n\
+        Quoted Equal,QE,,val{Quoted} eq 100,0,1,,\n\
+        Quoted Sum,QS,,val{Quoted}+1,0,255,,\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 12);
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220101", &["7EC0462010164"]);
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    for (i, expected) in [
+        (5, 10.0),
+        (6, 3.0),
+        (7, 20.0),
+        (8, 100.0),
+        (9, 1.0),
+        (11, 101.0),
+    ] {
+        assert!(readings[i].ok, "{}: {}", pids[i].name, readings[i].error);
+        assert_eq!(readings[i].value.value, expected, "{}", pids[i].name);
+    }
+    assert!(!readings[10].ok);
+    assert!(readings[10].invalid, "{}", readings[10].error);
+}
+
+#[test]
 fn lookup_dynamic_bounds_and_brace_bits_accept_cross_pid_references() {
     let _lang = language(Language::English);
     let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header

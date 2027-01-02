@@ -364,6 +364,7 @@ impl Values<'_> {
         Some(EquationValue::Text {
             text: r.value.text.clone(),
             number,
+            from_label: r.from_label,
         })
     }
 }
@@ -431,9 +432,11 @@ impl EquationValues for Values<'_> {
     fn car_value(&self, name: &str) -> Option<EquationValue> {
         match caruspex_record::CarSetting::from_name(name).and_then(|s| s.read(self.car))? {
             caruspex_record::CarValue::Number(v) => Some(EquationValue::Number(v)),
-            caruspex_record::CarValue::Text(text) => {
-                Some(EquationValue::Text { text, number: None })
-            }
+            caruspex_record::CarValue::Text(text) => Some(EquationValue::Text {
+                text,
+                number: None,
+                from_label: false,
+            }),
         }
     }
 }

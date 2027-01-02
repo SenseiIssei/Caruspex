@@ -180,16 +180,23 @@ pub enum EquationValue {
     Number(f64),
     /// `number` is the input of a LOOKUP whose result is a quoted text. Torque
     /// shows the text and goes on calculating with the input, and so does
-    /// every equation here that needs a number.
+    /// every equation here that calculates with it.
     Text {
         text: String,
         number: Option<f64>,
+        /// True when the number comes from LABEL. Only then do NUM and
+        /// comparisons between a number and a text use this number.
+        from_label: bool,
     },
 }
 
 impl EquationValue {
     fn text(text: String) -> Self {
-        Self::Text { text, number: None }
+        Self::Text {
+            text,
+            number: None,
+            from_label: false,
+        }
     }
 
     /// The number to calculate with, if there is one.
@@ -198,6 +205,18 @@ impl EquationValue {
             Self::Number(n) => Some(*n),
             Self::Text { number, .. } => *number,
         }
+    }
+
+    /// Whether this is a text whose carried number comes from LABEL.
+    pub fn is_label(&self) -> bool {
+        matches!(
+            self,
+            Self::Text {
+                from_label: true,
+                number: Some(_),
+                ..
+            }
+        )
     }
 }
 
@@ -2548,12 +2567,16 @@ fn compare(
         (
             Number(a),
             Text {
-                number: Some(b), ..
+                number: Some(b),
+                from_label: true,
+                ..
             },
         ) => Ok(a.partial_cmp(b)),
         (
             Text {
-                number: Some(a), ..
+                number: Some(a),
+                from_label: true,
+                ..
             },
             Number(b),
         ) => Ok(a.partial_cmp(b)),
@@ -2847,9 +2870,11 @@ impl Evaluator<'_> {
             Op::Str => bounded(written(self.eval(node.args[0])?)),
             Op::Num => match self.eval(node.args[0])? {
                 EquationValue::Text {
-                    number: Some(n), ..
+                    number: Some(n),
+                    from_label: true,
+                    ..
                 } => Ok(EquationValue::Number(n)),
-                EquationValue::Text { text, number: None } => parse_number(&text)
+                EquationValue::Text { text, .. } => parse_number(&text)
                     .map(EquationValue::Number)
                     .ok_or_else(|| {
                         EquationFault::Invalid(format!(
@@ -2871,6 +2896,7 @@ impl Evaluator<'_> {
                 Ok(EquationValue::Text {
                     text,
                     number: Some(n),
+                    from_label: true,
                 })
             }
             Op::Concat => {
@@ -4000,6 +4026,7 @@ impl Evaluator<'_> {
             return Ok(EquationValue::Text {
                 text: result.text.clone(),
                 number: input.number(),
+                from_label: false,
             });
         }
         self.eval(node)
@@ -5133,6 +5160,7 @@ mod math_and_curve_tests {
             EquationValue::Text {
                 text: "OK".to_string(),
                 number: Some(2.0),
+                from_label: true,
             }
         );
 
@@ -5165,6 +5193,7 @@ mod math_and_curve_tests {
             EquationValue::Text {
                 text: "ONE".to_string(),
                 number: Some(10.0),
+                from_label: true,
             }
         );
         assert_eq!(
@@ -5172,6 +5201,7 @@ mod math_and_curve_tests {
             EquationValue::Text {
                 text: "TWO".to_string(),
                 number: Some(2.0),
+                from_label: false,
             }
         );
         assert_eq!(
@@ -5179,6 +5209,7 @@ mod math_and_curve_tests {
             EquationValue::Text {
                 text: "OTHER".to_string(),
                 number: Some(9.0),
+                from_label: false,
             }
         );
 
@@ -5188,6 +5219,127 @@ mod math_and_curve_tests {
             eq_miss.value(&[], &NoValues, None, 0, 0.0),
             Err(EquationFault::Missing(_))
         ));
+    }
+
+    #[test]
+    fn num_of_a_quoted_lookup_reads_the_text_and_num_of_a_label_gives_its_number() {
+        let value = |expr: &str, data: &[u8]| {
+            let eq = TorqueEquation::new(expr);
+            assert!(eq.ok(), "{expr}: {}", eq.error());
+            eq.value(data, &NoValues, None, 0, 0.0)
+        };
+        assert_eq!(
+            value("NUM(LOOKUP(A::1='10':2='20'))", &[1]),
+            Ok(EquationValue::Number(10.0))
+        );
+        assert_eq!(
+            value("NUM(LOOKUP(A::1='10':2='20'))", &[2]),
+            Ok(EquationValue::Number(20.0))
+        );
+        assert_eq!(
+            value("NUM(LOOKUP(A:'30':1='10'))", &[9]),
+            Ok(EquationValue::Number(30.0))
+        );
+        assert!(matches!(
+            value("NUM(LOOKUP(A::1='ONE'))", &[1]),
+            Err(EquationFault::Invalid(_))
+        ));
+        assert_eq!(
+            value("NUM(LOOKUP(A::1=LABEL(1:'10')))", &[1]),
+            Ok(EquationValue::Number(1.0))
+        );
+        assert_eq!(
+            value("NUM(LOOKUP(A:LABEL(3:'30'):1='10'))", &[9]),
+            Ok(EquationValue::Number(3.0))
+        );
+        // A quoted entry carries its own input, also when that input is a LABEL.
+        assert_eq!(
+            value("NUM(LOOKUP(LABEL(1:'x')::1='10'))", &[]),
+            Ok(EquationValue::Number(10.0))
+        );
+        // Arithmetic still uses the input of a quoted LOOKUP, as Torque does.
+        assert_eq!(
+            value("LOOKUP(A::1='10':2='20') + 1", &[1]),
+            Ok(EquationValue::Number(2.0))
+        );
+        assert_eq!(
+            value("LOOKUP(A::1=LABEL(5:'10')) + 1", &[1]),
+            Ok(EquationValue::Number(6.0))
+        );
+    }
+
+    #[test]
+    fn only_a_label_can_be_compared_with_a_number() {
+        let value = |expr: &str| {
+            let eq = TorqueEquation::new(expr);
+            assert!(eq.ok(), "{expr}: {}", eq.error());
+            eq.value(&[1], &NoValues, None, 0, 0.0)
+        };
+        for op in ["eq", "ne", "lt", "le", "gt", "ge"] {
+            for side in [
+                format!("LOOKUP(A::1='10':2='20') {op} 1"),
+                format!("1 {op} LOOKUP(A::1='10':2='20')"),
+                format!("LOOKUP(A:'10':2='20') {op} 1"),
+            ] {
+                match value(&side) {
+                    Err(EquationFault::Invalid(why)) => assert!(
+                        why.contains("cannot be compared") || why.contains("nicht vergleichen"),
+                        "{side}: {why}"
+                    ),
+                    other => panic!("{side}: {other:?}"),
+                }
+            }
+        }
+        assert_eq!(
+            value("LOOKUP(A::1='10':2='20') eq '10'"),
+            Ok(EquationValue::Number(1.0))
+        );
+        assert_eq!(
+            value("LOOKUP(A::1=LABEL(1:'10')) eq 1"),
+            Ok(EquationValue::Number(1.0))
+        );
+        assert_eq!(
+            value("1 eq LOOKUP(A::1=LABEL(1:'10'))"),
+            Ok(EquationValue::Number(1.0))
+        );
+        assert_eq!(value("LABEL(5:'10') gt 1"), Ok(EquationValue::Number(1.0)));
+    }
+
+    #[test]
+    fn saved_text_keeps_whether_its_number_comes_from_a_label() {
+        for (source, expected_num) in [
+            ("LOOKUP(A::1='10')", 10.0),
+            ("LOOKUP(A::1=LABEL(1:'10'))", 1.0),
+        ] {
+            let num = TorqueEquation::new(&format!("NUM(HOLD({source}:B))"));
+            assert!(num.ok(), "{}", num.error());
+            let mut state = EquationState::new();
+            assert_eq!(
+                num.value(&[1, 0], &NoValues, Some(&mut state), 1, 0.0),
+                Ok(EquationValue::Number(expected_num))
+            );
+            let saved = state.save(1, 0.0).unwrap();
+            let mut restored = EquationState::new();
+            assert!(restored.restore(1, &saved, 0.0, 0.0), "{saved}");
+            assert_eq!(
+                num.value(&[2, 1], &NoValues, Some(&mut restored), 1, 0.0),
+                Ok(EquationValue::Number(expected_num))
+            );
+        }
+
+        // Saved text from before LABEL has no marker and is read as before.
+        let num = TorqueEquation::new("NUM(HOLD(LOOKUP(A::1='10'):B))");
+        let mut state = EquationState::new();
+        num.value(&[1, 0], &NoValues, Some(&mut state), 1, 0.0)
+            .unwrap();
+        let saved = state.save(1, 0.0).unwrap();
+        let node = saved.split(' ').next().unwrap();
+        let mut legacy = EquationState::new();
+        assert!(legacy.restore(1, &format!("{node} L x3130 1"), 0.0, 0.0));
+        assert_eq!(
+            num.value(&[2, 1], &NoValues, Some(&mut legacy), 1, 0.0),
+            Ok(EquationValue::Number(10.0))
+        );
     }
 
     #[test]
