@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import type { CustomRow, GarageCar } from "../api";
 import { History, MAX_TILES, cleanBoards, firstBoard, packRef, pidRef, refName } from "./boards";
-import { garageStore, importGarage, setBoards } from "./garage";
+import { garageStore, setBoards } from "./garage";
+import { importGarage } from "./garageBackup";
 
 const custom = { key: 0x100007, header: "7E0", request: "22F40C", shortName: "Öl | Druck", shortNameEn: "Oil | pressure" } as unknown as CustomRow;
 
@@ -75,4 +76,11 @@ describe("the last minute", () => {
     expect(h.add(62, 6)).toBe(true);
     expect(h.add(63, 6)).toBe(true);
   });
+});
+
+it("keeps the optional fuel tile next to the normal ones and leaves out unknown tiles", () => {
+  const tile = (value: string) => ({ value, form: "number", size: "small" });
+  const kept = ["pid:47", "tile:fuel-below-empty", "pid:1610612760"].map(tile);
+  const [board] = cleanBoards([{ name: "", tiles: [...kept, tile("tile:unknown"), tile("tile:fuel-below-empty-x")] }]);
+  expect(board!.tiles).toEqual(kept);
 });

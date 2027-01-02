@@ -66,12 +66,17 @@ describe("what the user was doing", () => {
     expect(needsWords(JSON.stringify({ kind: "manual", connected: "no" }))).toBe(true);
     expect(needsWords(JSON.stringify({ kind: "manual", words: "It hangs" }))).toBe(false);
     expect(needsWords(report("No answer"))).toBe(false);
+    const tapped = JSON.stringify({ kind: "manual", words: "Every time\nIt used to work" });
+    expect(needsWords(tapped, ["Every time", "It used to work"])).toBe(true);
+    expect(needsWords(tapped, ["Every time"])).toBe(false);
   });
 
   it("takes a tapped sentence in and out", () => {
     expect(toggleLine("", "a")).toBe("a");
     expect(toggleLine("I drove. ", "a")).toBe("I drove.\na");
     expect(toggleLine("I drove.\na\nb", "a")).toBe("I drove.\nb");
+    expect(toggleLine("I drove.\na\nb", "c", ["a", "b"])).toBe("I drove.\nc");
+    expect(toggleLine("a", "c", ["a"])).toBe("c");
   });
 
   it("stands at its place on GitHub and in a mail", () => {

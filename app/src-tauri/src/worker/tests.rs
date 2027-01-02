@@ -1000,9 +1000,11 @@ fn a_fiat_without_a_vin_is_searched_as_one_from_the_unit_that_tells_it() {
         assert!(units[0].1.contains(&body.name), "{units:?}");
         for unit in 0x00..=0xEFu64 {
             let request = 0x18DA_00F1 | (unit << 8);
-            // Once, and those silent soon after the OBD request once more.
+            // Once, and those silent soon after the OBD request once more. The
+            // engine answers only then, so its silence is measured at the end.
             let times = asked.iter().filter(|a| **a == request).count();
-            assert!((1..=2).contains(&times), "{unit:X} {times}");
+            let most = if unit == 0x10 { 3 } else { 2 };
+            assert!((1..=most).contains(&times), "{unit:X} {times}");
         }
         // From F0 on they belong to testers and to all units at once.
         assert!((0xF0..=0xFFu64).all(|unit| !asked.contains(&(0x18DA_00F1 | (unit << 8)))));
@@ -1085,9 +1087,15 @@ struct QuietAfterObd {
     last_to_all: Option<u64>,
     /// The engine lets this many questions of its own pass first.
     misses: usize,
+    /// The same again after every request to all units.
+    misses_after_all: usize,
+    /// How long every line to the adapter takes.
+    line_ms: u64,
     /// The other unit, and how long it takes for an answer.
     body: &'static str,
     body_ms: u64,
+    /// The same of the engine on the real clock, which measures that time.
+    engine_real_ms: u64,
     /// The cable is pulled.
     gone: Arc<AtomicBool>,
     asked: Asked,
@@ -1106,8 +1114,11 @@ impl QuietAfterObd {
             answer: Vec::new(),
             last_to_all: None,
             misses: 0,
+            misses_after_all: 0,
+            line_ms: 0,
             body: "DA40F1",
             body_ms: 0,
+            engine_real_ms: 0,
             gone: Arc::default(),
             asked: Asked::default(),
         }
@@ -1149,6 +1160,9 @@ impl QuietAfterObd {
             self.misses -= 1;
             return None;
         }
+        if engine {
+            std::thread::sleep(Duration::from_millis(self.engine_real_ms));
+        }
         Some(match &request[..2] {
             "3E" => "7E00".to_string(),
             "19" => "59020D05046709".to_string(),
@@ -1165,6 +1179,7 @@ impl QuietAfterObd {
 impl Transport for QuietAfterObd {
     fn write(&mut self, data: &[u8]) -> bool {
         let line = String::from_utf8_lossy(data).trim().to_string();
+        sleep_ms(self.line_ms);
         let answer = if line.starts_with("AT") {
             if let Some(header) = line.strip_prefix("ATSH") {
                 self.header = header.to_string();
@@ -1186,6 +1201,7 @@ impl Transport for QuietAfterObd {
             let engine = if self.wide { "18DAF110" } else { "7E8" };
             if to_all_units(&self.header) {
                 self.last_to_all = Some(clock_ms());
+                self.misses = self.misses.max(self.misses_after_all);
                 (line == "0100").then(|| self.frame(engine, "4100983B0011"))
             } else {
                 let body = match self.body {
@@ -1258,7 +1274,10 @@ impl IsoTpBatch for QuietAfterObd {
 /// One scan of a [`QuietAfterObd`] on the simulated clock.
 struct QuietScan {
     events: Vec<(String, Value)>,
+    /// Until every unit was read.
     asked: Vec<(u64, String, String)>,
+    /// To find out how long a unit is silent.
+    measuring: Vec<(u64, String, String)>,
     wait_ms: u64,
 }
 
@@ -1285,10 +1304,20 @@ impl QuietScan {
         }
         worker.handle(Job::ScanUds(family.into()));
         use_virtual_clock(false);
-        let asked = std::mem::take(&mut *car.asked.lock().unwrap());
+        let mut asked = std::mem::take(&mut *car.asked.lock().unwrap());
+        // Behind the last fault memory the scan measures the silence, which
+        // begins with a request to all units.
+        let read = asked.iter().rposition(|(_, _, r)| r == "1902FF");
+        let read = read.unwrap_or(asked.len());
+        let measured = asked
+            .iter()
+            .enumerate()
+            .position(|(at, (_, header, _))| at > read && to_all_units(header));
+        let measuring = asked.split_off(measured.unwrap_or(asked.len()));
         Self {
             events: sink.take(),
             asked,
+            measuring,
             wait_ms: car.wait_ms,
         }
     }
@@ -1515,6 +1544,79 @@ fn an_engine_that_lets_the_first_question_pass_is_found() {
     }
 }
 
+/// The page shows how fast the engine answers and how long it is silent. Only
+/// of the unit that did not answer at first, the others are not held up.
+#[test]
+fn a_scan_measures_the_unit_that_did_not_answer_at_first() {
+    for quiet_ms in [2000, MEASURED_MS] {
+        for (mut car, family) in quiet_scans(quiet_ms) {
+            let which = format!("{family:?} raw CAN {} {quiet_ms}", car.raw_can);
+            car.engine_real_ms = 40;
+            let scan = QuietScan::run(&car, family);
+            let told = Collect::named(&scan.events, "uds_unit_times");
+            assert_eq!(told.len(), 1, "{which}: {told:?}");
+            assert_eq!(told[0]["request"], QUIET_ENGINE, "{which}");
+            let silent = told[0]["silentMs"].as_u64().unwrap();
+            assert!(
+                (quiet_ms..quiet_ms + 700).contains(&silent),
+                "{which}: {silent}"
+            );
+            assert!(told[0]["answerMs"].as_u64().unwrap() >= 40, "{which}");
+            // One request to all units, and only the engine after it.
+            let (all, own): (Vec<_>, Vec<_>) =
+                scan.measuring.iter().partition(|(_, h, _)| to_all_units(h));
+            assert_eq!(all.len(), 1, "{which}");
+            assert!(own.iter().all(|(_, h, _)| h.ends_with("DA10F1")), "{which}");
+        }
+    }
+}
+
+/// A car whose units all answer at first is scanned as fast as before.
+#[test]
+fn a_car_without_silence_is_not_measured() {
+    for (car, family) in quiet_scans(0) {
+        let scan = QuietScan::run(&car, family);
+        assert!(scan.found().contains(&u64::from(QUIET_ENGINE)));
+        assert!(Collect::named(&scan.events, "uds_unit_times").is_empty());
+        assert!(scan.measuring.is_empty());
+    }
+}
+
+/// An engine that only lets the first questions pass is not silent, however
+/// slow the adapter.
+#[test]
+fn a_slow_adapter_makes_no_silence() {
+    for line_ms in [0, 100, 170, 250] {
+        let mut car = QuietAfterObd::new(0);
+        car.misses_after_all = 2;
+        car.line_ms = line_ms;
+        let scan = QuietScan::run(&car, "FIAT");
+        let told = Collect::named(&scan.events, "uds_unit_times");
+        assert_eq!(told.len(), 1, "{line_ms}");
+        let silent = told[0]["silentMs"].as_u64();
+        assert!(matches!(silent, None | Some(0)), "{line_ms}: {silent:?}");
+        assert!(line_ms > 0 || silent == Some(0));
+    }
+}
+
+/// An engine that is silent for longer than the measurement waits.
+#[test]
+fn the_measurement_gives_up() {
+    let mut car = QuietAfterObd::new(12_000);
+    // The second round comes late enough to find it.
+    car.wait_ms = 400;
+    let scan = QuietScan::run(&car, "FIAT");
+    assert!(scan.found().contains(&u64::from(QUIET_ENGINE)));
+    assert!(Collect::named(&scan.events, "uds_unit_times").is_empty());
+    let begun = scan.measuring[0].0;
+    let last = scan.measuring.last().unwrap().0;
+    assert!(
+        (9_000..11_000).contains(&(last - begun)),
+        "{}",
+        last - begun
+    );
+}
+
 /// A unit that answered OBD gets its second round also when it was asked long
 /// after that request, and only let its first questions pass.
 #[test]
@@ -1551,6 +1653,46 @@ fn a_pulled_cable_ends_the_wait_for_quiet_units() {
     car.gone.store(true, Ordering::SeqCst);
     assert!(wait_for(&sink, "uds_scan_finished", 1, ten));
     assert!(pulled.elapsed() < Duration::from_secs(2));
+    handle.shutdown(Duration::from_secs(4));
+}
+
+/// The same while the silence is being measured, behind the last unit.
+#[test]
+fn cancel_ends_the_measurement_of_a_quiet_unit() {
+    let car = QuietAfterObd::over_raw_can(MEASURED_MS);
+    let sink = Arc::new(Collect::default());
+    let handle = spawn(sink.clone(), AppSettings::default(), None);
+    handle.send(Job::OpenTransport {
+        transport: Box::new(car.clone()),
+        protocol_order: "7".into(),
+    });
+    assert!(wait_for(&sink, "connected", 1, Duration::from_secs(10)));
+    car.asked.lock().unwrap().clear();
+    handle.send(Job::ScanUds("FIAT".into()));
+    let measuring = || {
+        let asked = car.asked.lock().unwrap();
+        let read = asked
+            .iter()
+            .position(|(_, h, r)| h.ends_with("DA10F1") && r == "1902FF");
+        read.is_some_and(|at| asked[at..].iter().any(|(_, h, _)| to_all_units(h)))
+    };
+    let begun = Instant::now();
+    while !measuring() {
+        assert!(begun.elapsed() < Duration::from_secs(15));
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let pressed = Instant::now();
+    handle.cancel_scan();
+    let ended = wait_for(&sink, "uds_scan_finished", 1, Duration::from_secs(4));
+    assert!(ended && pressed.elapsed() < Duration::from_secs(1));
+    let events = sink.0.lock().unwrap().clone();
+    assert_eq!(
+        Collect::named(&events, "uds_scan_finished")[0]["cancelled"],
+        false
+    );
+    // The scan is complete, only the time is missing.
+    assert_eq!(Collect::named(&events, "uds_ecu_result").len(), 2);
+    assert!(Collect::named(&events, "uds_unit_times").is_empty());
     handle.shutdown(Duration::from_secs(4));
 }
 
@@ -4839,7 +4981,6 @@ fn calibration_polls_without_a_page_and_keeps_live_state_false() {
             integrated_unit: "gal".into(),
         }),
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 95.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -4953,7 +5094,6 @@ fn calibration_custom_key_stand_in_feeds_collector_under_custom_key() {
         },
         rate: None,
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 100.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -4974,14 +5114,15 @@ fn calibration_custom_key_stand_in_feeds_collector_under_custom_key() {
     tables.insert("fuel".into(), vec![[0.0, 0.0], [100.0, 50.0]]);
     worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
         car: "car-b".into(),
-        stand_ins: vec![crate::worker::own_values::StandIn {
-            pid: 0x2F,
-            key: custom_key,
-            always: true,
-            factor: 1.0,
-            offset: 0.0,
-            ..Default::default()
-        }],
+        chains: [(
+            "pid:012F".into(),
+            vec![crate::worker::own_values::WorkerChainStage {
+                id: "stand-in".into(),
+                key: custom_key,
+                ..Default::default()
+            }],
+        )]
+        .into(),
         lookup_tables: tables,
         ..Default::default()
     }));
@@ -5049,7 +5190,6 @@ fn calibration_poll_resumes_after_one_shot_scan() {
         },
         rate: None,
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 95.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -5112,7 +5252,6 @@ fn background_service_wanted_tracks_connection_and_active_collection() {
         },
         rate: None,
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 95.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -5236,7 +5375,6 @@ fn background_service_stays_while_any_reason_is_active() {
         },
         rate: None,
         output_unit: "gal".into(),
-        trusted_range: Some([0.0, 95.0]),
         monotonic: "increasing".into(),
         capacity: None,
         collectors: CollectorModes {
@@ -5348,7 +5486,6 @@ fn watching_a_curve_in_the_tab_is_no_background_reason() {
             },
             rate: None,
             output_unit: "gal".into(),
-            trusted_range: Some([0.0, 95.0]),
             monotonic: "increasing".into(),
             capacity: None,
             collectors: CollectorModes::default(),

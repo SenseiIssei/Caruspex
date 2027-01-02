@@ -236,7 +236,8 @@ export const live = new Map<number, LiveRow>();
 export const liveFrames = new FrameNotifier<number>(paced(100));
 
 export function liveValue(pid: number, fallback = 0): number {
-  return live.get(pid)?.value ?? fallback;
+  const row = live.get(pid);
+  return row && !row.text ? row.value : fallback;
 }
 
 export function readiness(status: StatusRow | null = session.get().status): ReadinessRow[] {
@@ -366,7 +367,7 @@ export function recordCheck(): void {
     score: scoreForGarage(),
     mil: s.status?.mil ?? false,
     openMonitors: readiness(s.status).filter((r) => !r.ready).length,
-    odometerKm: live.has(0xa6) ? liveValue(0xa6) : -1,
+    odometerKm: liveValue(0xa6, -1),
     codes: s.faults.map((f) => f.code),
     texts: s.faults.map((f) => f.text),
   });
@@ -380,7 +381,8 @@ export function remindServices(withToast: boolean): void {
     session.set({ servicesDue: 0 });
     return;
   }
-  const km = live.has(0xa6) ? liveValue(0xa6) : latestOdometer(carId);
+  const odometer = live.get(0xa6);
+  const km = odometer && !odometer.text ? odometer.value : latestOdometer(carId);
   const lines: string[] = [];
   for (const st of serviceStatus(car, km)) {
     if (st.state === "due" || st.state === "soon") lines.push(`${st.service.title}: ${st.text}`);
@@ -825,7 +827,7 @@ export function startSession(): void {
       live.set(row.pid, row);
       liveFrames.mark(row.pid);
     }
-    if (!rows.some((row) => row.pid === 0xa6)) return;
+    if (!rows.some((row) => row.pid === 0xa6 && !row.text)) return;
     // The odometer often arrives after the faults: store it with the check
     // of this session (it replaces the one from a minute ago).
     const carId = activeCarId();

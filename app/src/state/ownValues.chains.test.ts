@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CustomRow } from "../api";
 import { cleanOwnValues } from "./ownValues";
-import { adoptStandIn, chainSources, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, standInOf, toggleChainStage, upsertChainStage } from "./chainEditing";
+import { chainSources, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, setValueStandIn, toggleChainStage, upsertChainStage } from "./chainEditing";
 
 describe("override chains state", () => {
   it("cleans, inserts, updates in place, reorders, toggles, and removes stages", () => {
@@ -109,26 +109,21 @@ describe("chain stage editor fields for documented smoothing example", () => {
   });
 });
 
-describe("the old stand-in of a chained PID", () => {
-  const before = (always: boolean) => cleanOwnValues({ standIns: [{ pid: 0x2f, value: "own|22F1|Fuel", always }] });
+describe("a stand-in stage followed by another stage", () => {
+  const before = (always: boolean) => setValueStandIn(cleanOwnValues({}), "own|22F1|Fuel", 0x2f, always, [0x2f]);
   const smooth = { id: "s", owner: "user", formula: "INPUT() * 2", factor: 1, offset: 0, enabled: true };
 
-  it("becomes the first stage and does not come back when that is removed", () => {
-    const both = upsertChainStage(adoptStandIn(before(true), "pid:012F", true), "pid:012F", smooth);
+  it("keeps the stand-in first and removes only the chosen stage", () => {
+    const both = upsertChainStage(before(true), "pid:012F", smooth);
     expect(both.chains["pid:012F"].map((s) => s.source ?? s.formula)).toEqual(["own|22F1|Fuel", "INPUT() * 2"]);
     expect(both.chains["pid:012F"][0].enabled).toBe(true);
-    expect(both.standIns).toEqual([]);
     const gone = removeChainStage(both, "pid:012F", both.chains["pid:012F"][0].id);
-    expect(standInOf(gone, "pid:012F")).toBeUndefined();
+    expect(gone.chains["pid:012F"]).toEqual([smooth]);
   });
 
   it("stays out of the way where it was only for a car without the PID", () => {
-    expect(adoptStandIn(before(false), "pid:012F", true).chains["pid:012F"][0].enabled).toBe(false);
-    expect(adoptStandIn(before(false), "pid:012F", false).chains["pid:012F"][0].enabled).toBe(true);
-  });
-
-  it("is only the one of this PID", () => {
-    for (const target of ["pid:0105", "spn:47", "val:FuelRemaining"]) expect(standInOf(before(true), target)).toBeUndefined();
+    expect(before(false).chains["pid:012F"][0].enabled).toBe(false);
+    expect(setValueStandIn(cleanOwnValues({}), "own|22F1|Fuel", 0x2f, false, [0x05]).chains["pid:012F"][0].enabled).toBe(true);
   });
 });
 

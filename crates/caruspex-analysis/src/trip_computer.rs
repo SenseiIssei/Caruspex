@@ -564,6 +564,19 @@ impl TripComputer {
         }
     }
 
+    /// Nothing delivers this value any more: its held value is no longer
+    /// used, and the next reading starts anew.
+    pub fn forget_sample(&mut self, pid: i32) {
+        if let Some(held) = self.held.get_mut(&pid) {
+            held.valid = false;
+        }
+        if pid == PID_SPEED {
+            self.last_speed_valid = false;
+            self.pending_jump_valid = false;
+            self.anchor_valid = false;
+        }
+    }
+
     pub fn summary(&self) -> TripSummary {
         let mut s = TripSummary {
             distance_km: self.distance_km,
