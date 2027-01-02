@@ -1349,13 +1349,7 @@ impl Worker {
                 for r in &refs {
                     if let Some(n) = caruspex_record::standard_pid(r) {
                         if let Some(chain) = self.pid_chain(i32::from(n)) {
-                            self.plan_chain(
-                                &chain,
-                                list,
-                                &mut inputs,
-                                &mut open,
-                                &mut seen,
-                            );
+                            self.plan_chain(&chain, list, &mut inputs, &mut open, &mut seen);
                         } else {
                             inputs.push(Input::Standard(n));
                         }

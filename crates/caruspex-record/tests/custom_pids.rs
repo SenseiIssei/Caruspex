@@ -3739,6 +3739,8 @@ fn answered_is_false_when_an_asked_input_stays_silent_or_refuses() {
     let readings = reader.read_all(&list);
     assert!(!readings[1].answered);
     assert!(reader.round_asks().replied, "a refusal is a reply");
+}
+
 #[test]
 fn curve_hooks_note_input_only_for_named_inline_and_chain_owner() {
     use caruspex_record::{

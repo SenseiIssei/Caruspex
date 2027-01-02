@@ -3587,11 +3587,7 @@ fn answered_state_follows_chains_through_short_and_english_names() {
         .lock()
         .unwrap()
         .push(pid(BY_ENGLISH, "By English", "", "val{Twice}"));
-    set_chain(
-        &mut worker,
-        "val:Twice",
-        &["val{Oil temperature} * 2"],
-    );
+    set_chain(&mut worker, "val:Twice", &["val{Oil temperature} * 2"]);
     caruspex_i18n::with_language(caruspex_i18n::Language::German, || {
         let (list, readings, _) = worker.ask_custom(&[BY_ENGLISH]);
         let at = list.iter().position(|p| p.key == BY_ENGLISH).unwrap();
@@ -3627,7 +3623,11 @@ fn a_stand_in_chain_takes_the_answered_state_of_its_vehicle_data() {
         "pid:010D",
         vec![stand_in(OIL, true)],
     )));
-    assert_eq!(answered(&mut worker), (true, true), "the oil level answered");
+    assert_eq!(
+        answered(&mut worker),
+        (true, true),
+        "the oil level answered"
+    );
 
     // The stand-in takes a value the car refuses: not answered, although
     // 010D itself is not what the chain is built from.

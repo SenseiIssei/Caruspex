@@ -943,7 +943,15 @@ impl Collector {
             let row_speed = self.speed.and_then(|h| h.fresh(row.time, gap_limit));
             for (idx, c) in self.curves.iter_mut().enumerate() {
                 if !hooked_curves[idx] && c.x_key == Some(row.pid) && row.value.is_finite() {
-                    Self::feed_drive_x(base.as_deref(), &car, c, row.time, row.value, row_speed, gap_limit);
+                    Self::feed_drive_x(
+                        base.as_deref(),
+                        &car,
+                        c,
+                        row.time,
+                        row.value,
+                        row_speed,
+                        gap_limit,
+                    );
                     hooked_curves[idx] = true;
                 }
             }
