@@ -374,3 +374,59 @@ export function startOwnValues(): void {
   on("chain_warning", ({ path }) => toast(t("caruspex::GaragePage", "Ketten, die sich im Kreis lesen, ruhen: %1", path), "warning"));
   void loadImported();
 }
+
+// --- Imported definitions that override a standard PID (#720) -------------------------
+
+/** The standard Mode 01 PID a request names, as standard_pid reads a formula
+ *  reference: "0C", "0c" or "010C". None for any other request. */
+export function standardPidOfRequest(request: string): number | null {
+  const text = request.trim();
+  if (!/^[0-9A-Fa-f]+$/.test(text)) return null;
+  if (text.length <= 2) return Number.parseInt(text, 16);
+  if (text.length === 4 && text.startsWith("01")) return Number.parseInt(text.slice(2), 16);
+  return null;
+}
+
+/** The owner of a chain stage derived from an imported definition. */
+export const DEFINITION_OWNER = "definition";
+
+export interface DefinitionOverride {
+  /** The standard PID, as "pid:010C". */
+  target: string;
+  /** The definition used: the first one in the imported list. */
+  row: CustomRow;
+  /** Other imported definitions with the same request, turned on or off. */
+  others: CustomRow[];
+}
+
+/** The imported definitions that override a standard PID for this car, by
+ *  target. Only imported definitions count, and none turned off for the car.
+ *  The backend derives the same stages when it builds the chains. */
+export function definitionOverrides(values: OwnValues, imported: readonly CustomRow[]): DefinitionOverride[] {
+  const groups = new Map<string, { on: CustomRow[]; off: CustomRow[] }>();
+  for (const row of imported) {
+    if (row.pack !== "") continue;
+    const pid = standardPidOfRequest(row.request);
+    if (pid === null) continue;
+    const target = "pid:01" + pid.toString(16).toUpperCase().padStart(2, "0");
+    const group = groups.get(target) ?? { on: [], off: [] };
+    (isOff(values, row) ? group.off : group.on).push(row);
+    groups.set(target, group);
+  }
+  const out: DefinitionOverride[] = [];
+  for (const [target, group] of groups) {
+    const [row, ...rest] = group.on;
+    if (row) out.push({ target, row, others: [...rest, ...group.off] });
+  }
+  return out;
+}
+
+/** The chain stage an override is shown as. Derived, never stored. */
+export const definitionStage = (o: DefinitionOverride): ChainStage => ({
+  id: DEFINITION_OWNER + "-" + o.row.key,
+  owner: DEFINITION_OWNER,
+  source: refOf(o.row),
+  factor: 1,
+  offset: 0,
+  enabled: true,
+});

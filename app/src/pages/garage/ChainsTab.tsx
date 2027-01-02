@@ -11,9 +11,13 @@ import { carValue } from "../../state/carAccess";
 import { carKey, setFuelData, setOwnValues } from "../../state/garage";
 import { changeFuelStage } from "../../state/fuelSourceState";
 import {
+  DEFINITION_OWNER,
   cleanOwnValues,
+  definitionOverrides,
+  definitionStage,
   loadPackSources,
   refOf,
+  switchValue,
   useImported,
   type ChainStage,
   type OwnValues,
@@ -88,6 +92,10 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   }, [id]);
 
   const allSources = useMemo(() => chainSources([...imported, ...packSources]), [imported, packSources]);
+  // Imported definitions that override a standard PID: shown as the first
+  // stage, derived here and never stored (#720).
+  const overrides = useMemo(() => definitionOverrides(values, imported), [values, imported]);
+  const override = overrides.find((o) => o.target === target);
 
   const resetEditor = () => {
     setFormula("");
@@ -117,8 +125,9 @@ export function ChainsTab({ car }: { car: GarageCar }) {
     const name = pidNames[key] ?? derivedRows().find((row) => "val:" + row.name === key)?.label;
     return name ? `${name} ${targetCode(key)}` : targetCode(key);
   };
-  const targets = [...new Set([...TARGETS, ...Object.keys(values.chains)])];
-  const stages = values.chains[target] ?? [];
+  const targets = [...new Set([...TARGETS, ...Object.keys(values.chains), ...overrides.map((o) => o.target)])];
+  const stored = values.chains[target] ?? [];
+  const stages = override ? [definitionStage(override), ...stored] : stored;
   const trace = traces[target] ?? [];
 
   // Chains from an import or a backup can read each other as well.
@@ -136,6 +145,12 @@ export function ChainsTab({ car }: { car: GarageCar }) {
 
   // Saves only when the change creates no cycle; otherwise the previous
   // chains stay and the cycle path is shown.
+  // Turns the definition of a generated stage off for this car.
+  const turnOffDefinition = (stage: ChainStage) => {
+    const row = imported.find((r) => refOf(r) === stage.source);
+    if (row) setOwnValues(id, switchValue(values, row, false, imported));
+  };
+
   const save = async (next: OwnValues) => {
     const chains = forCheck(next, allSources);
     let path: string | null;
@@ -212,6 +227,11 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       </div>
 
       {resting && !cycle ? <Note tone="var(--warn)">{tr("Ketten, die sich im Kreis lesen, ruhen: %1", resting)}</Note> : null}
+      {override && override.others.length > 0 ? (
+        <Note tone="var(--warn)">
+          {tr("Mehrere importierte Definitionen fragen %1 ab. %2 wird verwendet: die erste in der Liste der importierten Werte.", targetCode(target), override.row.name)}
+        </Note>
+      ) : null}
       {stages.length === 0 ? <p className="subtle">{tr("Für diesen Wert gibt es noch keine Stufe.")}</p> : null}
       <ol className="garage-stages">
         {stages.map((s, i) => {
@@ -223,7 +243,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 <strong className={s.formula ? "ltr mono" : undefined}>{s.formula || source || s.id}</strong>
                 <span className="small subtle">
                   {[
-                    s.owner === "user" ? "" : s.owner,
+                    s.owner === DEFINITION_OWNER ? tr("aus der importierten Definition %1", s.source ? (imported.find((row) => refOf(row) === s.source)?.name ?? s.source) : "") : s.owner === "user" ? "" : s.owner,
                     s.factor !== 1 || s.offset !== 0 ? `× ${localeNumber(s.factor, 3)} + ${localeNumber(s.offset, 3)}` : "",
                     s.keepState ? tr("Zustand behalten") : "",
                     s.helpers && s.helpers.length > 0 ? `${tr("Hilfswerte")}: ${s.helpers.map((h) => h.name).join(", ")}` : "",
@@ -234,10 +254,15 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 </span>
               </div>
               <div className="garage-bar">
-                <Check checked={s.enabled} onChange={(on) => (s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on)))}>
+                <Check
+                  checked={s.enabled}
+                  onChange={(on) =>
+                    s.owner === DEFINITION_OWNER ? (on ? undefined : turnOffDefinition(s)) : s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on))
+                  }
+                >
                   {tr("Aktiv")}
                 </Check>
-                {stages.length > 1 ? (
+                {stages.length > 1 && s.owner !== DEFINITION_OWNER ? (
                   <>
                     <Button small disabled={i === 0} onClick={() => void save(moveChainStage(values, target, s.id, -1))}>
                       {tr("Nach oben")}
@@ -247,6 +272,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                     </Button>
                   </>
                 ) : null}
+                {s.owner === DEFINITION_OWNER ? null : (
                 <Button
                   small
                   onClick={() => {
@@ -264,7 +290,13 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 >
                   {tr("Bearbeiten")}
                 </Button>
-                <Button small variant="ghost" icon="trash" onClick={() => (s.owner === "fuel_detect" ? changeFuelStage(id, undefined) : void save(removeChainStage(values, target, s.id)))}>
+                )}
+                <Button
+                  small
+                  variant="ghost"
+                  icon="trash"
+                  onClick={() => (s.owner === DEFINITION_OWNER ? turnOffDefinition(s) : s.owner === "fuel_detect" ? changeFuelStage(id, undefined) : void save(removeChainStage(values, target, s.id)))}
+                >
                   {tr("Entfernen")}
                 </Button>
               </div>

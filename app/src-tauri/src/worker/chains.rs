@@ -24,6 +24,9 @@ use super::convert::to_row;
 use super::own_values::WorkerChainStage;
 use crate::rows::LiveRow;
 
+/// The owner of a chain stage derived from an imported definition (#720).
+pub(super) const DEFINITION_OWNER: &str = "definition";
+
 /// The chain view of the garage hears of new stage values this often.
 const TELL_EVERY: Duration = Duration::from_millis(500);
 
@@ -493,7 +496,41 @@ impl Worker {
                 chains.insert(target, stages_of(stages));
             }
         }
+        self.put_definition_overrides(&mut chains);
         self.take_chains(chains);
+    }
+
+    /// An imported definition whose request is a standard Mode 01 request
+    /// overrides that PID: it is the first stage of the PID's chain, in place
+    /// of what the car says (#720). Derived here, never stored. A definition
+    /// turned off for this car does not override. Of several, the first in
+    /// the imported list counts.
+    fn put_definition_overrides(&self, chains: &mut BTreeMap<ChainTarget, Vec<ChainStage>>) {
+        let Ok(imported) = self.user_pids.lock().map(|list| list.clone()) else {
+            return;
+        };
+        let mut done = BTreeSet::new();
+        for pid in &imported {
+            if !pid.pack.is_empty() || self.own.off.contains(&pid.key) {
+                continue;
+            }
+            let Some(number) = standard_pid(&pid.request) else {
+                continue;
+            };
+            if !done.insert(number) {
+                continue;
+            }
+            let stage = ChainStage {
+                id: format!("definition-{}", pid.key),
+                owner: DEFINITION_OWNER.to_string(),
+                source_key: Some(pid.key),
+                ..ChainStage::default()
+            };
+            chains
+                .entry(ChainTarget::StandardPid(i32::from(number)))
+                .or_default()
+                .insert(0, stage);
+        }
     }
 
     pub(super) fn take_chains(&mut self, mut chains: BTreeMap<ChainTarget, Vec<ChainStage>>) {

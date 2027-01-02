@@ -2082,7 +2082,12 @@ impl Worker {
             // it must not end the timing.
             Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
-            Job::CustomPidsRemoved => self.note_fuel_economy_plan(),
+            Job::CustomPidsRemoved => {
+                // An imported definition that is gone overrides no PID any more.
+                self.rebuild_chains();
+                self.share_out();
+                self.note_fuel_economy_plan();
+            }
             Job::SetOwnValues(own) => self.set_own_values(own),
             Job::DetectFuelSource {
                 car_id,
