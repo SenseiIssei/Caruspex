@@ -16,7 +16,7 @@ use caruspex_analysis::curve_fit::observe::{
     self, DriveSample, SteadyStatus, TrustedRange, check_steady,
 };
 use caruspex_i18n::l;
-use caruspex_record::CustomPid;
+use caruspex_record::{CurveSample, CustomPid};
 use serde::Serialize;
 
 use crate::calibration::store::{
@@ -852,6 +852,95 @@ impl Collector {
     ) {
         let _ = self.poll_needs(car, simulated, custom_pids);
         self.take(row, raw_value);
+    }
+
+    /// Takes one tick of live readings together with the curve hook inputs
+    /// evaluated during that tick.
+    pub(crate) fn take_tick(
+        &mut self,
+        rows: &[LiveRow],
+        extra_rows: &[LiveRow],
+        curve_samples: &[CurveSample],
+        t: f64,
+    ) {
+        let all_rows = rows.iter().chain(extra_rows.iter());
+        let mut hooked_keys: Vec<i32> = Vec::new();
+        // First pass: update speed and rate from rows.
+        for row in all_rows.clone() {
+            if !row.reason.is_empty() {
+                continue;
+            }
+            if row.pid == PID_SPEED {
+                self.speed = Some(Held {
+                    value: row.value,
+                    t: row.time,
+                });
+            }
+            for c in &mut self.curves {
+                if c.rate_key == Some(row.pid) {
+                    c.rate = Some(Held {
+                        value: row.value,
+                        t: row.time,
+                    });
+                }
+            }
+        }
+        // Second pass: feed x from curve hooks (named curves first, then inline).
+        for sample in curve_samples {
+            if !sample.x.is_finite() {
+                continue;
+            }
+            if !sample.name.is_empty() {
+                for (name, _, key) in &self.sensors {
+                    if name == &sample.name {
+                        self.shared.push_live(*key, t, sample.x);
+                        if !hooked_keys.contains(key) {
+                            hooked_keys.push(*key);
+                        }
+                    }
+                }
+            } else {
+                for (_, _, key) in &self.sensors {
+                    if *key == sample.owner || *key == sample.pid_key {
+                        self.shared.push_live(*key, t, sample.x);
+                        if !hooked_keys.contains(key) {
+                            hooked_keys.push(*key);
+                        }
+                    }
+                }
+            }
+        }
+        // Third pass: feed rows (using hooked x when available).
+        for row in all_rows {
+            if !row.reason.is_empty() || !self.uses(row.pid) {
+                continue;
+            }
+            let hook_x = curve_samples.iter().find_map(|s| {
+                if !s.x.is_finite() {
+                    return None;
+                }
+                if !s.name.is_empty() {
+                    let matches = self
+                        .sensors
+                        .iter()
+                        .any(|(n, _, k)| *k == row.pid && n == &s.name);
+                    matches.then_some(s.x)
+                } else if s.owner == row.pid || s.pid_key == row.pid {
+                    Some(s.x)
+                } else {
+                    None
+                }
+            });
+            let raw = hook_x.unwrap_or(row.value);
+            if !hooked_keys.contains(&row.pid) {
+                self.take(row, raw);
+            } else {
+                // Already pushed to shared; still feed driving curves.
+                let mut synthetic = row.clone();
+                synthetic.time = t;
+                self.take(&synthetic, raw);
+            }
+        }
     }
 
     /// Takes one live reading (with its pre-calibration `raw_value`) of the
