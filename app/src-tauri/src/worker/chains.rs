@@ -964,8 +964,7 @@ impl Worker {
                 before_curve = input;
             }
             current = if let Some(formula) = &stage.formula {
-                let mut locals: HashMap<String, EquationValue> = HashMap::new();
-                let mut work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
+                let work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
                     let input = input.map(EquationValue::Number);
                     let values = StageValues::new(&values, &chain.target, input, locals);
                     let out = formula.equation.value_with_tables(
@@ -982,15 +981,12 @@ impl Worker {
                     }
                     out.ok()
                 };
-                for (name, helper) in &stage.helpers {
-                    if let Some(value) = work_out(helper, &locals) {
-                        locals.insert(name.clone(), value);
-                    }
-                }
-                work_out(formula, &locals)
-                    .and_then(|v| v.number())
-                    .filter(|v| v.is_finite())
-                    .and_then(|v| stage.spec.scale(v))
+                caruspex_record::custom_pids::eval_formula_stage_with(
+                    &stage.spec,
+                    formula,
+                    &stage.helpers,
+                    work_out,
+                )
             } else {
                 let at = (stage.source).and_then(|k| list.iter().position(|p| p.key == k));
                 at.map(|i| &readings[i]).filter(|r| r.ok).and_then(|r| {

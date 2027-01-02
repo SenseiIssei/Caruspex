@@ -19,7 +19,7 @@ Upper and lower case make no difference, except inside a text and in what a text
 | `{a:n}`, `BIT(a:n)` | bit n of a |
 | `SIGNED(a)`, `SIGNED16(a)`, `SIGNED24(a)`, `SIGNED32(a)` | a as a signed number |
 | `INT16(a:b)`, `INT24(a:b:c)`, `INT32(a:b:c:d)` | bytes joined, the highest first |
-| `MIN(a:b)`, `MAX(a:b)`, `CLAMP(x:lo:hi)`, `ABS(a)`, `INT(a)` | `CLAMP` keeps `x` within `lo` to `hi` (`lo <= hi`); `INT` drops the fraction |
+| `MIN(a:b)`, `MAX(a:b)`, `CLAMP(x:lo:hi)`, `ABS(a)`, `INT(a)`, `ROUND(a)`, `MOD(a:b)` | `CLAMP` keeps `x` within `lo` to `hi` (`lo <= hi`); `INT` drops the fraction; `ROUND` rounds to the nearest integer (half away from zero); `MOD` gives the remainder in `[0, b)` for `b > 0` |
 | `EXP(a)`, `LN(a)`, `SQRT(a)`, `SIN(a)`, `COS(a)`, `TANH(a)`, `ACOS(a)` | e^a, natural log (a > 0), square root (a >= 0), sine and cosine in radians, hyperbolic tangent, inverse cosine in radians (-1 <= a <= 1) |
 | `LOOKUP(a:default:1=x:5~9=y)` | the entry for a, else the default, else a |
 | `INTERP(a:x1=y1:x2=y2:...)` | the value of a between the points, on the straight line between two of them |
@@ -53,6 +53,7 @@ INTERP(a:'fuel_level')
 | `[22C218]` | the value with this ModeAndPID |
 | `[0C]`, `[010C]` | the standard PID as the car answers it, here the engine speed. It need not be in the list. A value that stands in for the PID is not used here, read it by its name with `val{Name}` |
 | `BARO()` | the air pressure in psi |
+| `TIME()` | seconds since the app started (in demo vehicle packs, the simulation time in seconds) |
 | `car{TankCapacity}` | the tank size of the car in the Garage, in litres |
 | `car{FuelType}` | the fuel of the engine of the car in the Garage: 1 petrol, 2 diesel |
 | `car{Displacement}` | the engine size of the car in the Garage, in litres |

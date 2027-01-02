@@ -25,7 +25,10 @@ fn parse_number(text: &str) -> Option<f64> {
     trimmed.parse::<f64>().ok().filter(|n| n.is_finite())
 }
 
+pub mod chains;
 mod kept;
+
+pub use chains::{ChainStage, LocalHelper};
 pub mod sampling;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,6 +52,9 @@ enum Op {
     Min,
     Max,
     Clamp,
+    Round,
+    Mod,
+    Time,
     Abs,
     Int,
     Exp,
@@ -355,6 +361,8 @@ const FUNCTIONS: &[FunctionSpec] = &[
     FunctionSpec::fixed("CLAMP", Op::Clamp, 3),
     FunctionSpec::fixed("ABS", Op::Abs, 1),
     FunctionSpec::fixed("INT", Op::Int, 1),
+    FunctionSpec::fixed("ROUND", Op::Round, 1),
+    FunctionSpec::fixed("MOD", Op::Mod, 2),
     FunctionSpec::fixed("EXP", Op::Exp, 1),
     FunctionSpec::fixed("LN", Op::Ln, 1),
     FunctionSpec::fixed("SQRT", Op::Sqrt, 1),
@@ -1968,6 +1976,8 @@ impl<'a> Parser<'a> {
                 | Op::Power
                 | Op::Abs
                 | Op::Int
+                | Op::Round
+                | Op::Mod
                 | Op::Exp
                 | Op::Ln
                 | Op::Sqrt
@@ -2328,7 +2338,7 @@ impl<'a> Parser<'a> {
                     _ => unreachable!(),
                 };
             }
-            if name == "BARO" || name == "INPUT" {
+            if name == "BARO" || name == "INPUT" || name == "TIME" {
                 self.pos += 1; // '('
                 if self.peek() != b')' {
                     self.pos = start;
@@ -2338,7 +2348,12 @@ impl<'a> Parser<'a> {
                     ));
                 }
                 self.pos += 1;
-                return self.add(Node::new(if name == "BARO" { Op::Baro } else { Op::Input }));
+                let op = match name.as_str() {
+                    "BARO" => Op::Baro,
+                    "INPUT" => Op::Input,
+                    _ => Op::Time,
+                };
+                return self.add(Node::new(op));
             }
             if name == "RAW" {
                 return self.raw_ref(start);
@@ -3018,6 +3033,14 @@ impl Evaluator<'_> {
             Op::Int16 | Op::Int24 | Op::Int32 => return self.join_bytes(node),
             Op::Abs => return Ok(self.number(node.args[0])?.abs()),
             Op::Int => return Ok(self.number(node.args[0])?.trunc()),
+            Op::Round => return Ok(self.number(node.args[0])?.round()),
+            Op::Time => {
+                return if self.now_secs.is_finite() {
+                    Ok(self.now_secs)
+                } else {
+                    Err(not_finite())
+                };
+            }
             Op::Exp => {
                 let r = self.number(node.args[0])?.exp();
                 return if r.is_finite() {
@@ -3099,6 +3122,12 @@ impl Evaluator<'_> {
                     return Err(fail("Division durch null.", "Division by zero."));
                 }
                 Ok(a / b)
+            }
+            Op::Mod => {
+                if b <= 0.0 || !b.is_finite() || !a.is_finite() {
+                    return Err(not_finite());
+                }
+                Ok(a.rem_euclid(b))
             }
             Op::ShiftLeft | Op::ShiftRight => {
                 let n = integer(a)?;
@@ -4849,6 +4878,11 @@ impl TorqueEquation {
         self.uses(|op| op == Op::Input)
     }
 
+    /// Whether the equation uses `TIME()`.
+    pub fn uses_time(&self) -> bool {
+        self.uses(|op| op == Op::Time)
+    }
+
     /// Whether the equation refers to other values (`val{...}`, `[pid]`,
     /// `spn{...}`, `car{...}`, `INPUT()`, or `RAW(...)`).
     pub fn uses_references(&self) -> bool {
@@ -6354,6 +6388,78 @@ mod pack_function_tests {
             )
             .unwrap(),
             0.0
+        );
+    }
+}
+
+#[cfg(test)]
+mod general_math_and_time_tests {
+    use super::*;
+
+    #[test]
+    fn round_rounds_to_nearest_integer_half_away_from_zero() {
+        let eq = TorqueEquation::new("ROUND(A / 2)");
+        assert!(eq.error().is_empty(), "{:?}", eq.error());
+        assert_eq!(
+            eq.value(&[5], &NoValues, None, 0, 0.0).unwrap().number(),
+            Some(3.0)
+        );
+        assert_eq!(
+            eq.value(&[4], &NoValues, None, 0, 0.0).unwrap().number(),
+            Some(2.0)
+        );
+        let neg = TorqueEquation::new("ROUND(-2.5)");
+        assert_eq!(
+            neg.value(&[], &NoValues, None, 0, 0.0).unwrap().number(),
+            Some(-3.0)
+        );
+    }
+
+    #[test]
+    fn mod_computes_euclidean_remainder_and_rejects_non_positive_modulus() {
+        let eq = TorqueEquation::new("MOD(A:10)");
+        assert!(eq.error().is_empty(), "{:?}", eq.error());
+        assert_eq!(
+            eq.value(&[23], &NoValues, None, 0, 0.0).unwrap().number(),
+            Some(3.0)
+        );
+        let neg = TorqueEquation::new("MOD(-3:10)");
+        assert_eq!(
+            neg.value(&[], &NoValues, None, 0, 0.0).unwrap().number(),
+            Some(7.0)
+        );
+        let zero = TorqueEquation::new("MOD(5:0)");
+        assert!(zero.value(&[], &NoValues, None, 0, 0.0).is_err());
+        let neg_m = TorqueEquation::new("MOD(5:-2)");
+        assert!(neg_m.value(&[], &NoValues, None, 0, 0.0).is_err());
+    }
+
+    #[test]
+    fn time_returns_now_secs_in_app_and_pack_equations() {
+        let eq = TorqueEquation::new("TIME() * 2");
+        assert!(eq.error().is_empty(), "{:?}", eq.error());
+        assert!(eq.uses_time());
+        assert_eq!(
+            eq.value(&[], &NoValues, None, 0, 12.5).unwrap().number(),
+            Some(25.0)
+        );
+        let pack_eq = TorqueEquation::new_for_pack("TIME() + 1");
+        assert!(pack_eq.error().is_empty(), "{:?}", pack_eq.error());
+        assert!(pack_eq.uses_time());
+        let tables = LookupTables::default();
+        assert_eq!(
+            pack_eq
+                .value_for_pack(
+                    &NoValues,
+                    None,
+                    0,
+                    7.25,
+                    &tables,
+                    PackEvalContext::default()
+                )
+                .unwrap()
+                .number(),
+            Some(8.25)
         );
     }
 }

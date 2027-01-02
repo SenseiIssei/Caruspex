@@ -81,66 +81,8 @@ impl fmt::Display for ChainTarget {
     }
 }
 
-/// A named helper expression scoped to a single override stage.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct LocalHelper {
-    pub name: String,
-    pub equation: String,
-    pub keep_state: bool,
-}
-
-/// One ordered stage in a target's override chain.
-#[derive(Clone, Debug, PartialEq)]
-pub struct ChainStage {
-    pub id: String,
-    pub owner: String,
-    /// Inline formula. Empty when the stage directly delivers `source_key`.
-    pub formula: String,
-    /// Local helper expressions evaluated before `formula` inside this stage.
-    pub helpers: Vec<LocalHelper>,
-    /// Optional resolved key of an own/pack/built-in value when this stage
-    /// references a stored value rather than an inline formula.
-    pub source_key: Option<i32>,
-    /// Linear unit conversion applied once to the stage output.
-    pub factor: f64,
-    pub offset: f64,
-    pub enabled: bool,
-    pub keep_state: bool,
-}
-
-impl Default for ChainStage {
-    fn default() -> Self {
-        Self {
-            id: String::new(),
-            owner: "user".to_string(),
-            formula: String::new(),
-            helpers: Vec::new(),
-            source_key: None,
-            factor: 1.0,
-            offset: 0.0,
-            enabled: true,
-            keep_state: false,
-        }
-    }
-}
-
-impl ChainStage {
-    /// Whether this stage reads `INPUT()` in its formula or any local helper.
-    pub fn uses_input(&self) -> bool {
-        if !self.formula.is_empty() && TorqueEquation::new(&self.formula).uses_input() {
-            return true;
-        }
-        self.helpers
-            .iter()
-            .any(|h| TorqueEquation::new(&h.equation).uses_input())
-    }
-
-    /// Applies the stage's linear unit conversion once.
-    pub fn scale(&self, value: f64) -> Option<f64> {
-        let out = value * self.factor + self.offset;
-        out.is_finite().then_some(out)
-    }
-}
+pub use caruspex_equation::chains::eval_formula_stage_with;
+pub use caruspex_equation::{ChainStage, LocalHelper};
 
 fn plain_unit(unit: &str) -> String {
     let text = unit
