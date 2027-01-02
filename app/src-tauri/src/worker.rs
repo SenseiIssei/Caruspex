@@ -7,10 +7,14 @@
 // request always gets through before the next tick.
 use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
+#[cfg(test)]
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+#[cfg(test)]
+use std::time::Instant;
 
 use caruspex_advice::connect_help::{ConnectFacts, LinkKind, connect_help};
 use caruspex_analysis::used_car::UnitFault;
