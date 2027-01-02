@@ -5,10 +5,11 @@
 //! between two ticks times the ticks until the same input is asked again.
 //! The effective cycle is the median of the last 5 rounds, but not below the
 //! configured cycle. Until 3 rounds are known, it is the configured cycle.
-//! A round that was itself a gap stays out of the median, and so does the
-//! time spent waiting on requests that got no answer; replies and refusals
-//! count. One long pause does not move the median, a car that is slow all
-//! the time does, and the median shrinks again when the rounds get faster.
+//! Every round counts for the median, also a long one: one long pause does
+//! not move the median, a car that is slow all the time does, also when it
+//! got slow after fast rounds, and the median shrinks again when the rounds
+//! get faster. The time spent waiting on requests that got no answer is not
+//! part of a round; replies and refusals count.
 //!
 //! The gap limit is 3 times the effective cycle, at least 5 s and at most
 //! 30 s.
@@ -28,11 +29,8 @@ const MIN_ROUNDS: usize = 3;
 /// What the worker knows about the rounds so far.
 #[derive(Clone, Debug, Default)]
 pub(super) struct PollCycle {
-    /// The answered time of the last [`RECENT_ROUNDS`] rounds that were not
-    /// gaps, in seconds.
+    /// The answered time of the last [`RECENT_ROUNDS`] rounds, in seconds.
     recent_rounds: VecDeque<f64>,
-    /// The gap limit in force, to tell a round that was itself a gap.
-    limit: f64,
     /// The configured cycle the rounds belong to. Another schedule starts
     /// the rounds again.
     schedule: Option<Schedule>,
@@ -122,7 +120,6 @@ impl PollCycle {
         if self.schedule != Some(schedule) {
             self.schedule = Some(schedule);
             self.recent_rounds.clear();
-            self.limit = 0.0;
             self.forget_round();
         }
     }
@@ -198,18 +195,14 @@ impl PollCycle {
         }
         let configured = self.schedule.map_or(0.0, |s| s.configured);
         let limit_before = self.limit(configured);
-        // A round that was itself a gap, longer than the limit in force,
-        // says nothing about the usual cycle and stays out.
-        // Before enough rounds are known, a long round is taken as the pace
-        // of a slow car.
-        if answered <= limit_before || self.recent_rounds.len() < MIN_ROUNDS {
-            if self.recent_rounds.len() == RECENT_ROUNDS {
-                self.recent_rounds.pop_front();
-            }
-            self.recent_rounds.push_back(answered);
+        // Every round counts, also a long one, so that the median follows a
+        // car that gets slow. One long pause among the last rounds does not
+        // move the median.
+        if self.recent_rounds.len() == RECENT_ROUNDS {
+            self.recent_rounds.pop_front();
         }
+        self.recent_rounds.push_back(answered);
         let limit_after = self.limit(configured);
-        self.limit = limit_after;
         Some(RoundEnd {
             answered,
             limit_before,
@@ -387,7 +380,7 @@ mod tests {
         c.note_schedule(0.02, 1, false);
         rounds(&mut c, &[0.3, 0.3, 0.3, 0.3, 0.3]);
         assert!((c.effective(0.02) - 0.3).abs() < 1e-9);
-        // A pause of 20 s is a gap and stays out.
+        // One pause of 20 s among the last 5 rounds does not move the median.
         rounds(&mut c, &[20.0]);
         assert!((c.effective(0.02) - 0.3).abs() < 1e-9);
         assert_eq!(gap_limit_for_cycle(c.effective(0.02)), 5.0);
@@ -416,5 +409,21 @@ mod tests {
             assert!((end.answered - 0.15).abs() < 1e-9, "{end:?}");
         }
         assert_eq!(c.effective(0.2), 0.2);
+    }
+
+    #[test]
+    fn a_car_that_gets_slow_raises_the_limit() {
+        let mut c = PollCycle::default();
+        c.note_schedule(0.02, 1, false);
+        rounds(&mut c, &[0.3, 0.3, 0.3, 0.3, 0.3]);
+        assert_eq!(gap_limit_for_cycle(c.effective(0.02)), 5.0);
+        // Five rounds of 6 s after five of 0.3 s: the limit reaches 18 s.
+        rounds(&mut c, &[6.0, 6.0]);
+        assert_eq!(gap_limit_for_cycle(c.effective(0.02)), 5.0);
+        rounds(&mut c, &[6.0]);
+        assert!((c.effective(0.02) - 6.0).abs() < 1e-9);
+        assert_eq!(gap_limit_for_cycle(c.effective(0.02)), 18.0);
+        rounds(&mut c, &[6.0, 6.0]);
+        assert_eq!(gap_limit_for_cycle(c.effective(0.02)), 18.0);
     }
 }

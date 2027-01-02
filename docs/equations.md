@@ -351,8 +351,8 @@ of the same input: it is 3 times the cycle, at least 5 seconds and at most
 30 seconds. The cycle is the configured one, from the interval between two
 queries and the number of ticks until the same input is asked again, or the
 median of the last 5 rounds when that is longer. Until 3 rounds are known,
-it is the configured cycle. A round that was itself a gap stays out of the
-median. The time spent waiting on requests that got no answer is not part of
+it is the configured cycle. Every round counts for the
+median, also a long one, so the limit follows a car that gets slow. The time spent waiting on requests that got no answer is not part of
 a round. So at a configured cycle of 6 seconds the limit
 is 18 seconds, and one missed reply still counts. The distance and fuel
 totals and the trip computer use the same limit.
