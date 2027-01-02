@@ -895,6 +895,12 @@ export interface GarageCar {
   // The level in percent at which the fuel sender of the only tank reaches its
   // end; absent means 0.
   "fuel_empty_reading_percent:012F"?: number;
+  // The shown fuel level in percent at and above which the gauge has stopped
+  // rising; absent while the owner left it undefined.
+  "fuel_gauge_stops_at_percent:012F"?: number;
+  // The shown fuel level in percent from which the gauge is reliable; absent
+  // while the owner left it undefined.
+  "fuel_reliable_from_percent:012F"?: number;
   // The most fuel in litres this tank gave below empty, learned or entered;
   // absent while not known.
   "fuel_reserve_below_empty_litres:012F"?: number;

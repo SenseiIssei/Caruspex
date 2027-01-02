@@ -594,6 +594,25 @@ export function setFuelEmptyReading(id: string, percent: number | undefined): vo
   });
 }
 
+// Where the gauge stops and from where it is reliable, in the percent shown.
+// Undefined removes the value.
+function setFuelGaugeLimit(id: string, key: "fuel_gauge_stops_at_percent:012F" | "fuel_reliable_from_percent:012F", percent: number | undefined): void {
+  changeCar(id, (car) => {
+    const next = { ...car };
+    delete next[key];
+    if (isEmptyReading(percent)) next[key] = percent;
+    return next;
+  });
+}
+
+export function setFuelGaugeStopsAt(id: string, percent: number | undefined): void {
+  setFuelGaugeLimit(id, "fuel_gauge_stops_at_percent:012F", percent);
+}
+
+export function setFuelReliableFrom(id: string, percent: number | undefined): void {
+  setFuelGaugeLimit(id, "fuel_reliable_from_percent:012F", percent);
+}
+
 // The reserve below empty as the owner entered it. Undefined forgets it.
 export function setFuelReserve(id: string, litres: number | undefined): void {
   changeCar(id, (car) => {
@@ -1191,6 +1210,8 @@ const BACKUP_LOADING = {
   tankLitres: "restore",
   tankSizeSource: "restore",
   "fuel_empty_reading_percent:012F": "restore",
+  "fuel_gauge_stops_at_percent:012F": "restore",
+  "fuel_reliable_from_percent:012F": "restore",
   "fuel_reserve_below_empty_litres:012F": "restore",
   engineFuel: "restore",
   displacementLitres: "restore",
@@ -1243,6 +1264,8 @@ const RESTORE_FIELDS: Record<RestoreField, { name: CarValueName; valid: (v: unkn
   tankLitres: { name: "TankCapacity", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 },
   tankSizeSource: { name: "TankSizeSource", valid: (v) => v === "user" || v === "derived" },
   "fuel_empty_reading_percent:012F": { name: "FuelEmptyReading", valid: isEmptyReading },
+  "fuel_gauge_stops_at_percent:012F": { name: "FuelGaugeStopsAt", valid: isEmptyReading },
+  "fuel_reliable_from_percent:012F": { name: "FuelReliableFrom", valid: isEmptyReading },
   "fuel_reserve_below_empty_litres:012F": { name: "FuelReserveBelowEmpty", valid: isReserve },
   engineFuel: { name: "FuelType", valid: (v) => v === 1 || v === 2 },
   displacementLitres: { name: "Displacement", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 8 },

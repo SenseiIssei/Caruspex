@@ -64,3 +64,12 @@ Die Sammlung läuft im Hintergrund der App, sobald das Auto verbunden ist, unabh
 Die Tankanzeige steht auf leer, bevor der Tank leer ist. Caruspex merkt sich, wie viel danach höchstens noch kam. Beide Werte stehen im Notiz-Reiter des Autos, und eine Sicherung enthält sie. Nach einer Änderung der Tankanzeige bei leer oder der Quelle des Tankstands bitte prüfen, ob die Reserve noch stimmt.
 
 Das ist keine Garantie. Das Auto kann früher stehen bleiben, und eine trocken laufende Kraftstoffpumpe geht kaputt. Rechtzeitig tanken.
+
+## Grenzen der Tankanzeige
+
+Oben oder unten im Tank steigt manche Tankanzeige nicht mehr oder ist nicht zuverlässig, und der angezeigte Tankstand sagt das nicht. Der Abschnitt für die Reserve im Notiz-Reiter des Autos hat zwei weitere optionale Werte:
+
+- **Die Anzeige bleibt stehen bei … %**: Ab diesem Stand zeigt die optionale Kachel **Tankstand mit Unter-Leer** **> N %**, wobei N dieser Wert ist.
+- **Zuverlässig ab … %**: Unter diesem Stand ist diese Kachel gelb und zeigt den Tankstand mit **?**.
+
+Gib den Tankstand in Prozent so ein, wie du ihn siehst. Diese Werte funktionieren mit und ohne Kalibrierkurve. Bleibt ein Feld leer, zeigt die Kachel diesen Zustand nicht. Unter leer ist die Kachel rot. Die normale Kachel für den Tankstand bleibt, wie sie ist, und eine Sicherung enthält beide Werte.
