@@ -1,6 +1,6 @@
 # Cyber Resilience Act: scope assessment
 
-Status: 31 December 2026, Caruspex 0.41. This is the project's own reading of the law, not legal advice. Sources, read on
+Status: 1 January 2027, Caruspex 0.42. This is the project's own reading of the law, not legal advice. Sources, read on
 23 December 2026:
 
 - Regulation (EU) 2024/2847 (Cyber Resilience Act, "CRA"), OJ L, 20.11.2024,

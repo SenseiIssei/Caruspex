@@ -34,12 +34,12 @@ Wi-Fi 経由の CAN インターフェースと ENET は、Android でも iPhone
 | Wi-Fi アダプター | USB、KKL、LAN ケーブル、有線の CAN インターフェース |
 | Wi-Fi 内蔵の CAN インターフェース (SLCAN、GVRET) と ENET アダプター | |
 | デモカーと記録 | |
-| OBDLink MX+ (実物では未確認、下を参照) | |
+| OBDLink MX+ (下を参照) | |
 
 - iOS は **Bluetooth** と **ローカルネットワーク** の許可を一度ずつ求めます。どちらが必要かはアダプターによって違います。
 - **Wi-Fi 経由の ENET**: 車のアドレスを入力してください。iPhone では、アプリがネットワーク内で車のアドレスを探すことは認められていません。
 - iOS の設定でアダプターをペアリングしないでください。Bluetooth LE アダプターはアプリの中で検索します。OBDLink CX と [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) は、接続時にペアリングを求めます。
-- 例外は **OBDLink MX+** です。先に iPhone の設定の Bluetooth でペアリングしてから、Caruspex で検索してください。TestFlight 版で使えますが、実物の MX+ ではまだ誰も試していません。フォークや自分でビルドした版では使えません。その場合は、自分で OBDLink に許可を求める必要があります。
+- 例外は **OBDLink MX+** です。先に iPhone の設定の Bluetooth でペアリングしてから、Caruspex で検索してください。TestFlight 版で使えます。iPhone で Ford F-150 を読み取れたという報告があります。フォークや自分でビルドした版では使えません。その場合は、自分で OBDLink に許可を求める必要があります。
 - ファイルは「ファイル」アプリの「この iPhone 内」、「Caruspex」にあります。
 
 ## テストに協力する

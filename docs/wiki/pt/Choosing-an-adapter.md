@@ -1,4 +1,4 @@
-<!-- en: 080778ad -->
+<!-- en: daa6a529 -->
 # Escolhendo um adaptador
 
 O adaptador é o plugue que fica entre a tomada de diagnóstico do carro e o seu computador ou celular. Qual serve depende do
@@ -43,7 +43,7 @@ verdade: ela compara o que o adaptador *informa* com o modo como ele *se comport
 Os adaptadores OBDLink têm um chip STN que sabe tudo o que um ELM327 faz e mais. Com ele, o Caruspex pede até 24 valores ao vivo
 de uma vez em vez de 6, e alguns modelos alcançam as redes extras de carroceria da Ford (MS-CAN) e da General Motors (SW-CAN).
 
-> Em um iPhone, a versão do TestFlight pode usar o **OBDLink MX+**, mas isso ainda não foi testado com um de verdade. O **OBDLink LX não funciona com um iPhone no Caruspex**, porque usa Bluetooth clássico. O OBDLink CX usa Bluetooth LE.
+> Em um iPhone, a versão do TestFlight pode usar o **OBDLink MX+**. O **OBDLink LX não funciona com um iPhone no Caruspex**, porque usa Bluetooth clássico. O OBDLink CX usa Bluetooth LE.
 
 ## O que não funciona
 

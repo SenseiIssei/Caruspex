@@ -99,6 +99,18 @@
   "note": "Android app, own build between 0.33.0 and 0.34.0. J1850 PWM. Three own values over Mode 22 read as well. Clearing a code worked too (reported in #414)."
  },
  {
+  "car": "Ford F-150, 2017, 2.7 EcoBoost",
+  "interface": "adapter",
+  "adapter": "OBDLink MX+, Bluetooth",
+  "version": "0.41.0",
+  "date": "2027-01-01",
+  "works": [["obd"], ["count", "15"]],
+  "open": [],
+  "issues": [713],
+  "log": false,
+  "note": "iPhone app from TestFlight, whole check. The first report of an MX+ on an iPhone. Nothing cleared or written."
+ },
+ {
   "car": "Opel Combo E, 2020",
   "interface": "adapter",
   "adapter": "OpenDIAG, USB and Bluetooth LE",
