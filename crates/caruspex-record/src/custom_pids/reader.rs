@@ -984,7 +984,7 @@ impl<'a> CustomPidReader<'a> {
             let multiplexed = is_multiplexed(&pid.equation);
             let frames = self.listen(id, multiplexed);
             return match self.decode_monitored(pid, &frames, &mut out)? {
-                Decoded::Value => Ok(out),
+                Decoded::Value | Decoded::Label => Ok(out),
                 Decoded::NoValue => Err(no_value_reason()),
             };
         }
