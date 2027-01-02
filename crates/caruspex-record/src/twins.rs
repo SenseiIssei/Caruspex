@@ -103,6 +103,7 @@ mod tests {
             session: 0,
             address_bytes: None,
             no_value: NoValue::default(),
+            is_text: None,
         }
     }
 

@@ -803,5 +803,10 @@
   "id": "c3622",
   "de": "Text ist zu lang.",
   "en": "Text is too long."
+ },
+ {
+  "id": "c3623",
+  "de": "Ungültiger Wert in Is Text: ",
+  "en": "Invalid value in Is Text: "
  }
 ]

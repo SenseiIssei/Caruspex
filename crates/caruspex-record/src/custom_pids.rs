@@ -83,7 +83,9 @@ pub use equation::{
 pub use reader::{
     CustomPidReader, CustomReading, DirectAsk, UnitAnswer, read_custom, single_unit, values_by_unit,
 };
-pub use references::{Ambiguity, Sources, ambiguities, equation_sources, standard_pid};
+pub use references::{
+    Ambiguity, Sources, ambiguities, custom_is_text, equation_sources, standard_pid,
+};
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)
 /// and stay far below these ranges, so both can share one series map.
@@ -190,6 +192,10 @@ pub struct CustomPid {
     pub address_bytes: Option<AddressBytes>,
     /// The results that mean the car has no value here.
     pub no_value: NoValue,
+    /// Declared kind of this custom value. `None` for values saved before this
+    /// flag and for values whose file does not declare it: their formula tells
+    /// whether they give a text.
+    pub is_text: Option<bool>,
 }
 
 impl CustomPid {
@@ -222,6 +228,7 @@ impl Default for CustomPid {
             session: 0,
             address_bytes: None,
             no_value: NoValue::default(),
+            is_text: None,
         }
     }
 }

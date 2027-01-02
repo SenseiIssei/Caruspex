@@ -353,6 +353,39 @@ pub fn ambiguities(equation: &str, pool: &[CustomPid]) -> Vec<Ambiguity> {
     out
 }
 
+/// Whether a custom value gives a text, known from its definition without a
+/// live reading. The declared flag wins; an older value without one is judged
+/// by its formula and the values the formula passes on.
+pub fn custom_is_text(pid: &CustomPid, pool: &[CustomPid]) -> bool {
+    fn go(pid: &CustomPid, pool: &[CustomPid], path: &mut Vec<i32>) -> bool {
+        if let Some(flag) = pid.is_text {
+            return flag;
+        }
+        if pid.request.starts_with("CAN") || path.len() >= 32 {
+            return false;
+        }
+        path.push(pid.key);
+        let result = super::TorqueEquation::new(&pid.equation).may_give_text(&mut |kind, name| {
+            let found = if kind == "name" {
+                first_by_name(pool, name)
+            } else if let Some(standard) = standard_pid(name) {
+                return caruspex_data::pids::pid_table()
+                    .iter()
+                    .any(|p| p.pid == i32::from(standard) && p.text.is_some());
+            } else {
+                first_by_request(pool, name)
+            };
+            match found {
+                Some(i) if !path.contains(&pool[i].key) => go(&pool[i], pool, path),
+                _ => false,
+            }
+        });
+        path.pop();
+        result
+    }
+    go(pid, pool, &mut Vec::new())
+}
+
 /// Whether two values always give an equation the same number, by what they
 /// are and not by what they read now. A new field has to be sorted in here.
 fn same_result(a: &CustomPid, b: &CustomPid) -> bool {
@@ -373,6 +406,7 @@ fn same_result(a: &CustomPid, b: &CustomPid) -> bool {
         session,
         address_bytes,
         no_value,
+        is_text: _,
     } = a;
     if equation.trim() != b.equation.trim() || *unit != b.unit || *no_value != b.no_value {
         return false;

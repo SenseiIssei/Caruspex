@@ -218,6 +218,8 @@ export interface CustomRow {
   twin?: boolean;
   // The scale the file gives an imported value.
   range?: readonly [number, number];
+  // The value gives a text, known from its definition before any live reading.
+  isText?: boolean;
   // Its equation goes on from reading to reading: a total, a mean.
   overTime?: boolean;
   // References in its equation that fit several different values.

@@ -168,6 +168,7 @@ pub(crate) fn to_rows(
             alarm: p.asks_one_of(&alarm),
             range: (p.max_value > p.min_value).then_some([p.min_value, p.max_value]),
             over_time: TorqueEquation::new(&p.equation).uses_state(),
+            is_text: caruspex_record::custom_is_text(p, all),
             unclear: unclear(&p.equation, all),
         })
         .collect()
@@ -213,6 +214,61 @@ mod tests {
         assert_eq!(reloaded[1].key, USER_KEY_BASE + 1);
         assert!(!damaged_copy(&file).exists());
 
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn custom_text_flags_survive_saving_and_older_values_load_unchanged() {
+        let dir = temp_dir("text-flag");
+        let file = path(&dir);
+        let csv = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+            Ford Fuel Level,FLI,2216C1,A*100/255,0,100,%,C410F1\n\
+            Fuel Mode,FM,2216C2,if A eq 1 then 'open' else 'closed',0,0,,C410F1\n\
+            Mode Copy,MC,,val{Fuel Mode},0,0,,\n\
+            Fuel Status,FS,,[0103],0,0,,\n";
+        std::fs::write(&file, csv).unwrap();
+        let loaded = load(&file);
+        assert_eq!(loaded.len(), 4);
+        assert!(loaded.iter().all(|p| p.is_text.is_none()));
+        assert!(!damaged_copy(&file).exists());
+        let flags = |pids: &[CustomPid]| -> Vec<bool> {
+            to_rows(pids, pids, None)
+                .iter()
+                .map(|r| r.is_text)
+                .collect()
+        };
+        assert_eq!(flags(&loaded), vec![false, true, true, true]);
+        let rows = to_rows(&loaded, &loaded, None);
+        assert!(
+            serde_json::to_value(&rows[0])
+                .unwrap()
+                .get("isText")
+                .is_none()
+        );
+        assert_eq!(serde_json::to_value(&rows[1]).unwrap()["isText"], true);
+        save(&file, &loaded).unwrap();
+        assert!(!std::fs::read_to_string(&file).unwrap().contains("Is Text"));
+        assert_eq!(load(&file), loaded);
+
+        let declared = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Is Text\n\
+            Declared,D,2216C3,A,0,100,,C410F1,C4F110,true\n\
+            Hidden,H,2216C4,if A eq 1 then 'yes' else 0,0,1,,C410F1,,false\n\
+            Legacy,L,2216C5,A,0,100,,C410F1,,\n\
+            Bad,B,2216C6,A,0,100,,C410F1,,maybe\n";
+        let (pids, errors) = parse_torque_csv(declared, USER_KEY_BASE);
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert_eq!(
+            pids.iter().map(|p| p.is_text).collect::<Vec<_>>(),
+            vec![Some(true), Some(false), None]
+        );
+        save(&file, &pids).unwrap();
+        assert_eq!(load(&file), pids);
+        assert_eq!(flags(&load(&file)), vec![true, false, false]);
+
+        let mut without_response = pids.clone();
+        without_response[0].response.clear();
+        save(&file, &without_response).unwrap();
+        assert_eq!(load(&file), without_response);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

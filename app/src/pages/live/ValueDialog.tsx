@@ -14,6 +14,13 @@ import { useSession } from "../../state/session";
 
 const tr = translator("caruspex::LivePage");
 
+// Whether the custom value can stand in for a standard PID. The flag of the
+// custom value tells a text before any live reading; an older row without the
+// flag, and a live reading with text, are still recognised by that reading.
+export function canStandIn(row: CustomRow, p: PidInfo, liveText: string | undefined): boolean {
+  return p.isText ? (row.isText ?? false) || !!liveText : !!conversion(row.unit, p.unit);
+}
+
 export default function ValueDialog({
   row,
   pack,
@@ -43,7 +50,7 @@ export default function ValueDialog({
           (p) =>
             p.pid !== 0 &&
             p.key === p.pid &&
-            (p.isText ? !!live.get(row.key)?.text : !!conversion(row.unit, p.unit)),
+            canStandIn(row, p, live.get(row.key)?.text),
         )
         .sort((a, b) => a.name.localeCompare(b.name)),
     [table, row],

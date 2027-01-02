@@ -253,6 +253,9 @@ pub(crate) struct CustomRow {
     /// Its equation goes on from reading to reading (a total, a mean).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub over_time: bool,
+    /// The value gives a text, known from its definition before any live reading.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub is_text: bool,
     /// What in its equation fits several different values.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub unclear: Vec<UnclearRow>,

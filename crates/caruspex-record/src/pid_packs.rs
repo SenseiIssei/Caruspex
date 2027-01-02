@@ -140,6 +140,7 @@ impl ValueRow {
             no_value: self.no_value,
             session: pack.session,
             address_bytes: bmw_address(self.header, self.response),
+            is_text: None,
         }
     }
 }

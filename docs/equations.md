@@ -123,6 +123,8 @@ A text stands in single quotes: `if val{Oil pressure} lt 0.5 and [0C] gt 500 the
 - A number and a text cannot be compared, except for a text from `LABEL`, which compares by its number. Convert one of them.
 - A quoted result of `LOOKUP` is a text. In calculations, the looked-up input counts, as in Torque. `NUM` reads the number written in that text, and comparing it with a number is an error. For example, with A = 1, `NUM(LOOKUP(A::1='10':2='20'))` gives 10 and `LOOKUP(A::1='10':2='20') + 1` gives 2. Use `LABEL(n:'text')` when the entry should carry a number `n` for calculations, `NUM` and comparisons.
 
+- A custom value carries the flag `Is Text` in its saved CSV file: `true` or `false`. The value dialog uses it to offer text-valued standard PIDs before any live reading. A custom value saved without this column loads unchanged, and the app works out from its formula whether it gives a text. Standard PIDs keep their own detection.
+
 ## No data and no result
 
 | Shown | Meaning |

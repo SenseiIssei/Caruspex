@@ -5271,6 +5271,43 @@ impl TorqueEquation {
         self.node_texts(Op::RawNamed)
     }
 
+    /// Whether the result can be a text, judged from the formula alone.
+    /// `reference` tells whether a referenced value is a text: its kind is
+    /// "pid" for [..] and RAW(012F), "name" for val{...} and RAW(val{Name}).
+    pub fn may_give_text(&self, reference: &mut dyn FnMut(&str, &str) -> bool) -> bool {
+        let Some(program) = &self.program else {
+            return false;
+        };
+        fn walk(nodes: &[Node], idx: usize, reference: &mut dyn FnMut(&str, &str) -> bool) -> bool {
+            let Some(n) = nodes.get(idx) else {
+                return false;
+            };
+            let mut any = |indices: &[usize]| indices.iter().any(|&i| walk(nodes, i, reference));
+            match n.op {
+                Op::Text | Op::Str | Op::Label | Op::Concat | Op::Lower | Op::Upper => true,
+                Op::If => any(n.args.get(1..).unwrap_or(&[])),
+                Op::Coalesce => any(&n.args),
+                Op::Reset | Op::Hold | Op::Latch | Op::Keep => any(n.args.get(..1).unwrap_or(&[])),
+                Op::StoredBoundary => any(&n.args),
+                Op::Lookup => {
+                    let Some(t) = &n.lookup else {
+                        return false;
+                    };
+                    let mut results: Vec<usize> = t.entries.iter().map(|e| e.value).collect();
+                    match t.default {
+                        Some(d) => results.push(d),
+                        None => results.extend(n.args.first().copied()),
+                    }
+                    any(&results)
+                }
+                Op::Named | Op::RawNamed => reference("name", &n.text),
+                Op::PidRef | Op::RawPid => reference("pid", &n.text),
+                _ => false,
+            }
+        }
+        walk(&program.nodes, program.root, reference)
+    }
+
     fn node_texts(&self, wanted: Op) -> Vec<String> {
         let Some(program) = &self.program else {
             return Vec::new();
