@@ -3664,11 +3664,14 @@ fn switching_cars_ends_below_empty_count_before_clearing_the_car() {
         assert!(!worker.below_empty_counts());
         assert_eq!(worker.own.car, "car-b");
 
+        // Only the events after the switch are checked here.
+        sink.events.lock().unwrap().clear();
         worker.end_below_empty(false);
         assert_eq!(
             Collect::named(&sink.events.lock().unwrap(), "fuel_reserve_learned").len(),
             0
         );
+        assert!(!worker.below_empty_counts());
     }
 }
 
