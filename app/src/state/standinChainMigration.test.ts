@@ -6,7 +6,7 @@ vi.mock("../api", async (original) => ({
   call: vi.fn(() => Promise.resolve()),
 }));
 
-const { createManualCar, findCar, garageStore, importGarage, serialiseGarage, setOwnValues } = await import("./garage");
+const { createManualCar, findCar, garageStore, importGarage, importGarageWithReport, previewGarageImport, serialiseGarage, setOwnValues } = await import("./garage");
 const { cleanOwnValues, refOf } = await import("./ownValues");
 const { removeChainStage, setValueStandIn, syncFuelSourceChain, toggleChainStage, valueStandIn } = await import("./chainEditing");
 const { changeFuelStage, confirmFuelSource, setFuelSource, setFuelSourceEnabled } = await import("./fuelSourceState");
@@ -140,6 +140,27 @@ describe("saving stand-ins as chain stages", () => {
       smooth,
     ]);
     expect(findCar(id)!.ownValues).not.toHaveProperty("standIns");
+  });
+
+  it("converts a stand-in of an old backup when the car has no own values yet", () => {
+    const id = createManualCar("Van");
+    importGarage(JSON.stringify({
+      version: 2,
+      cars: [{ id, vin: "", name: "Van", ownValues: { standIns: [{ pid: 0x2f, value: refOf(fuelRow), always: true }] } }],
+    }));
+    expect(findCar(id)!.ownValues!.chains!["pid:012F"]).toEqual([
+      { id: "stand-in", owner: "user", source: refOf(fuelRow), factor: 1, offset: 0, enabled: true, standInMode: "always" },
+    ]);
+  });
+
+  it("keeps the stand-in of the car when a chain of an old backup replaces its chain", () => {
+    const id = createManualCar("Van");
+    setOwnValues(id, setValueStandIn(cleanOwnValues(null), refOf(fuelRow), 0x2f, true, []));
+    const before = findCar(id)!.ownValues!.chains!["pid:012F"]!;
+    const smooth = { id: "smooth", owner: "user", formula: "INPUT()", factor: 1, offset: 0, enabled: true };
+    const text = JSON.stringify({ version: 2, cars: [{ id, vin: "", name: "Van", ownValues: { standIns: [], chains: { "pid:012F": [smooth] } } }] });
+    importGarageWithReport(text, previewGarageImport(text).changes);
+    expect(findCar(id)!.ownValues!.chains!["pid:012F"]).toEqual([...before, smooth]);
   });
 
   it("saves a detected fuel source of an old backup as its stage", () => {

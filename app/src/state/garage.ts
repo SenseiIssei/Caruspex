@@ -1552,7 +1552,7 @@ function mergeList(
   if (!hasItems(field, current)) {
     if (field === "boards") return backup.length > 0 ? backup.map((b) => b.value) : current;
     if (field === "lookupTables") return backup.length > 0 ? Object.fromEntries(backup.map((b) => [b.key, b.value])) : current;
-    return joinOwnValues(raw.ownValues as Partial<GarageOwnValues>);
+    return withStandInsAsStages(joinOwnValues(raw.ownValues as Partial<GarageOwnValues>), legacyStandIns(raw.ownValues));
   }
   const mineItems = mergeItems(field, current) ?? [];
   const replaced = new Map<string, MergeItem>();
@@ -1618,6 +1618,11 @@ const isListedStandInStage = (st: GarageChainStage): boolean => isStandInStage(s
  *  same PID, and a stand-in only in the backup is added. The result is then
  *  put into the merged chains as 0.42.0 ran it, as the first stage. */
 function mergeLegacyStandIns(raw: Partial<GarageCar>, mine: GarageCar, merged: GarageOwnValues, replace: boolean): GarageOwnValues {
+  // A backup in the current format keeps all its stand-ins in its chains, so
+  // merging the chains is all there is: a chain of the car that the owner
+  // replaced with the one of the backup does not bring its stand-in back.
+  const backupOwn = raw.ownValues as { standIns?: unknown } | undefined;
+  if (!backupOwn || !Array.isArray(backupOwn.standIns)) return merged;
   const backup = legacyStandIns(raw.ownValues);
   const localOwn = mine.ownValues;
   const local: LegacyStandIn[] = [];
