@@ -36,7 +36,9 @@ KB = 1024
 # the report preview and the share window load when they open.
 # 612 KB (204 KB gzip) on 1 January 2027: the X-ray view loads when its page opens.
 # 617 KB (207 KB gzip) the same day: fuel prices by country in the trip computer.
-ENTRY_JS = ("the entry chunk", 620 * KB, 208 * KB)
+# 621 KB (208 KB gzip) the same day: saved stand-ins and detected fuel sources
+# of older versions are converted to chain stages when the Garage or a backup loads.
+ENTRY_JS = ("the entry chunk", 621 * KB, 208 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
