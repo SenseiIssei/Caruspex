@@ -40,7 +40,8 @@ pub use lifetime::LifetimeValues;
 pub use obd2::{
     CycleMonitor, EcuInfo, Fault, FreezeFrame, InUseCounter, InUsePerformance, LiveValue,
     MisfireCount, MonitorResult, Obd2, OxygenSensorTest, ReadinessItem, VehicleIdentity,
-    VehicleStatus, batchable_pid, misfire_counts, mode01_answer_values, split_multi_pid_answer,
+    VehicleStatus, batchable_pid, broadcast_answer_order, misfire_counts, mode01_answer_values,
+    split_multi_pid_answer,
 };
 pub use uds::{
     ExtendedReply, Uds, UdsDtc, UdsEcu, UdsEcuInfo, UdsRefusal, UnitTimes, ask_quiet_units_again,

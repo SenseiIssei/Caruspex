@@ -3684,3 +3684,99 @@ fn curve_hooks_note_input_only_for_named_inline_and_chain_owner() {
         ]
     );
 }
+
+/// Several control units answer a broadcast Mode 01 request, and the order
+/// of their answers changes from one request to the next. A custom value
+/// without a header takes the answer the standard reader takes: the
+/// engine's (7E8), whatever the order. A value that names a header keeps
+/// the first answer, as before.
+#[test]
+fn custom_value_without_header_takes_the_engines_answer_in_any_order() {
+    let _lang = language(Language::English);
+    // Engine 7E8: 60 km/h. Transmission 7E9: 40 km/h.
+    let engine_first = ["7E803410D3C", "7E903410D28"];
+    let transmission_first = ["7E903410D28", "7E803410D3C"];
+    let speed = CustomPid {
+        name: "Speed".into(),
+        request: "010D".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let named = CustomPid {
+        header: "7DF".into(),
+        ..speed.clone()
+    };
+
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    assert!(car.elm.set_headers(true));
+    let mut custom = Vec::new();
+    let mut standard = Vec::new();
+    let mut with_header = Vec::new();
+    for round in 0..4 {
+        let frames: &[&str] = if round % 2 == 0 {
+            &transmission_first
+        } else {
+            &engine_first
+        };
+        car.set_frames("7DF|010D", frames);
+        custom.push(
+            CustomPidReader::new(&mut car.elm)
+                .read(&speed)
+                .expect("custom speed reads")
+                .value,
+        );
+        with_header.push(
+            CustomPidReader::new(&mut car.elm)
+                .read(&named)
+                .expect("named speed reads")
+                .value,
+        );
+        standard.push(
+            Obd2::new(&mut car.elm)
+                .read_live(0x0D)
+                .expect("standard speed reads")
+                .value,
+        );
+    }
+    assert_eq!(standard, [60.0, 60.0, 60.0, 60.0]);
+    assert_eq!(custom, standard);
+    // The header 7DF names the broadcast address, so the first answer counts.
+    assert_eq!(with_header, [40.0, 60.0, 40.0, 60.0]);
+}
+
+/// Without an engine answer, the control unit with the lowest address
+/// counts, in any order, as for the standard reader. An answer of nothing
+/// but FF counts only if no control unit says anything else.
+#[test]
+fn custom_value_without_header_without_engine_or_with_ff() {
+    let _lang = language(Language::English);
+    let speed = CustomPid {
+        name: "Speed".into(),
+        request: "010D".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let mut car = ScriptCar::new();
+    assert!(car.connected);
+    assert!(car.elm.set_headers(true));
+    let mut reader = CustomPidReader::new(&mut car.elm);
+
+    // 7EA: 40 km/h, 7E9: 50 km/h, no engine.
+    for frames in [
+        ["7EA03410D28", "7E903410D32"],
+        ["7E903410D32", "7EA03410D28"],
+    ] {
+        car.set_frames("7DF|010D", &frames);
+        assert_eq!(reader.read(&speed).expect("speed reads").value, 50.0);
+    }
+
+    // The engine answers FF, the transmission 40 km/h.
+    for frames in [
+        ["7E803410DFF", "7E903410D28"],
+        ["7E903410D28", "7E803410DFF"],
+    ] {
+        car.set_frames("7DF|010D", &frames);
+        assert_eq!(reader.read(&speed).expect("speed reads").value, 40.0);
+    }
+}
