@@ -15,7 +15,8 @@ vi.mock("../../api", async (original) => ({
 import { garageStore } from "../../state/garage";
 import { session } from "../../state/session";
 import { CarCard } from "./CarCard";
-import { ManualCarDialog, VehicleIdPromptHost } from "./dialogs";
+import { ManualCarDialog } from "./dialogs";
+import { VehicleIdPromptHost } from "./vehicleIdPrompt";
 
 beforeEach(() => {
   garageStore.set({ cars: [], loaded: true, locked: false });

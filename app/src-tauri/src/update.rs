@@ -8,7 +8,8 @@
 //            mode and folder of the installation it updates
 //   Linux    the AppImage file is replaced (a .deb install gets the page)
 //   macOS    the .app bundle is replaced from the .app.tar.gz
-//   Android  the browser loads the APK, Android installs it
+//   Android  the APK is loaded into the cache of the app, Android asks and
+//            installs it; without that permission the browser loads it
 //   iPhone   TestFlight opens and installs it; nothing is downloaded here
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -36,6 +37,13 @@ const RELEASE_PAGE: &str = "https://github.com/SenseiIssei/Caruspex/releases/tag
 #[cfg_attr(not(target_os = "ios"), allow(dead_code))]
 const TESTFLIGHT_MANIFEST_URL: &str =
     "https://github.com/SenseiIssei/Caruspex/releases/latest/download/testflight.json";
+/// Put into a release by the job that attaches the APK, which comes a while
+/// after latest.json: the same file with only the APK in it
+/// (tools/release_assets.py --android). Until then the Android app says
+/// nothing about that release.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+const ANDROID_MANIFEST_URL: &str =
+    "https://github.com/SenseiIssei/Caruspex/releases/latest/download/android.json";
 /// Opens Caruspex in the TestFlight app, or explains how to get that.
 const TESTFLIGHT_PAGE: &str = "https://testflight.apple.com/join/R3R5avF2";
 const MAC_DMG: &str =
@@ -184,12 +192,14 @@ pub(crate) fn parse_manifest(text: &str) -> Result<Manifest, String> {
     Ok(manifest)
 }
 
-/// The manifest key of a system: windows-x86_64, linux-x86_64, darwin-aarch64.
+/// The manifest key of a system: windows-x86_64, linux-x86_64, darwin-aarch64,
+/// android-aarch64.
 pub(crate) fn platform_key(os: &str, arch: &str) -> Option<String> {
     let os = match os {
         "windows" => "windows",
         "linux" => "linux",
         "macos" => "darwin",
+        "android" => "android",
         _ => return None,
     };
     let arch = match arch {
@@ -276,6 +286,8 @@ fn test_url() -> Option<String> {
 fn manifest_url() -> String {
     let usual = if cfg!(target_os = "ios") {
         TESTFLIGHT_MANIFEST_URL
+    } else if cfg!(target_os = "android") {
+        ANDROID_MANIFEST_URL
     } else {
         MANIFEST_URL
     };
@@ -341,24 +353,6 @@ pub(crate) fn request(
     }
 }
 
-/// Whether GitHub has this file. The APK comes into a release a while after
-/// latest.json, and nobody should be sent to a page that is not there.
-#[cfg(not(target_os = "ios"))]
-#[cfg_attr(not(target_os = "android"), allow(dead_code))]
-fn is_there(url: &str) -> bool {
-    // The answer is a redirect to the file; the file itself is not asked for.
-    crate::https::agent()
-        .head(url)
-        .header("User-Agent", &agent())
-        .config()
-        .max_redirects(0)
-        .max_redirects_will_error(false)
-        .timeout_global(Some(Duration::from_secs(8)))
-        .build()
-        .call()
-        .is_ok_and(|answer| answer.status().is_redirection() || answer.status().is_success())
-}
-
 #[cfg(not(target_os = "ios"))]
 pub(crate) fn request(
     url: &str,
@@ -397,12 +391,7 @@ pub(crate) fn check(current: &str) -> Option<Found> {
         .ok()?;
     let manifest = parse_manifest(&text).ok()?;
     let platform = platform_key(std::env::consts::OS, std::env::consts::ARCH);
-    let found = found_in(&manifest, current, platform.as_deref())?;
-    #[cfg(target_os = "android")]
-    if !is_there(&apk(&found.version)) {
-        return None;
-    }
-    Some(found)
+    found_in(&manifest, current, platform.as_deref())
 }
 
 // --- Signatures --------------------------------------------------------------------------
@@ -488,6 +477,8 @@ pub(crate) enum Method {
     AppImage(PathBuf),
     /// macOS, this .app bundle.
     Bundle(PathBuf),
+    /// Android: the APK is handed to the installer of the system.
+    Apk,
     /// Only the download page: a .deb install, a portable copy, another system.
     PageOnly,
 }
@@ -519,6 +510,7 @@ pub(crate) fn detect_method(os: &str, exe: &Path, appimage: Option<&Path>) -> Me
             _ => Method::PageOnly,
         },
         "macos" => bundle_of(exe).map_or(Method::PageOnly, Method::Bundle),
+        "android" => Method::Apk,
         _ => Method::PageOnly,
     }
 }
@@ -559,6 +551,12 @@ pub(crate) enum Outcome {
     Quit,
     /// This copy cannot be replaced; the download is open in the browser.
     Page,
+    /// Android asks whether to install the new version.
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
+    Asked,
+    /// Android does not let Caruspex install anything yet. Nothing was loaded.
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
+    NotAllowed,
 }
 
 fn download_failed(error: impl std::fmt::Display) -> String {
@@ -616,6 +614,12 @@ pub(crate) fn download(
     Ok(())
 }
 
+/// Signed with a key of the app, for this file name and version.
+fn check_genuine(package: &Package, file: &Path) -> Result<(), String> {
+    verify_package(file, &package.signature)
+        .and_then(|()| check_signed_name(&package.signature, &package.url, &package.version))
+}
+
 /// Loads and checks the package; a file whose signature does not match is
 /// deleted at once.
 fn fetch_verified(
@@ -627,9 +631,7 @@ fn fetch_verified(
         let _ = std::fs::remove_file(target);
         return Err(error);
     }
-    let genuine = verify_package(target, &package.signature)
-        .and_then(|()| check_signed_name(&package.signature, &package.url, &package.version));
-    if genuine.is_err() {
+    if check_genuine(package, target).is_err() {
         let _ = std::fs::remove_file(target);
         return Err(l(
             "Die Signatur der Aktualisierung stimmt nicht. Sie wurde verworfen, nichts wurde installiert.",
@@ -668,9 +670,31 @@ fn writable(dir: &Path) -> bool {
     ok
 }
 
+/// The package in `folder`. Whoever left the installer of Android and comes
+/// back does not load the same file twice, but it is checked again; anything
+/// else in the folder goes before a new download.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn kept_or_loaded(
+    folder: &Path,
+    name: &str,
+    genuine: impl Fn(&Path) -> bool,
+    load: impl FnOnce(&Path) -> Result<(), String>,
+) -> Result<PathBuf, String> {
+    let target = folder.join(name);
+    if target.is_file() && genuine(&target) {
+        return Ok(target);
+    }
+    let _ = std::fs::remove_dir_all(folder);
+    std::fs::create_dir_all(folder).map_err(download_failed)?;
+    load(&target)?;
+    Ok(target)
+}
+
 /// Downloads, verifies and installs. On Quit the caller ends the app.
+/// phone: where Android keeps the APK, a folder only for it.
 pub(crate) fn install(
     found: &Found,
+    phone: &Path,
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<Outcome, String> {
     let method = this_method();
@@ -707,8 +731,36 @@ pub(crate) fn install(
         }
         Method::AppImage(path) => install_appimage(&path, package, progress),
         Method::Bundle(bundle) => install_bundle(&bundle, package, progress),
+        Method::Apk => install_apk(phone, package, progress),
         Method::PageOnly => Ok(Outcome::Page),
     }
+}
+
+/// Asks for the permission before the download, so nobody loads 20 MB for
+/// nothing. The answer of the user to the installer never comes back here:
+/// after a yes Android ends this app and replaces it.
+#[cfg(target_os = "android")]
+fn install_apk(
+    folder: &Path,
+    package: &Package,
+    progress: &mut dyn FnMut(u64, u64),
+) -> Result<Outcome, String> {
+    if !crate::android::may_install().map_err(install_failed)? {
+        return Ok(Outcome::NotAllowed);
+    }
+    let file = kept_or_loaded(
+        folder,
+        &file_name(&package.url),
+        |file| check_genuine(package, file).is_ok(),
+        |file| fetch_verified(package, file, progress),
+    )?;
+    crate::android::open_installer(&file).map_err(install_failed)?;
+    Ok(Outcome::Asked)
+}
+
+#[cfg(not(target_os = "android"))]
+fn install_apk(_: &Path, _: &Package, _: &mut dyn FnMut(u64, u64)) -> Result<Outcome, String> {
+    Ok(Outcome::Page)
 }
 
 #[cfg(target_os = "linux")]
@@ -944,10 +996,30 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "asks GitHub"]
-    fn sees_whether_github_has_a_file() {
-        assert!(is_there(&apk("0.41.0")));
-        assert!(!is_there(&apk("0.41.999")));
+    fn a_loaded_apk_is_used_again_only_when_it_is_genuine() {
+        let folder = std::env::temp_dir().join(format!("caruspex-apk-{}", std::process::id()));
+        let old = folder.join("old.apk");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(&old, b"old").unwrap();
+        let genuine = |file: &Path| std::fs::read(file).is_ok_and(|text| text == b"new");
+        let load = |file: &Path| std::fs::write(file, b"new").map_err(|e| e.to_string());
+
+        let target = kept_or_loaded(&folder, "new.apk", genuine, load).unwrap();
+        assert_eq!(target, folder.join("new.apk"));
+        assert!(!old.exists(), "the version before is gone");
+
+        let never = |_: &Path| -> Result<(), String> { panic!("loaded twice") };
+        assert!(kept_or_loaded(&folder, "new.apk", genuine, never).is_ok());
+
+        std::fs::write(&target, b"changed").unwrap();
+        kept_or_loaded(&folder, "new.apk", genuine, load).unwrap();
+        assert!(genuine(&target));
+
+        std::fs::write(&target, b"changed").unwrap();
+        let broken = |_: &Path| Err(String::from("offline"));
+        assert!(kept_or_loaded(&folder, "new.apk", genuine, broken).is_err());
+        assert!(!target.exists());
+        let _ = std::fs::remove_dir_all(&folder);
     }
 
     #[test]
@@ -967,6 +1039,10 @@ mod tests {
         assert_eq!(
             platform_key("macos", "x86_64").as_deref(),
             Some("darwin-x86_64")
+        );
+        assert_eq!(
+            platform_key("android", "aarch64").as_deref(),
+            Some("android-aarch64")
         );
         assert_eq!(platform_key("freebsd", "x86_64"), None);
         assert_eq!(platform_key("windows", "x86"), None);
@@ -1156,6 +1232,10 @@ mod tests {
         assert_eq!(
             detect_method("macos", Path::new("/usr/local/bin/caruspex"), None),
             Method::PageOnly
+        );
+        assert_eq!(
+            detect_method("android", Path::new("/system/bin/app_process64"), None),
+            Method::Apk
         );
         let _ = std::fs::remove_dir_all(&dir);
     }

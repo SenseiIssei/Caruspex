@@ -30,7 +30,7 @@ stay true. The CI does most of it; this list is what remains for a person.
 ## After the tag
 
 1. Build and iOS of the tag are green, also **Android release** and **iOS TestFlight**.
-2. The release has the packages, `latest.json`, three `.sig` files, `SHA256SUMS`, both provenance bundles and
+2. The release has the packages, `latest.json`, `android.json`, four `.sig` files, `SHA256SUMS`, both provenance bundles and
    one SBOM per platform (five).
 3. One download checked like a user would do it ([SECURITY.md](../../SECURITY.md#checking-a-download)).
 4. An older installation finds the update and installs it.

@@ -2,10 +2,9 @@
 // whether it is there, what it is and what it has stored. Works with a plain
 // ELM327 on most cars from about 2008. Older VW and Audi go through the KKL
 // page instead.
-import { carValue } from "../state/carAccess";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
-import type { BrandFamily, Events, UdsEcuRow } from "../api";
+import type { BrandFamily, UdsEcuRow } from "../api";
 import { FaultCauses } from "../components/FaultCauses";
 import { Icon, type IconName } from "../components/Icon";
 import { confirm } from "../components/Modal";
@@ -15,18 +14,16 @@ import { TermStrip } from "../components/Term";
 import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { codeForHelp, faultHelp, faultText, type FaultHelp } from "../lib/faultHelp";
-import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
+import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { useStore } from "../lib/store";
 import { kklOnlyReads, noKklCable } from "../lib/platform";
-import { isActive, isOlderVag, scanBus, unitName, unitOf, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
+import { isActive, isOlderVag, unitName, unitOf, unitState } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
-import { findCar } from "../state/garage";
 import { cableNote, kkl, onlyReadsNote, useOverKkl } from "../state/kLine";
-import { addScan, scanNews, scanUnit } from "../state/scans";
-import { readAllStore } from "../state/readAll";
-import { session, useSession, useSettings } from "../state/session";
+import { useSession, useSettings } from "../state/session";
 import { AUTO_FAMILY, searchUnits } from "../state/unitSearch";
-import { shortDateTime } from "./garage/shared";
 import { KKL_CONNECTION, askClearEverywhere } from "./WorkshopShared";
+import { ecuRecord, setPageThere, unitKey } from "./ecu/recorded";
 import "./EcuPage.css";
 
 // Only over a KKL cable, and only once a unit was found.
@@ -99,14 +96,6 @@ function Fact({ label, value, words }: { label: string; value: string; words?: b
  *  units answer over TP 2.0 and not over UDS (issue 137). */
 export const speaksTp20 = (family: string | null, year: number): boolean => family === "VAG" && year >= 2004 && year <= 2012;
 
-type UnitTimes = Events["uds_unit_times"];
-
-/** A unit of the list: request and answer id (the BMW units share 6F1) and the
- *  bus, because at a Saab the same ids are another unit on each. */
-function unitKey(r: Pick<UdsEcuRow, "request" | "response" | "bus">): string {
-  return `${r.request}:${r.response}:${scanBus(r)}`;
-}
-
 /** The same number means something else in another unit. */
 const helpKey = (brand: string, unit: UdsEcuRow, code: string): string => `${brand}|${unit.kind}|${unit.response}|${code}`;
 
@@ -123,7 +112,6 @@ export default function EcuPage() {
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const vin = useSession((s) => s.vin);
   const year = useSession((s) => s.identity?.year ?? 0);
-  const carId = useSession((s) => s.carId || s.vin);
   const stnBuses = useSession((s) => s.stnBuses);
   const leftOut = useSession((s) => s.udsLeftOut);
 
@@ -133,25 +121,21 @@ export default function EcuPage() {
   // A list picked by hand stays when the brand becomes known.
   const picked = useRef(false);
   // The last search left something out: which button asks the rest.
-  const [left, setLeft] = useState<"" | "uds" | "known">("");
   const [brandFamily, setBrandFamily] = useState<string | null>(null);
-  const [running, setRunning] = useState(false);
-  // By unitKey(). Kept when a unit is read again, that does not measure anew.
-  const [allTimes, setAllTimes] = useState<Record<string, UnitTimes>>({});
-  const [progress, setProgress] = useState<{ value: number; total: number } | null>(null);
-  const [status, setStatus] = useState("");
-  // Why there is nothing to show after a scan; before the first one "".
-  const [emptyText, setEmptyText] = useState("");
-  // In the order they answered. A unit is its request and its answer id:
-  // the BMW units all share the request 6F1.
-  const [rows, setRows] = useState<UdsEcuRow[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
+  // What the searches showed, kept by ecu/recorded.ts from the start, also
+  // while this page was not loaded.
+  const { rows, selected, running, progress, status, emptyText, left, connections, allTimes } = useStore(ecuRecord, (r) => r);
+  const setSelected = (next: string | null | ((current: string | null) => string | null)) =>
+    ecuRecord.set((r) => ({ selected: typeof next === "function" ? next(r.selected) : next }));
   const [infos, setInfos] = useState<Record<string, FaultHelp>>({});
   // The lines of "clear everywhere" over a KKL cable; null without one.
   const [clearLog, setClearLog] = useState<string[] | null>(null);
   const asked = useRef(new Set<string>());
-  // The units of the scan that runs, for the garage.
-  const found = useRef(new Map<string, UdsEcuRow>());
+
+  useEffect(() => {
+    setPageThere(true);
+    return () => setPageThere(false);
+  }, []);
 
   useEffect(() => {
     void call("ecu_families").then(setFamilies, () => setFamilies([]));
@@ -222,13 +206,6 @@ export default function EcuPage() {
     setFamily((current) => (picked.current && current !== AUTO_FAMILY ? current : list));
   }, [brandFamily, options]);
 
-  // setConnected(false): whatever ran is over.
-  useEffect(() => {
-    if (connected) return;
-    setRunning(false);
-    setProgress(null);
-  }, [connected]);
-
   // What each fault is and can be, for this brand and in this unit.
   useEffect(() => {
     for (const r of rows) {
@@ -242,96 +219,22 @@ export default function EcuPage() {
     }
   }, [rows, brand]);
 
-  useNewConnection(() => {
-    setRows([]);
-    setAllTimes({});
-    setSelected(null);
-    setStatus("");
-    setEmptyText("");
-    setLeft("");
+  // Another car may be on the line: ecu/recorded.ts forgets what the searches
+  // showed, this page forgets its brand list.
+  const seenConnections = useRef(connections);
+  useEffect(() => {
+    if (seenConnections.current === connections) return;
+    seenConnections.current = connections;
     setBrandFamily(null);
     setFamily(AUTO_FAMILY);
     picked.current = false;
     setClearLog(null);
-  });
+  }, [connections]);
 
   useBackendEvent("clear_progress", ({ line }) => setClearLog((log) => (log === null ? null : [...log, line])));
 
-  useBackendEvent("uds_scan_started", ({ total, generic }) => {
-    setRunning(true);
-    setLeft("");
-    found.current.clear();
-    setRows([]);
-    setAllTimes({});
-    setSelected(null);
-    setEmptyText(tr("Suche läuft ..."));
-    setProgress({ value: 0, total });
-    setStatus(generic ? tr("Durchsucht %1 Adressen. Das dauert ein, zwei Minuten.", total) : tr("Fragt %1 bekannte Steuergeräte.", total));
-  });
-
-  useBackendEvent("uds_scan_progress", ({ name, index, total }) => {
-    setProgress({ value: index, total });
-    setStatus(tr("Frage %1 (%2 von %3)", name, index + 1, total));
-  });
-
-  useBackendEvent("uds_ecu_result", ({ row }) => {
-    found.current.set(unitKey(row), row);
-    setRows((list) => {
-      const at = list.findIndex((r) => unitKey(r) === unitKey(row));
-      if (at < 0) return [...list, row];
-      const next = list.slice();
-      next[at] = row;
-      return next;
-    });
-    // The first unit that answers is shown; later ones only join the list.
-    setSelected((current) => (current === null ? unitKey(row) : current));
-  });
-
-  useBackendEvent("uds_unit_times", (times) => setAllTimes((all) => ({ ...all, [unitKey(times)]: times })));
-
-  useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason, otherBus: rest, left: leftOutNow }) => {
-    setRunning(false);
-    setLeft(leftOutNow ?? "");
-    setProgress(null);
-    if (note) {
-      setStatus(note);
-      setEmptyText(note);
-      return;
-    }
-    let text = tr("%1 Steuergeräte gefunden, %2 davon mit Fehlern.", present, withFaults);
-    // A new car read by itself makes way for another page: nobody cancelled it.
-    const goesOn = cancelled && readAllStore.get().madeWay;
-    if (cancelled) text += ` ${goesOn ? tr("Geht von selbst weiter.") : tr("Abgebrochen.")}`;
-    if (present === 0) {
-      text = tr(
-        "Kein Steuergerät hat geantwortet. Manche Autos lassen über die Buchse nur das Motorsteuergerät antworten, dann hilft nur die Werkstatt.",
-      );
-      setEmptyText(text);
-    }
-    // "0 with faults" must not speak for a unit that kept its memory to itself.
-    const unread = unreadText(unreadUnits([...found.current.values()]));
-    if (unread) text += ` ${unread}`;
-    // The count alone would read as if every unit had been asked.
-    if (notAsked) text += ` ${tr("Nicht gefragte Steuergeräte: %1. %2", notAsked, reason ?? "")}`;
-    for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
-    if (!cancelled) {
-      const units = [...found.current.values()].map(scanUnit);
-      const news = scanNews(carValue("Scans", findCar(carId)) ?? [], units);
-      if (news) {
-        text += ` ${tr("Seit dem Suchlauf vom %1: %2 Fehlercodes neu, %3 weg. Der Vergleich steht in der Garage.", shortDateTime(news.when), news.added, news.gone)}`;
-      }
-      addScan(carId, units);
-    }
-    found.current.clear();
-    setStatus(rest ? `${text} ${rest}` : text);
-    if (!goesOn) toast(text, withFaults > 0 || unread || notAsked ? "warning" : "success");
-  });
-
-  useBackendEvent("uds_left_out_result", ({ request, name, present }) => {
-    // The line under the bar still says that it was not asked.
-    setStatus("");
-    if (present) setSelected(String(request));
-    else toast(tr("%1 hat nicht geantwortet.", name), "info");
+  useBackendEvent("uds_left_out_result", ({ name, present }) => {
+    if (!present) toast(tr("%1 hat nicht geantwortet.", name), "info");
   });
 
   useBackendEvent("uds_clear_result", ({ ok, message }) => {

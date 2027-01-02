@@ -97,6 +97,29 @@ pub(crate) fn installer() -> String {
         .unwrap_or_default()
 }
 
+// --- Updates -----------------------------------------------------------------------------
+
+#[derive(Deserialize)]
+struct Allowed {
+    allowed: bool,
+}
+
+/// Whether Android lets this app open its installer.
+pub(crate) fn may_install() -> Result<bool, String> {
+    call::<Allowed>("mayInstall", json!({})).map(|answer| answer.allowed)
+}
+
+/// The page of the Android settings with that one switch for this app.
+pub(crate) fn open_install_settings() -> Result<(), String> {
+    call::<Value>("openInstallSettings", json!({})).map(|_| ())
+}
+
+/// Hands an APK in the cache of the app to the installer of Android, which
+/// asks the user.
+pub(crate) fn open_installer(file: &std::path::Path) -> Result<(), String> {
+    call::<Value>("openInstaller", json!({ "path": file.to_string_lossy() })).map(|_| ())
+}
+
 // --- The screen ----------------------------------------------------------------------------
 
 /// While values are read the phone does not switch its screen off.

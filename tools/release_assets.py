@@ -1,6 +1,7 @@
 """Prepares the update files of a release in one folder (the release job).
 
     python tools/release_assets.py <version> <folder>
+    python tools/release_assets.py --android <version> <folder>
 
 The folder holds the packages of all three builds and, next to the update
 packages, their signatures (<file>.sig from `tauri signer sign`). The script
@@ -15,6 +16,11 @@ packages, their signatures (<file>.sig from `tauri signer sign`). The script
 3. copies the user-facing files to names without the version, so
    https://github.com/SenseiIssei/Caruspex/releases/latest/download/<name>
    always gives the newest one.
+
+With --android (the job that attaches the APK, a while later) the folder holds
+the APK and its signature, and only android.json is written: latest.json with
+the APK as its one package. The Android app reads that file and stays silent
+while it is missing.
 
 --key <base64> checks against another public key instead of both (for a local test with a
 throwaway key). Needs the Python package `cryptography`.
@@ -40,6 +46,8 @@ UPDATE_PACKAGES = {
     "linux-x86_64": "Caruspex-{version}-linux-x86_64.AppImage",
     "darwin-aarch64": "Caruspex-{version}-macos.app.tar.gz",
 }
+
+ANDROID_PACKAGES = {"android-aarch64": "Caruspex-{version}-android-arm64.apk"}
 
 # Versioned file -> stable name for releases/latest/download/<name>.
 STABLE_NAMES = {
@@ -117,20 +125,10 @@ def release_notes(version: str) -> str:
     return notes
 
 
-def main() -> int:
-    arguments = sys.argv[1:]
-    keys = embedded_public_keys()
-    if "--key" in arguments:
-        at = arguments.index("--key")
-        keys = {"--key": arguments[at + 1]}
-        del arguments[at : at + 2]
-    if len(arguments) != 2:
-        print(__doc__, file=sys.stderr)
-        return 2
-    version, folder = arguments
-
+def write_manifest(version: str, folder: str, file: str, packages: dict[str, str], keys: dict[str, str]) -> None:
+    """Checks the signature of every package and writes the manifest."""
     platforms = {}
-    for platform, pattern in UPDATE_PACKAGES.items():
+    for platform, pattern in packages.items():
         name = pattern.format(version=version)
         path = os.path.join(folder, name)
         if not os.path.isfile(path):
@@ -146,7 +144,7 @@ def main() -> int:
         comment = minisign_lines(signature)[2]
         if f"file:{name}" not in comment.split("\t") or f"-{version}-" not in name:
             fail(f"{name}: the signature names another file ({comment}), the app would refuse it")
-        platforms[platform] ={"url": DOWNLOAD.format(version=version, name=name), "signature": signature}
+        platforms[platform] = {"url": DOWNLOAD.format(version=version, name=name), "signature": signature}
         print(f"{platform}: {name} signature ok ({signer})")
 
     manifest = {
@@ -155,10 +153,31 @@ def main() -> int:
         "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "platforms": platforms,
     }
-    with open(os.path.join(folder, "latest.json"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(folder, file), "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    print("latest.json written")
+    print(f"{file} written")
+
+
+def main() -> int:
+    arguments = sys.argv[1:]
+    android = "--android" in arguments
+    if android:
+        arguments.remove("--android")
+    keys = embedded_public_keys()
+    if "--key" in arguments:
+        at = arguments.index("--key")
+        keys = {"--key": arguments[at + 1]}
+        del arguments[at : at + 2]
+    if len(arguments) != 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    version, folder = arguments
+
+    if android:
+        write_manifest(version, folder, "android.json", ANDROID_PACKAGES, keys)
+        return 0
+    write_manifest(version, folder, "latest.json", UPDATE_PACKAGES, keys)
 
     for pattern, stable in STABLE_NAMES.items():
         name = pattern.format(version=version)
