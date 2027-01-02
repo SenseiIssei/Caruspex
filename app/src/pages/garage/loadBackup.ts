@@ -7,16 +7,8 @@ import { toast } from "../../components/Toast";
 import { locale, t, tn } from "../../i18n";
 import { shownUnit, toShown } from "../../lib/units";
 import type { CarValueName } from "../../state/carAccess";
-import {
-  GarageImportChanged,
-  garageStore,
-  importGarageWithReport,
-  MAX_BOARDS,
-  previewGarageImport,
-  type GarageRecordChange,
-  type GarageRecordNotice,
-  type GarageRecordValue,
-} from "../../state/garage";
+import { garageStore, MAX_BOARDS } from "../../state/garage";
+import type { GarageRecordChange, GarageRecordNotice, GarageRecordValue } from "../../state/garageBackup";
 import { cancelText } from "./shared";
 
 const G = "caruspex::GaragePage";
@@ -121,6 +113,7 @@ function dialogText(intro: string, lines: string[], end?: string): ReactNode {
 export async function loadGarageBackup(text: string): Promise<void> {
   // Without the file nobody can say what the backup would replace.
   if (garageStore.get().locked) throw new Error(t(G, "Die gespeicherte Garage lässt sich gerade nicht öffnen"));
+  const { GarageImportChanged, importGarageWithReport, previewGarageImport } = await import("../../state/garageBackup");
   let preview = previewGarageImport(text);
   for (;;) {
     // One value of a wrong kind, and the garage could not be saved any more.

@@ -1,7 +1,7 @@
 // Presets and display helpers for the Garage Calibration tab.
 import type { CalibrationCurveConfig, CalibrationObservation, GarageCar } from "../../api";
 import { carValue } from "../../state/carAccess";
-import { upsertChainStage } from "../../state/chainEditing";
+import { setValueStandIn, upsertChainStage } from "../../state/chainEditing";
 import { cleanOwnValues } from "../../state/ownValues";
 
 export type CalibrationPresetId = "fuel" | "battery" | "temp_pressure" | "custom";
@@ -194,11 +194,11 @@ export function applyFuelCurveSetup(
     : ["own", header, req, config.x.name.trim()].join("|");
 
   const own = cleanOwnValues(carValue("OwnValues", car));
-  const standIns = [
-    ...own.standIns.filter((s) => s.pid !== 0x2f),
-    { pid: 0x2f, value: sourceRef, always: true },
-  ];
-  const withStandIn = { ...own, standIns };
+  // The source of the curve stands in for [012F]; a detected fuel source
+  // rests then, as behind every stand-in the owner sets.
+  const withStandIn = setValueStandIn(own, sourceRef, 0x2f, true, []);
+  const stages = withStandIn.chains["pid:012F"] ?? [];
+  withStandIn.chains["pid:012F"] = stages.map((s) => (s.owner === "fuel_detect" ? { ...s, enabled: false } : s));
   const nextOwn = upsertChainStage(withStandIn, "pid:012F", {
     id: `cal:${curveName}`,
     owner: "calibration",

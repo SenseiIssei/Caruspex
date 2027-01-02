@@ -893,8 +893,21 @@ proptest! {
             }
         }
         let clean = plain(&format!("car {vin}, {}", hex(vin.as_bytes())));
-        prop_assert_eq!(clean, "car <VIN>, <hex>");
+        // A VIN that starts like a command of the adapter goes with the
+        // command, see below.
+        prop_assert!(
+            ["car <VIN>, <hex>", "car <removed>, <hex>"].contains(&clean.as_str()),
+            "{clean}"
+        );
+        prop_assert!(!leaks(&clean, &vin), "{clean}");
     }
+}
+
+#[test]
+fn a_vin_that_starts_like_an_adapter_command_is_removed_too() {
+    let vin = "STPXJP0RRAR0J0000";
+    let clean = plain(&format!("car {vin}, {}", hex(vin.as_bytes())));
+    assert_eq!(clean, "car <removed>, <hex>");
 }
 
 proptest! {
