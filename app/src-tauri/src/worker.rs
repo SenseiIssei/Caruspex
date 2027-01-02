@@ -7,8 +7,6 @@
 // request always gets through before the next tick.
 use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
-#[cfg(test)]
-use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
