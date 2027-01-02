@@ -3666,3 +3666,32 @@ fn only_different_values_make_a_reference_unclear() {
     let list = [named("Oil ", "a", "B", 0), named("oil", "b", "A", 1)];
     assert_eq!(ambiguities("val{Oil}", &list)[0].reference, "val{Oil}");
 }
+
+#[test]
+fn custom_values_read_time_since_app_started_with_and_without_state() {
+    let _lang = language(Language::English);
+    let _ = caruspex_record::custom_pids::equation::app_seconds();
+    std::thread::sleep(std::time::Duration::from_millis(30));
+
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n        Clock,CK,220101,TIME(),0,1000000,s,7E4\n        Derived Clock,DK,,val{Clock}+TIME()*0,0,1000000,s,\n        Standalone Clock,SC,220101,TIME()+A*0,0,1000000,s,\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220101", &["7EC0462010164"]);
+    let mut state = EquationState::new();
+    let before = caruspex_record::custom_pids::equation::app_seconds();
+    let without = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    let with =
+        CustomPidReader::new(&mut car.elm).read_all_with_state(&pids, None, Some(&mut state));
+    let after = caruspex_record::custom_pids::equation::app_seconds();
+    for readings in [without, with] {
+        for reading in readings {
+            assert!(reading.ok, "{}", reading.error);
+            let value = reading.value.value;
+            assert!(
+                value >= before && value <= after,
+                "TIME() gave {value}, app clock was between {before} and {after}"
+            );
+        }
+    }
+}

@@ -9,6 +9,13 @@ use std::time::Instant;
 
 use caruspex_i18n::l;
 
+/// Monotonic seconds since the program started. The app initializes this
+/// shared clock at startup.
+pub fn app_seconds() -> f64 {
+    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    START.get_or_init(Instant::now).elapsed().as_secs_f64()
+}
+
 fn is_space(b: u8) -> bool {
     matches!(b, b' ' | b'\t' | b'\r' | b'\n')
 }
@@ -2412,6 +2419,7 @@ struct Evaluator<'a> {
     state: Option<&'a mut EquationState>,
     pid_key: i32,
     now_secs: f64,
+    simulation_time: bool,
     /// The named tables of the car, for `INTERP(expr:'name')`.
     tables: &'a BTreeMap<String, PreparedTable>,
     pack: PackEvalContext,
@@ -3035,8 +3043,13 @@ impl Evaluator<'_> {
             Op::Int => return Ok(self.number(node.args[0])?.trunc()),
             Op::Round => return Ok(self.number(node.args[0])?.round()),
             Op::Time => {
-                return if self.now_secs.is_finite() {
-                    Ok(self.now_secs)
+                let time = if self.simulation_time {
+                    self.now_secs
+                } else {
+                    app_seconds()
+                };
+                return if time.is_finite() {
+                    Ok(time)
                 } else {
                     Err(not_finite())
                 };
@@ -4781,7 +4794,7 @@ impl TorqueEquation {
         tables: &LookupTables,
         pack: PackEvalContext,
     ) -> Result<EquationValue, EquationFault> {
-        self.evaluate_with_tables_and_pack(
+        self.evaluate_with_clock(
             &[],
             values,
             state,
@@ -4789,6 +4802,7 @@ impl TorqueEquation {
             now_secs,
             &tables.tables,
             pack,
+            true,
         )
     }
 
@@ -4823,6 +4837,21 @@ impl TorqueEquation {
         tables: &BTreeMap<String, PreparedTable>,
         pack: PackEvalContext,
     ) -> Result<EquationValue, EquationFault> {
+        self.evaluate_with_clock(data, values, state, pid_key, now_secs, tables, pack, false)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn evaluate_with_clock(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        pid_key: i32,
+        now_secs: f64,
+        tables: &BTreeMap<String, PreparedTable>,
+        pack: PackEvalContext,
+        simulation_time: bool,
+    ) -> Result<EquationValue, EquationFault> {
         let Some(program) = &self.program else {
             return Err(EquationFault::Invalid(self.error.clone()));
         };
@@ -4833,6 +4862,7 @@ impl TorqueEquation {
             state,
             pid_key,
             now_secs,
+            simulation_time,
             tables,
             pack,
             in_feedback: false,
@@ -6463,14 +6493,18 @@ mod general_math_and_time_tests {
     }
 
     #[test]
-    fn time_returns_now_secs_in_app_and_pack_equations() {
+    fn time_returns_app_time_or_pack_simulation_time() {
         let eq = TorqueEquation::new("TIME() * 2");
         assert!(eq.error().is_empty(), "{:?}", eq.error());
         assert!(eq.uses_time());
-        assert_eq!(
-            eq.value(&[], &NoValues, None, 0, 12.5).unwrap().number(),
-            Some(25.0)
-        );
+        let before = app_seconds();
+        let actual = eq
+            .value(&[], &NoValues, None, 0, 12.5)
+            .unwrap()
+            .number()
+            .unwrap();
+        let after = app_seconds();
+        assert!(actual >= before * 2.0 && actual <= after * 2.0);
         let pack_eq = TorqueEquation::new_for_pack("TIME() + 1");
         assert!(pack_eq.error().is_empty(), "{:?}", pack_eq.error());
         assert!(pack_eq.uses_time());
