@@ -3014,9 +3014,7 @@ mod formula_runtime_tests {
                 "downstream": { "formula": "val{in_math} + val{in_if} + val{in_steps}" }
             }
         }"#;
-        let parsed = parse_pack(json);
-        assert!(parsed.problems.is_empty(), "{:?}", parsed.problems);
-        let pack = Arc::new(parsed.pack.expect("pack"));
+        let pack = Arc::new(parse_pack(json).expect("pack"));
         let mut rt = PackRuntime::new(pack, 42, 0.0);
 
         let gt0 = rt.ground_truth(0.0);
@@ -3039,15 +3037,8 @@ mod formula_runtime_tests {
                 "sneaky": { "formula": "val{in_math#math.1}" }
             }
         }"#;
-        let bad = parse_pack(bad_ref);
-        assert!(bad.pack.is_none());
-        assert!(
-            bad.problems
-                .iter()
-                .any(|p| p.message.contains("unknown signal")),
-            "{:?}",
-            bad.problems
-        );
+        let err = parse_pack(bad_ref).unwrap_err();
+        assert!(err.contains("unknown signal"), "{err}");
 
         // A loop through a nested formula is rejected by the loader.
         let loop_json = r#"{
@@ -3059,13 +3050,8 @@ mod formula_runtime_tests {
                 "b": { "formula": "val{a} + 1" }
             }
         }"#;
-        let looped = parse_pack(loop_json);
-        assert!(looped.pack.is_none());
-        assert!(
-            looped.problems.iter().any(|p| p.message.contains("cycle")),
-            "{:?}",
-            looped.problems
-        );
+        let err = parse_pack(loop_json).unwrap_err();
+        assert!(err.contains("cycle"), "{err}");
     }
 
     #[test]
@@ -3094,9 +3080,7 @@ mod formula_runtime_tests {
                 }
             }
         }"#;
-        let parsed = parse_pack(json);
-        assert!(parsed.problems.is_empty(), "{:?}", parsed.problems);
-        let pack = Arc::new(parsed.pack.expect("pack"));
+        let pack = Arc::new(parse_pack(json).expect("pack"));
         let mut rt = PackRuntime::new(Arc::clone(&pack), 42, 0.0);
 
         // Steps t = 0, 1, 2: driving = 0, rate = 1. Untaken `then` branch must
