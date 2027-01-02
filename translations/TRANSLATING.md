@@ -53,6 +53,33 @@ interface catalogs in `app/src/i18n/generated/` from both places. With
 `I18N_STRICT=1` (set in the CI) a missing interface translation fails the
 build.
 
+## The later languages
+
+The first 20 languages are complete, and the CI keeps them so. Every other
+language is one folder with a `language.json`:
+
+```json
+{"variant": "Swedish", "native": "Svenska", "rightToLeft": false}
+```
+
+`variant` is its name in the Rust code, the folder is its code (`sv`, `pt-PT`,
+`sr-Latn`). Nothing else has to be registered: the core, the settings and the
+command line find it there. A text may be missing and then shows in English,
+so a new button never waits for fifty translations.
+
+All its texts are in three files that only `tools/language.py` writes:
+`ui_all.json`, `core_all.json` and `new.json`.
+
+- `py -I tools/language.py todo sv 250 > todo.json` gives the next 250 texts
+  without a translation, each once, with the English and the German text.
+- Answer with a JSON object from the same keys to the translations, then
+  `py -I tools/language.py put sv answers.json`. It refuses a text that lost a
+  placeholder or a line break, names it and stores the rest.
+- `py -I tools/language.py check` says how much is there. The CI runs it.
+
+A plural text is a list with the forms the language has, in the order zero,
+one, two, few, many, other.
+
 ## File format
 
 A translation of `source/core_x2.json` goes to `<code>/core_x2.json`, of

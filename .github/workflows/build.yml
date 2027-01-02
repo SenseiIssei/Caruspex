@@ -131,6 +131,9 @@ jobs:
       - name: Translations are complete
         run: python tools/i18n_rust.py --strict
 
+      - name: The later languages keep their placeholders
+        run: python tools/language.py check
+
       - name: README language bar is current
         run: python tools/readme_languages.py --check
 
