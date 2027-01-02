@@ -857,7 +857,7 @@ mod tests {
 
     #[test]
     fn the_other_languages_really_need_other_letters() {
-        for info in languages() {
+        for info in languages().iter().filter(|i| i.complete) {
             // Traditional Chinese has no files, it is made from the simplified.
             if PDF_LANGUAGES.contains(&info.id) || info.id == Language::TraditionalChinese {
                 continue;

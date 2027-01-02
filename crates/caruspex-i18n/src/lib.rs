@@ -12,30 +12,9 @@ mod units;
 
 pub use units::{Measured, Units, convert, in_units, set_units, units, with_units};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-#[repr(u8)]
-pub enum Language {
-    German,
-    English,
-    Spanish,
-    French,
-    Portuguese,
-    Italian,
-    Dutch,
-    Polish,
-    Czech,
-    Russian,
-    Ukrainian,
-    Turkish,
-    Arabic,
-    Chinese,
-    TraditionalChinese,
-    Japanese,
-    Korean,
-    Hindi,
-    Indonesian,
-    Hebrew,
-}
+// The enum `Language` and its `TABLE`: the languages listed in build.rs, then
+// every other folder of `translations/` that has a `language.json`.
+include!(concat!(env!("OUT_DIR"), "/languages.rs"));
 
 #[derive(Clone, Copy, Debug)]
 pub struct LanguageInfo {
@@ -45,130 +24,10 @@ pub struct LanguageInfo {
     /// As the language calls itself.
     pub native_name: &'static str,
     pub right_to_left: bool,
+    /// Every text has to be translated before it reaches main. In the other
+    /// languages a text may be missing and then shows in English.
+    pub complete: bool,
 }
-
-const TABLE: [LanguageInfo; 20] = [
-    LanguageInfo {
-        id: Language::German,
-        code: "de",
-        native_name: "Deutsch",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::English,
-        code: "en",
-        native_name: "English",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Spanish,
-        code: "es",
-        native_name: "Español",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::French,
-        code: "fr",
-        native_name: "Français",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Portuguese,
-        code: "pt",
-        native_name: "Português",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Italian,
-        code: "it",
-        native_name: "Italiano",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Dutch,
-        code: "nl",
-        native_name: "Nederlands",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Polish,
-        code: "pl",
-        native_name: "Polski",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Czech,
-        code: "cs",
-        native_name: "Čeština",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Russian,
-        code: "ru",
-        native_name: "Русский",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Ukrainian,
-        code: "uk",
-        native_name: "Українська",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Turkish,
-        code: "tr",
-        native_name: "Türkçe",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Arabic,
-        code: "ar",
-        native_name: "العربية",
-        right_to_left: true,
-    },
-    LanguageInfo {
-        id: Language::Chinese,
-        code: "zh",
-        native_name: "简体中文",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::TraditionalChinese,
-        code: "zh-Hant",
-        native_name: "繁體中文",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Japanese,
-        code: "ja",
-        native_name: "日本語",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Korean,
-        code: "ko",
-        native_name: "한국어",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Hindi,
-        code: "hi",
-        native_name: "हिन्दी",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Indonesian,
-        code: "id",
-        native_name: "Bahasa Indonesia",
-        right_to_left: false,
-    },
-    LanguageInfo {
-        id: Language::Hebrew,
-        code: "he",
-        native_name: "עברית",
-        right_to_left: true,
-    },
-];
 
 /// All languages, in the order the settings list them.
 pub fn languages() -> &'static [LanguageInfo] {
@@ -183,11 +42,24 @@ pub fn language_info(language: Language) -> &'static LanguageInfo {
 /// Chinese is traditional in Taiwan, Hong Kong and Macau, unless the code
 /// names the script.
 pub fn language_from_code(code: &str) -> Language {
-    let code = code.to_ascii_lowercase();
+    let code = code.to_ascii_lowercase().replace('_', "-");
+    // With a script or region of its own: "pt-PT", "sr-Latn-RS".
+    if let Some(info) = TABLE.iter().find(|i| {
+        i.code.contains('-')
+            && code
+                .strip_prefix(&i.code.to_ascii_lowercase())
+                .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_alphanumeric()))
+    }) {
+        return info.id;
+    }
     let mut parts = code.split(|c: char| !c.is_ascii_alphanumeric());
     let short = match parts.next().unwrap_or("") {
         // Android and older systems still call Hebrew "iw".
         "iw" => "he",
+        // Norwegian as such, and Filipino by its older code.
+        "no" | "nn" => "nb",
+        "tl" => "fil",
+        "sr" => "sr-Cyrl",
         "zh" => match parts.find(|p| matches!(*p, "hans" | "hant" | "tw" | "hk" | "mo")) {
             None | Some("hans") => "zh",
             Some(_) => return Language::TraditionalChinese,
@@ -408,7 +280,7 @@ mod tests {
         assert_eq!(language_from_code("pt-BR"), Language::Portuguese);
         assert_eq!(language_from_code("fr_FR"), Language::French);
         assert_eq!(language_from_code("xx"), Language::English);
-        assert_eq!(languages().len(), 20);
+        assert_eq!(languages().iter().filter(|i| i.complete).count(), 20);
         assert!(language_info(Language::Arabic).right_to_left);
         assert!(language_info(Language::Hebrew).right_to_left);
         assert_eq!(language_from_code("he-IL"), Language::Hebrew);
@@ -446,7 +318,11 @@ mod tests {
             let texts = catalog(info.id).unwrap();
             assert_eq!(texts.ends.len(), TEXTS, "{}", info.code);
             let translated = (0..TEXTS).filter(|&n| texts.get(n) != Some("")).count();
-            assert!(translated > 3000, "{}: {translated}", info.code);
+            assert!(
+                translated > 3000 || !info.complete,
+                "{}: {translated}",
+                info.code
+            );
         }
         assert!(catalog(Language::German).is_none());
         let text = Text::new("Zündkerzen", "Spark plugs");

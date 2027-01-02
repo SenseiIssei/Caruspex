@@ -20,7 +20,7 @@ function shown(language: string, agent: string, object: object = {}, filled = fa
 }
 
 it("says it in every language of the app", () => {
-  const all = LANGUAGES.filter((l) => l.code !== "auto").map((l) => shown(l.code, "Linux; Android 8.0.0")!);
+  const all = LANGUAGES.filter((l) => l.code !== "auto" && !l.extra).map((l) => shown(l.code, "Linux; Android 8.0.0")!);
   expect(all.every((t) => t.includes("WebView"))).toBe(true);
   expect(new Set(all).size).toBe(all.length);
   expect(shown("zh-TW", "Android")).toContain("較新");
