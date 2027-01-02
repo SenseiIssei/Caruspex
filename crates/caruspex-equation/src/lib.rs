@@ -2964,11 +2964,9 @@ impl Evaluator<'_> {
                     )
                 };
                 match self.eval(node.args[0]) {
-                    Ok(v) => match v.number() {
-                        Some(n) if n.is_finite() => Ok(EquationValue::Number(n)),
-                        _ => Err(missing()),
-                    },
-                    Err(_) => Err(missing()),
+                    Ok(EquationValue::Number(n)) if n.is_finite() => Ok(EquationValue::Number(n)),
+                    Ok(text @ EquationValue::Text { .. }) => Ok(text),
+                    Ok(EquationValue::Number(_)) | Err(_) => Err(missing()),
                 }
             }
             Op::Text => Ok(EquationValue::text(node.text.clone())),
@@ -4906,7 +4904,7 @@ impl TorqueEquation {
 
     /// A copy of this equation in which every `val{target}` outside the first
     /// argument of FEEDBACK is replaced by `replacement`, wrapped so that it
-    /// gives what a stored pack signal gives (a finite number or nothing).
+    /// gives what a stored pack signal gives (a finite number, a text, or nothing).
     /// Draw call indices are kept. `None` when either equation did not parse
     /// or the result would be deeper than the parser allows.
     pub fn inline_pack_signal(&self, target: &str, replacement: &Self) -> Option<Self> {

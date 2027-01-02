@@ -489,6 +489,8 @@ Formula signals advance once per fixed simulation step (`"step_s"`, default `0.1
 
 Pack signals may attach ordered chain stages under `"then"` (or `"stages"`), using the same `ChainStage` model as Garage override chains: each stage receives the previous value as `INPUT()` and may write a formula directly (`{"formula": "...", "helpers": [...], "factor": 1, "offset": 0, "enabled": true}`) or use the legacy modifier keys (`curve`, `steps`, `noise`, `slosh`, `clamp`, `quantize`, `modulo`, plus top-level `clamp` and `quantize`), which load as formula stages. For any formula signal or chain with stateful or random stages, the chain-end value is stored once per simulation step so `val{...}`, `FEEDBACK(val{...}:start)`, events, replies, and logs all observe the same value.
 
+A pack formula or pack chain end keeps a text result, like Garage override chains: a `LABEL` or quoted `LOOKUP` result keeps its text and the number it carries, and a text without a number stays a text. Other pack formulas read that text with `val{...}` and `FEEDBACK`. A reply with `"encode": "ascii"` sends the text itself. Numeric replies and other numeric consumers use the carried number; a text without a number gives them no value.
+
 The following functions are available only in vehicle pack formulas (they are rejected in own values):
 
 | Written | Result |

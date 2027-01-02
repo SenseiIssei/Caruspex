@@ -105,6 +105,10 @@ pub struct PackRuntime {
     formula_state: caruspex_equation::EquationState,
     formula_values: Vec<Option<f64>>,
     formula_prev_values: Vec<Option<f64>>,
+    /// Text of a formula or chain end, with the number it carries. The numeric
+    /// vectors above keep only that number for numeric consumers.
+    formula_texts: Vec<Option<caruspex_equation::EquationValue>>,
+    formula_prev_texts: Vec<Option<caruspex_equation::EquationValue>>,
     formula_changed: Vec<bool>,
     last_step: Option<i64>,
     /// Set when a simulation step starts, so readers during that step see
@@ -415,6 +419,8 @@ impl PackRuntime {
             formula_state: caruspex_equation::EquationState::new(),
             formula_values: vec![None; n_steps],
             formula_prev_values: vec![None; n_steps],
+            formula_texts: vec![None; n_steps],
+            formula_prev_texts: vec![None; n_steps],
             formula_changed: vec![true; n_steps],
             last_step: None,
             chain_sample_step: None,
@@ -457,6 +463,7 @@ impl PackRuntime {
             formula_values: FormulaValues {
                 index: &self.formula_index,
                 values: &self.formula_values,
+                texts: &self.formula_texts,
                 sampling: Some(super::signal::ChainSampling {
                     pack_id: &self.pack.id,
                     step_s: self.pack.step_s,
@@ -483,6 +490,22 @@ impl PackRuntime {
         match reply {
             Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
             Reply::NoData | Reply::None | Reply::Lines(_) => None,
+            Reply::Signal {
+                prefix,
+                signal,
+                encode: Encode::Ascii,
+            } => {
+                let mut out = prefix.clone();
+                match self.signal_value(signal, t)? {
+                    caruspex_equation::EquationValue::Text { text, .. } => {
+                        out.extend(text.into_bytes())
+                    }
+                    caruspex_equation::EquationValue::Number(n) => {
+                        out.extend(encode_value(n, Encode::Ascii))
+                    }
+                }
+                Some(out)
+            }
             Reply::Signal {
                 prefix,
                 signal,
@@ -545,6 +568,7 @@ impl PackRuntime {
             let formula_values = FormulaValues {
                 index: &self.formula_index,
                 values: &self.formula_values,
+                texts: &self.formula_texts,
                 sampling: Some(super::signal::ChainSampling {
                     pack_id: &self.pack.id,
                     step_s: self.pack.step_s,
@@ -556,33 +580,51 @@ impl PackRuntime {
             let schedule = self.schedule.as_ref();
             let service = self.service.as_ref();
             rt.on_frame(cfg, frame_id, data, at_ms, |reply, t| {
-                let eval = |name: &str| {
-                    let ctx = SignalCtx {
-                        t,
-                        request_count,
-                        seed,
-                        engine_start,
-                        overrides,
-                        formula_values,
-                        curves: &pack.curves,
-                        signals: &pack.signals,
-                        signal_sequences,
-                        schedule,
-                        units: &pack.units,
-                        diag_clear,
-                        j1939: Some(&dm_snap),
-                        service,
-                        condition: pack.condition,
-                    };
-                    eval_named(name, &ctx, 0)
+                let ctx = SignalCtx {
+                    t,
+                    request_count,
+                    seed,
+                    engine_start,
+                    overrides,
+                    formula_values,
+                    curves: &pack.curves,
+                    signals: &pack.signals,
+                    signal_sequences,
+                    schedule,
+                    units: &pack.units,
+                    diag_clear,
+                    j1939: Some(&dm_snap),
+                    service,
+                    condition: pack.condition,
+                };
+                let eval = |name: &str| eval_named(name, &ctx, 0);
+                let eval_ascii = |name: &str| -> Option<Vec<u8>> {
+                    match super::signal::eval_named_value(name, &ctx, 0)? {
+                        caruspex_equation::EquationValue::Text { text, .. } => {
+                            Some(text.into_bytes())
+                        }
+                        caruspex_equation::EquationValue::Number(n) => {
+                            Some(encode_value(n, Encode::Ascii))
+                        }
+                    }
                 };
                 fn render_j1939_with(
                     reply: &Reply,
                     eval: &impl Fn(&str) -> f64,
+                    eval_ascii: &impl Fn(&str) -> Option<Vec<u8>>,
                 ) -> Option<Vec<u8>> {
                     match reply {
                         Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
                         Reply::NoData | Reply::None | Reply::Lines(_) => None,
+                        Reply::Signal {
+                            prefix,
+                            signal,
+                            encode: Encode::Ascii,
+                        } => {
+                            let mut out = prefix.clone();
+                            out.extend(eval_ascii(signal)?);
+                            Some(out)
+                        }
                         Reply::Signal {
                             prefix,
                             signal,
@@ -634,7 +676,7 @@ impl PackRuntime {
                         }),
                     }
                 }
-                render_j1939_with(reply, &eval)
+                render_j1939_with(reply, &eval, &eval_ascii)
             })
         };
         self.j1939 = Some(rt);
@@ -776,6 +818,12 @@ impl PackRuntime {
     /// Value of a folded formula signal for the last evaluated step, as if it
     /// had been stored then. `None` when it had no value, or before step 0.
     fn folded_value(&self, name: &str) -> Option<f64> {
+        self.folded_carried_value(name)
+            .and_then(|v| v.number())
+            .filter(|n| n.is_finite())
+    }
+
+    fn folded_carried_value(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
         let folded = self.folded_formulas.get(name)?;
         let step = self.last_step?;
         let step_t = step as f64 * self.pack.step_s;
@@ -800,10 +848,17 @@ impl PackRuntime {
                 },
             )
             .ok()
-            .and_then(|v| v.number())
-            .filter(|n| n.is_finite());
+            .and_then(super::signal::pack_value);
         self.note_cost_warnings(name);
         value
+    }
+
+    /// The number or text of a signal. A text keeps the number it carries.
+    pub fn signal_value(&self, name: &str, t: f64) -> Option<caruspex_equation::EquationValue> {
+        if self.folded_formulas.contains_key(name) && !self.overrides.contains_key(name) {
+            return self.folded_carried_value(name);
+        }
+        super::signal::eval_named_value(name, &self.ctx(t), 0)
     }
 
     pub fn signal(&self, name: &str, t: f64) -> f64 {
@@ -1224,6 +1279,7 @@ impl PackRuntime {
     fn eval_formula_step(&mut self, step: i64, step_t: f64) {
         self.chain_sample_step = Some(step);
         std::mem::swap(&mut self.formula_prev_values, &mut self.formula_values);
+        std::mem::swap(&mut self.formula_prev_texts, &mut self.formula_texts);
         let prev_t = ((step - 1).max(0) as f64) * self.pack.step_s;
         let no_overrides = self.overrides.is_empty();
         for idx in 0..self.formula_steps.len() {
@@ -1239,20 +1295,24 @@ impl PackRuntime {
                 });
                 if !taken {
                     self.formula_values[idx] = None;
-                    self.formula_changed[idx] = prev_val.is_some();
+                    self.formula_texts[idx] = None;
+                    self.formula_changed[idx] =
+                        prev_val.is_some() || self.formula_prev_texts[idx].is_some();
                     continue;
                 }
             }
+            let prev_text = self.formula_prev_texts[idx].clone();
+            let prev_present = prev_val.is_some() || prev_text.is_some();
             let can_skip = no_overrides
                 && match &self.formula_steps[idx].skip {
                     SkipKind::Always => false,
                     SkipKind::Pure { deps } => {
                         step >= 2 && !deps.iter().any(|&d| self.formula_changed[d])
                     }
-                    SkipKind::KeepRun => step >= 1 && prev_val.is_some(),
+                    SkipKind::KeepRun => step >= 1 && prev_present,
                     SkipKind::KeepUntilSignals { conds } => {
                         step >= 2
-                            && prev_val.is_some()
+                            && prev_present
                             && conds.iter().all(|&c| {
                                 self.formula_prev_values[c] == Some(0.0)
                                     && self.formula_values[c] == Some(0.0)
@@ -1260,13 +1320,16 @@ impl PackRuntime {
                     }
                     SkipKind::FeedbackSignal { src } => {
                         step >= 2
-                            && self.formula_prev_values[*src].is_some()
+                            && (self.formula_prev_values[*src].is_some()
+                                || self.formula_prev_texts[*src].is_some())
                             && prev_val.map(f64::to_bits)
                                 == self.formula_prev_values[*src].map(f64::to_bits)
+                            && prev_text == self.formula_prev_texts[*src]
                     }
                 };
             if can_skip {
                 self.formula_values[idx] = prev_val;
+                self.formula_texts[idx] = prev_text;
                 self.formula_changed[idx] = false;
                 continue;
             }
@@ -1274,7 +1337,7 @@ impl PackRuntime {
             let pid_key = self.formula_steps[idx].pid_key;
             let seed = self.formula_steps[idx].seed;
             let counter = step.max(0) as u64;
-            let mut val = if let Some(eq) = &self.formula_steps[idx].eq {
+            let mut result = if let Some(eq) = &self.formula_steps[idx].eq {
                 let adapter = PackEquationValues {
                     runtime: self,
                     cur_t: step_t,
@@ -1292,12 +1355,11 @@ impl PackRuntime {
                         counter,
                     },
                 );
-                res.ok().and_then(|v| v.number()).filter(|n| n.is_finite())
+                res.ok().and_then(super::signal::pack_value)
             } else if let Some(base_sig) = &self.formula_steps[idx].base_signal {
                 let ctx = self.ctx(step_t);
                 let name = &self.formula_steps[idx].name;
-                let v = eval_signal_at(base_sig, name, name, 0, &ctx, 0);
-                v.is_finite().then_some(v)
+                super::signal::eval_signal_value_at(base_sig, name, name, 0, &ctx, 0)
             } else {
                 None
             };
@@ -1308,7 +1370,10 @@ impl PackRuntime {
                     prev_t,
                     has_prev: step > 0,
                 };
-                let mut carried = caruspex_equation::ChainValue::from_number(val);
+                let mut carried = match result.take() {
+                    Some(v) => caruspex_equation::ChainValue::Value(v),
+                    None => caruspex_equation::ChainValue::Missing,
+                };
                 for stage in &self.formula_steps[idx].stages {
                     if !stage.spec.enabled {
                         continue;
@@ -1328,13 +1393,21 @@ impl PackRuntime {
                         },
                     );
                 }
-                val = carried.number();
+                result = carried.input().and_then(super::signal::pack_value);
             }
+            let val = result
+                .as_ref()
+                .and_then(caruspex_equation::EquationValue::number)
+                .filter(|n| n.is_finite());
+            let text =
+                result.filter(|v| matches!(v, caruspex_equation::EquationValue::Text { .. }));
             let formula_name = self.formula_steps[idx].name.clone();
             self.note_cost_warnings(&formula_name);
             self.formula_state = state;
             self.formula_values[idx] = val;
-            self.formula_changed[idx] = val.map(f64::to_bits) != prev_val.map(f64::to_bits);
+            self.formula_changed[idx] =
+                val.map(f64::to_bits) != prev_val.map(f64::to_bits) || text != prev_text;
+            self.formula_texts[idx] = text;
         }
     }
 
@@ -1477,6 +1550,7 @@ impl PackRuntime {
                     formula_values: FormulaValues {
                         index: &this.formula_index,
                         values: &this.formula_values,
+                        texts: &this.formula_texts,
                         sampling: Some(super::signal::ChainSampling {
                             pack_id: &this.pack.id,
                             step_s: this.pack.step_s,
@@ -1499,6 +1573,40 @@ impl PackRuntime {
             }
         };
         match reply {
+            Reply::Signal {
+                prefix,
+                signal,
+                encode: Encode::Ascii,
+            } => {
+                if !self.pack.signals.contains_key(signal) {
+                    return None;
+                }
+                let carried = if let Some(ov) = extra {
+                    if let Some(&v) = ov.get(signal) {
+                        super::signal::pack_value(caruspex_equation::EquationValue::Number(v))
+                    } else {
+                        let mut merged = self.overrides.clone();
+                        for (k, &v) in ov {
+                            merged.insert(k.clone(), v);
+                        }
+                        let mut ctx = self.ctx(t);
+                        ctx.overrides = &merged;
+                        super::signal::eval_named_value(signal, &ctx, 0)
+                    }
+                } else {
+                    self.signal_value(signal, t)
+                };
+                let mut out = prefix.clone();
+                match carried? {
+                    caruspex_equation::EquationValue::Text { text, .. } => {
+                        out.extend(text.into_bytes())
+                    }
+                    caruspex_equation::EquationValue::Number(n) => {
+                        out.extend(encode_value(n, Encode::Ascii))
+                    }
+                }
+                Some(Rendered::Payload(out))
+            }
             Reply::Bytes(b) | Reply::Negative(b) => Some(Rendered::Payload(b.clone())),
             Reply::NoData | Reply::None => None,
             Reply::Lines(lines) => {
@@ -2513,6 +2621,14 @@ mod chance_per_request_tests {
     }
 }
 
+fn carried_value(
+    number: Option<f64>,
+    text: &Option<caruspex_equation::EquationValue>,
+) -> Option<caruspex_equation::EquationValue> {
+    text.clone()
+        .or_else(|| number.map(caruspex_equation::EquationValue::Number))
+}
+
 struct PackEquationValues<'a> {
     runtime: &'a PackRuntime,
     cur_t: f64,
@@ -2542,25 +2658,19 @@ impl caruspex_equation::EquationValues for PackEquationValues<'_> {
                     self.cur_t,
                     sig,
                 ) {
-                    let value = eval_named(name, &ctx, 0);
-                    return value
-                        .is_finite()
-                        .then_some(caruspex_equation::EquationValue::Number(value));
+                    return super::signal::eval_named_value(name, &ctx, 0);
                 }
             }
-            return self.runtime.formula_values[idx].map(caruspex_equation::EquationValue::Number);
+            return carried_value(
+                self.runtime.formula_values[idx],
+                &self.runtime.formula_texts[idx],
+            );
         }
         if self.runtime.folded_formulas.contains_key(name) {
-            return self
-                .runtime
-                .folded_value(name)
-                .map(caruspex_equation::EquationValue::Number);
+            return self.runtime.folded_carried_value(name);
         }
         if self.runtime.pack.signals.contains_key(name) {
-            let v = eval_named(name, &self.runtime.ctx(self.cur_t), 0);
-            return v
-                .is_finite()
-                .then_some(caruspex_equation::EquationValue::Number(v));
+            return super::signal::eval_named_value(name, &self.runtime.ctx(self.cur_t), 0);
         }
         None
     }
@@ -2575,14 +2685,13 @@ impl caruspex_equation::EquationValues for PackEquationValues<'_> {
                 .then_some(caruspex_equation::EquationValue::Number(v));
         }
         if let Some(&idx) = self.runtime.formula_index.get(name) {
-            return self.runtime.formula_prev_values[idx]
-                .map(caruspex_equation::EquationValue::Number);
+            return carried_value(
+                self.runtime.formula_prev_values[idx],
+                &self.runtime.formula_prev_texts[idx],
+            );
         }
         if self.runtime.pack.signals.contains_key(name) {
-            let v = eval_named(name, &self.runtime.ctx(self.prev_t), 0);
-            return v
-                .is_finite()
-                .then_some(caruspex_equation::EquationValue::Number(v));
+            return super::signal::eval_named_value(name, &self.runtime.ctx(self.prev_t), 0);
         }
         None
     }
@@ -3583,6 +3692,116 @@ mod formula_runtime_tests {
             "{}",
             gt_after["avg_driving"]
         );
+    }
+
+    #[test]
+    fn pack_chain_ends_carry_text_and_its_number_to_every_reader() {
+        use caruspex_equation::EquationValue;
+        let json = r#"{
+            "format": 1,
+            "id": "text-chain-end-pack",
+            "protocol": "6",
+            "step_s": 1.0,
+            "signals": {
+                "status": {
+                    "formula": "1",
+                    "then": [{ "formula": "if TIME() lt 2 then LABEL(2:'closed') else LABEL(2:'open')" }]
+                },
+                "plain": {
+                    "formula": "'ready'",
+                    "then": [{ "formula": "INPUT()" }]
+                },
+                "lookup": {
+                    "formula": "1",
+                    "then": [{ "formula": "LOOKUP(INPUT()::1='warm')" }]
+                },
+                "direct": {
+                    "const": 3,
+                    "then": [{ "formula": "LABEL(INPUT():'direct')" }]
+                },
+                "copied": { "formula": "val{status}" },
+                "single": { "formula": "'single'" },
+                "reader": { "formula": "CONCAT(val{single}:'!')" },
+                "length": { "formula": "LEN(val{plain})" },
+                "previous": { "formula": "FEEDBACK(val{status}:'start')" },
+                "kept": { "formula": "KEEP(val{plain}:'run')" },
+                "invalid": {
+                    "formula": "'text'",
+                    "then": [{ "formula": "INPUT() + 1" }]
+                },
+                "number": { "formula": "4" }
+            },
+            "units": []
+        }"#;
+        let text = |s: &str, number: Option<f64>, from_label: bool| {
+            Some(EquationValue::Text {
+                text: s.to_string(),
+                number,
+                from_label,
+            })
+        };
+        let pack = Arc::new(parse_pack(json).expect("text pack"));
+        for fold in [true, false] {
+            let mut rt = PackRuntime::new_with_folding(pack.clone(), 7, 0.0);
+            assert_eq!(
+                rt.signal_value("direct", 50.0),
+                text("direct", Some(3.0), true)
+            );
+            rt.advance_time(0.0);
+            assert_eq!(
+                rt.signal_value("status", 0.0),
+                text("closed", Some(2.0), true)
+            );
+            assert_eq!(rt.signal("status", 0.0), 2.0);
+            assert_eq!(rt.signal_value("plain", 0.0), text("ready", None, false));
+            assert!(rt.signal("plain", 0.0).is_nan());
+            assert_eq!(
+                rt.signal_value("lookup", 0.0),
+                text("warm", Some(1.0), false)
+            );
+            assert_eq!(rt.signal("length", 0.0), 5.0);
+            assert_eq!(rt.signal_value("reader", 0.0), text("single!", None, false));
+            assert_eq!(rt.signal_value("single", 0.0), text("single", None, false));
+            assert_eq!(rt.signal_value("previous", 0.0), text("start", None, false));
+            assert_eq!(rt.signal_value("invalid", 0.0), None);
+
+            for t in 1..=4 {
+                let t = f64::from(t);
+                rt.advance_time(t);
+                let now = if t < 2.0 { "closed" } else { "open" };
+                let before = if t < 3.0 { "closed" } else { "open" };
+                assert_eq!(rt.signal_value("copied", t), text(now, Some(2.0), true));
+                assert_eq!(
+                    rt.signal_value("previous", t),
+                    text(before, Some(2.0), true)
+                );
+                assert_eq!(rt.signal_value("kept", t), text("ready", None, false));
+            }
+
+            let ascii = |name: &str| Reply::Signal {
+                prefix: vec![0x41],
+                signal: name.to_string(),
+                encode: Encode::Ascii,
+            };
+            match rt.render_reply(&ascii("plain"), "plain", 4.0) {
+                Some(Rendered::Payload(bytes)) => assert_eq!(bytes, b"\x41ready"),
+                other => panic!("unexpected reply: {:?}", other),
+            }
+            match rt.render_j1939_reply(&ascii("plain"), 4.0) {
+                Some(bytes) => assert_eq!(bytes, b"\x41ready"),
+                None => panic!("no J1939 reply"),
+            }
+            match rt.render_reply(&ascii("number"), "number", 4.0) {
+                Some(Rendered::Payload(bytes)) => assert_eq!(bytes, b"\x414"),
+                other => panic!("unexpected reply: {:?}", other),
+            }
+            assert!(rt.render_reply(&ascii("invalid"), "invalid", 4.0).is_none());
+            rt.set_signal_override("plain".to_string(), 8.0);
+            assert_eq!(
+                rt.signal_value("plain", 4.0),
+                Some(EquationValue::Number(8.0))
+            );
+        }
     }
 
     #[test]

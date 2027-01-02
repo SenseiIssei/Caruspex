@@ -28,6 +28,8 @@ pub(super) struct ChainSampling<'a> {
 pub(super) struct FormulaValues<'a> {
     pub index: &'a HashMap<String, usize>,
     pub values: &'a [Option<f64>],
+    /// Texts kept beside the numeric values of the same slots.
+    pub texts: &'a [Option<caruspex_equation::EquationValue>],
     pub sampling: Option<ChainSampling<'a>>,
 }
 
@@ -39,12 +41,29 @@ impl<'a> FormulaValues<'a> {
         Self {
             index: &EMPTY,
             values: &[],
+            texts: &[],
             sampling: None,
         }
     }
 
     pub(super) fn get(&self, name: &str) -> Option<Option<f64>> {
         self.index.get(name).map(|&i| self.values[i])
+    }
+
+    pub(super) fn text(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
+        self.index
+            .get(name)
+            .and_then(|&i| self.texts.get(i))
+            .and_then(|v| v.clone())
+    }
+
+    pub(super) fn value(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
+        self.text(name).or_else(|| {
+            self.get(name)
+                .flatten()
+                .filter(|v| v.is_finite())
+                .map(caruspex_equation::EquationValue::Number)
+        })
     }
 }
 
@@ -703,58 +722,157 @@ pub(super) fn eval_signal_at(
             }
         }
         Signal::Formula(_) => ctx.formula_values.get(slot).flatten().unwrap_or(f64::NAN),
-        Signal::Chain { base, stages, .. } => {
-            // 642-J8: stored chains (formula base or stateful/random stages)
-            // already hold their chain-end value in formula_values.
-            if let Some(stored) = ctx.formula_values.get(slot)
-                && !chain_reads_at_other_time(ctx.formula_values.sampling, ctx.t, signal)
-            {
-                return stored.unwrap_or(f64::NAN);
-            }
-            let base_val = eval_signal_at(base, name, slot, position, ctx, depth);
-            let mut current = caruspex_equation::ChainValue::from_number(
-                base_val.is_finite().then_some(base_val),
-            );
-            let values = SignalCtxValues {
-                ctx,
-                depth: depth + 1,
-            };
-            for (i, stage) in stages.iter().enumerate() {
-                if !stage.spec.enabled {
-                    continue;
-                }
-                let draw = direct_stage_draw(stage, slot, i, ctx);
-                let formula = caruspex_equation::chains::CompiledStageFormula {
-                    equation: stage.equation.clone(),
-                    state_key: 0,
-                };
-                let helpers: Vec<(String, caruspex_equation::chains::CompiledStageFormula)> = stage
-                    .helpers
-                    .iter()
-                    .map(|(n, eq)| {
-                        (
-                            n.clone(),
-                            caruspex_equation::chains::CompiledStageFormula {
-                                equation: eq.clone(),
-                                state_key: 0,
-                            },
-                        )
-                    })
-                    .collect();
-                current = caruspex_equation::chains::eval_pack_formula_stage(
-                    &stage.spec,
-                    &formula,
-                    &helpers,
-                    current.input(),
-                    &values,
-                    None,
-                    ctx.t,
-                    ctx.curves,
-                    draw,
-                );
-            }
-            current.number().unwrap_or(f64::NAN)
+        Signal::Chain { .. } => eval_chain_value(signal, name, slot, position, ctx, depth)
+            .number()
+            .unwrap_or(f64::NAN),
+    }
+}
+
+/// A pack signal keeps a finite number or a text with whatever number the text
+/// carries. A number that is not finite is no value.
+pub(super) fn pack_value(
+    value: caruspex_equation::EquationValue,
+) -> Option<caruspex_equation::EquationValue> {
+    match value {
+        caruspex_equation::EquationValue::Number(n) => n
+            .is_finite()
+            .then_some(caruspex_equation::EquationValue::Number(n)),
+        text @ caruspex_equation::EquationValue::Text { .. } => Some(text),
+    }
+}
+
+fn carried_stored(ctx: &SignalCtx, slot: &str) -> caruspex_equation::ChainValue {
+    match ctx.formula_values.value(slot) {
+        Some(v) => caruspex_equation::ChainValue::Value(v),
+        None => caruspex_equation::ChainValue::Missing,
+    }
+}
+
+fn eval_chain_value(
+    signal: &Signal,
+    name: &str,
+    slot: &str,
+    position: usize,
+    ctx: &SignalCtx,
+    depth: usize,
+) -> caruspex_equation::ChainValue {
+    let Signal::Chain { base, stages, .. } = signal else {
+        return caruspex_equation::ChainValue::Missing;
+    };
+    // 642-J8: stored chains (formula base or stateful/random stages)
+    // already hold their chain-end value in formula_values.
+    if ctx.formula_values.get(slot).is_some()
+        && !chain_reads_at_other_time(ctx.formula_values.sampling, ctx.t, signal)
+    {
+        return carried_stored(ctx, slot);
+    }
+    let mut current = match eval_signal_value_at(base, name, slot, position, ctx, depth) {
+        Some(v) => caruspex_equation::ChainValue::Value(v),
+        None => caruspex_equation::ChainValue::Missing,
+    };
+    let values = SignalCtxValues {
+        ctx,
+        depth: depth + 1,
+    };
+    for (i, stage) in stages.iter().enumerate() {
+        if !stage.spec.enabled {
+            continue;
         }
+        let draw = direct_stage_draw(stage, slot, i, ctx);
+        let formula = caruspex_equation::chains::CompiledStageFormula {
+            equation: stage.equation.clone(),
+            state_key: 0,
+        };
+        let helpers: Vec<(String, caruspex_equation::chains::CompiledStageFormula)> = stage
+            .helpers
+            .iter()
+            .map(|(n, eq)| {
+                (
+                    n.clone(),
+                    caruspex_equation::chains::CompiledStageFormula {
+                        equation: eq.clone(),
+                        state_key: 0,
+                    },
+                )
+            })
+            .collect();
+        current = caruspex_equation::chains::eval_pack_formula_stage(
+            &stage.spec,
+            &formula,
+            &helpers,
+            current.input(),
+            &values,
+            None,
+            ctx.t,
+            ctx.curves,
+            draw,
+        );
+    }
+    current
+}
+
+pub(super) fn eval_named_value(
+    name: &str,
+    ctx: &SignalCtx,
+    depth: usize,
+) -> Option<caruspex_equation::EquationValue> {
+    if depth >= MAX_SIGNAL_DEPTH {
+        return None;
+    }
+    let signal = ctx.signals.get(name)?;
+    if let Some(&v) = ctx.overrides.get(name) {
+        return pack_value(caruspex_equation::EquationValue::Number(v));
+    }
+    eval_signal_value_at(signal, name, name, 0, ctx, depth + 1)
+}
+
+/// Like ~eval_signal_at~, but keeps a text result with its carried number.
+pub(super) fn eval_signal_value_at(
+    signal: &Signal,
+    name: &str,
+    slot: &str,
+    position: usize,
+    ctx: &SignalCtx,
+    depth: usize,
+) -> Option<caruspex_equation::EquationValue> {
+    match signal {
+        Signal::Formula(_) => ctx.formula_values.value(slot),
+        Signal::Chain { .. } => eval_chain_value(signal, name, slot, position, ctx, depth)
+            .input()
+            .and_then(pack_value),
+        Signal::Hold { signal, seconds } => {
+            let held = if *seconds <= 0.0 { 1.0 } else { *seconds };
+            let held_t = (ctx.t / held).floor() * held;
+            let held_ctx = SignalCtx { t: held_t, ..*ctx };
+            eval_named_value(signal, &held_ctx, depth)
+        }
+        Signal::If {
+            signal: condition,
+            op,
+            value,
+            then,
+            otherwise,
+        } => {
+            let lhs = eval_named(condition, ctx, depth);
+            if !lhs.is_finite() {
+                return None;
+            }
+            let (branch, seg) = if eval_cmp(lhs, *op, *value) {
+                (then, "if.then")
+            } else {
+                (otherwise, "if.else")
+            };
+            match branch.as_ref() {
+                SignalOrName::Name(n) => eval_named_value(n, ctx, depth),
+                SignalOrName::Signal(inner) => {
+                    let child = nested_slot_name(slot, seg);
+                    eval_signal_value_at(inner, name, &child, position + 1, ctx, depth)
+                }
+            }
+        }
+        _ => pack_value(caruspex_equation::EquationValue::Number(eval_signal_at(
+            signal, name, slot, position, ctx, depth,
+        ))),
     }
 }
 
@@ -832,9 +950,7 @@ impl caruspex_equation::EquationValues for SignalCtxValues<'_> {
         None
     }
     fn named(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
-        let v = eval_named(name, self.ctx, self.depth);
-        v.is_finite()
-            .then_some(caruspex_equation::EquationValue::Number(v))
+        eval_named_value(name, self.ctx, self.depth)
     }
     fn by_pid(&self, _pid: &str) -> Option<caruspex_equation::EquationValue> {
         None
