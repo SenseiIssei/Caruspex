@@ -867,12 +867,14 @@ def security_txt(now: datetime.datetime) -> str:
 
 
 def app_language_count() -> int:
-    """Languages of the app: German and English in the code, the others in
-    translations/: a folder each, or a table such as zh-Hant.txt, from which the
-    build makes traditional Chinese. The site has fewer, so its own count says
-    nothing."""
+    """Languages with every text of the app: German and English in the code, the
+    others in translations/: a folder each, or a table such as zh-Hant.txt, from
+    which the build makes traditional Chinese. The site has fewer, so its own
+    count says nothing. A folder with a language.json is a later language whose
+    missing texts show in English, and does not count."""
     folder = os.path.join(ROOT, "translations")
     return 2 + sum(name != "source" and (name.endswith(".txt") or os.path.isdir(os.path.join(folder, name)))
+                   and not os.path.exists(os.path.join(folder, name, "language.json"))
                    for name in os.listdir(folder))
 
 

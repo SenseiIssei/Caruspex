@@ -179,5 +179,5 @@
   .dash-gauge .gauge { max-width: 100%; }
   .dash-gauge .gauge svg { max-width: 100%; height: auto; }
   /* A long word for "report" takes a second line instead of the next button. */
-  .dash-hero-buttons .btn { white-space: normal; padding-inline: 10px; line-height: 1.25; hyphens: auto; }
+  .dash-hero-buttons .btn { white-space: normal; padding-inline: 10px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
 }
