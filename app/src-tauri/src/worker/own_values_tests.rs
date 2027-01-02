@@ -3657,3 +3657,501 @@ fn demo_car_pages_switch_between_missing_fuel_answers() {
         run.step(None, None);
     }
 }
+
+/// A CAN car that answers scripted fuel-rate inputs one PID at a time. A
+/// group request gets NO DATA, so the worker asks each PID on its own.
+#[derive(Default)]
+struct RateAnswers {
+    active: bool,
+    headers: bool,
+    /// Data bytes of each PID, or None for NO DATA.
+    answers: std::collections::BTreeMap<u8, Option<Vec<u8>>>,
+    asked: std::collections::BTreeSet<u8>,
+}
+
+struct RateCar {
+    inner: DemoTransport,
+    state: Arc<std::sync::Mutex<RateAnswers>>,
+    reply: Vec<u8>,
+}
+
+const RATE_PIDS: [u8; 7] = [0x5E, 0x10, 0x44, 0x0B, 0x0F, 0x0C, 0x9D];
+
+fn rate_data(pid: u8) -> Vec<u8> {
+    match pid {
+        0x5E => vec![0x00, 0x50],
+        0x10 => vec![0x0F, 0xA0],
+        0x44 => vec![0x40, 0x00],
+        0x0B => vec![0x64],
+        0x0F => vec![0x3C],
+        0x0C => vec![0x1F, 0x40],
+        0x9D => vec![0x00, 0x64, 0x00, 0x32],
+        0x2F => vec![0xA4],
+        _ => panic!("no scripted answer for {pid:02X}"),
+    }
+}
+
+impl caruspex_link::Transport for RateCar {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let command = String::from_utf8_lossy(data)
+            .trim()
+            .replace(' ', "")
+            .to_ascii_uppercase();
+        let mut s = self.state.lock().unwrap();
+        match command.as_str() {
+            "ATH1" => s.headers = true,
+            "ATH0" => s.headers = false,
+            "ATZ" | "ATD" | "ATWS" => s.headers = false,
+            _ => {}
+        }
+        if !s.active
+            || command.len() < 4
+            || !command.starts_with("01")
+            || !command.bytes().all(|b| b.is_ascii_hexdigit())
+        {
+            return caruspex_link::Transport::write(&mut self.inner, data);
+        }
+        // An odd last digit asks for a number of answers.
+        let request = if command.len() % 2 == 1 {
+            &command[..command.len() - 1]
+        } else {
+            command.as_str()
+        };
+        let pids: Vec<u8> = (2..request.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&request[i..i + 2], 16).unwrap())
+            .collect();
+        if !pids.iter().any(|p| s.answers.contains_key(p)) {
+            return caruspex_link::Transport::write(&mut self.inner, data);
+        }
+        let line = if pids.len() == 1 {
+            let pid = pids[0];
+            s.asked.insert(pid);
+            match &s.answers[&pid] {
+                None => "NO DATA".to_string(),
+                Some(bytes) => {
+                    let body = bytes
+                        .iter()
+                        .map(|b| format!(" {b:02X}"))
+                        .collect::<String>();
+                    if s.headers {
+                        format!("7E8 {:02X} 41 {pid:02X}{body}", 2 + bytes.len())
+                    } else {
+                        format!("41 {pid:02X}{body}")
+                    }
+                }
+            }
+        } else {
+            "NO DATA".to_string()
+        };
+        self.reply = format!("{line}\r\r>").into_bytes();
+        true
+    }
+
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        if !self.reply.is_empty() {
+            return std::mem::take(&mut self.reply);
+        }
+        caruspex_link::Transport::read(&mut self.inner, timeout_ms)
+    }
+
+    fn flush_input(&mut self) {
+        self.reply.clear();
+        caruspex_link::Transport::flush_input(&mut self.inner);
+    }
+
+    fn name(&self) -> String {
+        "fuel rate answers".into()
+    }
+}
+
+struct RateRun {
+    w: Worker,
+    state: Arc<std::sync::Mutex<RateAnswers>>,
+    plan: Vec<i32>,
+}
+
+impl RateRun {
+    fn new() -> Self {
+        let mut answers = std::collections::BTreeMap::new();
+        for pid in RATE_PIDS.into_iter().chain([0x2F]) {
+            answers.insert(pid, Some(rate_data(pid)));
+        }
+        let state = Arc::new(std::sync::Mutex::new(RateAnswers {
+            answers,
+            ..RateAnswers::default()
+        }));
+        let sink = Arc::new(Collect::default());
+        let mut w = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+        w.apply_settings(AppSettings::default());
+        w.handle(Job::OpenTransport {
+            transport: Box::new(RateCar {
+                inner: DemoTransport::new(DemoOptions {
+                    latency_scale: 0.0,
+                    engine_start_seconds: 0.0,
+                    ..DemoOptions::default()
+                }),
+                state: state.clone(),
+                reply: Vec::new(),
+            }),
+            protocol_order: "6".into(),
+        });
+        // The coolant keeps answering when every scripted input is missing.
+        w.supported = RATE_PIDS
+            .into_iter()
+            .map(i32::from)
+            .chain([0x05, 0x2F])
+            .collect();
+        w.handle(Job::SetOwnValues(OwnValues {
+            car: "car-rate-answers".into(),
+            tank_litres: Some(255.0),
+            displacement_litres: Some(2.0),
+            ..OwnValues::default()
+        }));
+        state.lock().unwrap().active = true;
+        let mut run = Self {
+            w,
+            state,
+            plan: Vec::new(),
+        };
+        let all: Vec<i32> = RATE_PIDS.into_iter().map(i32::from).chain([0x2F]).collect();
+        run.show(&all);
+        run
+    }
+
+    fn show(&mut self, pids: &[i32]) {
+        self.plan = pids.to_vec();
+        let mut page = pids.to_vec();
+        page.push(0x05);
+        self.w.handle(Job::StartLive(page));
+    }
+
+    fn poll(&mut self) {
+        self.state.lock().unwrap().asked.clear();
+        for _ in 0..12 {
+            self.w.poll_tick();
+            let s = self.state.lock().unwrap();
+            if self.plan.iter().all(|&p| s.asked.contains(&(p as u8))) {
+                return;
+            }
+        }
+        panic!(
+            "the car was not asked for all of {:?}: {:?}",
+            self.plan,
+            self.state.lock().unwrap().asked
+        );
+    }
+
+    fn set(&self, pid: u8, answer: Option<Vec<u8>>) {
+        self.state.lock().unwrap().answers.insert(pid, answer);
+    }
+
+    fn cached(&self, pid: u8) -> Option<f64> {
+        self.w.fuel_totals.cached_input(i32::from(pid))
+    }
+
+    fn value(&self, derived: caruspex_record::BuiltInDerived) -> Option<f64> {
+        self.w.eval_built_in_derived(derived)
+    }
+}
+
+#[test]
+fn failed_fuel_rate_answers_forget_only_that_input() {
+    use caruspex_record::BuiltInDerived;
+    for integrator_on in [true, false] {
+        let mut run = RateRun::new();
+        for pid in RATE_PIDS {
+            run.poll();
+            for other in RATE_PIDS {
+                assert!(
+                    run.cached(other).is_some(),
+                    "input {other:02X} was not cached"
+                );
+            }
+            assert_eq!(run.value(BuiltInDerived::FuelRate), Some(4.0));
+            let mut own = run.w.own.clone();
+            own.integrator_on = integrator_on;
+            run.w.handle(Job::SetOwnValues(own));
+
+            run.set(pid, None);
+            run.poll();
+            assert_eq!(
+                run.cached(pid),
+                None,
+                "input {pid:02X}, integrator on: {integrator_on}"
+            );
+            if pid == 0x5E {
+                assert_eq!(run.value(BuiltInDerived::FuelRate), None);
+            }
+            run.set(pid, Some(rate_data(pid)));
+            let mut own = run.w.own.clone();
+            own.integrator_on = true;
+            run.w.handle(Job::SetOwnValues(own));
+        }
+    }
+}
+
+#[test]
+fn fuel_rate_inputs_that_leave_the_plan_are_forgotten() {
+    use caruspex_record::BuiltInDerived;
+    let mut run = RateRun::new();
+    let all = run.plan.clone();
+    for pid in RATE_PIDS {
+        run.poll();
+        assert!(run.cached(pid).is_some(), "input {pid:02X}");
+        let rest: Vec<i32> = all
+            .iter()
+            .copied()
+            .filter(|&p| p != i32::from(pid))
+            .collect();
+        run.show(&rest);
+        assert_eq!(run.cached(pid), None, "input {pid:02X} left the plan");
+        for other in RATE_PIDS.into_iter().filter(|&p| p != pid) {
+            assert!(
+                run.cached(other).is_some(),
+                "input {other:02X} stayed in the plan without {pid:02X}"
+            );
+        }
+        if pid == 0x5E {
+            assert_eq!(run.value(BuiltInDerived::FuelRate), None);
+        }
+        run.show(&all);
+        assert_eq!(
+            run.cached(pid),
+            None,
+            "input {pid:02X} is back in the plan before a new reading"
+        );
+        run.set(pid, None);
+        run.poll();
+        assert_eq!(run.cached(pid), None);
+        run.set(pid, Some(rate_data(pid)));
+        run.poll();
+        assert!(run.cached(pid).is_some(), "input {pid:02X} was read again");
+    }
+}
+
+#[test]
+fn failed_fuel_levels_are_forgotten_while_the_integrator_is_off() {
+    use caruspex_record::BuiltInDerived;
+    for ford in [false, true] {
+        let mut run = FuelRun::new(ford);
+        run.step(Some(0xA4), Some(0xA4));
+        let mut own = run.w.own.clone();
+        own.integrator_on = false;
+        run.w.handle(Job::SetOwnValues(own));
+        // The calculated value is still shown after switching off.
+        assert_eq!(run.remaining(), Some(164.0), "Ford: {ford}");
+        let (_, readings, _) = run.w.ask_custom(&[BuiltInDerived::FuelRemaining.key()]);
+        assert!(readings[0].ok, "{readings:?}");
+
+        run.step(None, Some(0xA4));
+        run.step(None, Some(0xA4));
+        run.step(None, None);
+        let (_, readings, _) = run.w.ask_custom(&[
+            BuiltInDerived::FuelRemaining.key(),
+            BuiltInDerived::DistanceToEmpty.key(),
+        ]);
+        assert!(readings.iter().all(|r| !r.ok), "{readings:?}");
+
+        // Switching on again does not bring the forgotten level back.
+        let mut own = run.w.own.clone();
+        own.integrator_on = true;
+        run.w.handle(Job::SetOwnValues(own));
+        assert_eq!(run.remaining(), None);
+        run.step(Some(0x80), Some(0x80));
+    }
+}
+
+#[derive(Default)]
+struct TruckAnswers {
+    frames: Option<Vec<String>>,
+    heard: usize,
+}
+
+/// A truck on an ELM327 adapter. Once the test sets frames, monitoring the
+/// bus gives those J1939 frames.
+struct TruckBus {
+    inner: DemoTransport,
+    state: Arc<std::sync::Mutex<TruckAnswers>>,
+    reply: Vec<u8>,
+    monitoring: bool,
+}
+
+impl caruspex_link::Transport for TruckBus {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let command = String::from_utf8_lossy(data).trim().to_ascii_uppercase();
+        let mut s = self.state.lock().unwrap();
+        if let Some(frames) = s.frames.clone()
+            && command == "ATMA"
+        {
+            s.heard += 1;
+            self.monitoring = true;
+            self.reply = frames
+                .iter()
+                .map(|f| format!("{f}\r"))
+                .collect::<String>()
+                .into_bytes();
+            return true;
+        }
+        if self.monitoring && command.is_empty() {
+            self.monitoring = false;
+            self.reply = b"STOPPED\r\r>".to_vec();
+            return true;
+        }
+        caruspex_link::Transport::write(&mut self.inner, data)
+    }
+
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        if !self.reply.is_empty() {
+            return std::mem::take(&mut self.reply);
+        }
+        if self.monitoring {
+            std::thread::sleep(std::time::Duration::from_millis(timeout_ms.max(1)));
+            return Vec::new();
+        }
+        caruspex_link::Transport::read(&mut self.inner, timeout_ms)
+    }
+
+    fn flush_input(&mut self) {
+        self.reply.clear();
+        caruspex_link::Transport::flush_input(&mut self.inner);
+    }
+
+    fn name(&self) -> String {
+        "truck fuel answers".into()
+    }
+}
+
+/// J1939 PGN 65266 (fuel economy): fuel rate spn{183} and average economy
+/// spn{185}; and PGN 65276 with the fuel level spn{96}.
+fn truck_frames(rate: &str, economy: &str, level: &str) -> Vec<String> {
+    vec![
+        format!("18FEF200 {rate} 00 08 {economy} FF FF"),
+        format!("18FEFC00 FF {level} FF FF FF FF FF FF"),
+    ]
+}
+
+struct TruckRun {
+    w: Worker,
+    state: Arc<std::sync::Mutex<TruckAnswers>>,
+}
+
+impl TruckRun {
+    fn new() -> Self {
+        let state = Arc::new(std::sync::Mutex::new(TruckAnswers::default()));
+        let sink = Arc::new(Collect::default());
+        let mut w = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+        w.apply_settings(AppSettings::default());
+        w.handle(Job::SetTruck(Some(0)));
+        w.try_connect(
+            Box::new(TruckBus {
+                inner: DemoTransport::new(DemoOptions {
+                    clock: Some(caruspex_demo::DemoClock::new(600.0).source()),
+                    latency_scale: 0.0,
+                    vehicle: caruspex_demo::DemoVehicle::Truck,
+                    ..DemoOptions::default()
+                }),
+                state: state.clone(),
+                reply: Vec::new(),
+                monitoring: false,
+            }),
+            "",
+        )
+        .expect("the truck answers");
+        assert!(w.truck_connected());
+        w.handle(Job::SetOwnValues(OwnValues {
+            car: "truck-fuel-answers".into(),
+            tank_litres: Some(100.0),
+            ..OwnValues::default()
+        }));
+        w.fuel_totals.forget_inputs();
+        w.handle(Job::StartLive(vec![0x2F]));
+        let mut run = Self { w, state };
+        run.send("64 00", "00 08", "C8");
+        run
+    }
+
+    fn send(&mut self, rate: &str, economy: &str, level: &str) {
+        let before = {
+            let mut s = self.state.lock().unwrap();
+            s.frames = Some(truck_frames(rate, economy, level));
+            s.heard
+        };
+        self.w.poll_tick();
+        assert!(
+            self.state.lock().unwrap().heard > before,
+            "the truck bus was not heard"
+        );
+    }
+
+    fn cached(&self, spn: u32) -> Option<f64> {
+        self.w
+            .fuel_totals
+            .cached_input(caruspex_protocols::j1939::params::J1939_KEY_BASE + spn as i32)
+    }
+
+    fn economy(&self) -> f64 {
+        self.w
+            .eval_built_in_derived(caruspex_record::BuiltInDerived::FuelEconomy)
+            .unwrap_or(f64::NAN)
+    }
+}
+
+#[test]
+fn truck_error_frames_forget_the_fuel_values_it_sent() {
+    let mut run = TruckRun::new();
+    assert_eq!(run.cached(183), Some(5.0));
+    assert_eq!(run.cached(185), Some(4.0));
+    assert_eq!(run.economy(), 4.0);
+    let level = run.w.fuel_totals.cached_input(0x2F);
+    assert!(level.is_some_and(|v| (v - 80.0).abs() < 1e-6), "{level:?}");
+
+    // The truck broadcasts fuel rate and economy: a page that asks for
+    // something else does not forget them.
+    run.w.handle(Job::StartLive(vec![0x2F, 0x05]));
+    run.w.handle(Job::StartLive(Vec::new()));
+    assert_eq!(run.cached(183), Some(5.0));
+    assert_eq!(run.cached(185), Some(4.0));
+    assert_eq!(run.w.fuel_totals.cached_input(0x2F), None);
+    run.w.handle(Job::StartLive(vec![0x2F]));
+
+    run.send("00 FE", "00 08", "C8");
+    assert_eq!(run.cached(183), None);
+    assert_eq!(run.cached(185), Some(4.0));
+    assert_eq!(
+        run.w
+            .eval_built_in_derived(caruspex_record::BuiltInDerived::FuelRate),
+        None
+    );
+
+    run.send("C8 00", "00 FE", "C8");
+    assert_eq!(run.cached(183), Some(10.0));
+    assert_eq!(run.cached(185), None);
+
+    // Disconnected, nothing of the truck is kept.
+    run.w.handle(Job::Close);
+    assert_eq!(run.cached(183), None);
+    assert_eq!(run.cached(185), None);
+    assert_eq!(run.w.fuel_totals.cached_input(0x2F), None);
+}
+
+#[test]
+fn truck_error_frames_forget_the_fuel_values_while_the_integrator_is_off() {
+    let mut run = TruckRun::new();
+    assert_eq!(run.cached(183), Some(5.0));
+    assert_eq!(run.cached(185), Some(4.0));
+    let mut own = run.w.own.clone();
+    own.integrator_on = false;
+    run.w.handle(Job::SetOwnValues(own));
+    assert_eq!(run.economy(), 4.0);
+
+    run.send("00 FE", "00 FE", "C8");
+    assert_eq!(run.cached(183), None);
+    assert_eq!(run.cached(185), None);
+    assert_ne!(run.economy(), 4.0);
+    assert_eq!(
+        run.w
+            .eval_built_in_derived(caruspex_record::BuiltInDerived::FuelRate),
+        None
+    );
+}

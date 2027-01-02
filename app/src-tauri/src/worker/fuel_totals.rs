@@ -321,6 +321,18 @@ impl FuelTotalsStore {
         self.fresh(self.inputs.truck_km_per_l, TRUCK_ECONOMY_SECS)
     }
 
+    /// The last reading of one input that is kept.
+    #[cfg(test)]
+    pub(super) fn cached_input(&self, pid: i32) -> Option<f64> {
+        if pid == 0x2F {
+            self.inputs.level_pct.map(|(v, _)| v)
+        } else if pid == J1939_KEY_BASE + 185 {
+            self.inputs.truck_km_per_l.map(|(v, _)| v)
+        } else {
+            self.inputs.rate.get(&pid).map(|(v, _)| *v)
+        }
+    }
+
     /// What the fuel rate is worked out from. A reading that is older than
     /// the longest gap does not count: an engine speed of 0 from before the
     /// start must not turn the fuel off for the whole drive.
@@ -569,9 +581,8 @@ impl Worker {
     /// Gap events of failed readings in one tick. Called for every tick of
     /// the live loop.
     pub(super) fn note_fuel_economy_gaps(&mut self, rows: &[LiveRow], asked_missing: &[i32]) {
-        if !self.own.integrator_on {
-            return;
-        }
+        // Also while the integrator is off: calculated values worked out
+        // before it was switched off are still shown.
         for row in rows {
             if !Self::row_failed(row) {
                 continue;
@@ -609,7 +620,7 @@ impl Worker {
     /// it is a missed answer like one of [012F] itself.
     pub(super) fn note_chain_without_value(&mut self, pid: i32, unanswered: bool) {
         if pid == 0x2F {
-            if unanswered && self.own.integrator_on {
+            if unanswered {
                 self.fuel_totals.miss_level();
                 return;
             }
