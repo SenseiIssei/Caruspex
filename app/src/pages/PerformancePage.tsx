@@ -130,7 +130,9 @@ export default function PerformancePage() {
 
   useBackendEvent("live_values", ({ rows }) => {
     if (!runningRef.current) return;
-    for (const row of rows) if (row.pid === 0x0d) samples.current.push({ t: row.time, kmh: row.value });
+    for (const row of rows) {
+      if (row.pid === 0x0d && !row.text) samples.current.push({ t: row.time, kmh: row.value });
+    }
   });
 
   const tile = (key: RunKey, icon: "timer" | "route" | "stop", caption: string) => {

@@ -13,7 +13,7 @@ export type TileForm = (typeof FORMS)[number];
 export type TileSize = (typeof SIZES)[number];
 
 export interface BoardTile {
-  // pidRef(), packRef() or ownRef().
+  // pidRef(), packRef(), ownRef() or an optional combined tile.
   value: string;
   form: TileForm;
   size: TileSize;
@@ -54,7 +54,7 @@ export function cleanBoards(raw: unknown): Board[] {
     .map((b) => ({
       name: typeof b.name === "string" ? b.name.slice(0, MAX_NAME) : "",
       tiles: (b.tiles as Partial<GarageBoardTile>[])
-        .filter((x) => typeof x?.value === "string" && /^(pid:\d+$|pack\||own\|)/.test(x.value))
+        .filter((x) => typeof x?.value === "string" && /^(pid:\d+$|pack\||own\||tile:fuel-below-empty$)/.test(x.value))
         .slice(0, MAX_TILES)
         .map((x) => ({ value: x.value!, form: pick(FORMS, x.form), size: pick(SIZES, x.size) })),
     }));

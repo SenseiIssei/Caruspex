@@ -1,7 +1,8 @@
 // What is kept of the owner's switches, and what the backend gets of them.
 import { describe, expect, it } from "vitest";
 import type { CustomRow, GarageCar } from "../api";
-import { garageStore, importGarage, setOwnValues } from "./garage";
+import { garageStore, setOwnValues } from "./garage";
+import { importGarage } from "./garageBackup";
 import { cleanOwnValues, isOff, toOffer, packOff, refOf, switchAll, switchValue } from "./ownValues";
 
 const row = (key: number, name: string, pack = ""): CustomRow => ({ key, name, shortName: name, unit: "%", pack, source: "", request: "2216C1", header: "C410F1" });
@@ -40,12 +41,12 @@ describe("own values", () => {
     const value = refOf(row(1, "A"));
     expect(cleanOwnValues("no")).toEqual(none);
     expect(
-      cleanOwnValues({ off: [value, value, 5, "rm -r"], along: "x", standIns: [null, { pid: 47, value }, { pid: 47, value }, { pid: "a", value }, { pid: 5, value: "x" }] }),
-    ).toEqual({ off: [value], along: [], standIns: [{ pid: 47, value, always: false }], keep: [], chains: {} });
+      cleanOwnValues({ off: [value, value, 5, "rm -r"], along: "x" }),
+    ).toEqual({ off: [value], along: [], keep: [], chains: {} });
   });
 
   it("stay with the car, and a backup brings them back", () => {
-    const values = { ...none, keep: [refOf(row(2, "Total"))], standIns: [{ pid: 0x2f, value: refOf(row(1, "Fuel")), always: true }] };
+    const values = { ...none, keep: [refOf(row(2, "Total"))], chains: { "pid:012F": [{ id: "stand-in", owner: "user", source: refOf(row(1, "Fuel")), factor: 1, offset: 0, enabled: true, standInMode: "always" as const }] } };
     const car = { vin: "WVWZZZ1JZ3W000001", name: "Golf", description: "", note: "", firstSeen: "", lastSeen: "", checks: [], fuel: [], trips: [], services: [] } as unknown as GarageCar;
     garageStore.set({ cars: [car], loaded: true, locked: false });
     setOwnValues(car.vin, values);

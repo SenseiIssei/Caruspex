@@ -12,16 +12,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use caruspex_analysis::curve_fit::observe::{
-    self, DriveSample, SteadyStatus, TrustedRange, check_steady,
-};
+use caruspex_analysis::curve_fit::observe::{SteadyStatus, check_steady};
 use caruspex_i18n::l;
-use caruspex_record::CustomPid;
+use caruspex_record::{CurveSample, CustomPid};
 use serde::Serialize;
 
-use crate::calibration::store::{
-    self, CurveConfig, Observation, ObservationKind, SensorRef, StoredBlockPoint, StoredSlosh,
-};
+use crate::calibration::store::{self, CurveConfig, Observation, RawDriveSample, SensorRef};
 use crate::rows::LiveRow;
 use crate::texts::args;
 
@@ -90,16 +86,6 @@ fn no_reading() -> String {
         "No live reading available.",
     )
     .to_string()
-}
-
-fn outside_range(x: f64, lo: f64, hi: f64) -> String {
-    args(
-        l(
-            "Der Wert (%1) liegt außerhalb des Vertrauensbereichs [%2, %3].",
-            "Reading (%1) is outside the trusted range [%2, %3].",
-        ),
-        &[&format_args!("{x:.2}"), &lo, &hi],
-    )
 }
 
 fn no_step_session() -> String {
@@ -173,6 +159,8 @@ pub(crate) struct CalibrationLiveStatus {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct StepRecordResult {
     pub observation: Observation,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub anchor: Option<Observation>,
     pub session: StepSessionState,
 }
 
@@ -202,12 +190,6 @@ pub(crate) struct SharedCalibration {
 }
 
 fn steady_scatter_limit(cfg: &CurveConfig) -> f64 {
-    if let Some([lo, hi]) = cfg.trusted_range {
-        let span = (hi - lo).abs();
-        if span > 0.0 {
-            return (0.01 * span).max(1e-4);
-        }
-    }
     match cfg.x.unit.trim() {
         "%" => 1.0,
         "V" => 0.05,
@@ -475,11 +457,6 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x = st.median_x.ok_or_else(no_reading)?;
-        if let Some([lo, hi]) = cfg.trusted_range
-            && (x < lo || x > hi)
-        {
-            return Err(outside_range(x, lo, hi));
-        }
         let session = g
             .step_session
             .as_mut()
@@ -490,8 +467,10 @@ impl SharedCalibration {
         Ok(session.clone())
     }
 
-    /// Records one measured step from `x_start` to the current steady reading,
-    /// then advances `x_start` to `x_end` for the next step.
+    /// Records one measured step from `x_start` to the current steady reading
+    /// as a relative record with default error data (and an optional absolute
+    /// anchor when `full_y_obs` is given), then advances `x_start` to `x_end`.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn step_record(
         &self,
         base: &Path,
@@ -499,12 +478,22 @@ impl SharedCalibration {
         curve_name: &str,
         delta_obs: f64,
         delta_unit: &str,
+        full_y_obs: Option<f64>,
         key: Option<i32>,
     ) -> Result<StepRecordResult, String> {
         if !delta_obs.is_finite() || delta_obs == 0.0 {
             return Err(l(
                 "Die zugegebene Menge muss eine Zahl ungleich 0 sein.",
                 "Measured amount must be a non-zero finite number.",
+            )
+            .to_string());
+        }
+        if let Some(y) = full_y_obs
+            && !y.is_finite()
+        {
+            return Err(l(
+                "Der wahre Wert muss eine Zahl sein.",
+                "Reference value must be a finite number.",
             )
             .to_string());
         }
@@ -521,11 +510,6 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x_end = st.median_x.ok_or_else(no_reading)?;
-        if let Some([lo, hi]) = cfg.trusted_range
-            && (x_end < lo || x_end > hi)
-        {
-            return Err(outside_range(x_end, lo, hi));
-        }
         let session = g
             .step_session
             .as_mut()
@@ -538,9 +522,6 @@ impl SharedCalibration {
             )
             .to_string()
         })?;
-        let s1 = session.x_start_sigma.unwrap_or(0.1);
-        let s2 = st.sd_x.unwrap_or(0.1);
-        let sigma = (s1 * s1 + s2 * s2).sqrt();
         let unit = if delta_unit.trim().is_empty() {
             cfg.capacity
                 .as_ref()
@@ -550,23 +531,20 @@ impl SharedCalibration {
         } else {
             delta_unit.trim().to_string()
         };
-        let obs = Observation::new(
-            "step",
-            ObservationKind::Step {
-                x_start,
-                x_end,
-                delta_obs,
-                sigma,
-                x_unit: cfg.x.unit.clone(),
-                delta_unit: unit,
-            },
-        );
-        store::append_observations(base, car, curve_name, std::slice::from_ref(&obs))?;
+        let obs = Observation::relative(x_start, x_end, delta_obs, None, &cfg.x.unit, &unit);
+        let anchor = full_y_obs
+            .map(|y_obs| Observation::absolute(x_end, y_obs, None, &cfg.x.unit, &cfg.output_unit));
+        let mut to_add = vec![obs.clone()];
+        if let Some(anc) = &anchor {
+            to_add.push(anc.clone());
+        }
+        store::append_observations(base, car, curve_name, &to_add)?;
         session.x_start = Some(x_end);
         session.x_start_sigma = st.sd_x;
         session.steps_recorded += 1;
         Ok(StepRecordResult {
             observation: obs,
+            anchor,
             session: session.clone(),
         })
     }
@@ -624,22 +602,7 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x = st.median_x.ok_or_else(no_reading)?;
-        if let Some([lo, hi]) = cfg.trusted_range
-            && (x < lo || x > hi)
-        {
-            return Err(outside_range(x, lo, hi));
-        }
-        let sigma = st.sd_x.unwrap_or(0.1);
-        let obs = Observation::new(
-            "anc",
-            ObservationKind::Anchor {
-                x,
-                y_obs,
-                sigma,
-                x_unit: cfg.x.unit.clone(),
-                y_unit: cfg.output_unit.clone(),
-            },
-        );
+        let obs = Observation::absolute(x, y_obs, st.sd_x, &cfg.x.unit, &cfg.output_unit);
         store::append_observations(base, car, curve_name, std::slice::from_ref(&obs))?;
         Ok(obs)
     }
@@ -662,12 +625,14 @@ struct ActiveCurveDrive {
     x_key: Option<i32>,
     rate_key: Option<i32>,
     start_t: f64,
-    last_t: f64,
+    prev_t: Option<f64>,
+    prev_x: Option<f64>,
+    prev_speed: Option<f64>,
     rate: Option<Held>,
     integrated_t: Option<f64>,
-    integral: f64,
-    integral_known: bool,
-    samples: Vec<DriveSample>,
+    window_integral: f64,
+    window_integral_known: bool,
+    samples: Vec<RawDriveSample>,
 }
 
 /// Multi-curve automatic driving collector owned by the worker thread.
@@ -750,11 +715,13 @@ impl Collector {
                     x_key,
                     rate_key,
                     start_t: 0.0,
-                    last_t: 0.0,
+                    prev_t: None,
+                    prev_x: None,
+                    prev_speed: None,
                     rate: None,
                     integrated_t: None,
-                    integral: 0.0,
-                    integral_known: false,
+                    window_integral: 0.0,
+                    window_integral_known: false,
                     samples: Vec::new(),
                 });
             }
@@ -854,8 +821,104 @@ impl Collector {
         self.take(row, raw_value);
     }
 
+    /// Takes one tick of live readings together with the curve hook inputs
+    /// evaluated during that tick.
+    pub(crate) fn take_tick(
+        &mut self,
+        rows: &[LiveRow],
+        extra_rows: &[LiveRow],
+        curve_samples: &[CurveSample],
+        t: f64,
+    ) {
+        let all_rows = rows.iter().chain(extra_rows.iter());
+        // First pass: update speed and rate from rows.
+        for row in all_rows.clone() {
+            if !row.reason.is_empty() {
+                continue;
+            }
+            if row.pid == PID_SPEED {
+                self.speed = Some(Held {
+                    value: row.value,
+                    t: row.time,
+                });
+            }
+            for c in &mut self.curves {
+                if c.rate_key == Some(row.pid) {
+                    c.rate = Some(Held {
+                        value: row.value,
+                        t: row.time,
+                    });
+                }
+            }
+        }
+        let speed = self.speed.and_then(|h| h.fresh(t));
+        let mut hooked_keys: Vec<i32> = Vec::new();
+        let mut hooked_curves = vec![false; self.curves.len()];
+        let base = self.dir.clone();
+        let car = self.loaded_car.clone();
+        // Second pass: feed x from curve hooks (named curves first, then inline).
+        for sample in curve_samples {
+            if !sample.x.is_finite() {
+                continue;
+            }
+            if !sample.name.is_empty() {
+                for (name, _, key) in &self.sensors {
+                    if name == &sample.name {
+                        self.shared.push_live(*key, t, sample.x);
+                        if !hooked_keys.contains(key) {
+                            hooked_keys.push(*key);
+                        }
+                    }
+                }
+                for (idx, c) in self.curves.iter_mut().enumerate() {
+                    if c.config.name == sample.name && !hooked_curves[idx] {
+                        Self::feed_drive_x(base.as_deref(), &car, c, t, sample.x, speed);
+                        hooked_curves[idx] = true;
+                    }
+                }
+            } else {
+                for (_, _, key) in &self.sensors {
+                    if *key == sample.owner || *key == sample.pid_key {
+                        self.shared.push_live(*key, t, sample.x);
+                        if !hooked_keys.contains(key) {
+                            hooked_keys.push(*key);
+                        }
+                    }
+                }
+                for (idx, c) in self.curves.iter_mut().enumerate() {
+                    if !hooked_curves[idx]
+                        && (c.x_key == Some(sample.owner) || c.x_key == Some(sample.pid_key))
+                    {
+                        Self::feed_drive_x(base.as_deref(), &car, c, t, sample.x, speed);
+                        hooked_curves[idx] = true;
+                    }
+                }
+            }
+        }
+        // Third pass: for sensors/curves without a curve hook on this tick,
+        // fall back to row.value.
+        for row in all_rows {
+            if !row.reason.is_empty() || !self.uses(row.pid) {
+                continue;
+            }
+            if !hooked_keys.contains(&row.pid)
+                && self.sensors.iter().any(|(_, _, key)| *key == row.pid)
+            {
+                self.shared.push_live(row.pid, row.time, row.value);
+            }
+            let row_speed = self.speed.and_then(|h| h.fresh(row.time));
+            for (idx, c) in self.curves.iter_mut().enumerate() {
+                if !hooked_curves[idx] && c.x_key == Some(row.pid) && row.value.is_finite() {
+                    Self::feed_drive_x(base.as_deref(), &car, c, row.time, row.value, row_speed);
+                    hooked_curves[idx] = true;
+                }
+            }
+        }
+    }
+
     /// Takes one live reading (with its pre-calibration `raw_value`) of the
     /// car [`Self::poll_needs`] was last called for.
+    #[cfg(test)]
     pub(crate) fn take(&mut self, row: &LiveRow, raw_value: f64) {
         if !row.reason.is_empty() {
             return;
@@ -863,7 +926,6 @@ impl Collector {
         if self.sensors.iter().any(|(_, _, key)| *key == row.pid) {
             self.shared.push_live(row.pid, row.time, raw_value);
         }
-
         let t = row.time;
         if row.pid == PID_SPEED {
             self.speed = Some(Held {
@@ -871,18 +933,10 @@ impl Collector {
                 t,
             });
         }
-        let speed = self.speed.and_then(|h| h.fresh(t)).unwrap_or(f64::NAN);
-
-        // Flush any curve whose last sample is older than DRIVE_GAP_S.
+        let speed = self.speed.and_then(|h| h.fresh(t));
         let base = self.dir.clone();
+        let car = self.loaded_car.clone();
         for c in &mut self.curves {
-            if !c.samples.is_empty() && t - c.last_t > DRIVE_GAP_S {
-                if let Some(ref base_dir) = base {
-                    Self::flush_one(base_dir, &self.loaded_car, c);
-                } else {
-                    c.samples.clear();
-                }
-            }
             if c.rate_key == Some(row.pid) {
                 c.rate = Some(Held {
                     value: raw_value,
@@ -890,111 +944,96 @@ impl Collector {
                 });
             }
             if c.x_key == Some(row.pid) && raw_value.is_finite() {
-                // What flowed during a pause is unknown: the part before it
-                // ends here, or its amount would be too small.
-                let paused = c.integrated_t.is_some_and(|t0| t - t0 > FRESH_S)
-                    || (c.integral_known && c.rate.and_then(|h| h.fresh(t)).is_none());
-                if (paused && c.config.rate.is_some()) || c.samples.len() >= DRIVE_SAMPLES_MAX {
-                    match base.as_deref() {
-                        Some(dir) => Self::flush_one(dir, &self.loaded_car, c),
-                        None => c.samples.clear(),
-                    }
-                    c.integrated_t = None;
-                    c.integral_known = false;
-                }
-                if let Some(rate_cfg) = &c.config.rate
-                    && let Some(t0) = c.integrated_t
-                    && t > t0
-                    && t - t0 <= FRESH_S
-                    && let Some(r_val) = c.rate.and_then(|h| h.fresh(t))
-                {
-                    let delta = r_val * (t - t0) * rate_cfg.per_second_factor;
-                    if delta.is_finite() {
-                        c.integral += delta;
-                        c.integral_known = true;
-                    }
-                }
-                c.integrated_t = Some(t);
-                if c.samples.is_empty() {
-                    c.start_t = t;
-                    c.integral = 0.0;
-                    c.integral_known = false;
-                }
-                c.last_t = t;
-                let integral = if c.integral_known {
-                    c.integral
-                } else {
-                    f64::NAN
-                };
-                let t_s = (t - c.start_t).max(0.0);
-                if c.samples.last().is_none_or(|s| t_s - s.t_s >= SAMPLE_GAP_S) {
-                    c.samples.push(DriveSample {
-                        t_s,
-                        x: raw_value,
-                        speed_kmh: speed,
-                        integral,
-                    });
-                }
+                Self::feed_drive_x(base.as_deref(), &car, c, t, raw_value, speed);
             }
         }
     }
 
-    fn flush_one(base: &Path, car: &str, c: &mut ActiveCurveDrive) {
-        if c.samples.is_empty() {
+    fn feed_drive_x(
+        base: Option<&Path>,
+        car: &str,
+        c: &mut ActiveCurveDrive,
+        t: f64,
+        x: f64,
+        speed: Option<f64>,
+    ) {
+        if !x.is_finite() {
             return;
         }
-        let samples = std::mem::take(&mut c.samples);
-        c.integral = 0.0;
-        c.integral_known = false;
-        c.integrated_t = None;
-        // Deleted in the meantime: nothing of it comes back.
-        if !store::has_curve(base, car, &c.config.name) {
-            return;
+        let gap_ended = c.prev_t.is_some_and(|last| t - last > DRIVE_GAP_S);
+        let paused = c.integrated_t.is_some_and(|t0| t - t0 > FRESH_S)
+            || (c.window_integral_known && c.rate.and_then(|h| h.fresh(t)).is_none());
+        if gap_ended || (paused && c.config.rate.is_some()) || c.samples.len() >= DRIVE_SAMPLES_MAX
+        {
+            match base {
+                Some(dir) => Self::flush_one(dir, car, c),
+                None => Self::reset_drive(c),
+            }
         }
+        if let Some(rate_cfg) = &c.config.rate
+            && let Some(t0) = c.integrated_t
+            && t > t0
+            && t - t0 <= FRESH_S
+            && let Some(r_val) = c.rate.and_then(|h| h.fresh(t))
+        {
+            let delta =
+                r_val * (t - t0) * rate_cfg.per_second_factor * f64::from(rate_cfg.direction);
+            if delta.is_finite() {
+                c.window_integral += delta;
+                c.window_integral_known = true;
+            }
+        }
+        c.integrated_t = Some(t);
+        let (Some(prev_t), Some(prev_x)) = (c.prev_t, c.prev_x) else {
+            c.start_t = t;
+            c.prev_t = Some(t);
+            c.prev_x = Some(x);
+            c.prev_speed = speed;
+            c.window_integral = 0.0;
+            c.window_integral_known = false;
+            return;
+        };
+        let dt = t - prev_t;
+        if dt >= SAMPLE_GAP_S {
+            let a_mps2 = match (c.prev_speed, speed) {
+                (Some(v0), Some(v1)) if dt > 0.0 => Some(((v1 - v0) / 3.6) / dt),
+                _ => None,
+            };
+            c.samples.push(RawDriveSample {
+                start_ts: (prev_t - c.start_t).max(0.0),
+                end_ts: (t - c.start_t).max(0.0),
+                x_start: prev_x,
+                x_end: x,
+                delta_indirect: c.window_integral_known.then_some(c.window_integral),
+                speed_kmh: speed,
+                a_mps2,
+            });
+            c.prev_t = Some(t);
+            c.prev_x = Some(x);
+            c.prev_speed = speed;
+            c.window_integral = 0.0;
+            c.window_integral_known = false;
+        }
+    }
 
-        let trusted = c
-            .config
-            .trusted_range
-            .map(|[min, max]| TrustedRange { min, max });
-        let col = observe::collect(std::slice::from_ref(&samples), trusted);
-        if col.snippets.is_empty() && col.settled_stops.is_empty() && !c.config.raw_capture {
+    fn reset_drive(c: &mut ActiveCurveDrive) {
+        c.samples.clear();
+        c.prev_t = None;
+        c.prev_x = None;
+        c.prev_speed = None;
+        c.integrated_t = None;
+        c.window_integral = 0.0;
+        c.window_integral_known = false;
+    }
+
+    fn flush_one(base: &Path, car: &str, c: &mut ActiveCurveDrive) {
+        let samples = std::mem::take(&mut c.samples);
+        Self::reset_drive(c);
+        if samples.is_empty() || !store::has_curve(base, car, &c.config.name) {
             return;
         }
         let drive = store::next_drive_number(base, car, &c.config.name);
-        let x_unit = c.config.x.unit.as_str();
-        let int_unit = c
-            .config
-            .rate
-            .as_ref()
-            .map(|r| r.integrated_unit.as_str())
-            .unwrap_or("");
-        let mut to_add = Vec::new();
-        for sn in &col.snippets {
-            to_add.push(Observation::new(
-                "drv",
-                ObservationKind::DrivingSnippet {
-                    drive,
-                    starts_after_jump: sn.starts_after_jump,
-                    gap: sn.gap,
-                    duration_s: sn.duration_s,
-                    n_trusted: sn.n_trusted,
-                    points: sn.points.iter().map(StoredBlockPoint::from).collect(),
-                    slosh: StoredSlosh::from(col.slosh),
-                    tau_int: col.tau_int,
-                    x_unit: x_unit.to_string(),
-                    integral_unit: int_unit.to_string(),
-                },
-            ));
-        }
-        for stop in &col.settled_stops {
-            to_add.push(Observation::from_settled_stop(
-                drive, stop, x_unit, int_unit,
-            ));
-        }
-        let _ = store::append_observations(base, car, &c.config.name, &to_add);
-        if c.config.raw_capture {
-            let _ = store::write_raw_drive(base, car, &c.config.name, drive, &samples);
-        }
+        let _ = store::write_raw_drive(base, car, &c.config.name, drive, &samples);
     }
 
     fn flush_drives(&mut self) {
@@ -1025,7 +1064,7 @@ impl Collector {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::calibration::store::{CapacityConfig, CollectorModes, RateConfig};
+    use crate::calibration::store::{CapacityConfig, CollectorModes, ObservationKind, RateConfig};
 
     fn temp_base(tag: &str) -> PathBuf {
         let dir =
@@ -1072,7 +1111,6 @@ mod tests {
                 unit: "L".to_string(),
                 fixed: false,
             }),
-            trusted_range: Some([0.0, 95.0]),
             collectors: CollectorModes {
                 integrated_rate: true,
                 measured_steps: true,
@@ -1128,27 +1166,20 @@ mod tests {
         }
         col.finish();
 
+        // integrated_rate writes raw sample windows to raw/drive-0001.jsonl
+        // and does not build relative records in observations.jsonl.
         let (obs, warns) = store::read_observations(&base, car, "fuel_level");
         assert!(warns.is_empty());
-        let snippets: Vec<_> = obs
-            .iter()
-            .filter(|o| matches!(o.kind, ObservationKind::DrivingSnippet { .. }))
-            .collect();
-        let stops: Vec<_> = obs
-            .iter()
-            .filter(|o| matches!(o.kind, ObservationKind::SettledStop { .. }))
-            .collect();
-        assert_eq!(snippets.len(), 1);
-        assert_eq!(stops.len(), 1);
-        // Verify uncalibrated x (~80 -> ~70) was stored, NOT interp_x (~65 -> ~55).
-        if let ObservationKind::DrivingSnippet { points, .. } = &snippets[0].kind {
-            assert!(points[0].x > 75.0);
-        }
-        assert!(
-            store::curve_dir(&base, car, "fuel_level")
-                .join("raw/drive-0001.jsonl")
-                .is_file()
-        );
+        assert!(obs.is_empty());
+        let raw_drives = store::read_raw_drives(&base, car, "fuel_level");
+        assert_eq!(raw_drives.len(), 1);
+        let (drive_no, samples) = &raw_drives[0];
+        assert_eq!(*drive_no, 1);
+        assert!(samples.len() >= 100, "got {} samples", samples.len());
+        // Verify pre-curve x (~80 -> ~70) was stored, NOT interp_x (~65 -> ~55).
+        assert!(samples[0].x_start > 75.0);
+        assert!(samples[0].delta_indirect.unwrap() < 0.0);
+        assert_eq!(samples[0].speed_kmh, Some(60.0));
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -1181,35 +1212,52 @@ mod tests {
             col.feed(&row(0x2F, 48.0, s as f64), 48.0, car, false, &[]);
         }
         let rec = shared
-            .step_record(&base, car, "fuel_level", 20.0, "L", Some(0x2F))
+            .step_record(&base, car, "fuel_level", 20.0, "L", None, Some(0x2F))
             .unwrap();
         assert_eq!(rec.session.steps_recorded, 1);
         assert!((rec.session.x_start.unwrap() - 48.0).abs() < 1e-6);
+        assert!(rec.anchor.is_none());
+        // A step marked full also writes one absolute anchor record.
+        for s in 20..28 {
+            col.feed(&row(0x2F, 95.0, s as f64), 95.0, car, false, &[]);
+        }
+        let full_rec = shared
+            .step_record(&base, car, "fuel_level", 30.0, "L", Some(100.0), Some(0x2F))
+            .unwrap();
+        assert!(matches!(
+            full_rec.anchor.as_ref().map(|a| &a.kind),
+            Some(ObservationKind::Absolute { y_obs, .. }) if (*y_obs - 100.0).abs() < 1e-6
+        ));
         shared.step_finish();
 
         // Also record a direct reference point while collect == false.
         let anc = shared
             .record_anchor(&base, car, "fuel_level", 50.0, Some(0x2F))
             .unwrap();
-        if let ObservationKind::Anchor { x, y_obs, .. } = anc.kind {
-            assert!((x - 48.0).abs() < 1e-6);
+        if let ObservationKind::Absolute { x, y_obs, .. } = anc.kind {
+            assert!((x - 95.0).abs() < 1e-6);
             assert!((y_obs - 50.0).abs() < 1e-6);
         } else {
-            panic!("expected anchor");
+            panic!("expected absolute anchor");
         }
 
-        // Finishing the drive must NOT write any automatic driving observations.
+        // Finishing the drive must NOT write any automatic driving data.
         col.finish();
         let (obs, _) = store::read_observations(&base, car, "fuel_level");
-        assert_eq!(obs.len(), 2);
-        assert!(
+        assert_eq!(obs.len(), 4);
+        assert_eq!(
             obs.iter()
-                .any(|o| matches!(o.kind, ObservationKind::Step { .. }))
+                .filter(|o| matches!(o.kind, ObservationKind::Relative { .. }))
+                .count(),
+            2
         );
-        assert!(
+        assert_eq!(
             obs.iter()
-                .any(|o| matches!(o.kind, ObservationKind::Anchor { .. }))
+                .filter(|o| matches!(o.kind, ObservationKind::Absolute { .. }))
+                .count(),
+            2
         );
+        assert!(store::read_raw_drives(&base, car, "fuel_level").is_empty());
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -1252,16 +1300,15 @@ mod tests {
                 "La valeur n'est pas encore stable (attendez encore 5 s)."
             );
         });
-        // Steady, but above the trusted range that ends at 95.
+        // Once steady, readings are accepted without any trusted-range refusal.
         for s in 1..30 {
             col.feed(&row(0x2F, 97.0, f64::from(s)), 97.0, "van", false, &[]);
         }
-        with_language(Language::French, || {
-            assert_eq!(
-                anchor(),
-                "La valeur (97.00) est en dehors de la plage fiable [0, 95]."
-            );
-        });
+        assert!(
+            shared
+                .record_anchor(&base, "van", "fuel_level", 100.0, Some(0x2F))
+                .is_ok()
+        );
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -1277,17 +1324,12 @@ mod tests {
         }
     }
 
-    fn snippets(base: &Path, car: &str) -> Vec<(u64, f64, usize)> {
-        store::read_observations(base, car, "fuel_level")
-            .0
-            .iter()
-            .filter_map(|o| match &o.kind {
-                ObservationKind::DrivingSnippet { drive, points, .. } => Some((
-                    *drive,
-                    points.last().unwrap().integral,
-                    points.iter().map(|p| p.n).sum(),
-                )),
-                _ => None,
+    fn raw_drive_totals(base: &Path, car: &str) -> Vec<(u64, f64, usize)> {
+        store::read_raw_drives(base, car, "fuel_level")
+            .into_iter()
+            .map(|(drive, samples)| {
+                let total: f64 = samples.iter().filter_map(|s| s.delta_indirect).sum();
+                (drive, total, samples.len())
             })
             .collect()
     }
@@ -1302,12 +1344,12 @@ mod tests {
         // Two minutes of something else, a scan for example.
         drive(&mut col, "van", 320.0, 520.0, 1);
         col.finish();
-        let found = snippets(&base, "van");
+        let found = raw_drive_totals(&base, "van");
         assert_eq!(found.len(), 2, "{found:?}");
         assert_ne!(found[0].0, found[1].0);
         for (_, litres, _) in found {
-            // 18 l/h for a bit less than 200 s, not a hole in one long part.
-            assert!((0.7..=1.0).contains(&litres), "{litres}");
+            // 18 l/h for ~200 s with direction -1 -> about -1.0 L.
+            assert!((-1.05..=-0.90).contains(&litres), "{litres}");
         }
         let _ = std::fs::remove_dir_all(&base);
     }
@@ -1320,11 +1362,11 @@ mod tests {
         col.keep_in(Some(base.clone()));
         drive(&mut col, "van", 0.0, 200.0, 20);
         assert!(col.curves[0].samples.len() <= 225);
-        assert!((col.curves[0].integral - 1.0).abs() < 0.01);
         col.finish();
-        let found = snippets(&base, "van");
+        let found = raw_drive_totals(&base, "van");
         assert_eq!(found.len(), 1, "{found:?}");
         assert!(found[0].2 <= 225);
+        assert!((-1.05..=-0.95).contains(&found[0].1), "{found:?}");
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -1463,21 +1505,15 @@ mod tests {
         }
         col.finish();
 
-        let (obs, warns) = store::read_observations(&base, car, "fuel_level");
-        assert!(warns.is_empty(), "{warns:?}");
+        let raw_drives = store::read_raw_drives(&base, car, "fuel_level");
+        assert!(!raw_drives.is_empty(), "expected raw drive samples");
         let mut xs = Vec::new();
-        let mut snippets = 0;
-        for o in &obs {
-            if let ObservationKind::DrivingSnippet { points, .. } = &o.kind {
-                snippets += 1;
-                xs.extend(points.iter().map(|p| p.x));
+        for (_, samples) in &raw_drives {
+            for s in samples {
+                xs.push(s.x_start);
+                xs.push(s.x_end);
             }
         }
-        assert!(
-            snippets >= 1,
-            "snippets {snippets}, observations {}",
-            obs.len()
-        );
         let hi = xs.iter().cloned().fold(f64::MIN, f64::max);
         let lo = xs.iter().cloned().fold(f64::MAX, f64::min);
         // The stored x values are the sender readings, which start near 95 %

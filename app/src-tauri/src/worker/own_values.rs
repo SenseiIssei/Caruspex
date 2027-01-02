@@ -23,7 +23,6 @@ use crate::texts::args;
 pub struct OwnValues {
     /// Not asked and not worked out, whatever page is open.
     pub off: HashSet<i32>,
-    pub stand_ins: Vec<StandIn>,
     /// Ordered override chains per target key (e.g. "pid:012F", "spn:185").
     #[serde(default)]
     pub chains: BTreeMap<String, Vec<WorkerChainStage>>,
@@ -76,7 +75,6 @@ impl Default for OwnValues {
     fn default() -> Self {
         Self {
             off: Default::default(),
-            stand_ins: Default::default(),
             chains: Default::default(),
             keep: Default::default(),
             car: Default::default(),
@@ -152,25 +150,6 @@ impl OwnValues {
                 .collect(),
         }
     }
-}
-
-/// The value `key` is delivered as the standard PID `pid`.
-#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct StandIn {
-    pub pid: i32,
-    pub key: i32,
-    /// Pack reference resolved to this start's key when `key == 0`.
-    pub pack: String,
-    pub header: String,
-    pub request: String,
-    pub name: String,
-    /// Also when the car has the standard PID; it is read then only while the
-    /// value has none.
-    pub always: bool,
-    /// From the unit of the value to the one of the PID.
-    pub factor: f64,
-    pub offset: f64,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
@@ -393,15 +372,6 @@ impl Worker {
     }
 
     pub(super) fn set_own_values(&mut self, mut own: OwnValues) {
-        for s in &mut own.stand_ins {
-            if s.key == 0
-                && !s.pack.is_empty()
-                && let Some(key) =
-                    caruspex_record::resolve_fuel_key(&s.pack, &s.header, &s.request, &s.name)
-            {
-                s.key = key;
-            }
-        }
         for stages in own.chains.values_mut() {
             for st in stages {
                 if st.key == 0
@@ -417,15 +387,17 @@ impl Worker {
                 }
             }
         }
-        let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
-        own.stand_ins.retain(|s| {
-            !own.off.contains(&s.key)
-                && find_pid(s.pid)
+        // A standard PID that answers with text has no number for a chain to
+        // work on, as for a stand-in.
+        own.chains.retain(|raw_key, _| {
+            if let Some(ChainTarget::StandardPid(pid)) = ChainTarget::from_key(raw_key)
+                && find_pid(pid)
                     .and_then(|p| p.values.first())
-                    .is_some_and(|v| v.text.is_none())
-                && self
-                    .find_custom(s.key)
-                    .is_some_and(|p| !p.asks_one_of(&alarm))
+                    .is_some_and(|v| v.text.is_some())
+            {
+                return false;
+            }
+            true
         });
         if own == self.own {
             return;
@@ -433,17 +405,15 @@ impl Worker {
         let kept_stages = self.kept_stages();
         let before = self.polled_with_sources();
         let new: Vec<i32> = own
-            .stand_ins
+            .chains
             .iter()
-            .filter(|s| !self.own.stand_ins.contains(s))
-            .map(|s| s.pid)
-            .chain(own.chains.iter().filter_map(|(key, stages)| {
+            .filter_map(|(key, stages)| {
                 let new = self.own.chains.get(key) != Some(stages);
                 match ChainTarget::from_key(key).filter(|_| new)? {
                     ChainTarget::StandardPid(pid) => Some(pid),
                     _ => None,
                 }
-            }))
+            })
             .collect();
         self.put_by();
         if own.lookup_tables != self.own.lookup_tables {
@@ -469,12 +439,11 @@ impl Worker {
             Some(caruspex_record::CarValue::Number(v)) => Some(*v),
             _ => None,
         };
-        // A stand-in that is gone leaves no raw value behind.
-        self.uncalibrated.clear();
         if was.car != self.own.car {
             self.forget_chain_states();
             self.forget_chain_inputs();
         }
+        let chained_before = self.standard_chain_pids();
         self.rebuild_chains();
         self.keep_others(&was, kept_stages);
         self.share_out();
@@ -492,11 +461,64 @@ impl Worker {
             }
         }
         self.sync_calibration_poll();
+        if was.chains != self.own.chains || was.off != self.own.off {
+            self.refresh_shown_chains(&chained_before);
+        }
     }
 
-    /// Whether this one is read in place of its standard PID.
-    pub(super) fn stands_in(&self, s: &StandIn) -> bool {
-        s.always || (!self.supported.is_empty() && !self.supported.contains(&s.pid))
+    /// The standard PIDs a chain, running or blocked, has a say in.
+    fn standard_chain_pids(&self) -> BTreeSet<i32> {
+        self.chained_pids()
+            .keys()
+            .map(|&pid| i32::from(pid))
+            .collect()
+    }
+
+    /// After a Garage change to the chains, Live values and Home show what
+    /// each standard PID that had or has a chain gives now. A PID that
+    /// nothing delivers any more, because its chain is gone or gives no
+    /// value and the car does not have it, is shown as missing, not as its
+    /// last value.
+    fn refresh_shown_chains(&mut self, before: &BTreeSet<i32>) {
+        let mut pids: BTreeSet<i32> = before.clone();
+        pids.extend(self.standard_chain_pids());
+        let mut rows = Vec::new();
+        for pid in pids {
+            if self.is_chained(pid) {
+                match self.read_chain_once(pid) {
+                    Some(value) => rows.push(to_row(&value)),
+                    None => rows.extend(self.gone_row(pid)),
+                }
+            } else if self.car_has(pid) {
+                // No answer now says nothing about the car: keep what is shown.
+                if let Some(value) = self.with_obd(|o| o.read_live(pid)) {
+                    rows.push(to_row(&value));
+                }
+            } else {
+                rows.extend(self.gone_row(pid));
+            }
+        }
+        self.emit_live(&rows);
+    }
+
+    /// The row of a standard PID that has no value now: the blank marker.
+    fn gone_row(&self, pid: i32) -> Option<LiveRow> {
+        let spec = find_pid(pid)?;
+        let first = spec.values.first()?;
+        let mut row = to_row(&caruspex_protocols::LiveValue {
+            pid,
+            key: first.key,
+            sub: first.sub,
+            name: first.name.to_string(),
+            unit: first.unit.to_string(),
+            category: spec.category,
+            display_min: first.display_min,
+            display_max: first.display_max,
+            ..caruspex_protocols::LiveValue::default()
+        });
+        row.text = "\u{a0}".into();
+        row.reason = l("kein Wert", "no value").to_string();
+        Some(row)
     }
 
     /// Whether this standard PID may be asked: the car says it has it, or has

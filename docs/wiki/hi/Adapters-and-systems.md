@@ -69,7 +69,7 @@ iPhone और कंप्यूटर पर Caruspex इन अंकों �
 
 ## पता सीमाएँ
 
-- **iPhone पर OBDLink MX+**: सिर्फ़ TestFlight वाले संस्करण से, और असली के साथ अभी आज़माया नहीं गया, देखें [फ़ोन और टैबलेट](Phones-and-tablets.md#iphone-and-ipad)।
+- **iPhone पर OBDLink MX+**: सिर्फ़ TestFlight वाले संस्करण से, देखें [फ़ोन और टैबलेट](Phones-and-tablets.md#iphone-and-ipad)।
 - **iPhone पर OBDLink LX**: संभव नहीं। यह क्लासिक ब्लूटूथ इस्तेमाल करता है, जिसे Apple सिर्फ़ मंज़ूर एडैप्टरों के लिए खोलता है।
 - **K+DCAN**: सिर्फ़ K-लाइन मोड, D-CAN नहीं।
 - **CAN FD**: सिर्फ़ SocketCAN, J2534 और candleLight पर।

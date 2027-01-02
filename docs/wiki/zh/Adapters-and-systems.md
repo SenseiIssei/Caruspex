@@ -64,7 +64,7 @@ SLCAN、GVRET 和 candleLight 适配器一开始只监听。Caruspex 采用它�
 
 ## 已知限制
 
-- **iPhone 上的 OBDLink MX+**：只有 TestFlight 版本可以使用，尚未用真实设备试过，见[手机和平板](Phones-and-tablets.md#iphone-and-ipad)。
+- **iPhone 上的 OBDLink MX+**：只有 TestFlight 版本可以使用，见[手机和平板](Phones-and-tablets.md#iphone-and-ipad)。
 - **iPhone 上的 OBDLink LX**：无法使用。它用的是经典蓝牙，Apple 只向获得许可的适配器开放。
 - **K+DCAN**：只支持 K-Line 模式，不支持 D-CAN。
 - **CAN FD**：仅通过 SocketCAN、J2534 和 candleLight。

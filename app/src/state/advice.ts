@@ -62,7 +62,7 @@ export function adviceInput(observations: Observations): AdviceInput {
     milOn: s.status ? s.status.mil : null,
     readiness: readiness(s.status),
     findings: s.healthFindings.map((f) => ({ id: f.id, level: f.level, title: f.title, explanation: f.explanation })),
-    live: LIVE_PIDS.filter((pid) => live.has(pid)).map((pid) => ({ pid, value: live.get(pid)!.value })),
+    live: LIVE_PIDS.filter((pid) => live.has(pid) && !live.get(pid)!.text).map((pid) => ({ pid, value: live.get(pid)!.value })),
     ...observations,
   };
 }
