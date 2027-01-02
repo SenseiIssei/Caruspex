@@ -30,6 +30,8 @@ const EVERY: Duration = Duration::from_secs(120);
 /// How long a fuel level counts that is not read any more, in seconds. A car
 /// burns less than a percent of its tank in that time.
 const LEVEL_SECS: f64 = 300.0;
+/// Consecutive missed answers after which the last fuel level is forgotten.
+const LEVEL_MISSES: u8 = 3;
 /// The same for the economy a truck sends, ten times a second.
 const TRUCK_ECONOMY_SECS: f64 = 10.0;
 /// Below this the engine stands, as in the trip computer.
@@ -215,6 +217,8 @@ struct Inputs {
     /// name.
     rate: HashMap<i32, (f64, f64)>,
     level_pct: Option<(f64, f64)>,
+    /// Missed answers for the fuel level since its last real answer.
+    level_misses: u8,
     truck_km_per_l: Option<(f64, f64)>,
 }
 
@@ -288,10 +292,20 @@ impl FuelTotalsStore {
     fn forget_input(&mut self, pid: i32) {
         if pid == 0x2F {
             self.inputs.level_pct = None;
+            self.inputs.level_misses = 0;
         } else if pid == J1939_KEY_BASE + 185 {
             self.inputs.truck_km_per_l = None;
         } else {
             self.inputs.rate.remove(&pid);
+        }
+    }
+
+    /// A missed answer keeps the last fuel level, with the time it was read,
+    /// until too many in a row are missing.
+    fn miss_level(&mut self) {
+        self.inputs.level_misses = self.inputs.level_misses.saturating_add(1);
+        if self.inputs.level_misses >= LEVEL_MISSES {
+            self.inputs.level_pct = None;
         }
     }
 
@@ -571,7 +585,7 @@ impl Worker {
                 // [0144] changes the rate worked out from [0110].
                 self.fuel_totals.forget_input(row.pid);
             } else if row.pid == 0x2F {
-                self.fuel_totals.inputs.level_pct = None;
+                self.fuel_totals.miss_level();
             }
         }
         for &pid in asked_missing {
@@ -580,16 +594,27 @@ impl Worker {
             } else if Self::fuel_input(pid) {
                 self.fuel_totals.integrator.on_fuel_gap();
             }
-            // An asked input that did not come back is no longer known.
-            self.fuel_totals.forget_input(pid);
+            if pid == 0x2F {
+                self.fuel_totals.miss_level();
+            } else {
+                // An asked input that did not come back is no longer known.
+                self.fuel_totals.forget_input(pid);
+            }
         }
     }
 
     /// The chain of a standard PID was worked out and has no value. That is a
-    /// failed reading of the input, and the last fuel level is no longer true.
-    pub(super) fn note_chain_without_value(&mut self, pid: i32) {
+    /// failed reading of the input, and the last fuel level is no longer true,
+    /// unless the answer the chain needs is only missing (unanswered): then
+    /// it is a missed answer like one of [012F] itself.
+    pub(super) fn note_chain_without_value(&mut self, pid: i32, unanswered: bool) {
         if pid == 0x2F {
-            self.fuel_totals.inputs.level_pct = None;
+            if unanswered && self.own.integrator_on {
+                self.fuel_totals.miss_level();
+                return;
+            }
+            self.fuel_totals.forget_input(pid);
+            return;
         }
         self.note_fuel_economy_gaps(&[], &[pid]);
     }
@@ -668,7 +693,11 @@ impl Worker {
             match row.pid {
                 0x0D => speed = read.or(speed),
                 0x2F => {
-                    self.fuel_totals.inputs.level_pct = read;
+                    // A failed row was counted by note_fuel_economy_gaps.
+                    if let Some(read) = read {
+                        self.fuel_totals.inputs.level_pct = Some(read);
+                        self.fuel_totals.inputs.level_misses = 0;
+                    }
                     level = read.or(level);
                 }
                 pid if pid == J1939_KEY_BASE + 185 => {

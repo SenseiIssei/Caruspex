@@ -865,7 +865,9 @@ impl Worker {
             }
             let value = self.run_pid_chain(pid, &chain, list, readings);
             if value.is_none() {
-                self.note_chain_without_value(pid);
+                let unanswered =
+                    pid == 0x2F && self.chain_answer_missing(&chain, pid, list, readings);
+                self.note_chain_without_value(pid, unanswered);
             }
             // AI programs never receive values delivered through an override chain (#543).
             #[cfg(desktop)]
@@ -873,6 +875,40 @@ impl Worker {
             rows.extend(value.as_ref().map(to_row));
         }
         rows
+    }
+
+    /// Whether an answer that this chain reads from the car is missing. A
+    /// chain that got its answers and still gives no value is not this.
+    fn chain_answer_missing(
+        &self,
+        chain: &Chain,
+        pid: i32,
+        list: &[CustomPid],
+        readings: &[CustomReading],
+    ) -> bool {
+        let native_missing = |p: i32| {
+            u8::try_from(p)
+                .ok()
+                .and_then(|p| self.chains.native.get(&p))
+                .is_some_and(Option::is_none)
+        };
+        (chain.native && native_missing(pid))
+            || chain.raw_pids.iter().copied().any(native_missing)
+            || chain
+                .pids
+                .iter()
+                .copied()
+                .any(|p| !self.is_chained(p) && native_missing(p))
+            || list.iter().zip(readings).any(|(p, r)| {
+                chain.keys.contains(&p.key)
+                    && !p.request.is_empty()
+                    && !r.ok
+                    && !r.answered
+                    && !r.no_value
+                    && !r.missing
+                    && !r.invalid
+                    && !r.withheld
+            })
     }
 
     fn run_pid_chain(

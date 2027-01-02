@@ -3272,7 +3272,7 @@ fn a_detected_fuel_source_switched_off_or_removed_leaves_no_old_fuel_level() {
 }
 
 #[test]
-fn a_fuel_level_that_did_not_come_back_is_not_used_again() {
+fn a_fuel_level_that_did_not_come_back_three_times_is_not_used_again() {
     use caruspex_record::BuiltInDerived;
     let (mut w, _) = worker();
     w.own.car = "car-level-gap".to_string();
@@ -3284,7 +3284,14 @@ fn a_fuel_level_that_did_not_come_back_is_not_used_again() {
         w.eval_built_in_derived(BuiltInDerived::FuelRemaining),
         Some(50.0)
     );
-    // [012F] was asked and did not come back.
+    // [012F] was asked and did not come back, three times in a row.
+    for _ in 0..2 {
+        w.note_fuel_economy_gaps(&[], &[0x2F]);
+        assert_eq!(
+            w.eval_built_in_derived(BuiltInDerived::FuelRemaining),
+            Some(50.0)
+        );
+    }
     w.note_fuel_economy_gaps(&[], &[0x2F]);
     assert_eq!(w.eval_built_in_derived(BuiltInDerived::FuelRemaining), None);
 }
@@ -3313,4 +3320,340 @@ fn a_fuel_input_that_left_the_plan_is_not_used_again() {
         w.eval_built_in_derived(BuiltInDerived::FuelRemaining),
         Some(40.0)
     );
+}
+
+/// A demo car whose fuel answers the test chooses. Every answer is a whole
+/// ELM327 line, as the adapter gives it: CAN [012F], or Ford Mode 22 2216C1
+/// on J1850 PWM, which only answers at header C410F1.
+#[derive(Default)]
+struct FuelAnswers {
+    active: bool,
+    /// The fuel byte, or None for NO DATA.
+    level: Option<u8>,
+    header: String,
+    headers: bool,
+    asked: usize,
+    wrong_header: usize,
+}
+
+struct FuelCar {
+    inner: DemoTransport,
+    ford: bool,
+    state: Arc<std::sync::Mutex<FuelAnswers>>,
+    reply: Vec<u8>,
+}
+
+fn j1850_line(payload: &[u8]) -> String {
+    let mut frame = vec![0xC4, 0xF1, 0x10];
+    frame.extend_from_slice(payload);
+    let mut crc = 0xFFu8;
+    for &b in &frame {
+        crc ^= b;
+        for _ in 0..8 {
+            crc = if crc & 0x80 != 0 {
+                (crc << 1) ^ 0x1D
+            } else {
+                crc << 1
+            };
+        }
+    }
+    frame.push(crc ^ 0xFF);
+    frame
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+impl caruspex_link::Transport for FuelCar {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let command = String::from_utf8_lossy(data)
+            .trim()
+            .replace(' ', "")
+            .to_ascii_uppercase();
+        let mut s = self.state.lock().unwrap();
+        if let Some(header) = command.strip_prefix("ATSH") {
+            s.header = header.to_string();
+        }
+        match command.as_str() {
+            "ATH1" => s.headers = true,
+            "ATH0" => s.headers = false,
+            "ATZ" | "ATD" | "ATWS" => {
+                s.header.clear();
+                s.headers = false;
+            }
+            _ => {}
+        }
+        let request = if self.ford { "2216C1" } else { "012F" };
+        let fuel = command == request
+            || (command.len() == request.len() + 1 && command.starts_with(request));
+        if !s.active || !fuel {
+            return caruspex_link::Transport::write(&mut self.inner, data);
+        }
+        let right_header = !self.ford || s.header == "C410F1";
+        if right_header {
+            s.asked += 1;
+        } else {
+            s.wrong_header += 1;
+        }
+        let line = match s.level.filter(|_| right_header) {
+            None => "NO DATA".to_string(),
+            Some(level) if self.ford => {
+                if s.headers {
+                    j1850_line(&[0x62, 0x16, 0xC1, level])
+                } else {
+                    format!("62 16 C1 {level:02X}")
+                }
+            }
+            Some(level) => {
+                if s.headers {
+                    format!("7E8 03 41 2F {level:02X} AA AA AA AA")
+                } else {
+                    format!("41 2F {level:02X}")
+                }
+            }
+        };
+        self.reply = format!("{line}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        if !self.reply.is_empty() {
+            return std::mem::take(&mut self.reply);
+        }
+        caruspex_link::Transport::read(&mut self.inner, timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.reply.clear();
+        caruspex_link::Transport::flush_input(&mut self.inner);
+    }
+    fn name(&self) -> String {
+        "fuel level answers".into()
+    }
+}
+
+struct FuelRun {
+    w: Worker,
+    ford: bool,
+    state: Arc<std::sync::Mutex<FuelAnswers>>,
+}
+
+impl FuelRun {
+    fn new(ford: bool) -> Self {
+        let state = Arc::new(std::sync::Mutex::new(FuelAnswers::default()));
+        let sink = Arc::new(Collect::default());
+        let mut w = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+        w.apply_settings(AppSettings::default());
+        let mut own = OwnValues {
+            car: "car-fuel-answers".into(),
+            // With 255 l, each step of the fuel byte is one litre.
+            tank_litres: Some(255.0),
+            ..OwnValues::default()
+        };
+        let pack = if ford {
+            let mut fuel = pid(OIL, "Fuel level", "2216C1", "A*100/255");
+            fuel.header = "C410F1".into();
+            *w.user_pids.lock().unwrap() = vec![fuel];
+            own.chains = fuel_chain(true).chains;
+            caruspex_demo::builtin("j1850-pwm-no-vin")
+        } else {
+            None
+        };
+        w.handle(Job::OpenTransport {
+            transport: Box::new(FuelCar {
+                inner: DemoTransport::new(DemoOptions {
+                    latency_scale: 0.0,
+                    engine_start_seconds: 0.0,
+                    pack,
+                    ..DemoOptions::default()
+                }),
+                ford,
+                state: state.clone(),
+                reply: Vec::new(),
+            }),
+            protocol_order: if ford { "1" } else { "6" }.into(),
+        });
+        assert_eq!(w.supported.contains(&0x2F), !ford, "{:?}", w.supported);
+        w.handle(Job::SetOwnValues(own));
+        w.handle(Job::StartLive(vec![0x2F]));
+        state.lock().unwrap().active = true;
+        Self { w, ford, state }
+    }
+
+    /// Polls until the car was asked for the fuel level, and gives the fuel
+    /// remaining.
+    fn poll(&mut self, level: Option<u8>) -> Option<f64> {
+        let before = {
+            let mut s = self.state.lock().unwrap();
+            s.level = level;
+            s.asked
+        };
+        for _ in 0..8 {
+            self.w.poll_tick();
+            if self.state.lock().unwrap().asked > before {
+                assert_eq!(self.state.lock().unwrap().wrong_header, 0);
+                return self.remaining();
+            }
+        }
+        panic!(
+            "the car was not asked for the fuel level (Ford: {})",
+            self.ford
+        );
+    }
+
+    fn remaining(&self) -> Option<f64> {
+        self.w
+            .eval_built_in_derived(caruspex_record::BuiltInDerived::FuelRemaining)
+    }
+
+    fn check(&self, actual: Option<f64>, expected: Option<u8>) {
+        match (actual, expected) {
+            (Some(a), Some(e)) => assert!(
+                (a - f64::from(e)).abs() < 1e-6,
+                "{a} != {e} (Ford: {})",
+                self.ford
+            ),
+            (None, None) => {}
+            _ => panic!("{actual:?} != {expected:?} (Ford: {})", self.ford),
+        }
+    }
+
+    fn step(&mut self, level: Option<u8>, expected: Option<u8>) {
+        let actual = self.poll(level);
+        self.check(actual, expected);
+    }
+}
+
+#[test]
+fn one_and_two_missed_fuel_answers_keep_the_level_and_the_third_clears_it() {
+    for ford in [false, true] {
+        let mut run = FuelRun::new(ford);
+        run.step(Some(0xA4), Some(0xA4));
+        run.step(None, Some(0xA4));
+        run.step(None, Some(0xA4));
+        run.step(None, None);
+        run.step(None, None);
+        // A real answer after that counts again, a real empty tank too.
+        run.step(Some(0x00), Some(0x00));
+        run.step(None, Some(0x00));
+    }
+}
+
+#[test]
+fn a_fuel_answer_between_missed_ones_starts_the_count_again() {
+    for ford in [false, true] {
+        let mut run = FuelRun::new(ford);
+        run.step(Some(0xA4), Some(0xA4));
+        run.step(None, Some(0xA4));
+        run.step(None, Some(0xA4));
+        run.step(Some(0x9F), Some(0x9F));
+        run.step(None, Some(0x9F));
+        run.step(None, Some(0x9F));
+        // The same answer again is a real answer too.
+        run.step(Some(0x9F), Some(0x9F));
+        run.step(None, Some(0x9F));
+        run.step(None, Some(0x9F));
+        run.step(None, None);
+    }
+}
+
+#[test]
+fn failed_fuel_level_rows_count_once_each() {
+    let (mut w, _) = worker();
+    w.own.car = "car-level-rows".into();
+    w.own.tank_litres = Some(100.0);
+    w.car_settings = w.own.car_settings();
+    w.handle(Job::StartLive(vec![0x2F]));
+    let remaining =
+        |w: &Worker| w.eval_built_in_derived(caruspex_record::BuiltInDerived::FuelRemaining);
+    w.feed_fuel_economy(&[fuel_row(0x2F, 50.0, 0.0)]);
+    for (time, expected) in [(1.0, Some(50.0)), (2.0, Some(50.0)), (3.0, None)] {
+        let failed = crate::rows::LiveRow {
+            pid: 0x2F,
+            value: f64::NAN,
+            time,
+            reason: "NO DATA".into(),
+            ..Default::default()
+        };
+        w.note_fuel_economy_gaps(std::slice::from_ref(&failed), &[]);
+        w.feed_fuel_economy(&[failed]);
+        assert_eq!(remaining(&w), expected);
+    }
+    // A missed answer does not renew the time of the last reading.
+    w.feed_fuel_economy(&[fuel_row(0x2F, 40.0, 4.0)]);
+    w.note_fuel_economy_gaps(&[], &[0x2F]);
+    assert_eq!(remaining(&w), Some(40.0));
+    w.feed_fuel_economy(&[fuel_row(0x0D, 10.0, 305.0)]);
+    assert_eq!(remaining(&w), None);
+}
+
+#[test]
+fn a_fuel_chain_keeps_its_level_over_missed_answers_but_not_when_it_gives_none() {
+    for ford in [false, true] {
+        let mut run = FuelRun::new(ford);
+        let mut own = run.w.own.clone();
+        // 50 % for every answer but an empty tank, where the chain has none.
+        let formula = stage(1, "INPUT() / INPUT() * 50");
+        let mut stages = if ford {
+            fuel_chain(true).chains["pid:012F"].clone()
+        } else {
+            Vec::new()
+        };
+        stages.push(formula);
+        own.chains.insert("pid:012F".into(), stages);
+        run.w.handle(Job::SetOwnValues(own));
+        run.w.handle(Job::StartLive(vec![0x2F]));
+
+        let check = |actual: Option<f64>, some: bool| {
+            if some {
+                assert!(
+                    actual.is_some_and(|v| (v - 127.5).abs() < 1e-6),
+                    "{actual:?}"
+                );
+            } else {
+                assert_eq!(actual, None);
+            }
+        };
+        check(run.poll(Some(0xA4)), true);
+        check(run.poll(None), true);
+        check(run.poll(None), true);
+        check(run.poll(None), false);
+        check(run.poll(Some(0xA4)), true);
+        check(run.poll(None), true);
+        // The car answered, and the chain gives no value from that answer.
+        check(run.poll(Some(0x00)), false);
+    }
+}
+
+#[test]
+fn demo_car_pages_switch_between_missing_fuel_answers() {
+    for ford in [false, true] {
+        let mut run = FuelRun::new(ford);
+        run.step(Some(0xA4), Some(0xA4));
+        run.step(None, Some(0xA4));
+
+        // Another page asks only for speed.
+        run.w.handle(Job::StartLive(vec![0x0D]));
+        assert_eq!(run.remaining(), None);
+        run.w.poll_tick();
+        run.w.poll_tick();
+        assert_eq!(run.remaining(), None);
+
+        // Back to the fuel page: a missed answer brings nothing back.
+        run.w.handle(Job::StartLive(vec![0x2F]));
+        assert_eq!(run.remaining(), None);
+        run.step(None, None);
+        run.step(Some(0x80), Some(0x80));
+        run.step(None, Some(0x80));
+        run.step(None, Some(0x80));
+
+        // Leaving the page after two misses and coming back starts anew.
+        run.w.handle(Job::StopLive);
+        assert_eq!(run.remaining(), None);
+        run.w.handle(Job::StartLive(vec![0x2F]));
+        assert_eq!(run.remaining(), None);
+        run.step(Some(0x70), Some(0x70));
+        run.step(None, Some(0x70));
+        run.step(None, Some(0x70));
+        run.step(None, None);
+    }
 }
