@@ -33,6 +33,15 @@ test("a connection over a KKL cable leads to the page of all units", () => {
   expect(Object.fromEntries(pages(false))).toMatchObject({ faults: "scan", clear: "scan" });
 });
 
+test("the measuring blocks of the other units are on the page of all units", () => {
+  const climate: FunctionUnit = { way: "kwp1281", address: 0x08, engine: false };
+  const measure = (port: string) => functionRows(climate, port).find((r) => r.function === "measure")!;
+  expect(measure("kkl").state).toBe("now");
+  expect(pageFor(climate, measure("kkl"), "kkl", true)).toBe("ecus");
+  expect(pageFor(climate, measure("kkl"), "kkl")).toBe("connect");
+  expect(measure("obdlink")).toMatchObject({ state: "other-adapter", why: "needs-kkl" });
+});
+
 test("every reason has its words, and nothing without a reason is refused", () => {
   const worded = page.slice(page.indexOf("const REASONS"), page.indexOf("const WAYS"));
   for (const { key, rows } of cells) {

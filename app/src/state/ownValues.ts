@@ -6,18 +6,18 @@
 import { carFormulaData, carValue, useCarValue } from "./carAccess";
 import { useMemo } from "react";
 import { call, on } from "../api";
-import type { CustomRow, GarageChainStage, GarageOwnValues, PidInfo, PidPackInfo } from "../api";
+import type { CustomRow, GarageChainStage, GarageOwnValues, PidPackInfo } from "../api";
 import { toast } from "../components/Toast";
 import { t } from "../i18n";
-import { conversion } from "../lib/convertUnit";
 import { createStore, useStore } from "../lib/store";
 import { unitsStore } from "../lib/units";
 import { ownRef, packRef } from "./boards";
 import { fuelRegionStore, priceWithoutLog, refreshFuelPrice } from "./fuelRegion";
-import { carKey, cleanChains, garageStore, setOwnValues, useGarage } from "./garage";
+import { carKey, changeCar, cleanChains, garageStore, isStandInStage, legacyStandIns, pidOfTarget, setOwnValues, useGarage, withStandInsAsStages } from "./garage";
 import { readAlong } from "./liveRun";
 import { session, useSession } from "./session";
 
+// What the value dialog shows of a stand-in chain stage. Not stored itself.
 export interface StandIn {
   // The standard PID, and the value read for it (ownRef or packRef).
   pid: number;
@@ -32,7 +32,6 @@ export interface OwnValues {
   // ownRef, packRef, or packOff for a whole pack.
   off: string[];
   along: string[];
-  standIns: StandIn[];
   // Ordered override chains per target key (e.g. "pid:012F", "spn:185").
   chains: Record<string, ChainStage[]>;
   // Goes on with its total or mean at the next measurement.
@@ -43,7 +42,7 @@ export interface OwnValues {
   integratorOff?: boolean;
 }
 
-const NONE: OwnValues = { off: [], along: [], standIns: [], chains: {}, keep: [] };
+const NONE: OwnValues = { off: [], along: [], chains: {}, keep: [] };
 
 // A whole pack in one word: some have hundreds of values.
 export const packOff = (pack: string): string => `pack|${pack}`;
@@ -57,17 +56,11 @@ export function cleanOwnValues(raw: unknown): OwnValues {
   const from = (raw ?? {}) as Partial<GarageOwnValues>;
   const refs = (list: unknown): string[] =>
     Array.isArray(list) ? [...new Set(list.filter((v): v is string => typeof v === "string" && /^(own|pack)\|/.test(v)))] : [];
-  const pids = new Set<number>();
   return {
     off: refs(from.off),
     along: refs(from.along),
     keep: refs(from.keep),
     chains: cleanChains(from.chains),
-    standIns: (Array.isArray(from.standIns) ? from.standIns : []).flatMap((s) => {
-      if (!Number.isInteger(s?.pid) || refs([s.value]).length === 0 || pids.has(s.pid)) return [];
-      pids.add(s.pid);
-      return [{ pid: s.pid, value: s.value, always: s.always === true }];
-    }),
     ...(from.collectFuelData === true ? { collectFuelData: true } : {}),
     ...(from.integratorOff === true ? { integratorOff: true } : {}),
   };
@@ -80,7 +73,7 @@ export const isOff = (values: OwnValues, row: CustomRow): boolean =>
  *  is only offered there, unless the owner has set something for it here. */
 export function toOffer(values: OwnValues, rows: readonly CustomRow[]): CustomRow[] {
   const chainSources = Object.values(values.chains).flatMap((list) => list.flatMap((s) => (s.source ? [s.source] : [])));
-  const set = new Set([...values.along, ...values.keep, ...values.standIns.map((s) => s.value), ...chainSources]);
+  const set = new Set([...values.along, ...values.keep, ...chainSources]);
   return rows.filter((r) => !r.twin || set.has(refOf(r)));
 }
 
@@ -112,7 +105,18 @@ const KEY = "caruspex.ownValues";
 
 function load(): OwnValues {
   try {
-    return cleanOwnValues(JSON.parse(localStorage.getItem(KEY) ?? "null"));
+    const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    const values = cleanOwnValues(raw);
+    // A separate stand-in list saved by 0.42.0 or older becomes chain stages.
+    const standIns = legacyStandIns(raw);
+    if (standIns.length === 0) return values;
+    const converted = withStandInsAsStages({ ...values, chains: values.chains }, standIns);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(converted));
+    } catch {
+      // Without storage the stages only last for this session.
+    }
+    return cleanOwnValues(converted);
   } catch {
     return NONE;
   }
@@ -168,7 +172,6 @@ export async function loadImported(): Promise<void> {
 
 // --- For the backend ------------------------------------------------------------------
 
-let table: Promise<PidInfo[]> | null = null;
 let packs: { car: string; rows: Promise<CustomRow[]> } | null = null;
 
 // The values of the packs, only fetched when something is set for one.
@@ -192,6 +195,29 @@ function packRows(): Promise<CustomRow[]> {
   return packs.rows;
 }
 
+// Synchronizing an existing detected fuel source stage changes only its chain.
+// Other stored settings, including entries this version cannot read, remain.
+function saveFuelChainSync(carId: string, before: OwnValues, after: OwnValues): void {
+  changeCar(carId, (car) => {
+    const raw = carValue("OwnValues", car);
+    const chains: Record<string, ChainStage[]> = { ...(raw?.chains ?? {}) };
+    for (const target of new Set([...Object.keys(before.chains), ...Object.keys(after.chains)])) {
+      if (before.chains[target] === after.chains[target]) continue;
+      const original = Array.isArray(raw?.chains?.[target]) ? raw!.chains![target]! : [];
+      const readable = cleanChains({ [target]: original })[target] ?? [];
+      // Keep damaged stored stages as stored; the interface does not rewrite them.
+      const damaged = original.filter((st, i) => {
+        if (!st || typeof st.id !== "string" || !st.id) return true;
+        return original.findIndex((other) => other?.id === st.id) !== i;
+      });
+      const next = [...(after.chains[target] ?? []), ...(readable.length < original.length ? damaged : [])];
+      if (next.length > 0) chains[target] = next;
+      else delete chains[target];
+    }
+    return { ...car, ownValues: { off: [], along: [], ...(raw ?? {}), chains } };
+  });
+}
+
 let turn = 0;
 let sent = "";
 
@@ -199,43 +225,50 @@ async function tellBackend(): Promise<void> {
   const mine = ++turn;
   const { carId, vin } = session.get();
   const car = storedOf(carId || vin);
-  const values = car ? cleanOwnValues(carValue("OwnValues", car)) : loose.get().values;
+  const initial = car ? cleanOwnValues(carValue("OwnValues", car)) : loose.get().values;
+  let values = initial;
   const fuel = carValue("FuelSource", car);
   const activeFuel = !!(fuel && fuel.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.pack);
   const chainSources = Object.values(values.chains).flatMap((list) => list.flatMap((s) => (s.source ? [s.source] : [])));
-  const refs = [...values.off, ...values.along, ...values.keep, ...values.standIns.map((s) => s.value), ...chainSources];
+  const refs = [...values.off, ...values.along, ...values.keep, ...chainSources];
   const rows = [...imported.get().rows, ...(refs.some((r) => r.startsWith("pack|")) || activeFuel ? await packRows() : [])];
-  const pids = values.standIns.length > 0 ? await (table ??= call("pid_table")) : [];
   const fuelStandIn = activeFuel ? (await import("./fuelSourceState")).fuelStandIn : undefined;
+  const hasFuelStage = !!values.chains["pid:012F"]?.some((st) => st.owner === "fuel_detect");
+  const editing = car && hasFuelStage ? await import("./chainEditing") : undefined;
   // Nothing below may wait: a later turn would then speak first, and the
   // backend would keep the car from before.
   if (mine !== turn) return;
+  const carPids = session.get().carPids;
+  const fuelRow = fuel && fuel.pack
+    ? rows.find(
+        (r) =>
+          r.pack === fuel.pack &&
+          r.request.toUpperCase() === fuel.request.toUpperCase() &&
+          (!fuel.header || r.header.toUpperCase() === fuel.header.toUpperCase()) &&
+          (!fuel.name || r.name === fuel.name || (r.shortNameEn ?? r.shortName) === fuel.name),
+      )
+    : undefined;
+  if (editing && car) {
+    const existingFuel = values.chains["pid:012F"]?.find((st) => st.owner === "fuel_detect");
+    const sourceRef = fuelRow
+      ? refOf(fuelRow)
+      : (!activeFuel && existingFuel?.source) || (fuel && fuel.pack && fuel.request ? ["pack", fuel.pack, fuel.header ?? "", fuel.request, fuel.name ?? ""].join("|") : "");
+    values = editing.syncFuelSourceChain(values, fuel, sourceRef);
+    if (values !== initial && !garageStore.get().locked && garageStore.get().loaded) {
+      const current = storedOf(carId || vin);
+      const same = current && carValue("OwnValues", current) === carValue("OwnValues", car) && carValue("FuelSource", current) === fuel;
+      if (!same) return;
+      saveFuelChainSync(carId || vin, initial, values);
+    }
+  }
   const byRef = new Map(rows.map((r) => [refOf(r), r]));
   const free = (ref: string) => {
     const row = byRef.get(ref);
     return row && !row.alarm && !isOff(values, row) ? row : undefined;
   };
   const off = rows.filter((r) => isOff(values, r)).map((r) => r.key);
-  let standIns = values.standIns.flatMap(({ pid, value, always }) => {
-    const row = free(value);
-    const info = pids.find((p) => p.key === pid);
-    // A text-valued standard PID takes a stand-in as it is, without a unit conversion.
-    const by = row && info ? (info.isText ? { factor: 1, offset: 0 } : conversion(row.unit, info.unit)) : null;
-    return row && by ? [{ pid, key: row.key, always, ...by }] : [];
-  });
   readAlong(values.along.flatMap((ref) => free(ref)?.key ?? []));
   const keep = car ? values.keep.flatMap((ref) => byRef.get(ref)?.key ?? []) : [];
-  if (fuelStandIn && fuel) {
-    const fuelRow = rows.find(
-      (r) =>
-        r.pack === fuel.pack &&
-        r.request.toUpperCase() === fuel.request.toUpperCase() &&
-        (!fuel.header || r.header.toUpperCase() === fuel.header.toUpperCase()) &&
-        (!fuel.name || r.name === fuel.name || (r.shortNameEn ?? r.shortName) === fuel.name),
-    );
-    const standIn = fuelStandIn(fuel, carValue("TankCapacity", car), fuelRow?.key ?? 0);
-    if (standIn && !standIns.some((s) => s.pid === 0x2f)) standIns.push(standIn);
-  }
   const lookupTables = carValue("LookupTables", car) ?? {};
   // The settings of the car, for car{TankCapacity} and the tiles that show
   // them. Only the car in the garage: another car has none stored.
@@ -248,23 +281,41 @@ async function tellBackend(): Promise<void> {
         fuelReserveBelowEmptyLitres: carValue("FuelReserveBelowEmpty", car) ?? null,
       }
     : { tankLitres: null, engineFuel: null, displacementLitres: null, fuelEmptyReadingPercent: null, fuelReserveBelowEmptyLitres: null };
-  const chains: Record<string, unknown[]> = {};
+  const chains: Record<string, { id: string; owner: string; formula: string; key: number; factor: number; offset: number; enabled: boolean }[]> = {};
   for (const [target, list] of Object.entries(values.chains)) {
     chains[target] = list.map((st) => {
       const row = st.source ? free(st.source) : undefined;
+      const pid = pidOfTarget(target);
+      let enabled = st.enabled;
+      if (st.standInMode === "missing" && Number.isInteger(pid) && carPids.length > 0) enabled = !carPids.includes(pid);
+      let unresolved: { pack: string; header: string; request: string; name: string } | undefined;
+      if (target === "pid:012F" && st.owner === "fuel_detect" && fuel) {
+        const manual = list.some((s) => isStandInStage(s) && !!s.source && !!free(s.source));
+        enabled = activeFuel && !manual;
+        // A pack of another model may only be known to the backend.
+        if (activeFuel && !fuelRow) {
+          const backendFuel = fuelStandIn?.(fuel, carValue("TankCapacity", car), 0);
+          const offFuel = values.off.includes(packOff(fuel.pack ?? "")) || (!!st.source && values.off.includes(st.source));
+          if (backendFuel && !offFuel) {
+            unresolved = { pack: fuel.pack ?? "", header: fuel.header ?? "", request: fuel.request, name: fuel.name ?? "" };
+          }
+        }
+        // Without a tank size the detected fuel level is unavailable.
+        if (!fuelStandIn?.(fuel, carValue("TankCapacity", car), row?.key ?? 0)) enabled = false;
+      }
       return {
         id: st.id,
         owner: st.owner,
         formula: st.formula ?? "",
         helpers: (st.helpers ?? []).map((h) => ({ name: h.name, equation: h.equation, keepState: !!h.keepState })),
         key: row?.key ?? 0,
-        pack: row?.pack ?? "",
-        header: row?.header ?? "",
-        request: row?.request ?? "",
-        name: row?.name ?? "",
+        pack: row?.pack ?? unresolved?.pack ?? "",
+        header: row?.header ?? unresolved?.header ?? "",
+        request: row?.request ?? unresolved?.request ?? "",
+        name: row?.name ?? unresolved?.name ?? "",
         factor: st.factor,
         offset: st.offset,
-        enabled: st.enabled,
+        enabled,
         keepState: !!st.keepState,
       };
     });
@@ -278,7 +329,6 @@ async function tellBackend(): Promise<void> {
   if (mine !== turn) return;
   const payload = {
     off,
-    standIns,
     chains,
     keep,
     car: car ? carKey(car) : "",
@@ -297,14 +347,14 @@ async function tellBackend(): Promise<void> {
 }
 
 export function startOwnValues(): void {
-  sent = JSON.stringify({ off: [], standIns: [], keep: [], car: "", lookupTables: {} });
+  sent = JSON.stringify({ off: [], keep: [], car: "", lookupTables: {} });
   const tell = () => void tellBackend();
   let seen: unknown[] = [];
   const check = () => {
     const { carId, vin, identity } = session.get();
     const generation = identity?.generation?.id ?? null;
     const stored = storedOf(carId || vin);
-    const now = [carId || vin, generation, identity?.year ?? 0, stored, loose.get().values, imported.get().rows, fuelRegionStore.get().price, unitsStore.get().currency];
+    const now = [carId || vin, generation, identity?.year ?? 0, stored, loose.get().values, imported.get().rows, session.get().carPids, fuelRegionStore.get().price, unitsStore.get().currency];
     if (now.every((v, i) => v === seen[i])) return;
     const otherCar = seen.length > 0 && now[1] !== seen[1];
     seen = now;

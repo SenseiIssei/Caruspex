@@ -221,7 +221,7 @@ export interface Commands {
   calibration_live_status: Cmd<{ carId: string; curveName: string }, CalibrationLiveStatus>;
   calibration_step_start: Cmd<{ carId: string; curveName: string }, CalibrationStepSession>;
   calibration_step_capture_start: Cmd<{ carId: string; curveName: string }, CalibrationStepSession>;
-  calibration_step_record: Cmd<{ carId: string; curveName: string; deltaObs: number; deltaUnit: string }, CalibrationStepRecordResult>;
+  calibration_step_record: Cmd<{ carId: string; curveName: string; deltaObs: number; deltaUnit: string; fullYObs?: number | null }, CalibrationStepRecordResult>;
   calibration_step_finish: Cmd<None, void>;
   calibration_record_anchor: Cmd<{ carId: string; curveName: string; yObs: number }, CalibrationObservation>;
   // The same for the settings file, which the defaults have replaced.
@@ -345,7 +345,7 @@ export interface Commands {
   // hold over time goes on at the next measurement of this car (its id in the
   // garage, empty for one that is not in it).
   set_own_values: Cmd<
-    { values: { off: number[]; standIns: { pid: number; key: number; pack?: string; header?: string; request?: string; name?: string; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string; lookupTables: Record<string, [number, number][] | { points: [number, number][]; interp?: "linear" | "step" }>; tankLitres?: number | null; engineFuel?: number | null; displacementLitres?: number | null; fuelEmptyReadingPercent?: number | null; fuelReserveBelowEmptyLitres?: number | null; carData?: Record<string, number | string>; derivedValues?: Record<string, number> } },
+    { values: { off: number[]; keep: number[]; car: string; chains?: Record<string, { id: string; owner: string; formula: string; key: number; factor: number; offset: number; enabled: boolean }[]>; lookupTables: Record<string, [number, number][] | { points: [number, number][]; interp?: "linear" | "step" }>; tankLitres?: number | null; engineFuel?: number | null; displacementLitres?: number | null; fuelEmptyReadingPercent?: number | null; fuelReserveBelowEmptyLitres?: number | null; carData?: Record<string, number | string>; derivedValues?: Record<string, number> } },
     void
   >;
   detect_fuel_source: Cmd<{ carId: string; brand: string; model: string; year: number; yearFrom: number; yearTo: number; family: boolean }, void>;
@@ -682,6 +682,10 @@ export interface Events {
   // request and kind of the unit being asked right now.
   uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind; bus?: string };
   uds_ecu_result: { row: UdsEcuRow };
+  // Behind the scan, for a unit that did not answer at first. answerMs: to a
+  // short answer, the way through the adapter included. silentMs: without an
+  // answer after a request to all units, 0: none. null: not known.
+  uds_unit_times: { request: number; response: number; answerMs: number | null; silentMs: number | null };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
   // otherBus: what this adapter does not reach at this car (a Ford has units on

@@ -9,7 +9,7 @@ import { useAllFaults } from "../state/allFaults";
 import { useOverKkl } from "../state/kLine";
 import { useProMode, useSession } from "../state/session";
 import { navigate, useCurrentPage } from "./nav";
-import { navGroups, readFolded, toggleFolded } from "./navGroups";
+import { navGroups, pageShown, readFolded, toggleFolded } from "./navGroups";
 import { PAGES, type PageEntry } from "./pages";
 
 function Badge({ text, tone }: { text: string; tone: string }) {
@@ -74,11 +74,7 @@ export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: bo
     list.current?.querySelector(".nav-button.active")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [page]);
 
-  // Beginners see the everyday pages only.
-  const pro = useProMode();
-  // A connection over the KKL cable has these units on "Alle Steuergeräte".
-  const overKkl = useOverKkl();
-  const shown = (p: PageEntry) => (pro || !p.pro) && !(overKkl && p.id === "scan");
+  const shown = pageShown(useProMode(), useOverKkl());
   const groups = navGroups(PAGES, shown);
   const [folded, setFolded] = useState(readFolded);
   const bottom = PAGES.filter((p) => p.bottom && shown(p));

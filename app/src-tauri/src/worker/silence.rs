@@ -20,7 +20,7 @@ const NOT_SILENT: Duration = Duration::from_millis(4500);
 /// have been switched off, or be another car's by now.
 const AGAIN: Duration = Duration::from_secs(10);
 /// Questions without an answer that count, not a single lost frame.
-const MISSES: u8 = 3;
+pub(super) const MISSES: u8 = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind {

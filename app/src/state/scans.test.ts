@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { GarageScanUnit, UdsDtcRow, UdsEcuRow } from "../api";
-import { MAX_SCANS, garageStore, importGarage, touchCar } from "./garage";
+import { MAX_SCANS, garageStore, touchCar } from "./garage";
+import { importGarage } from "./garageBackup";
 import { addScan, compareScans, knownUnits, scanNews, scanUnit } from "./scans";
 
 const VIN = "WVWZZZ1KZ6W000001";

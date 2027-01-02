@@ -71,8 +71,6 @@ struct Stage {
     helpers: Vec<(String, Formula)>,
     source: Option<i32>,
     spec: ChainStage,
-    /// What goes into this stage is the value before a calibration curve.
-    calibrates: bool,
 }
 
 /// The enabled stages of one target.
@@ -144,7 +142,7 @@ impl Chain {
         };
         for spec in stages.into_iter().filter(|s| s.enabled) {
             let source = spec.source_key.filter(|&k| may_read(k));
-            if spec.formula.is_empty()
+            if (spec.formula.is_empty() || spec.owner == "fuel_detect")
                 && let Some(key) = source
             {
                 add(&mut out.keys, key);
@@ -165,8 +163,6 @@ impl Chain {
                     })
                     .collect(),
                 source,
-                calibrates: spec.owner == "calibration"
-                    || spec.formula.to_ascii_uppercase().contains("INTERP("),
                 spec,
             };
             out.read_references(&stage, pool, &may_read);
@@ -200,7 +196,8 @@ impl Chain {
             let mut sources = Sources::default();
             sources.of(&formula.text, pool);
             // Only the first stage gets what the car says.
-            self.native |= first && eq.uses_input();
+            let own_source = stage.spec.owner == "fuel_detect" && stage.formula.is_some();
+            self.native |= first && !own_source && eq.uses_input();
             for name in eq.named_refs().into_iter().chain(eq.raw_named_refs()) {
                 if helper(&name) || self.target.matches_name(&name) {
                     self.native |= first;
@@ -581,9 +578,7 @@ impl Chains {
 }
 
 impl Worker {
-    /// Builds the chains from what the owner set: the chains themselves, and
-    /// every value that stands in for a standard PID as the first stage of
-    /// the chain of that PID.
+    /// Builds the chains from what the owner set.
     pub(super) fn rebuild_chains(&mut self) {
         self.chains.family.clone_from(&self.car_family);
         let mut chains: BTreeMap<ChainTarget, Vec<ChainStage>> = BTreeMap::new();
@@ -593,23 +588,6 @@ impl Worker {
             {
                 chains.insert(target, stages_of(stages));
             }
-        }
-        for s in &self.own.stand_ins {
-            let stages = chains.entry(ChainTarget::StandardPid(s.pid)).or_default();
-            // It was made a stage already, switched on or off.
-            if stages.iter().any(|st| st.source_key == Some(s.key)) {
-                continue;
-            }
-            let stage = ChainStage {
-                id: format!("stand-in-{}", s.pid),
-                owner: "stand_in".to_string(),
-                source_key: Some(s.key),
-                factor: s.factor,
-                offset: s.offset,
-                enabled: self.stands_in(s),
-                ..ChainStage::default()
-            };
-            stages.insert(0, stage);
         }
         self.take_chains(chains);
     }
@@ -1075,19 +1053,30 @@ impl Worker {
             car: &self.car_settings,
             all: &self.chains,
         };
+        let _curve_owner = match chain.target {
+            ChainTarget::StandardPid(pid) => Some(caruspex_record::curve_owner(pid)),
+            _ => None,
+        };
         let mut current = match base {
             Some(EquationValue::Number(n)) if !n.is_finite() => ChainValue::Missing,
             Some(v) => ChainValue::Value(v),
             None => ChainValue::Missing,
         };
-        let mut before_curve = None;
         let mut trace = Vec::with_capacity(chain.stages.len());
         let mut named_itself = false;
         for stage in &chain.stages {
-            let input = current.clone();
-            if stage.calibrates {
-                before_curve = input.number();
-            }
+            // A detected fuel source converts its own reading to a percentage.
+            let input = if stage.spec.owner == "fuel_detect" && stage.formula.is_some() {
+                stage
+                    .source
+                    .and_then(|k| list.iter().position(|p| p.key == k))
+                    .map(|i| &readings[i])
+                    .filter(|r| r.ok && r.value.text.is_empty() && r.value.value.is_finite())
+                    .map(|r| ChainValue::Value(EquationValue::Number(r.value.value)))
+                    .unwrap_or(ChainValue::Missing)
+            } else {
+                current.clone()
+            };
             let out = if let Some(formula) = &stage.formula {
                 let work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
                     let values = StageValues::new(&values, &chain.target, input.input(), locals);
@@ -1114,14 +1103,7 @@ impl Worker {
             } else {
                 let at = (stage.source).and_then(|k| list.iter().position(|p| p.key == k));
                 match at.map(|i| &readings[i]) {
-                    Some(r) => {
-                        if let Some(raw) = r.uncalibrated
-                            && before_curve.is_none()
-                        {
-                            before_curve = in_unit(&stage.spec, raw, &r.value.unit, unit);
-                        }
-                        source_stage_value(&stage.spec, r, unit)
-                    }
+                    Some(r) => source_stage_value(&stage.spec, r, unit),
                     None => ChainValue::Missing,
                 }
             };
@@ -1136,12 +1118,6 @@ impl Worker {
         }
         for &(key, at) in chain.helpers.iter().filter(|(_, at)| *at > 0) {
             self.chains.inputs.insert(key, trace[at][0].clone());
-        }
-        if let ChainTarget::StandardPid(pid) = chain.target {
-            match before_curve {
-                Some(raw) => self.uncalibrated.insert(pid, raw),
-                None => self.uncalibrated.remove(&pid),
-            };
         }
         self.tell_stages(chain, trace);
         current

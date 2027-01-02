@@ -9,6 +9,10 @@ export interface NavGroup {
   entries: PageEntry[];
 }
 
+// Beginners see the everyday pages only. A connection over the KKL cable has
+// the units of "scan" on "Alle Steuergeräte".
+export const pageShown = (pro: boolean, overKkl: boolean) => (p: PageEntry) => (pro || !p.pro) && !(overKkl && p.id === "scan");
+
 // The section belongs to all entries up to the next one, also when the entry
 // that carries it is not shown (beginners see the everyday pages only).
 export function navGroups(pages: PageEntry[], shown: (p: PageEntry) => boolean): NavGroup[] {

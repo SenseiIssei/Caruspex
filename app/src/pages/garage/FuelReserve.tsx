@@ -6,7 +6,7 @@ import { translator } from "../../i18n";
 import { endsTyping } from "../../lib/typing";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
 import { carValue } from "../../state/carAccess";
-import { carKey, isEmptyReading, isReserve, setFuelEmptyReading, setFuelReserve } from "../../state/garage";
+import { carKey, isEmptyReading, isReserve, setFuelEmptyReading, setFuelGaugeStopsAt, setFuelReliableFrom, setFuelReserve } from "../../state/garage";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -90,6 +90,8 @@ export function FuelReserve({ car }: { car: GarageCar }) {
   const id = carKey(car);
   const reading = carValue("FuelEmptyReading", car);
   const reserve = carValue("FuelReserveBelowEmpty", car);
+  const stopsAt = carValue("FuelGaugeStopsAt", car);
+  const reliableFrom = carValue("FuelReliableFrom", car);
   return (
     <details className="garage-tank-size">
       <summary>{tr("Reserve unter leer")}</summary>
@@ -105,6 +107,26 @@ export function FuelReserve({ car }: { car: GarageCar }) {
         wrong={tr("Bitte einen Wert von 0 bis unter 100 eingeben oder das Feld leer lassen.")}
         parse={parseEmptyReading}
         save={(percent) => setFuelEmptyReading(id, percent)}
+      />
+      <Field
+        key={id + "-stops"}
+        label={tr("Die Anzeige bleibt stehen bei … %")}
+        unit="%"
+        stored={stopsAt === undefined ? "" : String(stopsAt)}
+        placeholder={tr("noch nicht bekannt")}
+        wrong={tr("Bitte einen Wert von 0 bis unter 100 eingeben oder das Feld leer lassen.")}
+        parse={parseEmptyReading}
+        save={(percent) => setFuelGaugeStopsAt(id, percent)}
+      />
+      <Field
+        key={id + "-reliable"}
+        label={tr("Zuverlässig ab … %")}
+        unit="%"
+        stored={reliableFrom === undefined ? "" : String(reliableFrom)}
+        placeholder={tr("noch nicht bekannt")}
+        wrong={tr("Bitte einen Wert von 0 bis unter 100 eingeben oder das Feld leer lassen.")}
+        parse={parseEmptyReading}
+        save={(percent) => setFuelReliableFrom(id, percent)}
       />
       <Field
         key={id + "-reserve"}

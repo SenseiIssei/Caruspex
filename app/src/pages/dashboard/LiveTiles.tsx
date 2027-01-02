@@ -1,11 +1,12 @@
 // The four value tiles of the start page.
 import { useState } from "react";
+import type { LiveRow } from "../../api";
 import { StatTile } from "../../components/Tiles";
 import { localeNumber, translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
 import { amount, shownUnit, toShown, useUnits } from "../../lib/units";
 import { perBattery } from "../../lib/voltage";
-import { useLiveValues } from "../../state/liveView";
+import { useLiveRows } from "../../state/liveView";
 
 const tr = translator("caruspex::DashboardPage");
 
@@ -15,7 +16,14 @@ const TILE_PIDS = [0x42, 0x05, 0xa6, 0x2f];
 
 export function LiveTiles() {
   useUnits();
-  const [told, coolant, odometer, fuel] = useLiveValues(TILE_PIDS);
+  // A row with text has no number: a status, or the blank marker of a value
+  // that is not there any more. Its 0 is never shown.
+  const [toldRow, coolantRow, odometerRow, fuelRow] = useLiveRows(TILE_PIDS);
+  const number = (row: LiveRow | undefined) => (row && !row.text ? row.value : undefined);
+  const told = number(toldRow);
+  const coolant = number(coolantRow);
+  const odometer = number(odometerRow);
+  const fuel = number(fuelRow);
   // Sent while the car itself does not tell its voltage.
   const [atSocket, setAtSocket] = useState<number>();
   useBackendEvent("adapter_voltage", ({ volts }) => setAtSocket(volts));

@@ -14,6 +14,8 @@ export const isIos: boolean =
 // The app on a phone or tablet: no window frame, no COM ports.
 export const isMobileApp: boolean = isAndroid || isIos;
 
+export const isMac: boolean = !isIos && typeof navigator !== "undefined" && /Macintosh/.test(navigator.userAgent);
+
 // K+DCAN cables for BMW work on no phone: iOS lets no app near a USB cable,
 // and on Android Caruspex does not drive them yet. A KKL cable for VW, Audi,
 // Seat and Skoda does work there, for reading only (worker/kkl.rs).

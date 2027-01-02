@@ -15,10 +15,11 @@ import { Button, Card, Check, EmptyState, Note, NumberInput, Pill, Select, Statu
 import { translator } from "../../i18n";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
 import { carValue } from "../../state/carAccess";
-import { carKey, isoDate } from "../../state/garage";
+import { carKey, changeCar, isoDate } from "../../state/garage";
 import { engineOfCar } from "../../state/tripSetup";
 import { useSession } from "../../state/session";
 import {
+  applyFuelCurveSetup,
   buildPresetCurve,
   formatBytes,
   formatNum,
@@ -153,6 +154,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
     setSaving(true);
     try {
       const saved = await call("calibration_save_curve", { carId: id, config: draft });
+      changeCar(id, (c) => applyFuelCurveSetup(c, saved, creating && preset === "fuel"));
       setCreating(false);
       setSelectedName(saved.name);
       await refreshCurves();
@@ -393,6 +395,9 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
           ))}
         </Note>
       ) : null}
+      {list?.curves.some((c) => c.olderMeasurements) ? (
+        <Note icon="info" title={tr("Messungen aus älteren Versionen werden nicht mehr verwendet.")} />
+      ) : null}
 
       {/* 1. Curves card */}
       <Card title={tr("Kurven")}>
@@ -524,30 +529,6 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
               />
             </div>
 
-            <label>{tr("Vertrauensbereich (optional)")}</label>
-            <div className="garage-bar">
-              <Check
-                checked={!!draft.trustedRange}
-                onChange={(on) => setDraft({ ...draft, trustedRange: on ? [0, 95] : null })}
-              >
-                {tr("Bereich begrenzen")}
-              </Check>
-              {draft.trustedRange ? (
-                <>
-                  <NumberInput
-                    label={tr("Minimum")}
-                    value={draft.trustedRange[0]}
-                    onChange={(v) => setDraft({ ...draft, trustedRange: [v, draft.trustedRange![1]] })}
-                  />
-                  <NumberInput
-                    label={tr("Maximum")}
-                    value={draft.trustedRange[1]}
-                    onChange={(v) => setDraft({ ...draft, trustedRange: [draft.trustedRange![0], v] })}
-                  />
-                </>
-              ) : null}
-            </div>
-
             <label>{tr("Durchfluss oder Strom, über die Zeit aufsummiert (optional)")}</label>
             <div className="garage-bar">
               <Check
@@ -674,7 +655,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
                 checked={draft.collectors.integratedRate}
                 onChange={(v) => setDraft({ ...draft, collectors: { ...draft.collectors, integratedRate: v } })}
               >
-                {tr("Beim Fahren")}
+                {tr("Beim Fahren: Fahrten werden nur aufgezeichnet, für eine spätere oder externe Auswertung")}
               </Check>
               <Check
                 checked={draft.collectors.measuredSteps}
@@ -910,57 +891,10 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
             </EmptyState>
           ) : (
             <div className="garage-tab">
-              {grouped.driving.length > 0 ? (
+              {grouped.relative.length > 0 ? (
                 <div className="garage-rows">
-                  <strong className="small">{tr("Fahrten (%1)", String(grouped.driving.length))}</strong>
-                  {grouped.driving.map((o) => {
-                    const first = o.points[0]?.x;
-                    const last = o.points[o.points.length - 1]?.x;
-                    const totalInt = o.points[o.points.length - 1]?.integral ?? 0;
-                    const shownInt =
-                      o.integralUnit?.toLowerCase() === "l"
-                        ? `${formatNum(toShown(totalInt, "l"), 2)} ${shownUnit("l")}`
-                        : `${formatNum(totalInt, 2)} ${o.integralUnit ?? ""}`;
-                    return (
-                      <div key={o.id} className="garage-line small">
-                        <span className="grow">
-                          {tr("Fahrt %1", String(o.drive))}: {formatNum(first ?? NaN, 1)} -&gt; {formatNum(last ?? NaN, 1)}{" "}
-                          {o.xUnit ?? ""} ({shownInt}, {o.points.length} {tr("Blöcke")})
-                        </span>
-                        {o.excluded ? <Pill tone="var(--muted)">{tr("Ausgeschlossen")}</Pill> : null}
-                        <Button small variant="ghost" onClick={() => void toggleExclude(o)}>
-                          {o.excluded ? tr("Wieder einbeziehen") : tr("Ausschließen")}
-                        </Button>
-                        <Button small variant="ghost" icon="trash" title={tr("Löschen")} onClick={() => void removeObservation(o)} />
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : null}
-
-              {grouped.stops.length > 0 ? (
-                <div className="garage-rows">
-                  <strong className="small">{tr("Beruhigte Stopps (%1)", String(grouped.stops.length))}</strong>
-                  {grouped.stops.map((o) => (
-                    <div key={o.id} className="garage-line small">
-                      <span className="grow">
-                        {tr("Fahrt %1", String(o.drive))}: {formatNum(o.x, 2)} {o.xUnit ?? ""} ({o.n} {tr("Werte")},{" "}
-                        {formatNum(o.durationS, 0)} s)
-                      </span>
-                      {o.excluded ? <Pill tone="var(--muted)">{tr("Ausgeschlossen")}</Pill> : null}
-                      <Button small variant="ghost" onClick={() => void toggleExclude(o)}>
-                        {o.excluded ? tr("Wieder einbeziehen") : tr("Ausschließen")}
-                      </Button>
-                      <Button small variant="ghost" icon="trash" title={tr("Löschen")} onClick={() => void removeObservation(o)} />
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              {grouped.steps.length > 0 ? (
-                <div className="garage-rows">
-                  <strong className="small">{tr("Gemessene Schritte (%1)", String(grouped.steps.length))}</strong>
-                  {grouped.steps.map((o) => {
+                  <strong className="small">{tr("Relative Messungen (%1)", String(grouped.relative.length))}</strong>
+                  {grouped.relative.map((o) => {
                     const shownDelta =
                       o.deltaUnit?.toLowerCase() === "l"
                         ? `${formatNum(toShown(o.deltaObs, "l"), 2)} ${shownUnit("l")}`
@@ -968,6 +902,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
                     return (
                       <div key={o.id} className="garage-line small">
                         <span className="grow">
+                          {o.drive ? `${tr("Fahrt %1", String(o.drive))}: ` : ""}
                           {formatNum(o.xStart, 2)} -&gt; {formatNum(o.xEnd, 2)} {o.xUnit ?? ""} ({shownDelta})
                         </span>
                         {o.excluded ? <Pill tone="var(--muted)">{tr("Ausgeschlossen")}</Pill> : null}
@@ -981,12 +916,13 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
                 </div>
               ) : null}
 
-              {grouped.anchors.length > 0 ? (
+              {grouped.absolute.length > 0 ? (
                 <div className="garage-rows">
-                  <strong className="small">{tr("Referenzpunkte (%1)", String(grouped.anchors.length))}</strong>
-                  {grouped.anchors.map((o) => (
+                  <strong className="small">{tr("Absolute Messungen (%1)", String(grouped.absolute.length))}</strong>
+                  {grouped.absolute.map((o) => (
                     <div key={o.id} className="garage-line small">
                       <span className="grow">
+                        {o.drive ? `${tr("Fahrt %1", String(o.drive))}: ` : ""}
                         {formatNum(o.x, 2)} {o.xUnit ?? ""} -&gt; {formatNum(o.yObs, 2)} {o.yUnit ?? ""}
                       </span>
                       {o.excluded ? <Pill tone="var(--muted)">{tr("Ausgeschlossen")}</Pill> : null}

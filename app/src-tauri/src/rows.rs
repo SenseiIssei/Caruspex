@@ -115,6 +115,14 @@ pub struct LiveRow {
     pub chained: bool,
 }
 
+impl LiveRow {
+    /// The row says that there is no value: its number stands for nothing
+    /// and must not enter a calculation.
+    pub(crate) fn is_missing(&self) -> bool {
+        !self.reason.is_empty() || self.text == "\u{a0}"
+    }
+}
+
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct FreezeFrameRow {

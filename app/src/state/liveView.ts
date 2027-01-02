@@ -38,7 +38,8 @@ export function useLive<T>(keys: readonly number[], pick: (row: LiveRow | undefi
 }
 
 const wholeRow = (row: LiveRow | undefined) => row;
-const valueOf = (row: LiveRow | undefined) => row?.value;
+// A row with text has no number, such as the blank marker of a missing value.
+const valueOf = (row: LiveRow | undefined) => (row && !row.text ? row.value : undefined);
 
 export function useLiveRows(keys: readonly number[]): readonly (LiveRow | undefined)[] {
   return useLive(keys, wholeRow);

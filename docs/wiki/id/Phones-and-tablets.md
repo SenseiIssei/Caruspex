@@ -40,13 +40,13 @@ Aplikasinya sedang diuji lewat [TestFlight](https://testflight.apple.com/join/R3
 | adaptor Wi-Fi | USB, kabel KKL dan kabel jaringan, antarmuka CAN dengan kabel |
 | antarmuka CAN (SLCAN, GVRET) dan adaptor ENET yang punya Wi-Fi sendiri | |
 | mobil demo dan rekaman | |
-| OBDLink MX+, belum dicoba dengan yang asli, lihat di bawah | |
+| OBDLink MX+, lihat di bawah | |
 
 - iOS bertanya sekali untuk **Bluetooth** dan sekali untuk **jaringan lokal**. Keduanya diperlukan, tergantung adaptornya.
 - **ENET lewat Wi-Fi**: ketik alamat mobilnya. Di iPhone, aplikasi tidak boleh mencarinya di jaringan.
 - Jangan memasangkan adaptor di pengaturan iOS. Adaptor Bluetooth LE ditemukan di dalam aplikasi. OBDLink CX dan
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) meminta pairing saat kamu menyambungkan.
-- Pengecualiannya adalah **OBDLink MX+**: pasangkan dulu di pengaturan iPhone pada bagian Bluetooth, lalu cari di Caruspex. Versi dari TestFlight bisa memakainya, tetapi belum ada yang mencobanya dengan MX+ sungguhan. Fork dan versi yang dibangun sendiri tidak bisa memakainya, untuk itu harus bertanya sendiri ke OBDLink.
+- Pengecualiannya adalah **OBDLink MX+**: pasangkan dulu di pengaturan iPhone pada bagian Bluetooth, lalu cari di Caruspex. Versi dari TestFlight bisa memakainya, dan sebuah Ford F-150 sudah dibaca dengannya di iPhone. Fork dan versi yang dibangun sendiri tidak bisa memakainya, untuk itu harus bertanya sendiri ke OBDLink.
 - Berkas ada di aplikasi File di "Di iPhone Saya", "Caruspex".
 
 ## Membantu menguji

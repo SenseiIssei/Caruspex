@@ -3,6 +3,7 @@
 //! Torque equations: the parser into a small tree and its evaluation on the
 //! bytes of an answer.
 
+use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
@@ -2412,6 +2413,76 @@ fn to_integer(v: f64) -> Option<i64> {
     Some(v.trunc() as i64)
 }
 
+/// One evaluation of a curve (named `INTERP(expr:'name')` or inline `INTERP`):
+/// the curve name (empty for an inline curve), the input `x` of the call,
+/// the key of the value or stage formula that holds the call, and the owning
+/// standard PID when evaluated inside a chain stage.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CurveSample {
+    /// Table name for a named curve; empty for an inline curve.
+    pub name: String,
+    /// Input x passed to `INTERP`.
+    pub x: f64,
+    /// Key of the custom PID or stage formula that evaluated `INTERP`.
+    pub pid_key: i32,
+    /// Owning standard PID when evaluated inside a chain stage (e.g. `0x2F`),
+    /// otherwise `pid_key`.
+    pub owner: i32,
+}
+
+thread_local! {
+    static CURVE_SAMPLES: RefCell<Option<Vec<CurveSample>>> = const { RefCell::new(None) };
+    static CURVE_OWNER: Cell<Option<i32>> = const { Cell::new(None) };
+}
+
+/// While the returned guard lives, noted curves belong to the standard PID
+/// `owner` (the target of the chain whose stage is evaluated).
+pub fn curve_owner(owner: i32) -> CurveOwner {
+    let was = CURVE_OWNER.with(|o| o.replace(Some(owner)));
+    CurveOwner { was }
+}
+
+pub struct CurveOwner {
+    was: Option<i32>,
+}
+
+impl Drop for CurveOwner {
+    fn drop(&mut self) {
+        let was = self.was;
+        CURVE_OWNER.with(|o| o.set(was));
+    }
+}
+
+/// Starts noting the curves this thread evaluates. Samples noted before and
+/// not taken are dropped.
+pub fn start_curve_samples() {
+    CURVE_SAMPLES.with(|s| *s.borrow_mut() = Some(Vec::new()));
+}
+
+/// Stops noting and returns the curve inputs noted since [`start_curve_samples`].
+pub fn take_curve_samples() -> Vec<CurveSample> {
+    CURVE_SAMPLES
+        .with(|s| s.borrow_mut().take())
+        .unwrap_or_default()
+}
+
+fn note_curve_sample(name: &str, x: f64, pid_key: i32) {
+    if !x.is_finite() {
+        return;
+    }
+    CURVE_SAMPLES.with(|s| {
+        if let Some(list) = s.borrow_mut().as_mut() {
+            let owner = CURVE_OWNER.with(|o| o.get()).unwrap_or(pid_key);
+            list.push(CurveSample {
+                name: name.to_string(),
+                x,
+                pid_key,
+                owner,
+            });
+        }
+    });
+}
+
 struct Evaluator<'a> {
     program: &'a Program,
     data: &'a [u8],
@@ -2472,28 +2543,6 @@ impl LookupTables {
 
     pub fn is_empty(&self) -> bool {
         self.tables.is_empty()
-    }
-
-    /// Returns a copy with every known table name mapped to an empty
-    /// pass-through table, so `INTERP(expr:'name')` yields the pre-calibration
-    /// reading `expr`.
-    pub fn passthrough(&self) -> Self {
-        let tables = self
-            .tables
-            .keys()
-            .map(|name| {
-                (
-                    name.clone(),
-                    PreparedTable::Sorted {
-                        points: Vec::new(),
-                        kind: CurveKind::Linear,
-                    },
-                )
-            })
-            .collect();
-        Self {
-            tables: Arc::new(tables),
-        }
     }
 
     /// The validated, x-sorted points of a named table, or `None` when
@@ -4159,7 +4208,7 @@ impl Evaluator<'_> {
             return Err(not_finite());
         }
         if !node.text.is_empty() {
-            return match self.tables.get(&node.text) {
+            let out = match self.tables.get(&node.text) {
                 None => Err(EquationFault::Invalid(format!(
                     "{}: {}",
                     l("Unbekannte INTERP-Tabelle", "Unknown INTERP table"),
@@ -4174,26 +4223,35 @@ impl Evaluator<'_> {
                     Ok(EquationValue::Number(evaluate_curve(x, points, *kind)))
                 }
             };
+            if out.is_ok() {
+                note_curve_sample(&node.text, x, self.pid_key);
+            }
+            return out;
         }
-        if let Some(points) = &node.interp_const {
-            return Ok(EquationValue::Number(evaluate_curve(
+        let out = if let Some(points) = &node.interp_const {
+            Ok(EquationValue::Number(evaluate_curve(
                 x,
                 points,
                 node.curve_kind,
-            )));
+            )))
+        } else {
+            let mut points = Vec::with_capacity(node.interp.len());
+            for &(px, py) in &node.interp {
+                points.push([self.number(px)?, self.number(py)?]);
+            }
+            match prepare_points(points) {
+                Ok(sorted) => Ok(EquationValue::Number(evaluate_curve(
+                    x,
+                    &sorted,
+                    node.curve_kind,
+                ))),
+                Err((de, en)) => Err(EquationFault::Invalid(l(de, en).to_string())),
+            }
+        };
+        if out.is_ok() {
+            note_curve_sample("", x, self.pid_key);
         }
-        let mut points = Vec::with_capacity(node.interp.len());
-        for &(px, py) in &node.interp {
-            points.push([self.number(px)?, self.number(py)?]);
-        }
-        match prepare_points(points) {
-            Ok(sorted) => Ok(EquationValue::Number(evaluate_curve(
-                x,
-                &sorted,
-                node.curve_kind,
-            ))),
-            Err((de, en)) => Err(EquationFault::Invalid(l(de, en).to_string())),
-        }
+        out
     }
 
     /// The result of a LOOKUP. A quoted text keeps the number of the input.
