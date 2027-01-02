@@ -4,7 +4,7 @@
 // when "read all" or the automatic reading searches without opening the page,
 // and keeps what the search showed, so the page shows it when it opens later.
 import { carValue } from "../../state/carAccess";
-import type { UdsEcuRow } from "../../api";
+import type { Events, UdsEcuRow } from "../../api";
 import { on } from "../../api";
 import { toast } from "../../components/Toast";
 import { translator } from "../../i18n";
@@ -20,6 +20,8 @@ import { shortDateTime } from "../garage/shared";
 
 const tr = translator("caruspex::EcuPage");
 
+type UnitTimes = Events["uds_unit_times"];
+
 export interface EcuRecord {
   // In the order they answered. A unit is its request and its answer id:
   // the BMW units all share the request 6F1.
@@ -34,6 +36,8 @@ export interface EcuRecord {
   left: "" | "uds" | "known";
   // Counts the new connections, so the page forgets its brand list too.
   connections: number;
+  // By unitKey(). Kept when a unit is read again, that does not measure anew.
+  allTimes: Record<string, UnitTimes>;
 }
 
 export const ecuRecord = createStore<EcuRecord>({
@@ -45,6 +49,7 @@ export const ecuRecord = createStore<EcuRecord>({
   emptyText: "",
   left: "",
   connections: 0,
+  allTimes: {},
 });
 
 // Whether the page itself listens (it is loaded and built).
@@ -60,7 +65,7 @@ function hexId(id: number, extended: boolean): string {
 
 /** A unit of the list: request and answer id (the BMW units share 6F1) and the
  *  bus, because at a Saab the same ids are another unit on each. */
-export function unitKey(r: UdsEcuRow): string {
+export function unitKey(r: Pick<UdsEcuRow, "request" | "response" | "bus">): string {
   return `${r.request}:${r.response}:${scanBus(r)}`;
 }
 
@@ -78,13 +83,14 @@ session.subscribe(() => {
 // Another car may be on the line: what the page still shows belongs to the car before.
 on("connected", ({ again }) => {
   if (again) return;
-  ecuRecord.set((r) => ({ rows: [], selected: null, status: "", emptyText: "", left: "", connections: r.connections + 1 }));
+  ecuRecord.set((r) => ({ rows: [], selected: null, status: "", emptyText: "", left: "", allTimes: {}, connections: r.connections + 1 }));
 });
 
 on("uds_scan_started", ({ total, generic }) => {
   found.clear();
   ecuRecord.set({
     running: true,
+    allTimes: {},
     left: "",
     rows: [],
     selected: null,
@@ -107,6 +113,8 @@ on("uds_ecu_result", ({ row }) => {
     return { rows, selected: r.selected === null ? unitKey(row) : r.selected };
   });
 });
+
+on("uds_unit_times", (times) => ecuRecord.set((r) => ({ allTimes: { ...r.allTimes, [unitKey(times)]: times } })));
 
 on("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason, otherBus: rest, left: leftOutNow }) => {
   ecuRecord.set({ running: false, left: leftOutNow ?? "", progress: null });

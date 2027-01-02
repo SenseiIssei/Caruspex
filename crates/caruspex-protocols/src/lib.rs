@@ -43,9 +43,9 @@ pub use obd2::{
     VehicleStatus, batchable_pid, misfire_counts, mode01_answer_values, split_multi_pid_answer,
 };
 pub use uds::{
-    ExtendedReply, Uds, UdsDtc, UdsEcu, UdsEcuInfo, UdsRefusal, ask_quiet_units_again, bmw_survey,
-    decode_uds_dtc, extended_request, find_present_ecus, never_sent, scan_ecus,
-    scan_ecus_after_survey, session_request_allowed, uds_refusal_text, units_heard,
+    ExtendedReply, Uds, UdsDtc, UdsEcu, UdsEcuInfo, UdsRefusal, UnitTimes, ask_quiet_units_again,
+    bmw_survey, decode_uds_dtc, extended_request, find_present_ecus, never_sent, scan_ecus,
+    scan_ecus_after_survey, session_request_allowed, uds_refusal_text, unit_times, units_heard,
 };
 pub use vag_kline::{KLINE_BAUDS, VagDiagnosis, VagKLine, second_round_baud};
 pub use vag_obd::{VagObd, VagOpener, ValueSource};

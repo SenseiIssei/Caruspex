@@ -12,7 +12,7 @@ import { FindingRow } from "../components/Tiles";
 import { toast } from "../components/Toast";
 import { TermStrip } from "../components/Term";
 import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
-import { t, translator } from "../i18n";
+import { localeNumber, t, translator } from "../i18n";
 import { codeForHelp, faultHelp, faultText, type FaultHelp } from "../lib/faultHelp";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { useStore } from "../lib/store";
@@ -82,11 +82,12 @@ function severityTone(severity: number): string {
   }
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+// words: the value is a text of the page, not a number of the unit.
+function Fact({ label, value, words }: { label: string; value: string; words?: boolean }) {
   return (
     <>
       <span className="hint ecu-fact-key">{label}</span>
-      <span className="mono ecu-fact-value ltr">{value}</span>
+      <span className={cx("ecu-fact-value", !words && "mono ltr")}>{value}</span>
     </>
   );
 }
@@ -123,7 +124,7 @@ export default function EcuPage() {
   const [brandFamily, setBrandFamily] = useState<string | null>(null);
   // What the searches showed, kept by ecu/recorded.ts from the start, also
   // while this page was not loaded.
-  const { rows, selected, running, progress, status, emptyText, left, connections } = useStore(ecuRecord, (r) => r);
+  const { rows, selected, running, progress, status, emptyText, left, connections, allTimes } = useStore(ecuRecord, (r) => r);
   const setSelected = (next: string | null | ((current: string | null) => string | null)) =>
     ecuRecord.set((r) => ({ selected: typeof next === "function" ? next(r.selected) : next }));
   const [infos, setInfos] = useState<Record<string, FaultHelp>>({});
@@ -248,6 +249,7 @@ export default function EcuPage() {
   });
 
   const current = selected === null ? undefined : rows.find((r) => isUnit(r, selected));
+  const times = current && allTimes[unitKey(current)];
 
   const clearUnit = async (r: UdsEcuRow) => {
     const ok = await confirm({
@@ -443,7 +445,22 @@ export default function EcuPage() {
                 {current.softwareVersion ? <Fact label={tr("Software")} value={current.softwareVersion} /> : null}
                 {current.hardwareVersion ? <Fact label={tr("Hardware")} value={current.hardwareVersion} /> : null}
                 {current.serial ? <Fact label={tr("Seriennummer")} value={current.serial} /> : null}
+                {times?.answerMs != null ? (
+                  <Fact words label={tr("Antwortzeit mit Adapter")} value={tr("etwa %1 ms", times.answerMs)} />
+                ) : null}
+                {times?.silentMs != null ? (
+                  <Fact
+                    words
+                    label={tr("Schweigen nach Standardabfragen")}
+                    value={times.silentMs > 0 ? tr("etwa %1 s", localeNumber(times.silentMs / 1000, 1)) : tr("keines")}
+                  />
+                ) : null}
               </div>
+              {times?.silentMs ? (
+                <div className="hint wrap">
+                  {tr("Dieses Steuergerät antwortet nach jeder Standardabfrage, zum Beispiel der Drehzahl, eine Weile nicht. Das ist kein Fehler.")}
+                </div>
+              ) : null}
               {current.note ? <div className="hint wrap">{current.note}</div> : null}
               <hr className="divider" />
               <h3 className="section-title">{tr("Fehlerspeicher")}</h3>

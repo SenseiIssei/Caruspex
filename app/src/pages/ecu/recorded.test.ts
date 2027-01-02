@@ -9,7 +9,7 @@ import { emit } from "../../api/mock/runtime";
 import { emitApp, onApp } from "../../lib/store";
 import { garageStore, touchCar } from "../../state/garage";
 import { session } from "../../state/session";
-import { ecuRecord, setPageThere } from "./recorded";
+import { ecuRecord, setPageThere, unitKey } from "./recorded";
 
 const VIN = "WVWZZZ1KZ6W000001";
 
@@ -76,4 +76,21 @@ it("starts the search of ecus-run while the page is not there", () => {
   expect(pages).toEqual(["ecus"]);
   setPageThere(false);
   off();
+});
+
+it("keeps the answer times of a search while the page was never opened", () => {
+  const times = { request: 0x7e0, response: 0x7e8, answerMs: 25, silentMs: 0 };
+  emit("uds_scan_started", { total: 1, generic: false });
+  emit("uds_ecu_result", { row: row(0x7e0, "Engine") });
+  emit("uds_unit_times", times);
+  expect(ecuRecord.get().allTimes).toEqual({ [unitKey(times)]: times });
+  emit("connected", { adapter: "", transport: "", protocol: "", again: true });
+  expect(ecuRecord.get().allTimes).toEqual({ [unitKey(times)]: times });
+  emit("connected", { adapter: "", transport: "", protocol: "", again: false });
+  expect(ecuRecord.get().allTimes).toEqual({});
+
+  emit("uds_unit_times", times);
+  expect(ecuRecord.get().allTimes).toEqual({ [unitKey(times)]: times });
+  emit("uds_scan_started", { total: 1, generic: false });
+  expect(ecuRecord.get().allTimes).toEqual({});
 });

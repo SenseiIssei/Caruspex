@@ -13,7 +13,7 @@ import { batteriesInRow } from "../../lib/voltage";
 import { navigate } from "../../shell/nav";
 import { changeLive, startLive, stopLive, useLiveRun } from "../../state/liveRun";
 import { useOverKkl } from "../../state/kLine";
-import { useLiveValues } from "../../state/liveView";
+import { useLiveRow } from "../../state/liveView";
 import { useSession } from "../../state/session";
 
 const tr = translator("caruspex::DashboardPage");
@@ -192,7 +192,10 @@ export function GaugeCard({ connected }: { connected: boolean }) {
 // One gauge that follows its own value (cleared with the connection).
 function LiveGauge({ spec }: { spec: PidInfo }) {
   useUnits();
-  const value = useLiveValues([spec.key])[0];
+  const row = useLiveRow(spec.key);
+  // A row with text has no number, such as the blank marker of a value that
+  // is not there any more; its 0 is never shown.
+  const value = row && !row.text ? row.value : undefined;
   const times = spec.key === 0x42 ? batteriesInRow(value ?? 0) : 1;
   const shown = (v: number) => toShown(v, spec.unit, spec.name);
 
