@@ -68,10 +68,11 @@ mod reader;
 mod references;
 
 pub use chains::{
-    ChainStage, ChainTarget, CycleError, ExclusiveHelperMap, LegacySelfRef, LocalHelper,
-    OutsideConsumer, StageValues, chains_in_cycles, check_cycles, convert_stage_unit,
-    dependency_cycle, detect_legacy_self_refs, eval_formula_stage_with, exclusive_helpers,
-    imported_formulas_in_or_reading_loops,
+    ChainStage, ChainTarget, ChainValue, CycleError, ExclusiveHelperMap, LegacySelfRef,
+    LocalHelper, OutsideConsumer, StageValues, chains_in_cycles, check_cycles,
+    convert_stage_output, convert_stage_unit, dependency_cycle, detect_legacy_self_refs,
+    eval_formula_stage_with, exclusive_helpers, imported_formulas_in_or_reading_loops,
+    stage_is_identity,
 };
 pub use csv::{legacy_header_allowed, parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::{

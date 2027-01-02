@@ -420,9 +420,7 @@ impl Worker {
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
         own.stand_ins.retain(|s| {
             !own.off.contains(&s.key)
-                && find_pid(s.pid)
-                    .and_then(|p| p.values.first())
-                    .is_some_and(|v| v.text.is_none())
+                && find_pid(s.pid).is_some_and(|p| !p.values.is_empty())
                 && self
                     .find_custom(s.key)
                     .is_some_and(|p| !p.asks_one_of(&alarm))
@@ -747,7 +745,10 @@ impl Worker {
         if self.is_chained(pid) {
             // Nothing in place of a chain that gives no value.
             if let Some(value) = self.read_chain_once(pid) {
-                self.emit_live(&[to_row(&value)]);
+                self.emit_live(&[crate::rows::LiveRow {
+                    chained: true,
+                    ..to_row(&value)
+                }]);
             }
             return;
         }

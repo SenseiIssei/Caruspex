@@ -530,7 +530,7 @@ export interface Events {
   // Chains that read each other do not run; the way from one to the next.
   chain_warning: { path: string };
   // Input and output of each enabled stage of one override chain, after a change.
-  chain_stages: { target: string; stages: { id: string; input: number | null; output: number | null }[] };
+  chain_stages: { target: string; stages: { id: string; input: number | string | null; output: number | string | null }[] };
   log_line: { line: string };
   // The lines of the worker; those of the live loop come together.
   log_lines: { lines: string[] };

@@ -712,7 +712,9 @@ pub(super) fn eval_signal_at(
                 return stored.unwrap_or(f64::NAN);
             }
             let base_val = eval_signal_at(base, name, slot, position, ctx, depth);
-            let mut current = base_val.is_finite().then_some(base_val);
+            let mut current = caruspex_equation::ChainValue::from_number(
+                base_val.is_finite().then_some(base_val),
+            );
             let values = SignalCtxValues {
                 ctx,
                 depth: depth + 1,
@@ -743,7 +745,7 @@ pub(super) fn eval_signal_at(
                     &stage.spec,
                     &formula,
                     &helpers,
-                    current,
+                    current.input(),
                     &values,
                     None,
                     ctx.t,
@@ -751,7 +753,7 @@ pub(super) fn eval_signal_at(
                     draw,
                 );
             }
-            current.unwrap_or(f64::NAN)
+            current.number().unwrap_or(f64::NAN)
         }
     }
 }

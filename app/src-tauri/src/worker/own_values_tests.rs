@@ -1169,12 +1169,12 @@ fn chains_apply_to_manufacturer_values_and_arbitrary_j1939_spns() {
     let res = w
         .apply_custom_value_chain(
             &mfr_pid,
-            Some(25.0),
+            Some(caruspex_record::EquationValue::Number(25.0)),
             std::slice::from_ref(&mfr_pid),
             &[reading],
         )
         .expect("chain active");
-    assert_eq!(res, Some(50.0));
+    assert_eq!(res.number(), Some(50.0));
 
     // Chain on an arbitrary J1939 SPN other than 184/185 (SPN 96 fuel level): INPUT() + 5.
     set_chain(&mut w, "spn:96", &["INPUT() + 5"]);
@@ -3128,4 +3128,148 @@ fn a_level_cannot_be_worked_out_from_what_it_starts() {
     let fine = vec![stage(0, "[012F]+val{FuelReserveBelowEmpty}*0")];
     worker.handle(Job::SetOwnValues(with_chain("pid:012F", fine)));
     assert!(Collect::named(&sink.take(), "chain_warning").is_empty());
+}
+
+/// The rows of `ticks` rounds with their text, by key: (key, value, text, chained).
+fn text_rows(worker: &mut Worker, sink: &Collect, ticks: usize) -> Vec<(i64, f64, String, bool)> {
+    for _ in 0..ticks {
+        worker.poll_tick();
+    }
+    worker.send_waiting();
+    Collect::live_rows(&sink.take())
+        .iter()
+        .map(|r| {
+            (
+                r["pid"].as_i64().unwrap(),
+                r["value"].as_f64().unwrap_or(f64::NAN),
+                r["text"].as_str().unwrap_or_default().to_string(),
+                r["chained"].as_bool().unwrap_or(false),
+            )
+        })
+        .collect()
+}
+
+fn last_of(rows: &[(i64, f64, String, bool)], key: i64) -> Option<&(i64, f64, String, bool)> {
+    rows.iter().rev().find(|r| r.0 == key)
+}
+
+fn text_source(number: usize, key: i32) -> WorkerChainStage {
+    WorkerChainStage {
+        id: format!("s{number}"),
+        owner: "user".into(),
+        key,
+        enabled: true,
+        factor: 1.0,
+        offset: 0.0,
+        ..WorkerChainStage::default()
+    }
+}
+
+const TEXT_STATUS: i32 = USER_KEY_BASE + 4;
+
+fn text_worker() -> (Worker, Arc<Collect>) {
+    let (worker, sink) = worker();
+    let mut pids = worker.user_pids.lock().unwrap().clone();
+    pids.push(CustomPid {
+        unit: String::new(),
+        ..pid(TEXT_STATUS, "Status text", "", "'open loop'")
+    });
+    *worker.user_pids.lock().unwrap() = pids;
+    (worker, sink)
+}
+
+#[test]
+fn a_chain_on_a_text_pid_passes_the_text_of_the_demo_car() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::StartLive(vec![0x03]));
+    let native = text_rows(&mut worker, &sink, 4);
+    let car = last_of(&native, 0x03)
+        .expect("demo car answers [0103]")
+        .2
+        .clone();
+    assert!(!car.is_empty(), "{native:?}");
+
+    set_chain(&mut worker, "pid:0103", &["INPUT()"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("chain delivered [0103]");
+    assert_eq!(row.2, car, "{seen:?}");
+    assert!(row.3, "marked as a chain end: {seen:?}");
+}
+
+#[test]
+fn a_source_stage_replaces_a_text_pid_with_a_text() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:0103",
+        vec![text_source(0, TEXT_STATUS)],
+    )));
+    worker.handle(Job::StartLive(vec![0x03]));
+    let seen = text_rows(&mut worker, &sink, 6);
+    let row = last_of(&seen, 0x03).expect("source stage delivered [0103]");
+    assert_eq!(row.2, "open loop", "{seen:?}");
+}
+
+#[test]
+fn a_stand_in_replaces_a_text_pid_with_a_text() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::SetOwnValues(OwnValues {
+        stand_ins: vec![stand_in(0x03, TEXT_STATUS, true)],
+        ..OwnValues::default()
+    }));
+    assert_eq!(
+        worker.own.stand_ins.len(),
+        1,
+        "a stand-in on a text PID is kept"
+    );
+    worker.handle(Job::StartLive(vec![0x03]));
+    let seen = text_rows(&mut worker, &sink, 6);
+    let row = last_of(&seen, 0x03).expect("stand-in delivered [0103]");
+    assert_eq!(row.2, "open loop", "{seen:?}");
+}
+
+#[test]
+fn arithmetic_on_a_text_in_a_chain_is_invalid_and_label_keeps_its_text() {
+    let (mut worker, sink) = text_worker();
+    worker.handle(Job::StartLive(vec![0x03]));
+    let native = text_rows(&mut worker, &sink, 4);
+    let car = last_of(&native, 0x03)
+        .expect("demo car answers [0103]")
+        .2
+        .clone();
+
+    set_chain(&mut worker, "pid:0103", &["INPUT() + 1"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("invalid chain end is shown");
+    assert_eq!(row.2, "#", "{seen:?}");
+    assert_ne!(row.2, car);
+
+    set_chain(&mut worker, "pid:0103", &["LABEL(1:'warm')", "INPUT()"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("LABEL chain delivered");
+    assert_eq!(row.2, "warm", "{seen:?}");
+
+    set_chain(&mut worker, "pid:0103", &["LABEL(4:'warm')", "INPUT() + 1"]);
+    let seen = text_rows(&mut worker, &sink, 4);
+    let row = last_of(&seen, 0x03).expect("LABEL arithmetic delivered");
+    assert_eq!(row.1, 5.0, "{seen:?}");
+}
+
+#[test]
+fn a_formula_reads_the_text_of_a_text_chain_end() {
+    let (mut worker, sink) = text_worker();
+    let mut pids = worker.user_pids.lock().unwrap().clone();
+    pids.push(CustomPid {
+        unit: String::new(),
+        ..pid(USER_KEY_BASE + 5, "Same", "", "[0103] eq 'open loop'")
+    });
+    *worker.user_pids.lock().unwrap() = pids;
+    worker.handle(Job::SetOwnValues(with_chain(
+        "pid:0103",
+        vec![text_source(0, TEXT_STATUS)],
+    )));
+    worker.handle(Job::StartLive(vec![0x03]));
+    worker.handle(Job::StartCustomPoll(vec![USER_KEY_BASE + 5]));
+    let seen = text_rows(&mut worker, &sink, 8);
+    let row = last_of(&seen, i64::from(USER_KEY_BASE + 5)).expect("formula read");
+    assert_eq!(row.1, 1.0, "{seen:?}");
 }

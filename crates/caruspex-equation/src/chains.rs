@@ -6,7 +6,8 @@
 use std::collections::HashMap;
 
 use crate::{
-    EquationState, EquationValue, EquationValues, LookupTables, PackEvalContext, TorqueEquation,
+    EquationFault, EquationState, EquationValue, EquationValues, LookupTables, PackEvalContext,
+    TorqueEquation,
 };
 
 /// A named helper expression scoped to a single override stage.
@@ -70,18 +71,93 @@ impl ChainStage {
     }
 }
 
+/// What a chain stage gives: a number or a text, or no value.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ChainValue {
+    /// A number, or a text with or without a carried number.
+    Value(EquationValue),
+    /// There is no data, shown as "-".
+    Missing,
+    /// There is no valid result, such as arithmetic on a text, shown as "#".
+    Invalid,
+}
+
+impl ChainValue {
+    /// The value, if the stage gave one.
+    pub fn value(&self) -> Option<&EquationValue> {
+        match self {
+            Self::Value(v) => Some(v),
+            Self::Missing | Self::Invalid => None,
+        }
+    }
+
+    /// The number a numerical consumer uses: the number, or the number a text
+    /// carries. A text without a number gives none, never 0.
+    pub fn number(&self) -> Option<f64> {
+        self.value()
+            .and_then(EquationValue::number)
+            .filter(|v| v.is_finite())
+    }
+
+    /// The value as INPUT() of the next stage sees it.
+    pub fn input(&self) -> Option<EquationValue> {
+        self.value().cloned()
+    }
+
+    /// From a number that may be absent.
+    pub fn from_number(value: Option<f64>) -> Self {
+        match value.filter(|v| v.is_finite()) {
+            Some(v) => Self::Value(EquationValue::Number(v)),
+            None => Self::Missing,
+        }
+    }
+}
+
+impl From<Option<f64>> for ChainValue {
+    fn from(value: Option<f64>) -> Self {
+        Self::from_number(value)
+    }
+}
+
+/// Whether the stage's factor and offset leave a value as it is.
+pub fn stage_is_identity(spec: &ChainStage) -> bool {
+    (spec.factor - 1.0).abs() <= f64::EPSILON && spec.offset == 0.0
+}
+
+/// The stage's linear conversion applied to what the stage gave.
+///
+/// A number is converted as before. A text passes unchanged when the factor is
+/// 1 and the offset 0. Any other factor or offset is arithmetic: a text that
+/// carries a number is converted with that number and gives a number, and a
+/// text without one gives the invalid marker.
+pub fn convert_stage_output(spec: &ChainStage, value: EquationValue) -> ChainValue {
+    match value {
+        EquationValue::Number(n) => ChainValue::from_number(spec.scale(n)),
+        text @ EquationValue::Text { .. } => {
+            if stage_is_identity(spec) {
+                ChainValue::Value(text)
+            } else {
+                match text.number().filter(|v| v.is_finite()) {
+                    Some(n) => ChainValue::from_number(spec.scale(n)),
+                    None => ChainValue::Invalid,
+                }
+            }
+        }
+    }
+}
+
 /// Wraps an outer [`EquationValues`] with a stage's `INPUT()` value and its
 /// stage-local helper results.
 pub struct StageLocalValues<'a, V: EquationValues + ?Sized> {
     outer: &'a V,
-    input: Option<f64>,
+    input: Option<EquationValue>,
     locals: &'a HashMap<String, EquationValue>,
 }
 
 impl<'a, V: EquationValues + ?Sized> StageLocalValues<'a, V> {
     pub fn new(
         outer: &'a V,
-        input: Option<f64>,
+        input: Option<EquationValue>,
         locals: &'a HashMap<String, EquationValue>,
     ) -> Self {
         Self {
@@ -121,9 +197,7 @@ impl<V: EquationValues + ?Sized> EquationValues for StageLocalValues<'_, V> {
         self.outer.car_value(name)
     }
     fn input(&self) -> Option<EquationValue> {
-        self.input
-            .filter(|v| v.is_finite())
-            .map(EquationValue::Number)
+        self.input.clone()
     }
     fn spn(&self, spn: u32) -> Option<EquationValue> {
         self.outer.spn(spn)
@@ -140,23 +214,29 @@ impl<V: EquationValues + ?Sized> EquationValues for StageLocalValues<'_, V> {
 }
 
 /// Evaluate one compiled formula stage by running its local helpers in order,
-/// then its stage formula, extracting a finite number, and applying `spec.scale`.
+/// then its stage formula, and applying the stage's conversion to the result.
+/// The result keeps its text: a LABEL or quoted LOOKUP result stays a text
+/// with its carried number.
 pub fn eval_formula_stage_with<T>(
     spec: &ChainStage,
     formula: &T,
     helpers: &[(String, T)],
-    mut eval_one: impl FnMut(&T, &HashMap<String, EquationValue>) -> Option<EquationValue>,
-) -> Option<f64> {
+    mut eval_one: impl FnMut(
+        &T,
+        &HashMap<String, EquationValue>,
+    ) -> Result<EquationValue, EquationFault>,
+) -> ChainValue {
     let mut locals: HashMap<String, EquationValue> = HashMap::new();
     for (name, helper) in helpers {
-        if let Some(value) = eval_one(helper, &locals) {
+        if let Ok(value) = eval_one(helper, &locals) {
             locals.insert(name.clone(), value);
         }
     }
-    eval_one(formula, &locals)
-        .and_then(|v| v.number())
-        .filter(|v| v.is_finite())
-        .and_then(|v| spec.scale(v))
+    match eval_one(formula, &locals) {
+        Ok(value) => convert_stage_output(spec, value),
+        Err(EquationFault::Invalid(_)) => ChainValue::Invalid,
+        Err(EquationFault::Missing(_) | EquationFault::Short(_)) => ChainValue::Missing,
+    }
 }
 
 /// A compiled formula paired with its `EquationState` slot key.
@@ -173,15 +253,15 @@ pub fn eval_pack_formula_stage<V: EquationValues + ?Sized>(
     spec: &ChainStage,
     formula: &CompiledStageFormula,
     helpers: &[(String, CompiledStageFormula)],
-    input: Option<f64>,
+    input: Option<EquationValue>,
     values: &V,
     mut state: Option<&mut EquationState>,
     now_secs: f64,
     tables: &LookupTables,
     pack: PackEvalContext,
-) -> Option<f64> {
+) -> ChainValue {
     eval_formula_stage_with(spec, formula, helpers, |item, locals| {
-        let scoped = StageLocalValues::new(values, input, locals);
+        let scoped = StageLocalValues::new(values, input.clone(), locals);
         let out = item.equation.value_for_pack(
             &scoped,
             state.as_deref_mut(),
@@ -195,6 +275,6 @@ pub fn eval_pack_formula_stage<V: EquationValues + ?Sized>(
         {
             st.mark_gap(item.state_key);
         }
-        out.ok()
+        out
     })
 }

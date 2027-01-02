@@ -35,7 +35,7 @@ fn parse_number(text: &str) -> Option<f64> {
 pub mod chains;
 mod kept;
 
-pub use chains::{ChainStage, LocalHelper};
+pub use chains::{ChainStage, ChainValue, LocalHelper, convert_stage_output, stage_is_identity};
 pub mod sampling;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

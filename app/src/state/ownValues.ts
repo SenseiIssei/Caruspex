@@ -219,7 +219,8 @@ async function tellBackend(): Promise<void> {
   let standIns = values.standIns.flatMap(({ pid, value, always }) => {
     const row = free(value);
     const info = pids.find((p) => p.key === pid);
-    const by = row && info && !info.isText ? conversion(row.unit, info.unit) : null;
+    // A text-valued standard PID takes a stand-in as it is, without a unit conversion.
+    const by = row && info ? (info.isText ? { factor: 1, offset: 0 } : conversion(row.unit, info.unit)) : null;
     return row && by ? [{ pid, key: row.key, always, ...by }] : [];
   });
   readAlong(values.along.flatMap((ref) => free(ref)?.key ?? []));

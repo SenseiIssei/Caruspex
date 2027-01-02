@@ -81,7 +81,9 @@ impl fmt::Display for ChainTarget {
     }
 }
 
-pub use caruspex_equation::chains::eval_formula_stage_with;
+pub use caruspex_equation::chains::{
+    ChainValue, convert_stage_output, eval_formula_stage_with, stage_is_identity,
+};
 pub use caruspex_equation::{ChainStage, LocalHelper};
 
 fn plain_unit(unit: &str) -> String {

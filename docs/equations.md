@@ -371,6 +371,23 @@ the recording and the other formulas see.
 - In the chain of a value of a truck, `spn{96}` and `RAW(spn{96})` read the other
   values the truck sends. Own formulas outside of such a chain do not have them.
 - A chain that gives no value shows none. It never falls back to what the car says.
+- A chain carries text as well as numbers. A stage `INPUT()` passes a text on
+  unchanged, and a source stage or a stand-in can replace a text with a text,
+  for example on the fuel system status `[0103]`. The text of the car enters the
+  chain as the text shown to the user. A `LABEL` or quoted `LOOKUP` result keeps
+  its text and its carried number for the next stage. A chain whose stage gives
+  such a result shows the text, where it showed the carried number before.
+- A stage whose factor is 1 and offset is 0, without a unit conversion between
+  different units, passes a text unchanged. Any other factor, offset or unit
+  conversion is arithmetic. Arithmetic on a text without a number gives `#`, and
+  the stages after it get no value either, never 0. A text that carries a number
+  is calculated with that number.
+- A chain on `[0103]` replaces its first value. The second fuel system stays as
+  the car reports it.
+- The live values page shows the text of a text chain end. Its CSV recording
+  writes that text in quotes. Line charts leave text values out. Over-time
+  functions use the number a text carries; a text without a number is an invalid
+  input and stores nothing.
 - An older stand-in for the same value runs before the first stage.
 - Chains that read each other in a circle do not run. The others go on.
 - **Keep state** saves what a stage or a helper holds over time, as described

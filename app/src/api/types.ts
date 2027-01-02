@@ -88,6 +88,8 @@ export interface LiveRow {
   session?: boolean;
   // Why the value is missing (its text then says "unavailable" or "no value").
   reason?: string;
+  // The row is the end of an override chain.
+  chained?: boolean;
 }
 
 export interface FreezeFrameRow {

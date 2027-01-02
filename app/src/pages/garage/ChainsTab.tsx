@@ -32,9 +32,10 @@ function targetCode(target: string): string {
   return target;
 }
 
-const shown = (v: number | null | undefined) => (typeof v === "number" && Number.isFinite(v) ? localeNumber(v, Math.abs(v) < 10 ? 2 : 1) : tr("keine Daten"));
+const shown = (v: number | string | null | undefined) =>
+  typeof v === "string" ? v : typeof v === "number" && Number.isFinite(v) ? localeNumber(v, Math.abs(v) < 10 ? 2 : 1) : tr("keine Daten");
 
-type Trace = { id: string; input: number | null; output: number | null };
+type Trace = { id: string; input: number | string | null; output: number | string | null };
 
 // The chains as the backend checks them.
 function forCheck(values: OwnValues, sources: CustomRow[]): Record<string, unknown[]> {

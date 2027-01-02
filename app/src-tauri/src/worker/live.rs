@@ -716,16 +716,16 @@ impl Worker {
         }
         // The chains of the other values come now that everything is read;
         // they see the readings as they were.
-        let chained: Vec<(usize, Option<f64>)> = (0..list.len())
+        let chained: Vec<(usize, caruspex_record::ChainValue)> = (0..list.len())
             .filter(|&i| BuiltInDerived::from_key(list[i].key).is_none())
             .filter_map(|i| {
-                let native = readings[i].ok.then_some(readings[i].value.value);
+                let native = super::chains::reading_carried(&readings[i]);
                 self.apply_custom_value_chain(&list[i], native, &list, &readings)
                     .map(|value| (i, value))
             })
             .collect();
         for (i, value) in chained {
-            readings[i].put(value);
+            readings[i].put_chain(&value);
         }
         let answered = Self::readings_answered(&readings);
         for (r, from_garage) in readings.iter_mut().zip(from_garage) {

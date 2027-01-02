@@ -28,13 +28,14 @@ pub use below_empty::{BelowEmpty, compute_reserve_remaining, learned_reserve};
 pub use car_check::{traffic_facts, zip};
 pub use custom_pids::{
     AddressBytes, Ambiguity, CAR_KEY_BASE, CarSetting, CarSettings, CarValue, ChainStage,
-    ChainTarget, CurveKind, CustomPid, CustomPidReader, CustomReading, CycleError, DirectAsk,
-    EquationFault, EquationState, EquationValue, EquationValues, ExclusiveHelperMap, LegacySelfRef,
-    LocalHelper, LookupTables, NoValue, OutsideConsumer, PACK_KEY_BASE, Sources, StageValues,
-    TorqueEquation, USER_KEY_BASE, UnitAnswer, ambiguities, car_setting_pid, chains_in_cycles,
-    check_cycles, convert_stage_unit, dependency_cycle, detect_legacy_self_refs, equation_sources,
-    exclusive_helpers, imported_formulas_in_or_reading_loops, is_custom_key, parse_request_hex,
-    parse_torque_csv, read_custom, single_unit, standard_pid, values_by_unit, write_torque_csv,
+    ChainTarget, ChainValue, CurveKind, CustomPid, CustomPidReader, CustomReading, CycleError,
+    DirectAsk, EquationFault, EquationState, EquationValue, EquationValues, ExclusiveHelperMap,
+    LegacySelfRef, LocalHelper, LookupTables, NoValue, OutsideConsumer, PACK_KEY_BASE, Sources,
+    StageValues, TorqueEquation, USER_KEY_BASE, UnitAnswer, ambiguities, car_setting_pid,
+    chains_in_cycles, check_cycles, convert_stage_output, convert_stage_unit, dependency_cycle,
+    detect_legacy_self_refs, equation_sources, exclusive_helpers,
+    imported_formulas_in_or_reading_loops, is_custom_key, parse_request_hex, parse_torque_csv,
+    read_custom, single_unit, stage_is_identity, standard_pid, values_by_unit, write_torque_csv,
 };
 pub use drive_log::read_drive;
 pub use fuel_economy::{

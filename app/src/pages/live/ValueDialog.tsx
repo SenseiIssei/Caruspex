@@ -7,6 +7,7 @@ import { Modal } from "../../components/Modal";
 import { Button, Check, Segmented, Select } from "../../components/ui";
 import { translator } from "../../i18n";
 import { conversion } from "../../lib/convertUnit";
+import { live } from "../../state/session";
 import { isOff, refOf, switchValue, useKeeps, type OwnValues } from "../../state/ownValues";
 
 const tr = translator("caruspex::LivePage");
@@ -35,7 +36,12 @@ export default function ValueDialog({
   const standard = useMemo(
     () =>
       table
-        .filter((p) => p.pid !== 0 && p.key === p.pid && !p.isText && conversion(row.unit, p.unit))
+        .filter(
+          (p) =>
+            p.pid !== 0 &&
+            p.key === p.pid &&
+            (p.isText ? !!live.get(row.key)?.text : !!conversion(row.unit, p.unit)),
+        )
         .sort((a, b) => a.name.localeCompare(b.name)),
     [table, row],
   );

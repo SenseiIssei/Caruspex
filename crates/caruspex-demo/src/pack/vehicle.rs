@@ -1308,15 +1308,16 @@ impl PackRuntime {
                     prev_t,
                     has_prev: step > 0,
                 };
+                let mut carried = caruspex_equation::ChainValue::from_number(val);
                 for stage in &self.formula_steps[idx].stages {
                     if !stage.spec.enabled {
                         continue;
                     }
-                    val = caruspex_equation::chains::eval_pack_formula_stage(
+                    carried = caruspex_equation::chains::eval_pack_formula_stage(
                         &stage.spec,
                         &stage.formula,
                         &stage.helpers,
-                        val,
+                        carried.input(),
                         &adapter,
                         Some(&mut state),
                         step_t,
@@ -1327,6 +1328,7 @@ impl PackRuntime {
                         },
                     );
                 }
+                val = carried.number();
             }
             let formula_name = self.formula_steps[idx].name.clone();
             self.note_cost_warnings(&formula_name);

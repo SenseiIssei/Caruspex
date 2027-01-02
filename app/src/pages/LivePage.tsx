@@ -508,7 +508,8 @@ function CarLivePage() {
       readings.rows.set(row.pid, row);
       readings.dirty = true;
       const wrong = notANumber(row);
-      if ((row.text && !wrong) || !measured || !chosen.current.has(row.pid)) continue; // status values do not belong in the chart
+      // Status values do not belong in the chart; a text chain end goes on to be recorded as its text.
+      if ((row.text && !wrong && !row.chained) || !measured || !chosen.current.has(row.pid)) continue;
       // With the demo clock the chart starts at the first reading's time, not
       // on the page clock when the measurement started.
       if (demoClockOn() && chartFromReading.current) {
@@ -517,6 +518,14 @@ function CarLivePage() {
       }
       const seconds = (takenAt(row) - clockStart.current!) / 1000;
       if (seconds < 0) continue; // read before this measurement
+      // A text chain end is recorded as its text, and not drawn in the chart.
+      if (row.text && row.chained) {
+        if (recordRef.current) {
+          recorded.push(seconds, row.pid, row.name, NaN, row.unit, row.text);
+          if (recorded.length === 1) setCanExport(true);
+        }
+        continue;
+      }
       if (wrong) {
         if (recordRef.current) recorded.push(seconds, row.pid, row.name, NaN, row.unit);
         continue;
