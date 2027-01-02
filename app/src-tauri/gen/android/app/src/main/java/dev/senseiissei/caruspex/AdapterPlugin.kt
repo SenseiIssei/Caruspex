@@ -57,6 +57,7 @@ import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.core.content.IntentCompat
@@ -77,6 +78,7 @@ import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
 import com.hoho.android.usbserial.util.SerialInputOutputManager
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.Locale
@@ -87,6 +89,11 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.LockSupport
+
+@InvokeArg
+class FileArgs {
+  var path: String = ""
+}
 
 @InvokeArg
 class LinkArgs {
@@ -785,6 +792,45 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     val page = Uri.fromParts("package", activity.packageName, null)
     activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, page))
     invoke.resolve()
+  }
+
+  /** Whether the user lets this app open the installer of Android. */
+  @Command
+  fun mayInstall(invoke: Invoke) {
+    val result = JSObject()
+    result.put("allowed", activity.packageManager.canRequestPackageInstalls())
+    invoke.resolve(result)
+  }
+
+  /** The switch for that in the Android settings, or the page of the app where a phone has none. */
+  @Command
+  fun openInstallSettings(invoke: Invoke) {
+    val app = Uri.fromParts("package", activity.packageName, null)
+    try {
+      activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, app))
+    } catch (_: Exception) {
+      activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+    }
+    invoke.resolve()
+  }
+
+  /**
+   * Opens the installer of Android with an APK that update.rs has checked. In a task of its own:
+   * Android ends this app when the user says yes, and the installer has to survive that.
+   */
+  @Command
+  fun openInstaller(invoke: Invoke) {
+    try {
+      val file = File(invoke.parseArgs(FileArgs::class.java).path)
+      val address = FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
+      val intent = Intent(Intent.ACTION_VIEW)
+      intent.setDataAndType(address, "application/vnd.android.package-archive")
+      intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+      activity.startActivity(intent)
+      invoke.resolve()
+    } catch (e: Exception) {
+      invoke.reject(e.message ?: e.javaClass.simpleName)
+    }
   }
 
   /** Only the version, for a problem report: no name, model or number of the device. */
