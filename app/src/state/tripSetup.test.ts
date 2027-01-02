@@ -3,7 +3,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GarageCar } from "../api";
 import { parseDisplacement } from "../pages/garage/NoteTab";
-import { garageStore, importGarageWithReport, previewGarageImport, serialiseGarage, setEngine } from "./garage";
+import { garageStore, setEngine } from "./garage";
+import { importGarageWithReport, previewGarageImport, serialiseGarage } from "./garageBackup";
 import {
   DEFAULT_DISPLACEMENT,
   engineFor,

@@ -37,7 +37,15 @@ KB = 1024
 # the report preview and the share window load when they open.
 # 612 KB (204 KB gzip) on 1 January 2027: the X-ray view loads when its page opens.
 # 617 KB (207 KB gzip) the same day: fuel prices by country in the trip computer.
-ENTRY_JS = ("the entry chunk", 620 * KB, 208 * KB)
+# 605.3 KB (203 KB gzip) on 1 January 2027 with main and the Garage backup loading when used;
+# the limit leaves about 4 KB of room.
+# Later on 1 January 2027, after merging main: 604 KB (203 KB gzip); the limit is 606 KB,
+# about 2 KB of room.
+# 621 KB (208 KB gzip) the same day: saved stand-ins and detected fuel sources
+# of older versions are converted to chain stages when the Garage or a backup loads.
+# 621 KB (209 KB gzip) the same day: the worker re-reads chained standard PIDs after a Garage chain change,
+# and the Home tiles and gauges show a removed or switched-off value as missing.
+ENTRY_JS = ("the entry chunk", 621 * KB, 209 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
@@ -51,7 +59,10 @@ LAZY_DEMO = ("a chunk of the demo build", 2400 * KB, 640 * KB)
 # chosen language is ever loaded. On 29 December 2026 the keys moved into the
 # English catalog, once for all: 277 KB (75 KB gzip) became 239 KB (45 KB gzip)
 # for hi, en is 123 KB (48 KB gzip).
-LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
+# 290 KB (54 KB gzip) for hi on 2 January 2027, with the menu bar of macOS: the next
+# page would not have fitted, and scripts of three bytes a letter should not be
+# squeezed (Telugu had words run together for it). Only the chosen language is loaded.
+LANGUAGE = ("a language catalog", 340 * KB, 70 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.

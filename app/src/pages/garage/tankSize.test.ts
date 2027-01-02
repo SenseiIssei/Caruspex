@@ -3,7 +3,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { GarageCar } from "../../api";
 import { unitsStore } from "../../lib/units";
-import { garageStore, importGarage, serialiseGarage, setTankLitres } from "../../state/garage";
+import { garageStore, setTankLitres } from "../../state/garage";
+import { importGarage, serialiseGarage } from "../../state/garageBackup";
 import { parseTankSize } from "./NoteTab";
 
 const VIN = "WVWZZZ1JZ2W000001";

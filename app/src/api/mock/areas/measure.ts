@@ -23,6 +23,7 @@ import { L } from "../core";
 import { EMPTY, format, number, plus, text, type Phrase } from "../phrase";
 import packData from "../data/pid-packs.json";
 import { pidTable } from "../pids";
+import { conversion } from "../../../lib/convertUnit";
 import { readLive, sessionHandlers, setCustomTick, setStandInRow, startLoop, stopLiveLoop, tellStandIns } from "../session";
 import { appSeconds, busy, car, emit, link, subscribe, wait, type PartialHandlers } from "../runtime";
 
@@ -1402,7 +1403,36 @@ export const measureHandlers: PartialHandlers = {
 
   set_own_values: ({ values }) => {
     link.offKeys = values.off;
-    link.standIns = values.standIns;
+    // The browser demo supports a single source stage, as written for a
+    // stand-in or a detected fuel source.
+    link.chains = values.chains ?? {};
+    link.chainTargets = [];
+    link.chainStandIns = [];
+    for (const [target, list] of Object.entries(values.chains ?? {})) {
+      const match = /^pid:01([0-9A-Fa-f]{2})$/.exec(target);
+      const active = list.filter((st) => st.enabled);
+      if (!match || active.length === 0) continue;
+      const pid = Number.parseInt(match[1]!, 16);
+      link.chainTargets.push(pid);
+      if (active.length !== 1) continue;
+      const st = active[0]!;
+      const k = known.get(st.key);
+      const spec = pidTable().find((p) => p.key === pid);
+      if (!k || !spec || link.offKeys.includes(st.key)) continue;
+      let by: { factor: number; offset: number } | null = null;
+      if (!st.formula && (st.factor !== 1 || st.offset !== 0)) {
+        by = { factor: st.factor, offset: st.offset };
+      } else if (!st.formula) {
+        by = conversion(k.value.unit ?? "", spec.unit);
+      } else if (st.owner === "fuel_detect") {
+        const tank = values.tankLitres;
+        let factor: number | null = null;
+        if (tank && tank > 0 && st.formula === "INPUT() * 100 / car{TankCapacity}") factor = 100 / tank;
+        else if (tank && tank > 0 && st.formula === "INPUT() * 378.5411784 / car{TankCapacity}") factor = 378.5411784 / tank;
+        if (factor !== null) by = { factor: factor * st.factor, offset: st.offset };
+      }
+      if (by) link.chainStandIns.push({ pid, key: st.key, always: true, ...by });
+    }
     tellStandIns();
   },
 

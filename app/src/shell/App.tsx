@@ -3,7 +3,7 @@
 // stay mounted, the way the Qt stack kept its widgets, so every page keeps
 // listening to the backend while another one is on screen.
 import { Suspense, lazy, memo, startTransition, useEffect, useRef, useState, type ComponentType } from "react";
-import { call, type UpdateInfo } from "../api";
+import { call, insideTauri, type UpdateInfo } from "../api";
 import { confirm } from "../components/Modal";
 import { Toaster } from "../components/Toast";
 import { t, tn } from "../i18n";
@@ -14,8 +14,9 @@ import { emitApp, onApp, useStore } from "../lib/store";
 import "../report/ShareDialog.css";
 import "../report/ReportPreview.css";
 import { setFontScale, setHighContrast } from "../lib/access";
-import { isMobileApp, usePhoneLayout } from "../lib/platform";
-import { appendLog, applySettings, settingsStore } from "../state/session";
+import { isMac, isMobileApp, usePhoneLayout } from "../lib/platform";
+import { useOverKkl } from "../state/kLine";
+import { appendLog, applySettings, settingsStore, useProMode } from "../state/session";
 import { reportAction, reportProblem, startProblems } from "../state/problem";
 import { startSteps } from "../state/steps";
 import { startAi } from "../state/aiAlong";
@@ -27,6 +28,7 @@ import { dropLayoutLater } from "./keptLayout";
 import { tellDamagedSettings } from "./settingsNotice";
 import { LogDrawer } from "./LogDrawer";
 import { markEveryPageMounted, markPagesMounted, navigate, navStore, onEveryPage, openDevPage, pagesMounted, useCurrentPage } from "./nav";
+import { pageShown } from "./navGroups";
 import { PAGES, isPageId, loadEveryPage, loadPage, pageLoaded, type PageId } from "./pages";
 import { AiCallsHost } from "./AiAlong";
 import { BottomBar } from "./BottomBar";
@@ -151,6 +153,19 @@ export function App({ startPage }: { startPage: string | null }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, []);
+  // The menu bar of macOS has the pages of the sidebar, so it follows the mode.
+  const pro = useProMode();
+  const overKkl = useOverKkl();
+  useEffect(() => {
+    if (!insideTauri || !isMac) return;
+    void import("./macMenu").then((m) =>
+      m.showMacMenu(pageShown(pro, overKkl), {
+        search: () => setSearching(true),
+        toggleSidebar: () => setCompact((v) => !v),
+        toggleLog: () => setLogOpen((v) => !v),
+      }),
+    );
+  }, [pro, overKkl]);
   const [version, setVersion] = useState("");
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
   // The dialog, and whether it installs without asking (only the one

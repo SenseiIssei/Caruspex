@@ -11,7 +11,8 @@ import { driveWarnings, spokenWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
 import { carKey, createManualCar, garageStore, touchCar } from "./garage";
 import { liveRunning, startLive } from "./liveRun";
-import { chooseModel, live, liveFrames, recordCheck, session, startSession } from "./session";
+import { chooseModel, live, liveFrames, liveValue, recordCheck, session, startSession } from "./session";
+import { adviceInput, NO_OBSERVATIONS } from "./advice";
 
 function row(pid: number, value: number): LiveRow {
   return { pid, name: "", unit: "", text: "", value, warn: false, time: 0, displayMin: 0, displayMax: 0 };
@@ -171,6 +172,44 @@ describe("the check in the garage after a lost link", () => {
     emit("faults", { rows: [fault("P0420")] });
     expect(session.get().score).toBe(-1);
     expect(last().score).toBe(75);
+  });
+});
+
+describe("the odometer kept with a check", () => {
+  const VIN = "WVWZZZ1KZ6W000001";
+  it("stays unknown for the blank marker and keeps a real 0", () => {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    touchCar(VIN, "Golf", "", 0);
+    emit("connected", { adapter: "", transport: "", protocol: "", again: true });
+    session.set({ vin: VIN });
+    emit("faults", { rows: [] });
+    recordCheck();
+    const last = () => garageStore.get().cars[0]!.checks.at(-1)!;
+    expect(last().odometerKm).toBe(-1);
+    const before = last();
+    emit("live_values", { rows: [{ ...row(0xa6, 0), text: "\u00a0", reason: "no value" }] });
+    expect(last()).toBe(before);
+    recordCheck();
+    expect(last().odometerKm).toBe(-1);
+    emit("live_values", { rows: [row(0xa6, 0)] });
+    expect(last().odometerKm).toBe(0);
+  });
+});
+
+describe("the blank marker of a value that nothing delivers any more", () => {
+  const marker = (pid: number): LiveRow => ({ ...row(pid, 0), text: "\u00a0", reason: "no value" });
+
+  it("is no number for the report and the advice, unlike a real 0", async () => {
+    emit("live_values", { rows: [row(0xa6, 1234), row(0x05, 80), row(0x0c, 0)] });
+    expect((await collectReportState()).odometerKm).toBe(1234);
+    emit("live_values", { rows: [marker(0xa6), marker(0x05)] });
+    expect(liveValue(0xa6, -1)).toBe(-1);
+    expect((await collectReportState()).odometerKm).toBeNull();
+    expect(adviceInput(NO_OBSERVATIONS).live).toEqual([{ pid: 0x0c, value: 0 }]);
+
+    emit("live_values", { rows: [row(0xa6, 0)] });
+    expect(liveValue(0xa6, -1)).toBe(0);
+    expect((await collectReportState()).odometerKm).toBe(0);
   });
 });
 

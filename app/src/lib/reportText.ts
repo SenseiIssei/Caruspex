@@ -36,10 +36,13 @@ function titleOf({ kind, error = "" }: Report): string {
   return `${kind === "crash" ? "Crash" : "Problem"}: ${first}`.replace(/: $/, "");
 }
 
-// A report that says nothing by itself does not leave without a sentence.
-export function needsWords(text: string): boolean {
-  return saysNothing(text) && !(JSON.parse(text) as Report).words?.trim();
+// A report that says nothing by itself does not leave without a sentence. The
+// sentences to tap (`tapped`) say how often, not what, so they are not enough.
+export function needsWords(text: string, tapped: readonly string[] = []): boolean {
+  return saysNothing(text) && !ownWords((JSON.parse(text) as Report).words ?? "", tapped);
 }
+
+export const ownWords = (words: string, tapped: readonly string[]): boolean => words.split("\n").some((line) => line.trim() !== "" && !tapped.includes(line.trim()));
 
 const LAST_LINES = 40;
 
