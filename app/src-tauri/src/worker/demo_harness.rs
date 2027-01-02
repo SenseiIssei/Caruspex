@@ -6,7 +6,6 @@
 //! operations of the run and never inside a request.
 
 use std::sync::mpsc::Sender;
-use std::time::Instant;
 
 use caruspex_demo::{AppProcessing, CostKind, DemoTiming, Pacing, secs_to_ns};
 use serde_json::{Value, json};
@@ -83,41 +82,17 @@ pub enum SimControl {
     GroundTruth,
 }
 
-/// A script command waiting for its run time.
-struct PendingScript {
-    order: u64,
-    at_ns: u64,
-    command: ScriptCommand,
-}
-
 /// State of the harness on the worker.
 #[derive(Default)]
 pub(crate) struct HarnessState {
-    script: Vec<PendingScript>,
+    script: caruspex_demo::demo_script::PendingScripts,
     script_path: Option<String>,
     events: Vec<Value>,
-    costs: CostRecorder,
+    costs: caruspex_demo::cost_recorder::CostRecorder,
     /// Something happened that the interface should hear about with a
     /// `demo_clock` event.
     pub(super) notify: bool,
     last_connected: Option<bool>,
-}
-
-#[derive(Default)]
-struct CostRecorder {
-    path: Option<String>,
-    sums: [u128; 4],
-    counts: [u64; 4],
-    open: Option<(Instant, CostKind)>,
-}
-
-fn kind_index(kind: CostKind) -> usize {
-    match kind {
-        CostKind::DecodeResponse => 0,
-        CostKind::ProcessReading => 1,
-        CostKind::ProcessPollRound => 2,
-        CostKind::HandleTimer => 3,
-    }
 }
 
 fn rate_json(pacing: Pacing) -> Value {
@@ -206,7 +181,7 @@ impl Worker {
         let Some(cfg) = self.demo_config.clone() else {
             return;
         };
-        self.harness.costs.path = cfg.record_costs.clone();
+        self.harness.costs.set_path(cfg.record_costs.clone());
         if let Some(path) = cfg.script.clone() {
             match crate::demo_script::load_script(&path) {
                 Ok(commands) => {
@@ -249,11 +224,7 @@ impl Worker {
     }
 
     fn script_pending(&mut self, order: u64, at_ns: u64, command: ScriptCommand) {
-        self.harness.script.push(PendingScript {
-            order,
-            at_ns,
-            command,
-        });
+        self.harness.script.push(order, at_ns, command);
     }
 
     fn log_script_event(&mut self, command: &ScriptCommand, error: Option<String>) {
@@ -317,24 +288,13 @@ impl Worker {
 
     /// Runs every script command due at or before `limit_ns`, in order.
     pub(crate) fn run_due_script_commands(&mut self, limit_ns: u64) {
-        loop {
-            let Some(next) = self
-                .harness
-                .script
-                .iter()
-                .enumerate()
-                .min_by_key(|(_, p)| (p.at_ns, p.order))
-                .map(|(i, _)| i)
-            else {
-                return;
-            };
-            if self.harness.script[next].at_ns > limit_ns {
-                return;
-            }
-            let pending = self.harness.script.remove(next);
-            self.demo_scheduler.cancel(pending.order);
-            let result = self.run_script_action(&pending.command.action);
-            self.log_script_event(&pending.command, result.err());
+        while let Some(command) = self
+            .harness
+            .script
+            .pop_due(limit_ns, &mut self.demo_scheduler)
+        {
+            let result = self.run_script_action(&command.action);
+            self.log_script_event(&command, result.err());
             self.harness.notify = true;
         }
     }
@@ -342,20 +302,11 @@ impl Worker {
     /// Drops script commands scheduled before `arrival_ns` (a jump skips
     /// them) and notes them in the event log.
     pub(super) fn drop_script_commands_before(&mut self, arrival_ns: u64) {
-        let mut kept = Vec::new();
-        let mut dropped = Vec::new();
-        for pending in std::mem::take(&mut self.harness.script) {
-            if pending.at_ns < arrival_ns {
-                dropped.push(pending);
-            } else {
-                kept.push(pending);
-            }
-        }
-        self.harness.script = kept;
-        for pending in dropped {
-            self.demo_scheduler.cancel(pending.order);
-            let mut command = pending.command;
-            command.text = json!({ "skipped_by_jump": command.text });
+        for command in self
+            .harness
+            .script
+            .drop_before(arrival_ns, &mut self.demo_scheduler)
+        {
             self.log_script_event(&command, None);
         }
     }
@@ -706,73 +657,24 @@ impl Worker {
         vc.set_timing(next)
     }
 
-    // --- App processing with `real`, and recording its costs ---------------
+    // --- App processing and recording its costs ----------------------------
 
     /// Starts measuring app processing of the given kind, when app
-    /// processing is `real`.
+    /// processing is real.
     pub(crate) fn begin_real_processing(&mut self, kind: CostKind) {
-        let Some(vc) = &self.demo_clock else {
-            return;
-        };
-        if vc.timing().app_processing != AppProcessing::Real {
-            return;
-        }
-        self.finish_real_processing();
-        self.harness.costs.open = Some((Instant::now(), kind));
-    }
-
-    /// Ends a measurement of app processing: records its wall-clock
-    /// duration, and at rate `max` advances run time by that duration.
-    pub(crate) fn finish_real_processing(&mut self) {
-        let Some((started, kind)) = self.harness.costs.open.take() else {
-            return;
-        };
         let Some(vc) = self.demo_clock.clone() else {
             return;
         };
-        let elapsed = started.elapsed().as_nanos().min(u128::from(u64::MAX)) as u64;
-        let i = kind_index(kind);
-        self.harness.costs.sums[i] += u128::from(elapsed);
-        self.harness.costs.counts[i] += 1;
-        if vc.timing().pacing == Pacing::Max && !vc.is_paused() {
-            let _ = vc.advance_by_ns(elapsed);
+        if let Err(error) = self.harness.costs.begin(&vc, kind) {
+            self.emit("demo_clock_error", json!({ "error": error }));
         }
-        self.write_recorded_costs();
     }
 
-    fn write_recorded_costs(&self) {
-        let Some(path) = &self.harness.costs.path else {
-            return;
-        };
-        let avg = |i: usize| -> u64 {
-            let c = self.harness.costs.counts[i];
-            if c == 0 {
-                0
-            } else {
-                (self.harness.costs.sums[i] / u128::from(c)) as u64
-            }
-        };
-        let reading = if self.harness.costs.counts[1] > 0 {
-            avg(1)
-        } else {
-            avg(2)
-        };
-        let decode = if self.harness.costs.counts[0] > 0 {
-            avg(0)
-        } else {
-            reading
-        };
-        let profile = json!({
-            "decode_response_ns": decode,
-            "process_reading_ns": reading,
-            "process_poll_round_ns": if self.harness.costs.counts[2] > 0 { avg(2) } else { reading },
-            "handle_timer_ns": avg(3),
-        });
-        if let Err(error) = std::fs::write(path, format!("{profile}\n")) {
-            self.emit(
-                "demo_clock_error",
-                json!({ "error": format!("cannot write processing costs {path}: {error}") }),
-            );
+    /// Ends a measurement of app processing: records its wall-clock
+    /// duration, and at rate max advances run time by that duration.
+    pub(crate) fn finish_real_processing(&mut self) {
+        if let Err(error) = self.harness.costs.finish(self.demo_clock.as_ref()) {
+            self.emit("demo_clock_error", json!({ "error": error }));
         }
     }
 }

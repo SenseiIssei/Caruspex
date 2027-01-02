@@ -334,6 +334,9 @@ jobs:
       - name: Tests
         run: cargo test --workspace --no-fail-fast
 
+      - name: Command line tests with the demo clock
+        run: cargo test -p caruspex-cli --features demo-clock --test demo_script
+
       - name: Inno Setup (Windows only)
         if: runner.os == 'Windows'
         run: |
