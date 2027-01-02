@@ -13,7 +13,9 @@ import { navigate } from "../shell/nav";
 import { MAX_BOARDS, MAX_NAME, MAX_TILES, firstBoard, useBoards, type Board, type BoardTile, type TileForm, type TileSize } from "../state/boards";
 import { useReading } from "../state/liveRun";
 import { useSession } from "../state/session";
+import { FUEL_BELOW_EMPTY_PERCENT_KEY } from "../state/derivedValues";
 import { PickValue } from "./board/PickValue";
+import { COMBINED_FUEL_REF } from "./board/fuelTile";
 import { Tile, type Histories } from "./board/Tile";
 import { useBoardValues, type BoardValue } from "./board/values";
 import "./BoardPage.css";
@@ -61,6 +63,7 @@ export default function BoardPage() {
       if (!v || !has(v)) return;
       if (v.pid === undefined) custom.add(v.key);
       else pids.add(v.pid);
+      if (x.value === COMBINED_FUEL_REF) custom.add(FUEL_BELOW_EMPTY_PERCENT_KEY);
     });
     return { pids: [...pids], custom: [...custom] };
   }, [board, seen, values, has]);

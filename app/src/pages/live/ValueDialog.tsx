@@ -8,6 +8,8 @@ import { Button, Check, Segmented, Select } from "../../components/ui";
 import { translator } from "../../i18n";
 import { conversion } from "../../lib/convertUnit";
 import { isOff, refOf, switchValue, useKeeps, type OwnValues } from "../../state/ownValues";
+import { setValueStandIn, valueStandIn } from "../../state/chainEditing";
+import { useSession } from "../../state/session";
 
 const tr = translator("caruspex::LivePage");
 
@@ -30,7 +32,8 @@ export default function ValueDialog({
   const ref = refOf(row);
   const on = !isOff(values, row);
   const keeps = useKeeps();
-  const mine = values.standIns.find((s) => s.value === ref);
+  const carPids = useSession((s) => s.carPids);
+  const mine = valueStandIn(values, ref);
   // Only the first value of a PID, and only where the units go together.
   const standard = useMemo(
     () =>
@@ -40,11 +43,7 @@ export default function ValueDialog({
     [table, row],
   );
   const standFor = (pid: number, always: boolean) =>
-    onChange({
-      ...values,
-      // One value for a PID, one PID for a value.
-      standIns: [...values.standIns.filter((s) => s.value !== ref && s.pid !== pid), ...(pid < 0 ? [] : [{ pid, value: ref, always }])],
-    });
+    onChange(setValueStandIn(values, ref, pid, always, carPids));
 
   // Outside the page: its slot is transformed, which would move the dialog.
   return createPortal(
