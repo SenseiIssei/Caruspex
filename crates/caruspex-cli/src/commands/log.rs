@@ -365,7 +365,7 @@ impl DemoLog<'_> {
             }
         }
         push_values(&mut self.line, self.pids.as_deref().ok_or(5)?, &values);
-        if let Some(h) = harness.as_deref_mut()
+        if let Some(h) = harness
             && let Err(error) = h.finish_processing()
         {
             say_err(&format!("{error}\n"));
