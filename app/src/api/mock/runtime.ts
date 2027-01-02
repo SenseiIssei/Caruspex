@@ -60,7 +60,9 @@ export const link = {
   customTurn: false,
   // set_own_values.
   offKeys: [] as number[],
-  standIns: [] as { pid: number; key: number; always: boolean; factor: number; offset: number }[],
+  chains: {} as Record<string, { id: string; owner: string; formula: string; key: number; factor: number; offset: number; enabled: boolean }[]>,
+  chainTargets: [] as number[],
+  chainStandIns: [] as { pid: number; key: number; always: boolean; factor: number; offset: number }[],
   // Counts connection attempts and closes, so a cancelled attempt knows it.
   attempt: 0,
   pollIntervalMs: 20,

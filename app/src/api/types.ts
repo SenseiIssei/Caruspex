@@ -744,12 +744,13 @@ export interface GarageChainStage {
   offset: number;
   enabled: boolean;
   keepState?: boolean;
+  // The original choice of a stand-in saved as this stage.
+  standInMode?: "always" | "missing";
 }
 
 export interface GarageOwnValues {
   off: string[];
   along: string[];
-  standIns: { pid: number; value: string; always: boolean }[];
   // Ordered override chains per target key (e.g. "pid:012F", "spn:185").
   chains?: Record<string, GarageChainStage[]>;
   // What they hold over time goes on at the next measurement.

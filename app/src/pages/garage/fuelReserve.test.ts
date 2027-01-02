@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { GarageCar } from "../../api";
 import { unitsStore } from "../../lib/units";
 import { carValue } from "../../state/carAccess";
-import { carKey, garageStore, importGarage, learnFuelReserve, serialiseGarage, setFuelEmptyReading, setFuelGaugeStopsAt, setFuelReliableFrom, setFuelReserve } from "../../state/garage";
+import { carKey, garageStore, learnFuelReserve, setFuelEmptyReading, setFuelGaugeStopsAt, setFuelReliableFrom, setFuelReserve } from "../../state/garage";
+import { importGarage, serialiseGarage } from "../../state/garageBackup";
 import { parseEmptyReading, parseReserve } from "./FuelReserve";
 
 const VIN = "WVWZZZ1JZ2W000001";

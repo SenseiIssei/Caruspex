@@ -9,6 +9,7 @@ import { Button, Check, Note, Select, TextInput } from "../../components/ui";
 import { localeNumber, translator } from "../../i18n";
 import { carValue } from "../../state/carAccess";
 import { carKey, setFuelData, setOwnValues } from "../../state/garage";
+import { changeFuelStage } from "../../state/fuelSourceState";
 import {
   cleanOwnValues,
   loadPackSources,
@@ -17,9 +18,8 @@ import {
   type ChainStage,
   type OwnValues,
 } from "../../state/ownValues";
-import { adoptStandIn, chainSources, isTextChainTarget, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, standInOf, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
+import { chainSources, isTextChainTarget, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
 import { derivedRows } from "../../state/derivedCatalog";
-import { session } from "../../state/session";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -131,11 +131,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
     .filter((key) => isTextChainTarget(key, pids));
   const textTarget = isTextChainTarget(target, pids);
 
-  const standIn = standInOf(values, target);
-  const standInName = standIn && (allSources.find((r) => refOf(r) === standIn.value)?.name ?? standIn.value);
-  const fuel = target === "pid:012F" && !standIn ? carValue("FuelSource", car) : undefined;
-  const before = standInName ?? (fuel?.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.pack ? fuel.name : undefined);
-
   // Chains from an import or a backup can read each other as well.
   useEffect(() => {
     let alive = true;
@@ -237,7 +232,8 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       id: editing ?? "user-" + Date.now().toString(36),
       owner: before?.owner ?? "user",
       ...(text ? { formula: text } : {}),
-      ...(!text && source ? { source } : {}),
+      ...((!text || before?.owner === "fuel_detect") && source ? { source } : {}),
+      ...(!text && source && before?.standInMode ? { standInMode: before.standInMode } : {}),
       factor,
       offset,
       enabled: before?.enabled ?? true,
@@ -245,10 +241,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       ...(allHelpers.length > 0 ? { helpers: allHelpers } : {}),
     };
     const usesInput = /INPUT\s*\(/i.test(text) || allHelpers.some((h) => /INPUT\s*\(/i.test(h.equation));
-    // The old stand-in comes along as a stage, or the new one would push it out.
-    const connected = session.get();
-    const has = (connected.carId || connected.vin) === id && connected.carPids.includes(Number.parseInt(target.slice(6), 16));
-    void save(upsertChainStage(adoptStandIn(values, target, has), target, stage, usesInput || stages.length === 0 ? "end" : "start"));
+    void save(upsertChainStage(values, target, stage, usesInput || stages.length === 0 ? "end" : "start"));
     resetEditor();
   };
 
@@ -290,7 +283,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
         </Note>
       ))}
       {pidError ? <Note tone="var(--warn)">{pidError}</Note> : null}
-      {before ? <Note>{tr("Bisheriger Ersatzwert, läuft vor der ersten Stufe: %1", before)}</Note> : null}
       {resting && !cycle ? <Note tone="var(--warn)">{tr("Ketten, die sich im Kreis lesen, ruhen: %1", resting)}</Note> : null}
       {stages.length === 0 ? <p className="subtle">{tr("Für diesen Wert gibt es noch keine Stufe.")}</p> : null}
       <ol className="garage-stages">
@@ -314,7 +306,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 </span>
               </div>
               <div className="garage-bar">
-                <Check checked={s.enabled} disabled={textTarget} onChange={(on) => void save(toggleChainStage(values, target, s.id, on))}>
+                <Check checked={s.enabled} disabled={textTarget} onChange={(on) => (s.owner === "fuel_detect" ? changeFuelStage(id, on) : void save(toggleChainStage(values, target, s.id, on)))}>
                   {tr("Aktiv")}
                 </Check>
                 {stages.length > 1 ? (
@@ -345,7 +337,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
                 >
                   {tr("Bearbeiten")}
                 </Button>
-                <Button small variant="ghost" icon="trash" onClick={() => void save(removeChainStage(values, target, s.id), true)}>
+                <Button small variant="ghost" icon="trash" onClick={() => (s.owner === "fuel_detect" ? changeFuelStage(id, undefined) : void save(removeChainStage(values, target, s.id), true))}>
                   {tr("Entfernen")}
                 </Button>
               </div>
