@@ -47,7 +47,9 @@ KB = 1024
 # and the Home tiles and gauges show a removed or switched-off value as missing.
 # 621 KB (209 KB gzip) the same day: the Garage chain editor shows and switches off
 # the chain stages that imported definitions make for standard Mode 01 PIDs.
-ENTRY_JS = ("the entry chunk", 621 * KB, 209 * KB)
+# 610 KB (205 KB gzip) on 2 January 2027 with main: imported definitions for standard PIDs are
+# offered as a first chain stage, switched off; the limit is 612 KB (206 KB gzip), about 2 KB of room.
+ENTRY_JS = ("the entry chunk", 612 * KB, 206 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
