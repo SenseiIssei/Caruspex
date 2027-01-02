@@ -16,9 +16,19 @@ pub(super) struct DiagClearState {
 }
 
 #[derive(Clone, Copy)]
+pub(super) struct ChainSampling<'a> {
+    pub pack_id: &'a str,
+    pub step_s: f64,
+    /// The simulation step whose chain-end values are stored, once evaluation
+    /// of the first step has begun.
+    pub step: Option<i64>,
+}
+
+#[derive(Clone, Copy)]
 pub(super) struct FormulaValues<'a> {
     pub index: &'a HashMap<String, usize>,
     pub values: &'a [Option<f64>],
+    pub sampling: Option<ChainSampling<'a>>,
 }
 
 impl<'a> FormulaValues<'a> {
@@ -29,6 +39,7 @@ impl<'a> FormulaValues<'a> {
         Self {
             index: &EMPTY,
             values: &[],
+            sampling: None,
         }
     }
 
@@ -695,7 +706,9 @@ pub(super) fn eval_signal_at(
         Signal::Chain { base, stages, .. } => {
             // 642-J8: stored chains (formula base or stateful/random stages)
             // already hold their chain-end value in formula_values.
-            if let Some(stored) = ctx.formula_values.get(slot) {
+            if let Some(stored) = ctx.formula_values.get(slot)
+                && !chain_reads_at_other_time(ctx.formula_values.sampling, ctx.t, signal)
+            {
                 return stored.unwrap_or(f64::NAN);
             }
             let base_val = eval_signal_at(base, name, slot, position, ctx, depth);
@@ -704,10 +717,11 @@ pub(super) fn eval_signal_at(
                 ctx,
                 depth: depth + 1,
             };
-            for stage in stages {
+            for (i, stage) in stages.iter().enumerate() {
                 if !stage.spec.enabled {
                     continue;
                 }
+                let draw = direct_stage_draw(stage, slot, i, ctx);
                 let formula = caruspex_equation::chains::CompiledStageFormula {
                     equation: stage.equation.clone(),
                     state_key: 0,
@@ -734,11 +748,75 @@ pub(super) fn eval_signal_at(
                     None,
                     ctx.t,
                     ctx.curves,
-                    caruspex_equation::PackEvalContext::default(),
+                    draw,
                 );
             }
             current.unwrap_or(f64::NAN)
         }
+    }
+}
+
+fn chain_has_formula(signal: &Signal) -> bool {
+    match signal {
+        Signal::Formula(_) => true,
+        Signal::Chain { base, .. } => chain_has_formula(base),
+        _ => false,
+    }
+}
+
+/// Non-formula chains remain functions of time outside the stored simulation
+/// step: before the first step, or when a reader asks for another time (for
+/// example a held historical value). Formula chains keep their stored values.
+pub(super) fn chain_reads_at_other_time(
+    sampling: Option<ChainSampling<'_>>,
+    t: f64,
+    signal: &Signal,
+) -> bool {
+    let Some(sampling) = sampling else {
+        return false;
+    };
+    if !matches!(signal, Signal::Chain { .. }) || chain_has_formula(signal) {
+        return false;
+    }
+    match sampling.step {
+        None => true,
+        Some(step) => requested_step(sampling.step_s, t) != step,
+    }
+}
+
+fn requested_step(step_s: f64, t: f64) -> i64 {
+    ((t / step_s) + 1e-9).floor().max(0.0) as i64
+}
+
+/// Deterministic draws for a direct read, using the same stage seed as the
+/// simulation without changing the simulation's state.
+fn direct_stage_draw(
+    stage: &PackChainStage,
+    slot: &str,
+    i: usize,
+    ctx: &SignalCtx,
+) -> caruspex_equation::PackEvalContext {
+    let Some(sampling) = ctx.formula_values.sampling else {
+        return caruspex_equation::PackEvalContext::default();
+    };
+    let stream_seed = stage.seed.unwrap_or_else(|| {
+        derive(
+            ctx.seed,
+            "signal_stage",
+            &format!("{}:{}:{}", sampling.pack_id, slot, i),
+            i,
+        )
+    });
+    let mut run_keep = false;
+    stage.visit_equations(&mut |eq| run_keep |= eq.uses_run_keep());
+    let counter = if run_keep {
+        0
+    } else {
+        requested_step(sampling.step_s, ctx.t) as u64
+    };
+    caruspex_equation::PackEvalContext {
+        stream_seed,
+        counter,
     }
 }
 

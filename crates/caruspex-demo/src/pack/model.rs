@@ -646,7 +646,7 @@ impl PackChainStage {
         }
         let mut stateful = false;
         self.visit_equations(&mut |eq| {
-            if eq.uses_state() || eq.uses_random() {
+            if eq.uses_chain_state() || eq.uses_random() {
                 stateful = true;
             }
         });

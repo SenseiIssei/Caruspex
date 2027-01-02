@@ -102,6 +102,9 @@ pub struct PackRuntime {
     formula_prev_values: Vec<Option<f64>>,
     formula_changed: Vec<bool>,
     last_step: Option<i64>,
+    /// Set when a simulation step starts, so readers during that step see
+    /// its stored chain-end values, including missing values.
+    chain_sample_step: Option<i64>,
     pub disconnected_until: f64,
     pub cable_off: bool,
     /// The connection saw the pack disconnect, so the run may continue after
@@ -406,6 +409,7 @@ impl PackRuntime {
             formula_prev_values: vec![None; n_steps],
             formula_changed: vec![true; n_steps],
             last_step: None,
+            chain_sample_step: None,
             disconnected_until: f64::NEG_INFINITY,
             cable_off: false,
             ended_by_pack_disconnect: false,
@@ -443,6 +447,11 @@ impl PackRuntime {
             formula_values: FormulaValues {
                 index: &self.formula_index,
                 values: &self.formula_values,
+                sampling: Some(super::signal::ChainSampling {
+                    pack_id: &self.pack.id,
+                    step_s: self.pack.step_s,
+                    step: self.chain_sample_step,
+                }),
             },
             curves: &self.pack.curves,
             signals: &self.pack.signals,
@@ -526,6 +535,11 @@ impl PackRuntime {
             let formula_values = FormulaValues {
                 index: &self.formula_index,
                 values: &self.formula_values,
+                sampling: Some(super::signal::ChainSampling {
+                    pack_id: &self.pack.id,
+                    step_s: self.pack.step_s,
+                    step: self.chain_sample_step,
+                }),
             };
             let signal_sequences = &self.signal_sequences;
             let diag_clear = &self.diag_clear;
@@ -1170,6 +1184,7 @@ impl PackRuntime {
     /// Signals whose inputs and trigger conditions are bit-identical to the
     /// previous step reuse their previous value without re-evaluating.
     fn eval_formula_step(&mut self, step: i64, step_t: f64) {
+        self.chain_sample_step = Some(step);
         std::mem::swap(&mut self.formula_prev_values, &mut self.formula_values);
         let prev_t = ((step - 1).max(0) as f64) * self.pack.step_s;
         let no_overrides = self.overrides.is_empty();
@@ -1420,6 +1435,11 @@ impl PackRuntime {
                     formula_values: FormulaValues {
                         index: &this.formula_index,
                         values: &this.formula_values,
+                        sampling: Some(super::signal::ChainSampling {
+                            pack_id: &this.pack.id,
+                            step_s: this.pack.step_s,
+                            step: this.chain_sample_step,
+                        }),
                     },
                     signals: &this.pack.signals,
                     curves: &self.pack.curves,
@@ -2473,6 +2493,19 @@ impl caruspex_equation::EquationValues for PackEquationValues<'_> {
                 .then_some(caruspex_equation::EquationValue::Number(v));
         }
         if let Some(&idx) = self.runtime.formula_index.get(name) {
+            if let Some(sig) = self.runtime.pack.signals.get(name) {
+                let ctx = self.runtime.ctx(self.cur_t);
+                if super::signal::chain_reads_at_other_time(
+                    ctx.formula_values.sampling,
+                    self.cur_t,
+                    sig,
+                ) {
+                    let value = eval_named(name, &ctx, 0);
+                    return value
+                        .is_finite()
+                        .then_some(caruspex_equation::EquationValue::Number(value));
+                }
+            }
             return self.runtime.formula_values[idx].map(caruspex_equation::EquationValue::Number);
         }
         if self.runtime.folded_formulas.contains_key(name) {
@@ -3263,6 +3296,73 @@ mod formula_runtime_tests {
         assert_eq!(gt3["raw"], 100.0);
         assert_eq!(gt3["reader"], 100.0);
         assert_eq!(gt3["prev_reader"], 90.0);
+    }
+
+    #[test]
+    fn non_formula_chains_can_be_read_before_start_and_at_other_times() {
+        let json = r#"{
+            "format": 1,
+            "id": "unstarted-chain-pack",
+            "name": { "en": "Unstarted Chain Pack" },
+            "protocol": "6",
+            "step_s": 1.0,
+            "signals": {
+                "level": { "ramp": { "from": 0, "to": 100, "seconds": 100 } },
+                "noisy": {
+                    "curve": { "input": "level", "points": [[0, 0], [100, 100]] },
+                    "then": [{ "noise": { "amplitude": 2, "seed": 7 } }]
+                },
+                "sloshing": {
+                    "curve": { "input": "level", "points": [[0, 0], [100, 100]] },
+                    "then": [{ "slosh": { "amplitude": 3, "period_s": 4, "seed": 9 } }]
+                },
+                "kept": {
+                    "const": 10,
+                    "then": [{ "formula": "KEEP(INPUT() + TIME():'run')" }]
+                },
+                "held": {
+                    "hold": { "signal": "noisy", "seconds": 5 }
+                }
+            },
+            "units": []
+        }"#;
+        let pack = parse_pack(json).expect("unstarted chain pack");
+        let mut rt = PackRuntime::new(Arc::new(pack), 11, 0.0);
+        for t in [0.0, 10.0, 50.0, 80.0] {
+            let noisy = rt.signal("noisy", t);
+            let sloshing = rt.signal("sloshing", t);
+            assert!((noisy - t).abs() <= 2.0 + 1e-9, "noisy at {t}: {noisy}");
+            assert!(
+                (sloshing - t).abs() <= 3.0 + 1e-9,
+                "sloshing at {t}: {sloshing}"
+            );
+            assert_eq!(rt.signal("noisy", t), noisy);
+            let held = rt.signal("held", t);
+            assert!(
+                held.is_finite() && (held - t).abs() <= 2.0 + 1e-9,
+                "held at {t}: {held}"
+            );
+            let adapter = PackEquationValues {
+                runtime: &rt,
+                cur_t: t,
+                prev_t: t,
+                has_prev: false,
+            };
+            assert_eq!(
+                caruspex_equation::EquationValues::named(&adapter, "noisy"),
+                Some(caruspex_equation::EquationValue::Number(noisy))
+            );
+        }
+        rt.advance_time(2.0);
+        let current = rt.signal("noisy", 2.0);
+        assert!((current - 2.0).abs() <= 2.0 + 1e-9);
+        assert_eq!(rt.signal("noisy", 2.5), current);
+        assert!((rt.signal("noisy", 50.0) - 50.0).abs() <= 2.0 + 1e-9);
+        assert_eq!(rt.signal("noisy", 2.0), current);
+        rt.advance_time(7.0);
+        assert_eq!(rt.signal("held", 7.0), rt.signal("noisy", 5.0));
+        // A pack-only KEEP stage on a non-formula signal is stored once per step.
+        assert_eq!(rt.signal("kept", 7.0), 10.0);
     }
 
     #[test]

@@ -4884,6 +4884,23 @@ impl TorqueEquation {
         self.uses(|op| op == Op::Time)
     }
 
+    /// Whether a pack chain stage needs storage between simulation steps.
+    pub fn uses_chain_state(&self) -> bool {
+        self.uses(Op::has_slot_state)
+    }
+
+    /// Whether a stage starts with a random value kept for the whole run.
+    pub fn uses_run_keep(&self) -> bool {
+        self.program.as_ref().is_some_and(|p| {
+            p.nodes.iter().any(|n| {
+                matches!(
+                    n.pack_call.as_deref(),
+                    Some(PackCallSpec::Keep(KeepMode::Run))
+                )
+            })
+        })
+    }
+
     /// Whether the equation uses any random-draw function.
     pub fn uses_random(&self) -> bool {
         self.uses(|op| {
