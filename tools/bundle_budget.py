@@ -47,7 +47,8 @@ KB = 1024
 # and the Home tiles and gauges show a removed or switched-off value as missing.
 # 600 KB (202 KB gzip) on 2 January 2027 with 54 more languages in the list: the page of all control units
 # and the service, fill-up and manual car dialogs of the Garage load when they are opened.
-ENTRY_JS = ("the entry chunk", 603 * KB, 204 * KB)
+# 604 KB (203 KB gzip) on 2 January 2027: #686 adds the handling of switching between cars.
+ENTRY_JS = ("the entry chunk", 606 * KB, 204 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
