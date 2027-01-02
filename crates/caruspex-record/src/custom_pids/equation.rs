@@ -1986,11 +1986,15 @@ impl Evaluator<'_> {
         };
         let key = (self.pid_key, index);
         if follow {
-            match self.eval(node.args[0]) {
+            let taken = self.eval(node.args[0]).and_then(|value| {
+                if value.number().is_some_and(|n| !n.is_finite()) {
+                    Err(not_finite())
+                } else {
+                    Ok(value)
+                }
+            });
+            match taken {
                 Ok(value) => {
-                    if value.number().is_some_and(|n| !n.is_finite()) {
-                        return Err(not_finite());
-                    }
                     if let Some(state) = self.state.as_deref_mut() {
                         state.slots.insert(key, SlotState::Kept(value.clone()));
                     }

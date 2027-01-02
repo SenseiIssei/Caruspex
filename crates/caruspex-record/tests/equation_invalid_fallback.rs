@@ -174,7 +174,27 @@ fn reset_and_latch_keep_their_state_for_an_invalid_input() {
     assert_eq!(value(&latch, &mut state, Some(13.0), 0.0), n(13.0));
     assert_eq!(value(&latch, &mut state, None, 1.0), n(13.0));
     assert_eq!(value(&latch, &mut state, Some(f64::INFINITY), 2.0), n(13.0));
+    for invalid in [f64::NAN, f64::NEG_INFINITY] {
+        assert_eq!(value(&latch, &mut state, Some(invalid), 2.0), n(13.0));
+    }
     assert_eq!(value(&latch, &mut state, Some(14.0), 3.0), n(14.0));
+
+    // With nothing taken yet, a number that is not finite is not stored.
+    let mut state = EquationState::new();
+    assert!(matches!(
+        value(&latch, &mut state, Some(f64::INFINITY), 0.0),
+        Err(EquationFault::Missing(_))
+    ));
+    assert_eq!(value(&latch, &mut state, Some(0.0), 1.0), n(0.0));
+
+    // HOLD still gives no valid result for a number that is not finite.
+    let hold = TorqueEquation::new("HOLD(BARO():0)");
+    let mut state = EquationState::new();
+    assert_eq!(value(&hold, &mut state, Some(13.0), 0.0), n(13.0));
+    assert!(matches!(
+        value(&hold, &mut state, Some(f64::INFINITY), 1.0),
+        Err(EquationFault::Invalid(_))
+    ));
 
     let latch = TorqueEquation::new("LATCH(7:1/0)");
     let mut state = EquationState::new();
