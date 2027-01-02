@@ -19,7 +19,9 @@ export function pageFor({ way, engine }: FunctionUnit, { function: name, state }
       return name === "clear" || port === "can" ? "scan" : "ecus";
     case "kwp1281":
     case "kwp2000":
-      // A connection over the cable has all units on one page.
+      // A connection over the cable has all units on one page. The measuring
+      // blocks of the others are only there, so without it that comes first.
+      if (name === "measure" && !engine) return overKkl ? "ecus" : "connect";
       if (overKkl && name === "measure") return "live";
       if (overKkl && name !== "basic" && name !== "output") return "ecus";
       if (name === "basic" || name === "measure") return "throttle";

@@ -371,7 +371,8 @@ const TABLE: &[Rule] = &[
     works(K_LINE, F::ReadFaults, Units::All, K_LINE_READS),
     works(K_LINE, F::ClearFaults, Units::All, &[Port::KklCable]),
     works(K_LINE, F::Measure, Units::Engine, K_LINE_BLOCKS),
-    not_yet(K_LINE, F::Measure, Units::Measuring, Why::EngineValuesOnly),
+    // On the page of all control units, over a connection with the cable.
+    works(K_LINE, F::Measure, Units::Measuring, &[Port::KklCable]),
     // With the blocks 060 and 098 only, see `Kwp1281::basic_setting`.
     works(
         &[Way::Kwp1281],
@@ -414,13 +415,15 @@ fn rule(unit: UnitAt, function: UnitFunction) -> Option<&'static Rule> {
 }
 
 /// Why `port` does not do what the adapters of the rule, `others`, do.
-fn missing(way: Way, port: Port, others: &[Port]) -> Why {
+fn missing(way: Way, function: UnitFunction, port: Port, others: &[Port]) -> Why {
     let k_line = matches!(way, Way::Kwp1281 | Way::Kwp2000);
     match port {
         _ if way == Way::BmwKLine => Why::BmwCable,
         Port::KklOnPhone if k_line => Why::PhoneReads,
         Port::KklCable | Port::KklOnPhone | Port::BmwCable if !k_line => Why::NeedsAdapter,
         Port::Elm327 if k_line && others.contains(&Port::ObdLink) => Why::SingleBytes,
+        // An OBDLink shows only the measuring blocks of the engine.
+        Port::ObdLink | Port::ObdLinkNoCan if k_line && function == F::Measure => Why::NeedsKkl,
         Port::ObdLink | Port::ObdLinkNoCan if k_line => Why::ObdLinkReads,
         Port::NetworkNoObd if !k_line => Why::NoObd,
         _ if k_line => Why::NeedsKkl,
@@ -435,7 +438,7 @@ pub fn function_state(unit: UnitAt, function: UnitFunction, port: Port) -> Optio
     Some(match rule.not_yet {
         Some(why) => FunctionState::NotYet(why),
         None if rule.ports.contains(&port) => FunctionState::Now,
-        None => FunctionState::OtherAdapter(missing(unit.way, port, rule.ports)),
+        None => FunctionState::OtherAdapter(missing(unit.way, function, port, rule.ports)),
     })
 }
 
@@ -556,6 +559,17 @@ mod tests {
             function_state(climate, F::ClearFaults, Port::ObdLink),
             Some(FunctionState::OtherAdapter(Why::ObdLinkReads))
         );
+        // The blocks of the other units need the cable.
+        assert_eq!(
+            function_state(climate, F::Measure, Port::KklCable),
+            Some(FunctionState::Now)
+        );
+        for port in [Port::Elm327, Port::ObdLink, Port::ObdLinkNoCan] {
+            assert_eq!(
+                function_state(climate, F::Measure, port),
+                Some(FunctionState::OtherAdapter(Why::NeedsKkl))
+            );
+        }
         // Nothing is said about what nobody has looked at.
         let airbag = UnitAt::vag(Way::Kwp1281, 0x15);
         assert_eq!(function_state(airbag, F::OutputTest, Port::KklCable), None);
