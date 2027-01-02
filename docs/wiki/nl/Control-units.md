@@ -19,6 +19,8 @@ volledige scan wordt in de [garage](Garage-and-backup.md) bewaard en met de vori
 
 - **Een eenheid die niet antwoordt** is misschien gewoon niet ingebouwd, of ze slaapt. Sommige eenheden blijven ongeveer vijf seconden stil na een
   vraag aan alle eenheden. Ontbreekt er een die er zou moeten zijn, dan wacht Caruspex en vraagt het die eenheid nog een keer.
+- **Antwoordtijd en stilte**: als een eenheid pas antwoordde nadat ze opnieuw was gevraagd, kunnen de details tonen hoelang ze
+  stil bleef en hoe snel ze antwoordt, inclusief de tijd die de adapter nodig heeft. Deze stilte is geen fout.
 - **Een eenheid die weigert** wordt getoond als "niet uitleesbaar", nooit als "geen fouten". Het resultaat noemt de eenheden die niet konden worden uitgelezen.
 - **Als de verbinding wegvalt** tijdens een scan, worden de eenheden daarna getoond als "niet gevraagd", niet als "niet ingebouwd".
 - **Auto's zonder CAN** laten een ELM327 vaak alleen de motor bereiken. Motorfouten, live-waarden en readiness werken daar nog wel.

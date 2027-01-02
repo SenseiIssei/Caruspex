@@ -20,6 +20,8 @@ Jeder vollständige Suchlauf wird in der [Garage](Garage-and-backup.md) aufbewah
 
 - **Ein Gerät, das nicht antwortet**, ist vielleicht einfach nicht verbaut oder schläft. Manche schweigen etwa fünf Sekunden lang,
   nachdem alle Steuergeräte zugleich gefragt wurden. Fehlt eines, das da sein müsste, wartet Caruspex und fragt es noch einmal.
+- **Antwortzeit und Schweigen**: Hat ein Gerät erst auf eine zweite Frage geantwortet, kann in den Einzelheiten stehen, wie lange
+  es geschwiegen hat und wie schnell es antwortet, die Zeit des Adapters mitgerechnet. Dieses Schweigen ist kein Fehler.
 - **Ein Gerät, das sich verweigert**, wird als „nicht lesbar“ angezeigt, nie als „keine Fehler“. Das Ergebnis nennt die
   Steuergeräte, die sich nicht lesen ließen.
 - **Bricht die Verbindung ab**, während gesucht wird, stehen die übrigen Steuergeräte als „nicht gefragt“ da, nicht als

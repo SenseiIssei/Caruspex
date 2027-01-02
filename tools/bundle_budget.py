@@ -45,11 +45,9 @@ KB = 1024
 # of older versions are converted to chain stages when the Garage or a backup loads.
 # 621 KB (209 KB gzip) the same day: the worker re-reads chained standard PIDs after a Garage chain change,
 # and the Home tiles and gauges show a removed or switched-off value as missing.
-# 621 KB (209 KB gzip) the same day: the Garage chain editor shows and switches off
-# the chain stages that imported definitions make for standard Mode 01 PIDs.
-# 610 KB (205 KB gzip) on 2 January 2027 with main: imported definitions for standard PIDs are
-# offered as a first chain stage, switched off; the limit is 612 KB (206 KB gzip), about 2 KB of room.
-ENTRY_JS = ("the entry chunk", 612 * KB, 206 * KB)
+# 600 KB (202 KB gzip) on 2 January 2027 with 54 more languages in the list: the page of all control units
+# and the service, fill-up and manual car dialogs of the Garage load when they are opened.
+ENTRY_JS = ("the entry chunk", 603 * KB, 204 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
@@ -66,7 +64,8 @@ LAZY_DEMO = ("a chunk of the demo build", 2400 * KB, 640 * KB)
 # 290 KB (54 KB gzip) for hi on 2 January 2027, with the menu bar of macOS: the next
 # page would not have fitted, and scripts of three bytes a letter should not be
 # squeezed (Telugu had words run together for it). Only the chosen language is loaded.
-LANGUAGE = ("a language catalog", 340 * KB, 70 * KB)
+# 339 KB for my later that day; written out in full it would have been 354 KB.
+LANGUAGE = ("a language catalog", 400 * KB, 80 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.
@@ -77,7 +76,9 @@ LANGUAGE = ("a language catalog", 340 * KB, 70 * KB)
 # 7428 KB on 1 January 2027: the new pages since then, last the names of the
 # frequent manufacturer values in every language.
 # 7488 KB on 2 January 2027: the menu bar of macOS, mostly its words in every language.
-TOTAL = ("the whole build", 7520 * KB, None)
+# 7519 KB later that day, without the later languages: the list of them and the
+# small chunks of pages that load when they are opened.
+TOTAL = ("the whole build", 7600 * KB, None)
 # The demo build for a plain browser (build:demo) with the demo backend and a
 # core catalog per language: 21837 KB, down from 29.4 MB since the English texts
 # are in it once.

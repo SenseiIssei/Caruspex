@@ -17,6 +17,9 @@ Caruspex prend la liste d'adresses de la marque détectée. Vous pouvez aussi ch
 
 - **Un calculateur qui ne répond pas** n'est peut-être tout simplement pas monté, ou bien il est en veille. Certains calculateurs restent muets environ cinq
   secondes après une question adressée à tous les calculateurs. S'il en manque un qui devrait être là, Caruspex attend et l'interroge encore une fois.
+- **Temps de réponse et silence** : quand un calculateur n'a répondu qu'après avoir été interrogé une nouvelle fois, ses détails
+  peuvent indiquer combien de temps il est resté muet et à quelle vitesse il répond, temps de l'adaptateur compris. Ce silence
+  n'est pas un défaut.
 - **Un calculateur qui refuse** est affiché comme « illisible », jamais comme « aucun défaut ». Le résultat nomme les calculateurs qui n'ont pas pu être lus.
 - **Quand la connexion se coupe** pendant une analyse, les calculateurs suivants sont affichés comme « non interrogés », et non comme « non montés ».
 - Sur les **voitures sans CAN**, un ELM327 n'atteint souvent que le moteur. Les défauts moteur, les valeurs en direct et l'état de préparation y fonctionnent quand même.
