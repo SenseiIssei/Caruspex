@@ -452,9 +452,42 @@ fn eval_input(input: &Option<String>, ctx: &SignalCtx, depth: usize, current: f6
     }
 }
 
+/// Deterministic internal slot name for a formula nested inside another signal
+/// (for example `outer#math.1`, `outer#if.then`, `outer#steps.base`).
+/// Authors cannot read it with `val{...}` because it is not in `pack.signals`.
+pub(super) fn nested_slot_name(parent: &str, segment: &str) -> String {
+    if parent.contains('#') {
+        format!("{parent}.{segment}")
+    } else {
+        format!("{parent}#{segment}")
+    }
+}
+
+pub(super) fn eval_cmp(lhs: f64, op: CmpOp, value: f64) -> bool {
+    match op {
+        CmpOp::Eq => (lhs - value).abs() < 1e-12,
+        CmpOp::Ne => (lhs - value).abs() >= 1e-12,
+        CmpOp::Lt => lhs < value,
+        CmpOp::Lte => lhs <= value,
+        CmpOp::Gt => lhs > value,
+        CmpOp::Gte => lhs >= value,
+    }
+}
+
 pub(super) fn eval_signal(
     signal: &Signal,
     name: &str,
+    position: usize,
+    ctx: &SignalCtx,
+    depth: usize,
+) -> f64 {
+    eval_signal_at(signal, name, name, position, ctx, depth)
+}
+
+fn eval_signal_at(
+    signal: &Signal,
+    name: &str,
+    slot: &str,
     position: usize,
     ctx: &SignalCtx,
     depth: usize,
@@ -525,7 +558,10 @@ pub(super) fn eval_signal(
             let mut value = match base {
                 Some(b) => match b.as_ref() {
                     SignalOrName::Name(n) => eval_named(n, ctx, depth),
-                    SignalOrName::Signal(s) => eval_signal(s, name, position, ctx, depth),
+                    SignalOrName::Signal(s) => {
+                        let child_slot = nested_slot_name(slot, "steps.base");
+                        eval_signal_at(s, name, &child_slot, position, ctx, depth)
+                    }
                 },
                 None => 0.0,
             };
@@ -598,18 +634,18 @@ pub(super) fn eval_signal(
             if !lhs.is_finite() {
                 return f64::NAN;
             }
-            let cond = match op {
-                CmpOp::Eq => (lhs - *value).abs() < 1e-12,
-                CmpOp::Ne => (lhs - *value).abs() >= 1e-12,
-                CmpOp::Lt => lhs < *value,
-                CmpOp::Lte => lhs <= *value,
-                CmpOp::Gt => lhs > *value,
-                CmpOp::Gte => lhs >= *value,
+            let cond = eval_cmp(lhs, *op, *value);
+            let (branch, seg) = if cond {
+                (then, "if.then")
+            } else {
+                (otherwise, "if.else")
             };
-            let branch = if cond { then } else { otherwise };
             match branch.as_ref() {
                 SignalOrName::Name(n) => eval_named(n, ctx, depth),
-                SignalOrName::Signal(s) => eval_signal(s, name, position + 1, ctx, depth),
+                SignalOrName::Signal(s) => {
+                    let child_slot = nested_slot_name(slot, seg);
+                    eval_signal_at(s, name, &child_slot, position + 1, ctx, depth)
+                }
             }
         }
         Signal::Math { op, args } => {
@@ -619,7 +655,10 @@ pub(super) fn eval_signal(
             let eval_arg = |arg: &SignalOrName, i: usize| -> f64 {
                 match arg {
                     SignalOrName::Name(n) => eval_named(n, ctx, depth),
-                    SignalOrName::Signal(s) => eval_signal(s, name, position + i + 1, ctx, depth),
+                    SignalOrName::Signal(s) => {
+                        let child_slot = nested_slot_name(slot, &format!("math.{i}"));
+                        eval_signal_at(s, name, &child_slot, position + i + 1, ctx, depth)
+                    }
                 }
             };
             let mut acc = eval_arg(&args[0], 0);
@@ -655,14 +694,14 @@ pub(super) fn eval_signal(
                 0.0
             }
         }
-        Signal::Formula(_) => ctx.formula_values.get(name).flatten().unwrap_or(f64::NAN),
+        Signal::Formula(_) => ctx.formula_values.get(slot).flatten().unwrap_or(f64::NAN),
         Signal::Chain {
             base,
             then,
             clamp,
             quantize,
         } => {
-            let mut value = eval_signal(base, name, position, ctx, depth);
+            let mut value = eval_signal_at(base, name, slot, position, ctx, depth);
             if !value.is_finite() {
                 return f64::NAN;
             }

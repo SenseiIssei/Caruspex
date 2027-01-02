@@ -8,7 +8,8 @@ use super::model::*;
 use super::random::{derive, unit_at};
 use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
 use super::signal::{
-    DiagClearState, FormulaValues, SignalCtx, encode_fields, encode_value, eval_named,
+    DiagClearState, FormulaValues, SignalCtx, encode_fields, encode_value, eval_cmp, eval_named,
+    nested_slot_name,
 };
 use crate::codec::{put_dtc, range_reachable, support_mask};
 use crate::sim::CRANK_SECONDS;
@@ -126,13 +127,24 @@ enum SkipKind {
     FeedbackSignal { src: usize },
 }
 
-/// Precomputed per-step evaluation entry for one active formula signal.
+/// An enclosing `if` signal condition guarding a nested inline formula.
+#[derive(Clone, Debug)]
+struct IfGuard {
+    signal: String,
+    op: CmpOp,
+    value: f64,
+    expect_true: bool,
+}
+
+/// Precomputed per-step evaluation entry for one active formula signal (named
+/// or nested inside an inline signal).
 #[derive(Clone, Debug)]
 struct FormulaStep {
     pid_key: i32,
     seed: u64,
     eq: caruspex_equation::TorqueEquation,
     skip: SkipKind,
+    guards: Vec<IfGuard>,
 }
 
 /// A formula signal folded into its single reader.
@@ -272,7 +284,8 @@ impl PackRuntime {
         });
         let diag_clear = vec![DiagClearState::default(); pack.units.len()];
         let j1939 = pack.j1939.as_ref().map(J1939Runtime::new);
-        let unfolded_order = topological_formula_order(&pack.signals);
+        let all_formulas = collect_all_formulas(&pack.signals);
+        let unfolded_order = topological_formula_order(&pack.signals, &all_formulas);
         let formula_seeds: BTreeMap<String, u64> = unfolded_order
             .iter()
             .map(|name| {
@@ -283,7 +296,7 @@ impl PackRuntime {
             })
             .collect();
         let (formula_order, mut formula_eqs, folded_formulas) =
-            build_formula_plan(&pack, &unfolded_order, &formula_seeds, fold);
+            build_formula_plan(&pack, &all_formulas, &unfolded_order, &formula_seeds, fold);
         let formula_index: HashMap<String, usize> = formula_order
             .iter()
             .enumerate()
@@ -294,12 +307,21 @@ impl PackRuntime {
             .filter_map(|(name, pid_key)| {
                 let eq = formula_eqs.remove(&name)?;
                 let seed = formula_seeds.get(&name).copied().unwrap_or(seed);
-                let skip = classify_skip(&eq, &formula_index);
+                let guards = all_formulas
+                    .get(&name)
+                    .map(|f| f.guards.clone())
+                    .unwrap_or_default();
+                let skip = if guards.is_empty() {
+                    classify_skip(&eq, &formula_index)
+                } else {
+                    SkipKind::Always
+                };
                 Some(FormulaStep {
                     pid_key,
                     seed,
                     eq,
                     skip,
+                    guards,
                 })
             })
             .collect();
@@ -984,6 +1006,46 @@ impl PackRuntime {
         self.overrides.insert(signal, value);
     }
 
+    /// Saves the over-time equation state of every active formula slot (named
+    /// and nested), keyed by its stable slot name.
+    pub fn save_formula_state(&self, now: f64) -> BTreeMap<String, String> {
+        let mut out = BTreeMap::new();
+        for (name, &idx) in &self.formula_index {
+            if let Some(saved) = self
+                .formula_state
+                .save(self.formula_steps[idx].pid_key, now)
+            {
+                out.insert(name.clone(), saved);
+            }
+        }
+        out
+    }
+
+    /// Restores saved equation state produced by [`Self::save_formula_state`]
+    /// into matching formula slots. Returns false if any entry fails to
+    /// restore.
+    pub fn restore_formula_state(
+        &mut self,
+        saved: &BTreeMap<String, String>,
+        now: f64,
+        gap: f64,
+    ) -> bool {
+        let mut ok = true;
+        for (name, text) in saved {
+            let Some(&idx) = self.formula_index.get(name) else {
+                ok = false;
+                continue;
+            };
+            if !self
+                .formula_state
+                .restore(self.formula_steps[idx].pid_key, text, now, gap)
+            {
+                ok = false;
+            }
+        }
+        ok
+    }
+
     /// Process timed events (one-second RatePerMinute ticks and AtS events)
     /// in time order up to t, without advancing formula steps.
     fn advance_timed_events_to(&mut self, t: f64) {
@@ -1053,6 +1115,21 @@ impl PackRuntime {
         let no_overrides = self.overrides.is_empty();
         for idx in 0..self.formula_steps.len() {
             let prev_val = self.formula_prev_values[idx];
+            // J1 untaken-branch rule for nested formulas inside `if` signals:
+            // when any enclosing `if` does not select this branch, do not
+            // evaluate or advance the formula's state on this step.
+            if !self.formula_steps[idx].guards.is_empty() {
+                let ctx = self.ctx(step_t);
+                let taken = self.formula_steps[idx].guards.iter().all(|g| {
+                    let lhs = eval_named(&g.signal, &ctx, 0);
+                    lhs.is_finite() && eval_cmp(lhs, g.op, g.value) == g.expect_true
+                });
+                if !taken {
+                    self.formula_values[idx] = None;
+                    self.formula_changed[idx] = prev_val.is_some();
+                    continue;
+                }
+            }
             let can_skip = no_overrides
                 && match &self.formula_steps[idx].skip {
                     SkipKind::Always => false,
@@ -2354,28 +2431,112 @@ fn is_formula_signal(s: &Signal) -> Option<&caruspex_equation::TorqueEquation> {
     }
 }
 
-/// Topological order of formula signals by their current-step val{...}
-/// dependencies (ignoring FEEDBACK previous-step references).
-fn topological_formula_order(signals: &BTreeMap<String, Signal>) -> Vec<String> {
-    let formula_names: Vec<String> = signals
-        .iter()
-        .filter_map(|(k, s)| is_formula_signal(s).map(|_| k.clone()))
-        .collect();
-    if formula_names.is_empty() {
+struct CollectedFormula<'a> {
+    eq: &'a caruspex_equation::TorqueEquation,
+    guards: Vec<IfGuard>,
+}
+
+/// Collects every named formula signal and every nested inline formula inside
+/// `math`, `if`, `steps`, and `chain`, keyed by its deterministic slot name.
+fn collect_all_formulas(
+    signals: &BTreeMap<String, Signal>,
+) -> BTreeMap<String, CollectedFormula<'_>> {
+    fn walk<'a>(
+        sig: &'a Signal,
+        slot: &str,
+        guards: &mut Vec<IfGuard>,
+        out: &mut BTreeMap<String, CollectedFormula<'a>>,
+    ) {
+        if let Some(eq) = is_formula_signal(sig) {
+            out.insert(
+                slot.to_string(),
+                CollectedFormula {
+                    eq,
+                    guards: guards.clone(),
+                },
+            );
+            return;
+        }
+        match sig {
+            Signal::Chain { base, .. } => walk(base, slot, guards, out),
+            Signal::Steps { base: Some(b), .. } => {
+                if let SignalOrName::Signal(inner) = b.as_ref() {
+                    let child = nested_slot_name(slot, "steps.base");
+                    walk(inner, &child, guards, out);
+                }
+            }
+            Signal::If {
+                signal,
+                op,
+                value,
+                then,
+                otherwise,
+            } => {
+                if let SignalOrName::Signal(inner) = then.as_ref() {
+                    guards.push(IfGuard {
+                        signal: signal.clone(),
+                        op: *op,
+                        value: *value,
+                        expect_true: true,
+                    });
+                    let child = nested_slot_name(slot, "if.then");
+                    walk(inner, &child, guards, out);
+                    guards.pop();
+                }
+                if let SignalOrName::Signal(inner) = otherwise.as_ref() {
+                    guards.push(IfGuard {
+                        signal: signal.clone(),
+                        op: *op,
+                        value: *value,
+                        expect_true: false,
+                    });
+                    let child = nested_slot_name(slot, "if.else");
+                    walk(inner, &child, guards, out);
+                    guards.pop();
+                }
+            }
+            Signal::Math { args, .. } => {
+                for (i, arg) in args.iter().enumerate() {
+                    if let SignalOrName::Signal(inner) = arg {
+                        let child = nested_slot_name(slot, &format!("math.{i}"));
+                        walk(inner, &child, guards, out);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut out = BTreeMap::new();
+    let mut guards = Vec::new();
+    for (name, sig) in signals {
+        walk(sig, name, &mut guards, &mut out);
+    }
+    out
+}
+
+/// Topological order of formula signals (named and nested) by their
+/// current-step `val{...}` and enclosing `if` guard dependencies (ignoring
+/// `FEEDBACK` previous-step references).
+fn topological_formula_order(
+    signals: &BTreeMap<String, Signal>,
+    formulas: &BTreeMap<String, CollectedFormula<'_>>,
+) -> Vec<String> {
+    if formulas.is_empty() {
         return Vec::new();
     }
     let mut visited = std::collections::BTreeSet::new();
-    let mut order = Vec::with_capacity(formula_names.len());
+    let mut order = Vec::with_capacity(formulas.len());
     fn visit(
         name: &str,
         signals: &BTreeMap<String, Signal>,
+        formulas: &BTreeMap<String, CollectedFormula<'_>>,
         visited: &mut std::collections::BTreeSet<String>,
         order: &mut Vec<String>,
     ) {
         if !visited.insert(name.to_string()) {
             return;
         }
-        fn signal_deps(sig: &Signal, out: &mut Vec<String>) {
+        fn signal_deps(sig: &Signal, slot: &str, out: &mut Vec<String>) {
             match sig {
                 Signal::Formula(eq) => out.extend(eq.pack_signal_refs().0),
                 Signal::Curve { input, .. } => out.push(input.clone()),
@@ -2387,7 +2548,14 @@ fn topological_formula_order(signals: &BTreeMap<String, Signal>) -> Vec<String> 
                     base: Some(base), ..
                 } => match base.as_ref() {
                     SignalOrName::Name(n) => out.push(n.clone()),
-                    SignalOrName::Signal(s) => signal_deps(s, out),
+                    SignalOrName::Signal(s) => {
+                        let child = nested_slot_name(slot, "steps.base");
+                        if is_formula_signal(s).is_some() {
+                            out.push(child);
+                        } else {
+                            signal_deps(s, &child, out);
+                        }
+                    }
                 },
                 Signal::If {
                     signal,
@@ -2396,38 +2564,60 @@ fn topological_formula_order(signals: &BTreeMap<String, Signal>) -> Vec<String> 
                     ..
                 } => {
                     out.push(signal.clone());
-                    for branch in [then.as_ref(), otherwise.as_ref()] {
+                    for (branch, seg) in
+                        [(then.as_ref(), "if.then"), (otherwise.as_ref(), "if.else")]
+                    {
                         match branch {
                             SignalOrName::Name(n) => out.push(n.clone()),
-                            SignalOrName::Signal(s) => signal_deps(s, out),
+                            SignalOrName::Signal(s) => {
+                                let child = nested_slot_name(slot, seg);
+                                if is_formula_signal(s).is_some() {
+                                    out.push(child);
+                                } else {
+                                    signal_deps(s, &child, out);
+                                }
+                            }
                         }
                     }
                 }
                 Signal::Math { args, .. } => {
-                    for a in args {
+                    for (i, a) in args.iter().enumerate() {
                         match a {
                             SignalOrName::Name(n) => out.push(n.clone()),
-                            SignalOrName::Signal(s) => signal_deps(s, out),
+                            SignalOrName::Signal(s) => {
+                                let child = nested_slot_name(slot, &format!("math.{i}"));
+                                if is_formula_signal(s).is_some() {
+                                    out.push(child);
+                                } else {
+                                    signal_deps(s, &child, out);
+                                }
+                            }
                         }
                     }
                 }
-                Signal::Chain { base, .. } => signal_deps(base, out),
+                Signal::Chain { base, .. } => signal_deps(base, slot, out),
                 _ => {}
             }
         }
-        if let Some(sig) = signals.get(name) {
-            let mut deps = Vec::new();
-            signal_deps(sig, &mut deps);
-            for dep in deps {
-                visit(&dep, signals, visited, order);
+        if let Some(f) = formulas.get(name) {
+            let mut deps = f.eq.pack_signal_refs().0;
+            for g in &f.guards {
+                deps.push(g.signal.clone());
             }
-            if is_formula_signal(sig).is_some() {
-                order.push(name.to_string());
+            for dep in deps {
+                visit(&dep, signals, formulas, visited, order);
+            }
+            order.push(name.to_string());
+        } else if let Some(sig) = signals.get(name) {
+            let mut deps = Vec::new();
+            signal_deps(sig, name, &mut deps);
+            for dep in deps {
+                visit(&dep, signals, formulas, visited, order);
             }
         }
     }
-    for name in &formula_names {
-        visit(name, signals, &mut visited, &mut order);
+    for name in formulas.keys() {
+        visit(name, signals, formulas, &mut visited, &mut order);
     }
     order
 }
@@ -2698,6 +2888,7 @@ fn classify_skip(
 /// unfolded order.
 fn build_formula_plan(
     pack: &VehiclePack,
+    formulas: &BTreeMap<String, CollectedFormula<'_>>,
     unfolded_order: &[String],
     seeds: &BTreeMap<String, u64>,
     fold: bool,
@@ -2709,8 +2900,8 @@ fn build_formula_plan(
         .collect();
     let mut eqs: BTreeMap<String, caruspex_equation::TorqueEquation> = BTreeMap::new();
     for (name, _) in &active {
-        if let Some(eq) = pack.signals.get(name).and_then(is_formula_signal) {
-            eqs.insert(name.clone(), eq.clone());
+        if let Some(f) = formulas.get(name) {
+            eqs.insert(name.clone(), f.eq.clone());
         }
     }
     let mut folded: BTreeMap<String, FoldedFormula> = BTreeMap::new();
@@ -2791,6 +2982,161 @@ fn build_formula_plan(
 mod formula_runtime_tests {
     use super::*;
     use crate::pack::load::parse_pack;
+
+    #[test]
+    fn nested_formulas_in_math_if_and_steps_are_evaluated_in_order() {
+        let json = r#"{
+            "format": 1,
+            "id": "nested-formulas",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "base": { "formula": "10" },
+                "flag": { "formula": "1" },
+                "in_math": {
+                    "math": {
+                        "op": "add",
+                        "args": [5, { "formula": "val{base} * 2" }]
+                    }
+                },
+                "in_if": {
+                    "if": {
+                        "signal": "flag",
+                        "gt": 0,
+                        "then": { "formula": "val{in_math} + 1" },
+                        "else": { "formula": "999" }
+                    }
+                },
+                "in_steps": {
+                    "base": { "formula": "val{base} + 3" },
+                    "steps": [{ "at_s": 1.0, "value": 50 }]
+                },
+                "downstream": { "formula": "val{in_math} + val{in_if} + val{in_steps}" }
+            }
+        }"#;
+        let parsed = parse_pack(json);
+        assert!(parsed.problems.is_empty(), "{:?}", parsed.problems);
+        let pack = Arc::new(parsed.pack.expect("pack"));
+        let mut rt = PackRuntime::new(pack, 42, 0.0);
+
+        let gt0 = rt.ground_truth(0.0);
+        assert_eq!(gt0["in_math"], 25.0);
+        assert_eq!(gt0["in_if"], 26.0);
+        assert_eq!(gt0["in_steps"], 13.0);
+        assert_eq!(gt0["downstream"], 64.0);
+
+        let gt1 = rt.ground_truth(1.0);
+        assert_eq!(gt1["in_steps"], 50.0);
+        assert_eq!(gt1["downstream"], 101.0);
+
+        // Internal slot names are not readable via val{...}.
+        let bad_ref = r#"{
+            "format": 1,
+            "id": "nested-private",
+            "protocol": 6,
+            "signals": {
+                "in_math": { "math": { "op": "add", "args": [1, { "formula": "2" }] } },
+                "sneaky": { "formula": "val{in_math#math.1}" }
+            }
+        }"#;
+        let bad = parse_pack(bad_ref);
+        assert!(bad.pack.is_none());
+        assert!(
+            bad.problems
+                .iter()
+                .any(|p| p.message.contains("unknown signal")),
+            "{:?}",
+            bad.problems
+        );
+
+        // A loop through a nested formula is rejected by the loader.
+        let loop_json = r#"{
+            "format": 1,
+            "id": "nested-loop",
+            "protocol": 6,
+            "signals": {
+                "a": { "math": { "op": "add", "args": [1, { "formula": "val{b}" }] } },
+                "b": { "formula": "val{a} + 1" }
+            }
+        }"#;
+        let looped = parse_pack(loop_json);
+        assert!(looped.pack.is_none());
+        assert!(
+            looped.problems.iter().any(|p| p.message.contains("cycle")),
+            "{:?}",
+            looped.problems
+        );
+    }
+
+    #[test]
+    fn nested_stateful_formula_respects_untaken_if_branch_and_survives_save_restore() {
+        let json = r#"{
+            "format": 1,
+            "id": "nested-stateful",
+            "protocol": 6,
+            "step_s": 1.0,
+            "signals": {
+                "driving": { "steps": [{ "at_s": 0, "value": 0 }, { "at_s": 3, "value": 1 }] },
+                "rate": { "steps": [{ "at_s": 0, "value": 1 }, { "at_s": 3, "value": 5 }] },
+                "avg_driving": {
+                    "if": {
+                        "signal": "driving",
+                        "gt": 0,
+                        "then": { "formula": "RAVG(val{rate})" },
+                        "else": 0
+                    }
+                },
+                "math_avg": {
+                    "math": {
+                        "op": "add",
+                        "args": [10, { "formula": "RAVG(val{rate})" }]
+                    }
+                }
+            }
+        }"#;
+        let parsed = parse_pack(json);
+        assert!(parsed.problems.is_empty(), "{:?}", parsed.problems);
+        let pack = Arc::new(parsed.pack.expect("pack"));
+        let mut rt = PackRuntime::new(Arc::clone(&pack), 42, 0.0);
+
+        // Steps t = 0, 1, 2: driving = 0, rate = 1. Untaken `then` branch must
+        // not collect samples into RAVG(val{rate}).
+        assert_eq!(rt.ground_truth(2.0)["avg_driving"], 0.0);
+        // Steps t = 3, 4: driving = 1, rate = 5. Only driving samples (5, 5)
+        // were collected, so RAVG is 5.0 (not diluted by the 3 idling steps).
+        let gt4 = rt.ground_truth(4.0);
+        assert!(
+            (gt4["avg_driving"] - 5.0).abs() < 1e-12,
+            "{}",
+            gt4["avg_driving"]
+        );
+        // math_avg ran on all 5 steps: (1 + 1 + 1 + 5 + 5) / 5 = 2.6, plus 10 = 12.6.
+        assert!(
+            (gt4["math_avg"] - 12.6).abs() < 1e-12,
+            "{}",
+            gt4["math_avg"]
+        );
+
+        // Save state and restore into a fresh runtime: internal slot names keep
+        // the RAVG state across restore.
+        let saved = rt.save_formula_state(4.0);
+        assert!(saved.contains_key("avg_driving#if.then"), "{saved:?}");
+        assert!(saved.contains_key("math_avg#math.1"), "{saved:?}");
+
+        let mut rt2 = PackRuntime::new(pack, 42, 0.0);
+        assert!(rt2.restore_formula_state(&saved, 4.0, 0.0));
+        // Advance rt2 from step 0 with rate overridden to 9 and driving = 1:
+        // restored avg_driving#if.then had mean 5.0 over 2 samples, so adding
+        // one sample of 9 gives (5 + 5 + 9) / 3 = 19/3.
+        rt2.set_signal_override("driving".to_string(), 1.0);
+        rt2.set_signal_override("rate".to_string(), 9.0);
+        let gt_after = rt2.ground_truth(0.0);
+        assert!(
+            (gt_after["avg_driving"] - 19.0 / 3.0).abs() < 1e-9,
+            "{}",
+            gt_after["avg_driving"]
+        );
+    }
 
     #[test]
     fn formula_steps_are_independent_of_polling_rate() {

@@ -5183,18 +5183,14 @@ fn tmp_warnings(
     for sig in signals.values() {
         let mut refs = Vec::new();
         collect_signal_refs(sig, units, &mut refs);
-        if let Signal::Formula(eq) = sig {
-            refs.extend(eq.pack_signal_refs().1);
-        }
+        visit_signal_formulas(sig, &mut |eq| refs.extend(eq.pack_signal_refs().1));
         read_by_signal.extend(refs);
     }
     for variant in variants.values() {
         for sig in variant.signals.values() {
             let mut refs = Vec::new();
             collect_signal_refs(sig, units, &mut refs);
-            if let Signal::Formula(eq) = sig {
-                refs.extend(eq.pack_signal_refs().1);
-            }
+            visit_signal_formulas(sig, &mut |eq| refs.extend(eq.pack_signal_refs().1));
             read_by_signal.extend(refs);
         }
     }
@@ -5321,20 +5317,16 @@ fn tmp_warnings(
 
 const POWER_PRECEDENCE_WARNING: &str = "'^' binds more loosely than +, -, * and / (Torque precedence, so 1 - x^2 means (1 - x)^2); add parentheses to make the grouping explicit";
 
-fn check_signal_power_warning(sig: &Signal, path: &str, out: &mut Vec<PackProblem>) {
+/// Visits every `Signal::Formula` inside `sig`, including formulas nested
+/// inside `math`, `if`, `steps`, and `chain`.
+fn visit_signal_formulas(sig: &Signal, f: &mut impl FnMut(&caruspex_equation::TorqueEquation)) {
     match sig {
-        Signal::Formula(eq) if eq.has_ambiguous_power() => {
-            out.push(PackProblem {
-                path: path.to_string(),
-                message: POWER_PRECEDENCE_WARNING.to_string(),
-                repair: None,
-            });
-        }
-        Signal::Chain { base, .. } => check_signal_power_warning(base, path, out),
+        Signal::Formula(eq) => f(eq),
+        Signal::Chain { base, .. } => visit_signal_formulas(base, f),
         Signal::Math { args, .. } => {
             for arg in args {
                 if let SignalOrName::Signal(inner) = arg {
-                    check_signal_power_warning(inner, path, out);
+                    visit_signal_formulas(inner, f);
                 }
             }
         }
@@ -5342,14 +5334,31 @@ fn check_signal_power_warning(sig: &Signal, path: &str, out: &mut Vec<PackProble
             then, otherwise, ..
         } => {
             if let SignalOrName::Signal(inner) = then.as_ref() {
-                check_signal_power_warning(inner, path, out);
+                visit_signal_formulas(inner, f);
             }
             if let SignalOrName::Signal(inner) = otherwise.as_ref() {
-                check_signal_power_warning(inner, path, out);
+                visit_signal_formulas(inner, f);
+            }
+        }
+        Signal::Steps { base: Some(b), .. } => {
+            if let SignalOrName::Signal(inner) = b.as_ref() {
+                visit_signal_formulas(inner, f);
             }
         }
         _ => {}
     }
+}
+
+fn check_signal_power_warning(sig: &Signal, path: &str, out: &mut Vec<PackProblem>) {
+    visit_signal_formulas(sig, &mut |eq| {
+        if eq.has_ambiguous_power() {
+            out.push(PackProblem {
+                path: path.to_string(),
+                message: POWER_PRECEDENCE_WARNING.to_string(),
+                repair: None,
+            });
+        }
+    });
 }
 
 fn power_precedence_warnings(
@@ -5406,38 +5415,17 @@ fn power_precedence_warnings(
 }
 
 fn check_signal_start_value_warning(sig: &Signal, path: &str, out: &mut Vec<PackProblem>) {
-    match sig {
-        Signal::Formula(eq) => {
-            for fn_name in eq.missing_start_value_functions() {
-                out.push(PackProblem {
-                    path: path.to_string(),
-                    message: format!(
-                        "{fn_name} cannot produce its result without a start value; add one"
-                    ),
-                    repair: None,
-                });
-            }
+    visit_signal_formulas(sig, &mut |eq| {
+        for fn_name in eq.missing_start_value_functions() {
+            out.push(PackProblem {
+                path: path.to_string(),
+                message: format!(
+                    "{fn_name} cannot produce its result without a start value; add one"
+                ),
+                repair: None,
+            });
         }
-        Signal::Chain { base, .. } => check_signal_start_value_warning(base, path, out),
-        Signal::Math { args, .. } => {
-            for arg in args {
-                if let SignalOrName::Signal(inner) = arg {
-                    check_signal_start_value_warning(inner, path, out);
-                }
-            }
-        }
-        Signal::If {
-            then, otherwise, ..
-        } => {
-            if let SignalOrName::Signal(inner) = then.as_ref() {
-                check_signal_start_value_warning(inner, path, out);
-            }
-            if let SignalOrName::Signal(inner) = otherwise.as_ref() {
-                check_signal_start_value_warning(inner, path, out);
-            }
-        }
-        _ => {}
-    }
+    });
 }
 
 fn start_value_warnings(
@@ -5909,25 +5897,14 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
     // collect_signal_refs so self-reference and previous-step loops are allowed).
     if !allow_unknown_signals {
         for (sig_name, signal) in &signals {
-            fn check_fb_refs(
-                s: &Signal,
-                signals: &BTreeMap<String, Signal>,
-                path: &str,
-                p: &mut Problems,
-            ) {
-                match s {
-                    Signal::Formula(eq) => {
-                        for fb in eq.pack_signal_refs().1 {
-                            if !signals.contains_key(&fb) {
-                                p.fatal(path, format!("unknown signal \"{fb}\""));
-                            }
-                        }
+            let spath = format!("signals.{sig_name}");
+            visit_signal_formulas(signal, &mut |eq| {
+                for fb in eq.pack_signal_refs().1 {
+                    if !signals.contains_key(&fb) {
+                        p.fatal(&spath, format!("unknown signal \"{fb}\""));
                     }
-                    Signal::Chain { base, .. } => check_fb_refs(base, signals, path, p),
-                    _ => {}
                 }
-            }
-            check_fb_refs(signal, &signals, &format!("signals.{sig_name}"), &mut p);
+            });
         }
     }
 
@@ -5971,25 +5948,14 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
 
     // Validate curve names referenced by formula signals and event formulas.
     for (sig_name, signal) in &signals {
-        fn check_curves(
-            s: &Signal,
-            curves: &caruspex_equation::LookupTables,
-            path: &str,
-            p: &mut Problems,
-        ) {
-            match s {
-                Signal::Formula(eq) => {
-                    for cname in eq.referenced_curves() {
-                        if curves.points(&cname).is_none() {
-                            p.fatal(path, format!("unknown curve \"{cname}\""));
-                        }
-                    }
+        let spath = format!("signals.{sig_name}");
+        visit_signal_formulas(signal, &mut |eq| {
+            for cname in eq.referenced_curves() {
+                if curves.points(&cname).is_none() {
+                    p.fatal(&spath, format!("unknown curve \"{cname}\""));
                 }
-                Signal::Chain { base, .. } => check_curves(base, curves, path, p),
-                _ => {}
             }
-        }
-        check_curves(signal, &curves, &format!("signals.{sig_name}"), &mut p);
+        });
     }
     for (ei, ev) in events.iter().enumerate() {
         let mut check_ev_curves = |eq: &caruspex_equation::TorqueEquation, field: &str| {
@@ -6067,52 +6033,20 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
     for (vname, variant) in &variants {
         for (sname, signal) in &variant.signals {
             let vpath = format!("variants.{vname}.signals.{sname}");
-            fn check_variant_formula(
-                s: &Signal,
-                allow_unknown_signals: bool,
-                base_signals: &BTreeMap<String, Signal>,
-                var_signals: &BTreeMap<String, Signal>,
-                curves: &caruspex_equation::LookupTables,
-                path: &str,
-                p: &mut Problems,
-            ) {
-                match s {
-                    Signal::Formula(eq) => {
-                        if !allow_unknown_signals {
-                            for fb in eq.pack_signal_refs().1 {
-                                if !base_signals.contains_key(&fb) && !var_signals.contains_key(&fb)
-                                {
-                                    p.fatal(path, format!("unknown signal \"{fb}\""));
-                                }
-                            }
-                        }
-                        for cname in eq.referenced_curves() {
-                            if curves.points(&cname).is_none() {
-                                p.fatal(path, format!("unknown curve \"{cname}\""));
-                            }
+            visit_signal_formulas(signal, &mut |eq| {
+                if !allow_unknown_signals {
+                    for fb in eq.pack_signal_refs().1 {
+                        if !signals.contains_key(&fb) && !variant.signals.contains_key(&fb) {
+                            p.fatal(&vpath, format!("unknown signal \"{fb}\""));
                         }
                     }
-                    Signal::Chain { base, .. } => check_variant_formula(
-                        base,
-                        allow_unknown_signals,
-                        base_signals,
-                        var_signals,
-                        curves,
-                        path,
-                        p,
-                    ),
-                    _ => {}
                 }
-            }
-            check_variant_formula(
-                signal,
-                allow_unknown_signals,
-                &signals,
-                &variant.signals,
-                &curves,
-                &vpath,
-                &mut p,
-            );
+                for cname in eq.referenced_curves() {
+                    if curves.points(&cname).is_none() {
+                        p.fatal(&vpath, format!("unknown curve \"{cname}\""));
+                    }
+                }
+            });
         }
     }
 

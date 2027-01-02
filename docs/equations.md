@@ -465,7 +465,7 @@ per car and excluded from the AI assistant.
 
 Demo vehicle packs can use this formula language in `{"formula": "..."}` signals, in an event's `"when"` condition, and in the `at_s`, `disconnect.seconds`, `silence.seconds`, `delay.ms` and `set_signal.value` event fields. Inside a pack formula, `val{name}` reads a pack signal; vehicle-only references (`[...]`, `A` to `ZZ`, `BARO()`, `car{...}`) are not allowed.
 
-Formula signals advance once per fixed simulation step (`"step_s"`, default `0.1` s, range `0.01` to `1` s), with timed events interleaved in time order between steps. Pack-level named curves live under `"curves"` (`{"points": [...], "interp": "linear" | "step"}`).
+Formula signals advance once per fixed simulation step (`"step_s"`, default `0.1` s, range `0.01` to `1` s), with timed events interleaved in time order between steps. A `{"formula": "..."}` object may also appear inline inside `math`, `if` or `steps` signals: it gets an internal step slot (not readable with `val{...}`), runs in dependency order, and inside an `if` branch advances only when that branch is taken. Pack-level named curves live under `"curves"` (`{"points": [...], "interp": "linear" | "step"}`).
 
 The following functions are available only in vehicle pack formulas (they are rejected in own values):
 
