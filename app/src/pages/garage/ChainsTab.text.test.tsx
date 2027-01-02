@@ -64,6 +64,7 @@ type Props = {
   disabled?: boolean;
   onClick?: () => unknown;
   onChange?: (value: any) => unknown;
+  options?: readonly { value: string; label: string }[];
   "aria-label"?: string;
 };
 type El = ReactElement<Props>;
@@ -213,10 +214,14 @@ describe("ChainsTab text-valued standard PIDs", () => {
     render();
     await settle();
     expect(warnings()).toBe(0);
-    expect(textOf(tree)).toContain("[0103]");
+    // The editor opens on [012F]; the saved chain is an option of the target selector.
+    expect(target().props.options).toContainEqual({ value: "pid:0103", label: "Kraftstoffsystem-Status [0103]" });
+    expect(saved()["pid:0103"]?.map((s) => [s.id, s.formula])).toEqual([["a", "7"], ["b", "7"]]);
 
     await select("pid:0103");
     expect(warnings()).toBe(0);
+    expect(textOf(collect(tree).find((el) => el.type === "ol"))).toBe("77");
+    expect(textOf(tree)).not.toContain("Für diesen Wert gibt es noch keine Stufe.");
     expect(button("Stufe hinzufügen").props.disabled).not.toBe(true);
     for (const b of buttons("Bearbeiten")) expect(b.props.disabled).not.toBe(true);
     for (const c of collect(tree).filter((el) => el.type === Check)) {
