@@ -611,6 +611,47 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" apk/*.apk --repo "$GITHUB_REPOSITORY"
 
+      # For the update inside the Android app: the APK gets the same signature
+      # as the other packages, and android.json names it. Uploaded last, so
+      # the app never hears of an APK that is not there.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: source
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: source/app/package-lock.json
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install the signing tool
+        run: |
+          npm --prefix source/app ci
+          pip install --quiet --require-hashes --only-binary :all: -r source/tools/requirements-release.txt
+
+      - name: Sign the APK for the update in the app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.CARUSPEX_UPDATER_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: none
+        run: |
+          test -n "$TAURI_SIGNING_PRIVATE_KEY" \
+            || { echo "::error::The repository secret CARUSPEX_UPDATER_KEY is missing." >&2; exit 1; }
+          name="Caruspex-${GITHUB_REF_NAME#v}-android-arm64.apk"
+          npm --prefix source/app exec -- tauri signer sign "$PWD/apk/$name"
+          test -s "apk/$name.sig" || { echo "no signature for $name" >&2; exit 1; }
+
+      - name: Update manifest of the Android app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python source/tools/release_assets.py --android "${GITHUB_REF_NAME#v}" apk
+          gh release upload "$GITHUB_REF_NAME" apk/*.apk.sig apk/android.json --repo "$GITHUB_REPOSITORY"
+
       # After the APK is attached, so a problem here never keeps it back.
       - name: SBOM, provenance bundle and SHA256SUMS of the APK
         env:

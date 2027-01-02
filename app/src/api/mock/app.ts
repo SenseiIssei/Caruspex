@@ -12,11 +12,14 @@ import type {
   ProblemReports,
 } from "../types";
 import app from "../../../package.json";
-import { isMobileApp } from "../../lib/platform";
+import { isAndroid, isIos } from "../../lib/platform";
 import { DEFAULT_SETTINGS } from "../types";
 import { setCoreLanguage } from "./core";
 import { applyPollInterval } from "./session";
 import { emit, link, type PartialHandlers } from "./runtime";
+
+// Android asks once whether Caruspex may install.
+let mayInstall = false;
 
 const SETTINGS_KEY = "caruspex.settings";
 const GARAGE_KEY = "caruspex.garage";
@@ -145,17 +148,22 @@ export const appHandlers: PartialHandlers = {
           url: "https://github.com/SenseiIssei/Caruspex/releases/latest",
           notes: "**Neu**\n- Automatische Updates, signiert und geprüft\n- Kleinere Korrekturen",
           date: "2026-11-20T10:00:00Z",
-          canInstall: !isMobileApp,
+          canInstall: !isIos,
         }
       : null,
   // Pretends to download for two seconds; the browser preview cannot install.
+  // On Android it first says that it may not install, then that it was asked.
+  open_install_settings: () => {
+    mayInstall = true;
+  },
   install_update: async () => {
+    if (isAndroid && !mayInstall) return "notAllowed" as const;
     const total = 8 * 1024 * 1024;
     for (let i = 0; i <= 20; i++) {
       emit("update_progress", { received: (total * i) / 20, total });
       await new Promise((r) => setTimeout(r, 100));
     }
-    return "page" as const;
+    return isAndroid ? ("asked" as const) : ("page" as const);
   },
   open_url: ({ url }) => {
     window.open(url, "_blank", "noopener");
