@@ -1,7 +1,8 @@
 // What is kept of the owner's switches, and what the backend gets of them.
 import { describe, expect, it } from "vitest";
 import type { CustomRow, GarageCar } from "../api";
-import { garageStore, importGarage, setOwnValues } from "./garage";
+import { garageStore, setOwnValues } from "./garage";
+import { importGarage } from "./garageBackup";
 import { cleanOwnValues, isOff, toOffer, packOff, refOf, switchAll, switchValue } from "./ownValues";
 
 const row = (key: number, name: string, pack = ""): CustomRow => ({ key, name, shortName: name, unit: "%", pack, source: "", request: "2216C1", header: "C410F1" });

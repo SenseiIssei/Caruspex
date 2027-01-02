@@ -5,6 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use caruspex_data::ecu_addresses::alarm_units;
+use caruspex_data::pids::find_pid;
 use caruspex_i18n::l;
 use caruspex_record::{
     BuiltInDerived, ChainTarget, CustomPid, CustomReading, Sources, USER_KEY_BASE,
@@ -386,6 +387,18 @@ impl Worker {
                 }
             }
         }
+        // A standard PID that answers with text has no number for a chain to
+        // work on, as for a stand-in.
+        own.chains.retain(|raw_key, _| {
+            if let Some(ChainTarget::StandardPid(pid)) = ChainTarget::from_key(raw_key)
+                && find_pid(pid)
+                    .and_then(|p| p.values.first())
+                    .is_some_and(|v| v.text.is_some())
+            {
+                return false;
+            }
+            true
+        });
         if own == self.own {
             return;
         }
@@ -422,8 +435,6 @@ impl Worker {
             Some(caruspex_record::CarValue::Number(v)) => Some(*v),
             _ => None,
         };
-        // A stand-in that is gone leaves no raw value behind.
-        self.uncalibrated.clear();
         if was.car != self.own.car {
             self.forget_chain_states();
             self.forget_chain_inputs();
@@ -488,7 +499,7 @@ impl Worker {
 
     /// The row of a standard PID that has no value now: the blank marker.
     fn gone_row(&self, pid: i32) -> Option<LiveRow> {
-        let spec = caruspex_data::pids::find_pid(pid)?;
+        let spec = find_pid(pid)?;
         let first = spec.values.first()?;
         let mut row = to_row(&caruspex_protocols::LiveValue {
             pid,

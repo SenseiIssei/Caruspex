@@ -3131,6 +3131,22 @@ fn a_level_cannot_be_worked_out_from_what_it_starts() {
 }
 
 #[test]
+fn a_chain_on_a_text_valued_standard_pid_is_left_out() {
+    let (mut worker, _) = worker();
+    // [0103] fuel system status answers with text, [012F] with a number.
+    let mut chains = with_chain("pid:0103", vec![stage(0, "7")]).chains;
+    chains.extend(with_chain("pid:012F", vec![stage(0, "7")]).chains);
+    worker.handle(Job::SetOwnValues(OwnValues {
+        chains,
+        ..OwnValues::default()
+    }));
+    assert!(!worker.own.chains.contains_key("pid:0103"));
+    assert!(worker.own.chains.contains_key("pid:012F"));
+    assert!(!worker.is_chained(0x03));
+    assert!(worker.is_chained(0x2F));
+}
+
+#[test]
 fn detected_fuel_stage_converts_its_source_with_the_cars_tank_size() {
     let (mut worker, sink) = worker();
     worker.supported.remove(&0x2F);

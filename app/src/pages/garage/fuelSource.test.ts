@@ -7,7 +7,8 @@ vi.mock("../../api", async (original) => ({
   call: vi.fn(() => Promise.resolve()),
 }));
 
-const { createManualCar, findCar, garageStore, importGarage, serialiseGarage } = await import("../../state/garage");
+const { createManualCar, findCar, garageStore } = await import("../../state/garage");
+const { importGarage, serialiseGarage } = await import("../../state/garageBackup");
 const { applyFuelSearch, chooseFuelHit, confirmFuelSource, failFuelSearch, fuelStandIn, setFuelSource, setFuelSourceEnabled, startFuelSearch } = await import("../../state/fuelSourceState");
 
 const E350: GarageFuelSource = {

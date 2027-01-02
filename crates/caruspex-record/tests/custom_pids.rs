@@ -3629,3 +3629,58 @@ fn only_different_values_make_a_reference_unclear() {
     let list = [named("Oil ", "a", "B", 0), named("oil", "b", "A", 1)];
     assert_eq!(ambiguities("val{Oil}", &list)[0].reference, "val{Oil}");
 }
+
+#[test]
+fn curve_hooks_note_input_only_for_named_inline_and_chain_owner() {
+    use caruspex_record::{
+        CurveSample, LookupTables, TorqueEquation, curve_owner, start_curve_samples,
+        take_curve_samples,
+    };
+    struct NoValues;
+    impl caruspex_record::EquationValues for NoValues {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn by_pid(&self, _: &str) -> Option<caruspex_record::EquationValue> {
+            None
+        }
+        fn named(&self, _: &str) -> Option<caruspex_record::EquationValue> {
+            None
+        }
+    }
+
+    let tables = LookupTables::from([("fuel_level".to_string(), vec![[0.0, 0.0], [100.0, 50.0]])]);
+    let eq_named = TorqueEquation::new("INTERP(A*100/255:'fuel_level')");
+    let eq_inline = TorqueEquation::new("INTERP(A:0=0:100=50)");
+
+    start_curve_samples();
+    let out_named = eq_named
+        .value_with_tables(&[255], &NoValues, None, 1001, 1.0, &tables)
+        .unwrap();
+    assert_eq!(out_named.number(), Some(50.0));
+    {
+        let _owner = curve_owner(0x2F);
+        let out_inline = eq_inline
+            .value_with_tables(&[80], &NoValues, None, -5, 1.0, &tables)
+            .unwrap();
+        assert_eq!(out_inline.number(), Some(40.0));
+    }
+    let samples = take_curve_samples();
+    assert_eq!(
+        samples,
+        vec![
+            CurveSample {
+                name: "fuel_level".into(),
+                x: 100.0,
+                pid_key: 1001,
+                owner: 1001,
+            },
+            CurveSample {
+                name: String::new(),
+                x: 80.0,
+                pid_key: -5,
+                owner: 0x2F,
+            },
+        ]
+    );
+}

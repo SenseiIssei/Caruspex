@@ -896,6 +896,12 @@ export interface GarageCar {
   // The level in percent at which the fuel sender of the only tank reaches its
   // end; absent means 0.
   "fuel_empty_reading_percent:012F"?: number;
+  // The shown fuel level in percent at and above which the gauge has stopped
+  // rising; absent while the owner left it undefined.
+  "fuel_gauge_stops_at_percent:012F"?: number;
+  // The shown fuel level in percent from which the gauge is reliable; absent
+  // while the owner left it undefined.
+  "fuel_reliable_from_percent:012F"?: number;
   // The most fuel in litres this tank gave below empty, learned or entered;
   // absent while not known.
   "fuel_reserve_below_empty_litres:012F"?: number;
@@ -2121,7 +2127,6 @@ export interface CalibrationCurveConfig {
   x: CalibrationSensorRef;
   rate?: CalibrationRateConfig | null;
   capacity?: CalibrationCapacityConfig | null;
-  trustedRange?: [number, number] | null;
   collectors: CalibrationCollectorModes;
   outputUnit: string;
   monotonic: "increasing" | "decreasing" | "none" | string;
@@ -2137,6 +2142,8 @@ export interface CalibrationCurveSummary {
   bytesUsed: number;
   storeFull: boolean;
   warnings?: string[];
+  /** The file holds lines of the old observation types. */
+  olderMeasurements?: boolean;
 }
 
 export interface CalibrationCurveList {
@@ -2147,74 +2154,48 @@ export interface CalibrationCurveList {
   storeFull: boolean;
 }
 
-export interface CalibrationBlockPoint {
-  tS: number;
-  x: number;
-  integral: number;
-  sdX: number;
-  n: number;
-  dtS: number;
-  sRaw: number;
-  mad: number;
-  r1?: number;
-  sSub: number;
-  range: number;
-  vMin: number;
-  aMax: number;
-}
-
 export type CalibrationObservation =
   | {
       id: string;
       excluded: boolean;
-      type: "anchor";
+      type: "absolute";
       x: number;
       yObs: number;
-      sigma: number;
+      sigma?: number;
       xUnit?: string;
       yUnit?: string;
+      drive?: number;
+      startTS?: number;
+      speed?: number;
+      aMax?: number;
+      sigmaQ?: number;
+      tAuto?: number;
+      kAuto?: number;
+      tauInt?: number;
+      n?: number;
     }
   | {
       id: string;
       excluded: boolean;
-      type: "step";
+      type: "relative";
       xStart: number;
       xEnd: number;
       deltaObs: number;
-      sigma: number;
+      sigma?: number;
       xUnit?: string;
       deltaUnit?: string;
-    }
-  | {
-      id: string;
-      excluded: boolean;
-      type: "driving_snippet";
-      drive: number;
-      startsAfterJump: boolean;
-      gap: number;
-      durationS: number;
-      nTrusted: number;
-      points: CalibrationBlockPoint[];
+      drive?: number;
+      startTS?: number;
+      endTS?: number;
+      sdXStart?: number;
+      sdXEnd?: number;
+      speed?: number;
+      aMax?: number;
+      sigmaQ?: number;
+      tAuto?: number;
+      kAuto?: number;
       tauInt?: number;
-      xUnit?: string;
-      integralUnit?: string;
-    }
-  | {
-      id: string;
-      excluded: boolean;
-      type: "settled_stop";
-      drive: number;
-      tS: number;
-      x: number;
-      sdX: number;
-      integral?: number;
-      n: number;
-      durationS: number;
-      sRaw: number;
-      mad: number;
-      range: number;
-      xUnit?: string;
-      integralUnit?: string;
+      n?: number;
     };
 
 export interface CalibrationObservationList {
@@ -2245,5 +2226,6 @@ export interface CalibrationLiveStatus {
 
 export interface CalibrationStepRecordResult {
   observation: CalibrationObservation;
+  anchor?: CalibrationObservation;
   session: CalibrationStepSession;
 }

@@ -2,7 +2,8 @@
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { call } from "../api";
 import { emit } from "../api/mock/runtime";
-import { createManualCar, findCar, garageStore, identitySeed, importGarage, serialiseGarage, setManualVin } from "./garage";
+import { createManualCar, findCar, garageStore, identitySeed, setManualVin } from "./garage";
+import { importGarage, serialiseGarage } from "./garageBackup";
 import { selectGarageCar, session, startSession } from "./session";
 
 const VIN = "ZFA26300009123456";

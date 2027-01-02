@@ -5,7 +5,8 @@ import { confirm } from "../../components/Modal";
 import { toast } from "../../components/Toast";
 import { setLanguage } from "../../i18n";
 import { unitsStore } from "../../lib/units";
-import { garageStore, importGarage, previewGarageImport, serialiseGarage, setEngine, setTankLitres } from "../../state/garage";
+import { garageStore, setEngine, setTankLitres } from "../../state/garage";
+import { importGarage, previewGarageImport, serialiseGarage } from "../../state/garageBackup";
 import { loadGarageBackup } from "./loadBackup";
 
 vi.mock("../../api", async (original) => {

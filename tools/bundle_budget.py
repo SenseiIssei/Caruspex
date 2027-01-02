@@ -36,6 +36,10 @@ KB = 1024
 # the report preview and the share window load when they open.
 # 612 KB (204 KB gzip) on 1 January 2027: the X-ray view loads when its page opens.
 # 617 KB (207 KB gzip) the same day: fuel prices by country in the trip computer.
+# 605.3 KB (203 KB gzip) on 1 January 2027 with main and the Garage backup loading when used;
+# the limit leaves about 4 KB of room.
+# Later on 1 January 2027, after merging main: 604 KB (203 KB gzip); the limit is 606 KB,
+# about 2 KB of room.
 # 621 KB (208 KB gzip) the same day: saved stand-ins and detected fuel sources
 # of older versions are converted to chain stages when the Garage or a backup loads.
 # 621 KB (209 KB gzip) the same day: the worker re-reads chained standard PIDs after a Garage chain change,
@@ -64,7 +68,8 @@ LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
 # 7867 KB: catalogs without keys, and a smaller font for codes and values.
 # 7428 KB on 1 January 2027: the new pages since then, last the names of the
 # frequent manufacturer values in every language.
-TOTAL = ("the whole build", 7488 * KB, None)
+# 7488 KB on 2 January 2027: the menu bar of macOS, mostly its words in every language.
+TOTAL = ("the whole build", 7520 * KB, None)
 # The demo build for a plain browser (build:demo) with the demo backend and a
 # core catalog per language: 21837 KB, down from 29.4 MB since the English texts
 # are in it once.
